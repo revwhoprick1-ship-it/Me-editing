@@ -15,7 +15,7 @@ export const Root: React.FC = () => (
     {Object.values(PROJECTS).map((p) => (
       <Composition key={p.name} id={`VVER1-${p.name}`} component={VVER1} defaultProps={{project: p.name}} durationInFrames={p.frames} fps={p.fps} width={1080} height={1920} />
     ))}
-    <Composition id="VVER1-rr3-square" component={VVER1} defaultProps={{project: 'rr3', square: true, hook: [[['WOULD A', 'white'], ['ROBOT', 'red']], [['PULL THE TRIGGER?', 'yellow']]] as [string, string][][]}}
+    <Composition id="VVER1-rr3-square" component={VVER1} defaultProps={{project: 'rr3', square: true, hook: ['He put a gun to his own head', 'to prove he isn\'t the robot 😨']}}
       durationInFrames={PROJECTS.rr3.frames} fps={PROJECTS.rr3.fps} width={1080} height={1920} />
   </>
 );
