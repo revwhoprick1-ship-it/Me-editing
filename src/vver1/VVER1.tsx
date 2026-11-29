@@ -24,7 +24,7 @@ const useFonts = () => {
 type Shot = {f0: number; n: number; zoom?: number[]; rot?: number[]; ease?: string; duck?: boolean; look?: 'butthen' | 'payoff' | 'final'};
 type Part = [string, string];
 type Ev = {kind: string; f0: number; f1: number; label?: string; parts?: Part[]; rows?: Part[][]; y?: number; size?: number; text?: string; color?: string; src?: string; vol?: number; emoji?: string};
-export type VData = {name: string; fps: number; subs: {f0: number; f1: number; words: {t: string; f: number}[]}[]; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}};
+export type VData = {name: string; fps: number; subs: {f0: number; f1: number; words: {t: string; f: number}[]}[]; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}; square?: boolean; hook?: [string, string][][]};
 export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData, walter: walter as unknown as VData, reveal: reveal as unknown as VData, body: body as unknown as VData, rrnarr: rrnarr as unknown as VData, hernarr: hernarr as unknown as VData, rr3: rr3 as unknown as VData};
 
 const COL: Record<string, string> = {red: '#FF2D2D', green: '#2BFF4F', yellow: '#FFD400', cyan: '#2FE5FF', pink: '#FF4DF0', white: '#FFFFFF'};
@@ -41,7 +41,7 @@ const viewAt = (d: VData, f: number) => {
   const rot = s.rot ? interpolate(e, [0, 1], s.rot) : 0;
   if (s.look === 'final') z = interpolate(t, [0, 1], [1.08, 1.14]);
   const r = Math.abs(rot) * Math.PI / 180; z *= Math.cos(r) + (H / W) * Math.sin(r); // cover the corners when rotated
-  const k = K * z, w = 1920 * k, h = 1080 * k;
+  const k = (d.square ? 1 : K) * z, w = 1920 * k, h = 1080 * k; // square: 1080x1080 picture centred, black bars
   const left = Math.min(0, Math.max(W - w, W / 2 - d.cam[fi] * k)); const top = (H - h) / 2;
   return {k, w, h, left, top, rot};
 };
@@ -67,7 +67,7 @@ const Picture: React.FC<{d: VData}> = ({d}) => {
   const vid = <OffthreadVideo src={src} muted style={{width: '100%', height: '100%'}} />;
   const fs = d.shots.find((x) => x.look === 'final');
   return (
-    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden', clipPath: d.square ? `inset(${(H - 1080) / 2}px 0px ${(H - 1080) / 2}px 0px)` : undefined}}>
       <svg width={0} height={0} style={{position: 'absolute'}}>
         {[4, 10, 18, 22, 36, 60].map((b) => <filter key={b} id={`vb${b}`} x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation={`0 ${b}`} /></filter>)}
       </svg>
@@ -151,7 +151,8 @@ const faceRects = (d: VData, f0: number, f1: number): Rect[] => {
 const placeTop = (d: VData, f0: number, f1: number, h: number, prefs: number[], also: Rect[] = []) => {
   const fr = faceRects(d, f0, f1); const ov = (top: number, r: Rect) => Math.max(0, Math.min(top + h, r.y1) - Math.max(top, r.y0));
   const cost = (top: number) => fr.reduce((c, r) => c + ov(top, r), 0) / Math.max(1, fr.length) + also.reduce((c, r) => c + 10 * ov(top, r), 0);
-  const ok = prefs.map((p) => Math.max(40, Math.min(H - 230 - h, p)));
+  const minTop = d.square ? (H - 1080) / 2 + 20 : 40; // square: top bar belongs to the hook
+  const ok = [...prefs, ...(d.square ? [H * 0.81] : [])].map((p) => Math.max(minTop, Math.min(H - 230 - h, p)));
   return ok.find((t) => cost(t) === 0) ?? ok.reduce((a, b) => (cost(b) < cost(a) ? b : a));
 };
 const capBox = (d: VData, e: Ev) => {
@@ -169,7 +170,7 @@ const typeBox = (d: VData, e: Ev) => {
 };
 const textRectsAt = (d: VData, f0: number, f1: number): Rect[] => d.events.filter((e) => (e.kind === 'caption' || e.kind === 'type' || e.kind === 'arrow' || e.kind === 'label' || e.kind === 'pop') && e.f0 < f1 && e.f1 > f0)
   .map((e) => {
-    if (e.kind === 'arrow') { const g = arrowGeom(d, e.f0 + 3); return {y0: g.top - 30, y1: g.top + g.h + 30}; }
+    if (e.kind === 'arrow') { if (d.square) return {y0: -1, y1: -1}; const g = arrowGeom(d, e.f0 + 3); return {y0: g.top - 30, y1: g.top + g.h + 30}; }
     if (e.kind === 'label' || e.kind === 'pop') { const y = headY(d, e, e.f0 + 3); return {y0: y - 30, y1: y + 130}; }
     const b = e.kind === 'caption' ? capBox(d, e) : typeBox(d, e); return {y0: b.top - 20, y1: b.top + b.h + 20};
   });
@@ -221,14 +222,15 @@ const Arrow: React.FC<{d: VData; e: Ev}> = ({d, e}) => {
 
 const headY = (d: VData, e: Ev, f: number) => {
   const face = faceAt(d, f) ?? {x: W / 2, y: H * 0.36, w: 300, h: 380}; const size = e.kind === 'pop' ? 96 : 72;
-  return e.kind === 'pop' ? face.y - face.h * 0.42 - size * 0.5 : Math.max(H * 0.1, face.y - face.h * 0.75 - size * 1.1);
+  const lo = d.square ? (H - 1080) / 2 + 20 : H * 0.1;
+  return e.kind === 'pop' ? Math.max(lo, face.y - face.h * 0.42 - size * 0.5) : Math.max(lo, face.y - face.h * 0.75 - size * 1.1);
 };
 const HeadText: React.FC<{d: VData; e: Ev; mode: 'pop' | 'label'}> = ({d, e, mode}) => {
   const f = useCurrentFrame(); const face = faceAt(d, e.f0 + f) ?? {x: W / 2, y: H * 0.36, w: 300, h: 380};
   const size = mode === 'pop' ? 96 : fitSize([e.text!], 72);
   const sc = interpolate(f, [0, 2, 4], [0.4, 1.15, 1], clamp);
   const half = mw(e.text!, size) / 2; const x = Math.max(half + 30, Math.min(W - half - 30, face.x));
-  const y = mode === 'pop' ? face.y - face.h * 0.42 - size * 0.5 : Math.max(H * 0.1, face.y - face.h * 0.75 - size * 1.1);
+  const y = headY(d, e, e.f0 + f);
   return <div style={{position: 'absolute', left: x - half - 30, width: half * 2 + 60, top: y, textAlign: 'center', transform: `scale(${sc})`}}><Txt t={e.text!} col={e.color!} size={size} /></div>;
 };
 
@@ -246,7 +248,7 @@ const Overlay: React.FC<{e: Ev}> = ({e}) => {
 const Subtitle: React.FC<{d: VData; sub: VData['subs'][number]}> = ({d, sub}) => {
   const f = useCurrentFrame() + sub.f0;
   const size = fitSize([sub.words.map((w) => w.t).join(' ')], 66);
-  const top = placeTop(d, sub.f0, sub.f1, size * 1.15, [H * 0.7, H * 0.79, 160, H * 0.6], textRectsAt(d, sub.f0, sub.f1));
+  const top = placeTop(d, sub.f0, sub.f1, size * 1.15, d.square ? [H * 0.81, H * 0.72, H * 0.64, H * 0.86] : [H * 0.7, H * 0.79, 160, H * 0.6], textRectsAt(d, sub.f0, sub.f1));
   return (
     <div style={{position: 'absolute', left: 0, width: W, top, textAlign: 'center'}}>
       <div style={{whiteSpace: 'nowrap'}}>{sub.words.map((w, i) => {
@@ -257,8 +259,20 @@ const Subtitle: React.FC<{d: VData; sub: VData['subs'][number]}> = ({d, sub}) =>
   );
 };
 
-export const VVER1: React.FC<{project: string}> = ({project}) => {
-  const ok = useFonts(); const d = PROJECTS[project];
+// square layout: persistent hook text in the top black bar
+const Hook: React.FC<{rows: [string, string][][]}> = ({rows}) => {
+  const f = useCurrentFrame(); const bar = (H - 1080) / 2;
+  const size = fitSize(rows.map((r) => r.map((p) => p[0]).join(' ')), 104);
+  const a = interpolate(f, [0, 4], [0, 1], clamp);
+  return (
+    <div style={{position: 'absolute', left: 0, width: W, top: bar / 2 - rows.length * size * 0.56, textAlign: 'center', opacity: a, transform: `scale(${0.9 + 0.1 * a})`}}>
+      {rows.map((r, i) => <Line key={i} parts={r} size={size} />)}
+    </div>
+  );
+};
+
+export const VVER1: React.FC<{project: string; square?: boolean; hook?: [string, string][][]}> = ({project, square, hook}) => {
+  const ok = useFonts(); const d0 = PROJECTS[project]; const d = square ? {...d0, square, hook} : d0;
   if (!ok) return <AbsoluteFill style={{background: '#000'}} />;
   const pay = d.shots.find((x) => x.look === 'payoff');
   const dropAt = pay ? pay.f0 : d.frames;
@@ -267,6 +281,7 @@ export const VVER1: React.FC<{project: string}> = ({project}) => {
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <TextFX />
+      {d.square && d.hook && <Hook rows={d.hook} />}
       <Picture d={d} />
       {d.subs.filter((x) => !d.events.some((e) => e.kind === 'caption' && (e as Ev & {dialogue?: boolean}).dialogue && x.f0 < e.f1 && x.f1 > e.f0)).map((x, i) => <Sequence key={`sub${i}`} from={x.f0} durationInFrames={x.f1 - x.f0} layout="none"><Subtitle d={d} sub={x} /></Sequence>)}
       {d.events.map((e, i) => {
