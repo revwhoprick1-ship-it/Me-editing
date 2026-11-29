@@ -42,7 +42,7 @@ Evidence labels: **[C]** = confirmed, measured or seen in frames. **[G]** = educ
 - Something new on screen roughly **every 1–2 s**: a caption, a label or an effect.
 
 ### Typography [C, font name G]
-- Heavy geometric sans, ALL CAPS. The closest match is **Poppins Black/ExtraBold**.
+- Heavy geometric sans, ALL CAPS. The closest match is **Montserrat ExtraBold**.
 - Captions are **sentence blocks**, not word-by-word: a small white `SPEAKER:` label over 1–2 lines.
 - **Keyword** = solid colour with a strong same-colour glow (green, yellow, pink, red, cyan).
 - **Other words** = white with a dark inner outline and a soft white glow.
@@ -51,23 +51,38 @@ Evidence labels: **[C]** = confirmed, measured or seen in frames. **[G]** = educ
 
 ---
 
-## 2. VVER1 spec (what the code does)
+## 2. VVER1 spec: exact replica of the reference
 
-| Element | Setting |
-|---|---|
-| **Canvas** | **1080 × 1080 (1:1)**. Frame rate = source frame rate (24 for film), so no duplicated frames. |
-| **Camera** | One continuous video; a 1:1 crop follows the **main face** (YuNet). Per shot: outlier rejection, gap fill, zero-phase smoothing (σ 8 frames), speed limit 6 px/frame, locked if drift < 60 px. |
-| **Motion** | Slow push-in 100 → 105 % on every shot (eased). Last shot: 122 → 130 %, warm/soft grade. |
-| **Captions** | Poppins 900. `SPEAKER:` 40 px over 1–2 lines up to 74 px. **Auto-fit**: measured with `@remotion/layout-utils` and shrunk or split to ≤ 960 px, so text can't leave the frame. Centred at 64 % height, moved lower or to the top if it would cover the tracked face. 3-frame fade/blur in, hard cut out. |
-| **Keyword colours** | red `#FF2E2E` danger · green `#39FF5A` good/answer · yellow `#FFD60A` key fact · cyan `#33E6FF` question · magenta `#FF4FE0` suspense |
-| **Title beat** | Gold flash (80 % → 0 over 9 frames) + typewriter `*TITLE*` on 2 rows (1 char/frame, auto-fit) + red curved arrow (white outline) drawn on in 6 frames to the **tracked face**. Dialogue ducked to 25 %. SFX: flash + typing. |
-| **BUT THEN beat** | Picture brightness −60 %, cold blue radial glow, cyan typewriter `BUT THEN...`. SFX: bell sting + typing. |
-| **React beat** | Green `?!` pops on the forehead (tracked, ≤ 12 frames, pop SFX), then a yellow `*LABEL*` above the head. |
-| **WAIT beat** | Magenta typewriter `*WAIT FOR IT*` + typing. |
-| **Payoff** | 3-frame vertical motion-blur whip either side of the cut, grey. Big translucent emoji scales 0.5 → 1.15 and fades. SFX: whoosh into the cut + 808 sub hit. Music swells. |
-| **Final** | 6-frame double-exposure dissolve into a warm push-in. |
-| **Audio** | Dialogue at full level (ducked under the title). Music bed low under dialogue; ×2.2 on the title, ×1.5 on BUT THEN / WAIT, ×3.2 on the payoff. 10 ms fades at every audio join (no clicks). Export −14 LUFS. |
-| **Never** | Freeze frames, end cards, watermarks, voice "ding" samples, anything not listed here. |
+| Element | Reference | VVER1 |
+|---|---|---|
+| Frame | 1080×1440 (3:4) | **1080×1440 (3:4)**, source fps (24 for film) |
+| Length / shots | 21.06 s, 10 shots | ~20.5 s, shot-for-shot map (12 shots) |
+| Font | Wide geometric heavy sans | **Montserrat ExtraBold 800**, +2 % tracking (letter-matched: C/O width, G spur, R leg) |
+| White words | White, dark inner outline, soft white glow | same |
+| Colour words | Solid colour + strong same-colour neon glow | same (green #2BFF4F, yellow #FFD400, red #FF2D2D, pink #FF4DF0, cyan #2FE5FF) |
+| Caption = | `SPEAKER:` + one two-tone line of **context** (`*CAMERA STILL OFF*`), not a transcript | same |
+| Caption anim | 3-frame fade+blur in, hard cut out | same |
+| Title @2.33 s | Gold flash (~0.3 s), 2-row typewriter (~44 chars/s), red curved arrow with white outline to the face, push-in ×1.12, rotate −2.7° | same values; arrow tip tracked to the face |
+| Shot motion | 4.33 s: ×0.973 and −2.2°; 6.23 s: slow push-in ×1.23; rest static | same per mapped shot |
+| BUT THEN @8.97 s | Dark frame, cold blue glow, cyan typewriter | same |
+| Reaction block @14.6 s | Green `?!` on the head → yellow `*LABEL*` above the head → pink `*WAIT FOR IT*` | same (tracked to the face) |
+| Payoff @19.13 s | Vertical whip-blur greyscale (~5 frames) + big translucent emoji, music drop | same |
+| Final @20.08 s | Double-exposure dissolve into a warm, soft, zoomed shot | same |
+
+### Sound (identified by matching the separated music+SFX stem against the resource library)
+
+| Ref time | Sound | File |
+|---|---|---|
+| 0.6 → 2.33 | Rising build into the title | `riser sfx.mp3` (ends on the title cut) |
+| 2.35 | Typing burst under the typewriter | `typing 2 sfx.mp3` |
+| 2.39–3.4 | Ringing tone (7.5 kHz + 1.7 kHz) | `akward sfx.mp3` |
+| 8.1 → 8.97 | Riser into BUT THEN | `riser sfx.mp3` |
+| 9.0 | Bell (2.6 / 5.8 / 9.9 kHz partials) | `ding sfx.mp3` |
+| 14.97 | Ring on the `?!` | `akward sfx.mp3` |
+| 17.35 | Typing under WAIT FOR IT | `typing 2 sfx.mp3` |
+| 19.14, 20.67 | Whooshes on the payoff and final cuts | `swoosh-sound-effects (1).mp3` |
+| 19.2 | Music drop (loudest section) | Song bed: quiet before the drop, the drop lands on the payoff cut |
+| Under the title and BUT THEN | Dialogue ducked to ~18 % | same |
 
 ## 3. Structure template (any video)
 
