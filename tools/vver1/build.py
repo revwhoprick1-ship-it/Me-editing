@@ -22,7 +22,7 @@ def cut():
     for i, s in enumerate(P.SHOTS):
         n = round((s['b'] - s['a']) * FPS); d = n / FPS; p = f'{tmp}/{i:02d}.mov'
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f"{s['a']:.3f}", '-i', P.SRC, '-t', f'{d:.4f}',
-             '-vf', f'setpts=N/({FPS}*TB),scale=1920:1080,setsar=1', '-r', str(FPS), '-frames:v', str(n),
+             '-vf', f'setpts=N/({FPS}*TB),scale=1920:1080,setsar=1,' + getattr(P, 'GRADE', 'eq=saturation=1.32:contrast=1.07,unsharp=5:5:1.2:5:5:0.0,unsharp=3:3:0.5:3:3:0.0'), '-r', str(FPS), '-frames:v', str(n),
              '-af', f'aresample=48000,apad,atrim=0:{d:.4f},afade=t=in:d=0.01,afade=t=out:st={max(0, d - 0.012):.4f}:d=0.012',
              '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', p])
         parts.append(p); s['n'] = n

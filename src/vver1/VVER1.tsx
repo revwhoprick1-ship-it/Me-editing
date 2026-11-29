@@ -26,7 +26,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const shotAt = (d: VData, f: number) => d.shots.find((s) => f >= s.f0 && f < s.f0 + s.n) ?? d.shots[d.shots.length - 1];
 
 // ---------- camera ----------
-const K = W / 1080 * 1.0; // whole 16:9 width-ish: picture 1920x1080 centred (shows ~56 % of the width), blurred fill above/below
+const K = H / 1080; // full-bleed vertical: picture fills 1080x1920, crop follows the face
 const viewAt = (d: VData, f: number) => {
   const fi = Math.max(0, Math.min(d.frames - 1, f)); const s = shotAt(d, fi);
   const t = (fi - s.f0) / Math.max(1, s.n - 1);
@@ -65,11 +65,7 @@ const Picture: React.FC<{d: VData}> = ({d}) => {
       <svg width={0} height={0} style={{position: 'absolute'}}>
         {[4, 10, 18, 22, 36, 60].map((b) => <filter key={b} id={`vb${b}`} x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation={`0 ${b}`} /></filter>)}
       </svg>
-      {/* blurred fill behind the picture box */}
-      <div style={{position: 'absolute', left: (W - 3413) / 2, top: 0, width: 3413, height: H, filter: 'blur(42px) brightness(0.5) saturate(1.1)', transform: 'scale(1.15)'}}>{vid}</div>
-      <div style={{position: 'absolute', left: 0, top: (H - 1080) / 2 - 1, width: W, height: 1082, overflow: 'hidden'}}>
-        <div style={{position: 'absolute', left: 0, top: -(H - 1080) / 2, width: W, height: H}}>{layer({filter: filt || undefined}, vid)}</div>
-      </div>
+      {layer({filter: filt || undefined}, vid)}
       {/* BUT THEN: cold blue bloom over the darkened frame */}
       {bt && layer({filter: 'blur(22px) brightness(1.7) saturate(0)', mixBlendMode: 'screen', opacity: 0.55}, vid)}
       {bt && <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(30,110,255,0.35), rgba(5,20,70,0.55) 70%, rgba(0,5,30,0.7))', mixBlendMode: 'normal'}} />}
@@ -92,14 +88,17 @@ const shade = (hex: string, k: number) => {
 };
 const baseFont = (size: number): React.CSSProperties => ({fontFamily: FONT, fontWeight: 800, fontSize: size, letterSpacing: size * 0.02, textTransform: 'uppercase', whiteSpace: 'pre', lineHeight: 1.08});
 // Reference text = bevel + grain: lighter top edge, dark bottom rim, top-to-bottom shade, fine noise; glow/shadow on a layer behind
-const Txt: React.FC<{t: string; col: string; size: number}> = ({t, col, size}) => {
-  const c = COL[col] ?? '#fff'; const white = col === 'white';
+const Txt: React.FC<{t: string; col: string; size: number; bold?: boolean}> = ({t, col, size, bold}) => {
+  const c = COL[col] ?? '#fff'; const white = col === 'white'; const fr = useCurrentFrame();
+  const sweep = ((fr % 36) / 36) * 260 - 80; // light band travels left -> right every 1.5 s
   const back: React.CSSProperties = white
-    ? {...baseFont(size), color: '#4a4a4a', WebkitTextStroke: `${size * 0.15}px #353535`, textShadow: `0 0 ${size * 0.05}px #fff, 0 0 ${size * 0.18}px rgba(255,255,255,0.65), 0 ${size * 0.07}px ${size * 0.06}px rgba(0,0,0,0.9), 0 ${size * 0.1}px ${size * 0.22}px rgba(0,0,0,0.75)`}
-    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.05}px ${shade(c, 0.45)}`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.07}px ${size * 0.06}px rgba(0,0,0,0.85), 0 ${size * 0.1}px ${size * 0.22}px rgba(0,0,0,0.7)`};
+    ? {...baseFont(size), color: '#4a4a4a', WebkitTextStroke: `${size * 0.15}px #353535`, textShadow: `0 0 ${size * 0.05}px #fff, 0 0 ${size * 0.18}px rgba(255,255,255,0.65), 0 ${size * 0.09}px ${size * 0.05}px rgba(0,0,0,0.95), 0 ${size * 0.14}px ${size * 0.25}px rgba(0,0,0,0.85)`}
+    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.05}px ${shade(c, 0.45)}`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.09}px ${size * 0.05}px rgba(0,0,0,0.9), 0 ${size * 0.14}px ${size * 0.25}px rgba(0,0,0,0.8)`};
   const grad = white ? 'linear-gradient(180deg,#ffffff 0%,#f4f4f4 55%,#cfcfcf 100%)' : `linear-gradient(180deg,${shade(c, 1.25)} 0%,${c} 50%,${shade(c, 0.72)} 100%)`;
-  const front: React.CSSProperties = {...baseFont(size), position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: grad,
+  const shine = `linear-gradient(105deg, rgba(255,255,255,0) ${sweep - 18}%, rgba(255,255,255,${white ? 0.55 : 0.75}) ${sweep}%, rgba(255,255,255,0) ${sweep + 18}%)`;
+  const front: React.CSSProperties = {...baseFont(size), ...(bold ? {fontWeight: 900} : {}), position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: `${shine}, ${grad}`,
     WebkitBackgroundClip: 'text', backgroundClip: 'text', filter: 'url(#vver1bevel)'};
+  if (bold) back.fontWeight = 900;
   return <span style={{position: 'relative', display: 'inline-block'}}><span style={back}>{t}</span><span style={front}>{t}</span></span>;
 };
 export const TextFX: React.FC = () => (
@@ -137,11 +136,11 @@ const Line: React.FC<{parts: Part[]; size: number; shown?: number}> = ({parts, s
 const Caption: React.FC<{e: Ev}> = ({e}) => {
   const f = useCurrentFrame();
   const lineText = e.parts!.map((p) => p[0]).join(' ');
-  const size = fitSize([lineText], 80); const ls = fitSize([e.label ?? ''], 44);
+  const size = fitSize([lineText], 84); const ls = fitSize([e.label ?? ''], Math.round(size * 0.85));
   const a = interpolate(f, [0, 3], [0, 1], clamp);
   return (
     <div style={{position: 'absolute', left: 0, width: W, top: H * (e.y ?? 0.52) - size * 0.55 - (e.label ? ls * 1.05 : 0), textAlign: 'center', opacity: a, filter: `blur(${(1 - a) * 5}px)`}}>
-      {e.label && <div style={{lineHeight: 1.05}}><Txt t={e.label} col="white" size={ls} /></div>}
+      {e.label && <div style={{lineHeight: 1.05}}><Txt t={e.label} col="white" size={ls} bold /></div>}
       <Line parts={e.parts!} size={size} />
     </div>
   );
