@@ -92,9 +92,9 @@ const Txt: React.FC<{t: string; col: string; size: number; bold?: boolean}> = ({
   const c = COL[col] ?? '#fff'; const white = col === 'white'; const fr = useCurrentFrame();
   const sweep = ((fr % 36) / 36) * 260 - 80; // light band travels left -> right every 1.5 s
   const back: React.CSSProperties = white
-    ? {...baseFont(size), color: '#4a4a4a', WebkitTextStroke: `${size * 0.15}px #353535`, textShadow: `0 0 ${size * 0.05}px #fff, 0 0 ${size * 0.18}px rgba(255,255,255,0.65), 0 ${size * 0.09}px ${size * 0.05}px rgba(0,0,0,0.95), 0 ${size * 0.14}px ${size * 0.25}px rgba(0,0,0,0.85)`}
-    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.05}px ${shade(c, 0.45)}`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.09}px ${size * 0.05}px rgba(0,0,0,0.9), 0 ${size * 0.14}px ${size * 0.25}px rgba(0,0,0,0.8)`};
-  const grad = white ? 'linear-gradient(180deg,#ffffff 0%,#f4f4f4 55%,#cfcfcf 100%)' : `linear-gradient(180deg,${shade(c, 1.25)} 0%,${c} 50%,${shade(c, 0.72)} 100%)`;
+    ? {...baseFont(size), color: '#000', WebkitTextStroke: `${size * 0.1}px #000`, textShadow: `0 ${size * 0.08}px ${size * 0.03}px #000, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.95), 0 0 ${size * 0.15}px rgba(0,0,0,0.7)`}
+    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.07}px #000`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.08}px ${size * 0.03}px #000, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.95)`};
+  const grad = white ? 'linear-gradient(180deg,#ffffff 0%,#ffffff 65%,#ededed 100%)' : `linear-gradient(180deg,${shade(c, 1.25)} 0%,${c} 50%,${shade(c, 0.8)} 100%)`;
   const shine = `linear-gradient(105deg, rgba(255,255,255,0) ${sweep - 18}%, rgba(255,255,255,${white ? 0.55 : 0.75}) ${sweep}%, rgba(255,255,255,0) ${sweep + 18}%)`;
   const front: React.CSSProperties = {...baseFont(size), ...(bold ? {fontWeight: 900} : {}), position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: `${shine}, ${grad}`,
     WebkitBackgroundClip: 'text', backgroundClip: 'text', filter: 'url(#vver1bevel)'};
@@ -113,12 +113,12 @@ export const TextFX: React.FC = () => (
       <feOffset in="SourceAlpha" dy="-4" result="up" />
       <feComposite in="SourceAlpha" in2="up" operator="out" result="rim" />
       <feGaussianBlur in="rim" stdDeviation="0.8" result="rimb" />
-      <feFlood floodColor="#000" floodOpacity="0.7" />
+      <feFlood floodColor="#000" floodOpacity="0.3" />
       <feComposite in2="rimb" operator="in" result="dark" />
       <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 -1.6 1.2" result="gr" />
       <feComposite in="gr" in2="SourceAlpha" operator="in" result="grain" />
-      <feColorMatrix in="grain" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.18 0" result="grainA" />
+      <feColorMatrix in="grain" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.07 0" result="grainA" />
       <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="grainA" /><feMergeNode in="dark" /><feMergeNode in="hi" /></feMerge>
     </filter>
   </svg>
@@ -139,7 +139,7 @@ const Caption: React.FC<{e: Ev}> = ({e}) => {
   const size = fitSize([lineText], 84); const ls = fitSize([e.label ?? ''], Math.round(size * 0.85));
   const a = interpolate(f, [0, 3], [0, 1], clamp);
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: H * (e.y ?? 0.52) - size * 0.55 - (e.label ? ls * 1.05 : 0), textAlign: 'center', opacity: a, filter: `blur(${(1 - a) * 5}px)`}}>
+    <div style={{position: 'absolute', left: 0, width: W, top: H * (e.y ?? 0.52) - size * 0.55 - (e.label ? ls * 1.08 : 0), textAlign: 'center', opacity: a, filter: `blur(${(1 - a) * 5}px)`}}>
       {e.label && <div style={{lineHeight: 1.05}}><Txt t={e.label} col="white" size={ls} bold /></div>}
       <Line parts={e.parts!} size={size} />
     </div>
@@ -199,7 +199,7 @@ const Subtitle: React.FC<{sub: VData['subs'][number]}> = ({sub}) => {
   const f = useCurrentFrame() + sub.f0;
   const size = fitSize([sub.words.map((w) => w.t).join(' ')], 66);
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: H * 0.72, textAlign: 'center'}}>
+    <div style={{position: 'absolute', left: 0, width: W, top: H * 0.66, textAlign: 'center'}}>
       <div style={{whiteSpace: 'nowrap'}}>{sub.words.map((w, i) => {
         const active = f >= w.f && (i === sub.words.length - 1 || f < sub.words[i + 1].f);
         return <React.Fragment key={i}>{i > 0 && <span style={wordStyle('white', size)}> </span>}<Txt t={w.t} col={active ? 'yellow' : 'white'} size={size} /></React.Fragment>;
