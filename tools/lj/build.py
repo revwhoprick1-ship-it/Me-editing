@@ -16,6 +16,7 @@ FPS = 30
 import importlib.util
 _ep = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--ep=')), 'tools/lj/ep6.py')
 _spec = importlib.util.spec_from_file_location('epcfg', _ep); EP = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(EP)
+FPS = getattr(EP, 'FPS', 30)  # 24 for film sources (no duplicated frames)
 SRC, CLIPS = EP.SRC, EP.CLIPS
 
 CENSOR = {'fucking': 'F**KING', 'fuck': 'F**K', 'motherfucker': 'MOTHERF**KER', 'dick': 'D**K', 'shit': 'SH*T', 'ass': 'A**', 'f***ing': 'F**KING', 'f***': 'F**K'}
@@ -198,7 +199,7 @@ def build(c):
     music = dict(c.get('music', EP.MUSIC))
     if 'drop_at' in music:  # line the song's drop up with a source moment
         music['drop_f'] = vf(music.pop('drop_at'))
-    data = dict(id=c['id'], frames=n, hook=hook_frames, title=c['title'], shots=shots, captions=captions(c, words, hook_frames), music=music, **style)
+    data = dict(id=c['id'], fps=FPS, frames=n, hook=hook_frames, title=c['title'], shots=shots, captions=captions(c, words, hook_frames), music=music, **style)
     json.dump(data, open(f"src/lj/{c.get('slot', c['id'])}.json", 'w'))
     if getattr(EP, 'LAYOUT', None) == '169':  # whole 16:9 frame in a centred box (no vertical crop)
         run(['python3', 'tools/lj/to169.py', c.get('slot', c['id'])])

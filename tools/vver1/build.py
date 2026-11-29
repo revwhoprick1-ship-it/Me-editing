@@ -96,6 +96,16 @@ def main():
             if cur and (len(cur) >= 3 or w[0] - cur[-1][1] > 0.3 or re.search(r'[.?!,]$', cur[-1][2].strip())): flush(); cur = []
             cur.append(w)
         flush()
+    # narration subtitles (VO = dict(words=<json>, shot=<index>, at=<s>)): same chunking, timed on the voice-over
+    if hasattr(P, 'VO'):
+        vw = [w for seg in json.load(open(P.VO['words'])) for w in seg['w']]; base = shots[P.VO['shot']]['f0'] + round(P.VO.get('at', 0) * FPS); cur = []
+        def vflush():
+            if cur: subs.append(dict(f0=base + round(cur[0][0] * FPS), f1=base + round((cur[-1][1] + 0.15) * FPS),
+                                     words=[dict(t=re.sub(r"[^A-Za-z0-9'?!-]", '', w[2]).upper(), f=base + round(w[0] * FPS)) for w in cur]))
+        for w in vw:
+            if cur and (len(cur) >= 3 or w[0] - cur[-1][1] > 0.3 or re.search(r'[.?!,]$', cur[-1][2].strip())): vflush(); cur = []
+            cur.append(w)
+        vflush(); subs.sort(key=lambda x: x['f0'])
     for i in range(len(subs) - 1): subs[i]['f1'] = min(subs[i]['f1'], subs[i + 1]['f0'])
     for x in subs:  # word fixes for transcription slips, e.g. {'HELLO': 'BELLA', 'ON A ROOM': 'OWN ROOM'}
         for k, v in getattr(P, 'FIXES', {}).items():

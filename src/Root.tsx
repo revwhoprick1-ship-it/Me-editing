@@ -10,7 +10,7 @@ export const Root: React.FC = () => (
     <Composition id="Main" component={Main} durationInFrames={30 * 15} fps={30} width={1080} height={1920} />
     <Composition id="TestEdit" component={TestEdit} durationInFrames={TEST_EDIT_FRAMES} fps={30} width={1080} height={1920} />
     {Object.values(CLIPS).map((c) => (
-      <Composition key={c.id} id={`LJ-${c.id}`} component={LJClip} defaultProps={{id: c.id}} durationInFrames={outFrames(c)} fps={30} width={1080} height={1920} />
+      <Composition key={c.id} id={`LJ-${c.id}`} component={LJClip} defaultProps={{id: c.id}} durationInFrames={outFrames(c)} fps={c.fps ?? 30} width={1080} height={1920} />
     ))}
     {Object.values(PROJECTS).map((p) => (
       <Composition key={p.name} id={`VVER1-${p.name}`} component={VVER1} defaultProps={{project: p.name}} durationInFrames={p.frames} fps={p.fps} width={1080} height={1920} />

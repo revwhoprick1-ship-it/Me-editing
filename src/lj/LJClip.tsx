@@ -9,6 +9,7 @@ import c2 from './c2.json';
 import c3 from './c3.json';
 import c4 from './c4.json';
 import c5 from './c5.json';
+import r1 from './r1.json';
 
 loadFont({family: 'Montserrat', url: staticFile('fonts/montserrat-var-normal.woff2'), weight: '100 900'});
 loadFont({family: 'Montserrat', url: staticFile('fonts/montserrat-var-italic.woff2'), weight: '100 900', style: 'italic'});
@@ -17,11 +18,11 @@ type Box = number[]; // [cx, cy, w, h] in output px
 type Shot = {f0: number; n: number; mode: 'split' | 'full' | 'wide'; vw?: number; cx?: number[]; panels?: {top: number[]; bottom: number[]}; face: Box[] | null};
 type Cap = {f0: number; f1: number; words: {t: string; f: number; col: string | null}[]};
 export type ClipData = {
-  id: string; frames: number; hook: number; title: string[][]; shots: Shot[]; captions: Cap[];
+  id: string; fps?: number; frames: number; hook: number; title: string[][]; shots: Shot[]; captions: Cap[];
   actions: {f: number; n: number; text: string}[]; washes: {f: number; color: string}[]; punches: {f: number; scale: number}[]; shakes: number[]; tension: number[][];
   music: {src: string; muffled: string; start: number; vol: number; drop_src?: number; drop_f?: number; drop_mul?: number};
 };
-export const CLIPS: Record<string, ClipData> = Object.fromEntries(([c1, c2, c3, c4, c5] as unknown as ClipData[]).map((c) => [c.id, c]));
+export const CLIPS: Record<string, ClipData> = Object.fromEntries(([c1, c2, c3, c4, c5, r1] as unknown as ClipData[]).map((c) => [c.id, c]));
 
 export const FZ = 27;
 const BOX_CY = 900; // centre of the 16:9 picture box (layout '169': whole frame, blurred fill above/below) // freeze-frame length (0.9 s)
@@ -183,7 +184,7 @@ export const LJClip: React.FC<{id: string}> = ({id}) => {
   // music bed: open / muffled intervals in output frames
   const muffled: number[][] = [[d.hook, d.hook + FZ], ...d.tension.map(([a, b]) => [o(d, a), o(d, b)])].sort((x, y) => x[0] - y[0]);
   const dropOut = d.music.drop_f !== undefined ? o(d, d.music.drop_f) : null;
-  const musicStart = Math.max(0, Math.round(30 * (dropOut !== null && d.music.drop_src !== undefined ? d.music.drop_src - dropOut / 30 : d.music.start)));
+  const musicStart = Math.max(0, Math.round((d.fps ?? 30) * (dropOut !== null && d.music.drop_src !== undefined ? d.music.drop_src - dropOut / (d.fps ?? 30) : d.music.start)));
   const bed: {a: number; b: number; m: boolean}[] = []; let cur = 0;
   for (const [a, b] of muffled) { if (a > cur) bed.push({a: cur, b: a, m: false}); bed.push({a: Math.max(a, cur), b, m: true}); cur = Math.max(cur, b); }
   if (cur < N) bed.push({a: cur, b: N, m: false});

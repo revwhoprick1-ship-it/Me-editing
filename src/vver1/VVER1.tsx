@@ -5,6 +5,8 @@ import {AbsoluteFill, Audio, continueRender, delayRender, Easing, Freeze, Img, i
 import {loadFont} from '@remotion/fonts';
 import {measureText} from '@remotion/layout-utils';
 import robot60 from './robot60.json';
+import walter from './walter.json';
+import reveal from './reveal.json';
 
 export const W = 1080, H = 1920;
 const FONT = 'Montserrat';
@@ -19,7 +21,7 @@ type Shot = {f0: number; n: number; zoom?: number[]; rot?: number[]; ease?: stri
 type Part = [string, string];
 type Ev = {kind: string; f0: number; f1: number; label?: string; parts?: Part[]; rows?: Part[][]; y?: number; size?: number; text?: string; color?: string; src?: string; vol?: number; emoji?: string};
 export type VData = {name: string; fps: number; subs: {f0: number; f1: number; words: {t: string; f: number}[]}[]; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}};
-export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData};
+export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData, walter: walter as unknown as VData, reveal: reveal as unknown as VData};
 
 const COL: Record<string, string> = {red: '#FF2D2D', green: '#2BFF4F', yellow: '#FFD400', cyan: '#2FE5FF', pink: '#FF4DF0', white: '#FFFFFF'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -234,7 +236,7 @@ export const VVER1: React.FC<{project: string}> = ({project}) => {
           default: return null;
         }
       })}
-      <Audio src={staticFile(`vver1/${d.name}.mp4`)} volume={(f) => (shotAt(d, f).duck ? 0.18 : 1)} />
+      <Audio src={staticFile(`vver1/${d.name}.mp4`)} volume={(f) => { const s = shotAt(d, f) as Shot & {mute?: boolean}; return s.mute ? 0 : s.duck ? 0.18 : 1; }} />
       <Audio src={staticFile(`vver1/${d.music.src.split('/').pop()}`)} trimBefore={musicFrom}
         volume={(f) => (f >= dropAt ? d.music.vol_after : d.music.vol * (loudShot(f) ? 1.7 : 1))} />
     </AbsoluteFill>
