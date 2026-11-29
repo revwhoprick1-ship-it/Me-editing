@@ -10,6 +10,7 @@ import reveal from './reveal.json';
 import body from './body.json';
 import rrnarr from './rrnarr.json';
 import hernarr from './hernarr.json';
+import rr3 from './rr3.json';
 
 export const W = 1080, H = 1920;
 const FONT = 'Montserrat';
@@ -24,7 +25,7 @@ type Shot = {f0: number; n: number; zoom?: number[]; rot?: number[]; ease?: stri
 type Part = [string, string];
 type Ev = {kind: string; f0: number; f1: number; label?: string; parts?: Part[]; rows?: Part[][]; y?: number; size?: number; text?: string; color?: string; src?: string; vol?: number; emoji?: string};
 export type VData = {name: string; fps: number; subs: {f0: number; f1: number; words: {t: string; f: number}[]}[]; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}};
-export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData, walter: walter as unknown as VData, reveal: reveal as unknown as VData, body: body as unknown as VData, rrnarr: rrnarr as unknown as VData, hernarr: hernarr as unknown as VData};
+export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData, walter: walter as unknown as VData, reveal: reveal as unknown as VData, body: body as unknown as VData, rrnarr: rrnarr as unknown as VData, hernarr: hernarr as unknown as VData, rr3: rr3 as unknown as VData};
 
 const COL: Record<string, string> = {red: '#FF2D2D', green: '#2BFF4F', yellow: '#FFD400', cyan: '#2FE5FF', pink: '#FF4DF0', white: '#FFFFFF'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
