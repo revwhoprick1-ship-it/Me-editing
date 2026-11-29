@@ -5,7 +5,7 @@ Every cut sits in a pause: in = 0.1 s before the first word, out = 0.15-0.3 s af
 NAME = 'robot60'
 SRC = 'footage/vver1/film.mp4'
 WORDS = 'footage/vver1/film.words.json'
-MUSIC = dict(src='bg/sybau.mp3', drop_src=49.34, vol=0.20, vol_after=0.26)
+MUSIC = dict(src='bg/sybau.mp3', drop_src=49.34, vol=0.20, vol_after=0.14)
 FIXES = {'HELLO': 'BELLA', 'HER ON A': 'HER OWN'}
 DROP = {10: ['purple']}
 R, G, Y, C, P, W = 'red', 'green', 'yellow', 'cyan', 'pink', 'white'
@@ -22,7 +22,7 @@ SHOTS = [
     dict(a=555.85, b=556.75),                       # 8  "Biscuit."
     dict(a=565.40, b=570.50),                       # 9  "...anything about your room? Any details about your room?"
     dict(a=575.95, b=581.25),                       # 10 cop: "Why is it so damn hard for her to describe her own room?" / "I moved around a lot."
-    dict(a=533.64, b=534.84, look='butthen', x=960, nosubs=True),   # 11 BUT THEN... (the clock)
+    dict(a=533.64, b=534.84, look='butthen', x=960, nosubs=True, duck=True),   # 11 BUT THEN... (the clock)
     dict(a=581.55, b=586.40),                       # 12 "30 seconds. Do you remember anything you had to eat before you got here?"
     dict(a=586.45, b=587.95),                       # 13 "Two nights ago, we had for dinner..."
     dict(a=587.95, b=589.80, nosubs=True),          # 14 silence: she can't remember
