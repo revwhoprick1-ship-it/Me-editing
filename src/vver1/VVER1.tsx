@@ -26,7 +26,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const shotAt = (d: VData, f: number) => d.shots.find((s) => f >= s.f0 && f < s.f0 + s.n) ?? d.shots[d.shots.length - 1];
 
 // ---------- camera ----------
-const K = H / 1080; // source 1080p -> 1440 tall
+const K = W / 1080 * 1.0; // whole 16:9 width-ish: picture 1920x1080 centred (shows ~56 % of the width), blurred fill above/below
 const viewAt = (d: VData, f: number) => {
   const fi = Math.max(0, Math.min(d.frames - 1, f)); const s = shotAt(d, fi);
   const t = (fi - s.f0) / Math.max(1, s.n - 1);
@@ -65,7 +65,11 @@ const Picture: React.FC<{d: VData}> = ({d}) => {
       <svg width={0} height={0} style={{position: 'absolute'}}>
         {[4, 10, 18, 22, 36, 60].map((b) => <filter key={b} id={`vb${b}`} x="0" y="-20%" width="100%" height="140%"><feGaussianBlur stdDeviation={`0 ${b}`} /></filter>)}
       </svg>
-      {layer({filter: filt || undefined}, vid)}
+      {/* blurred fill behind the picture box */}
+      <div style={{position: 'absolute', left: (W - 3413) / 2, top: 0, width: 3413, height: H, filter: 'blur(42px) brightness(0.5) saturate(1.1)', transform: 'scale(1.15)'}}>{vid}</div>
+      <div style={{position: 'absolute', left: 0, top: (H - 1080) / 2 - 1, width: W, height: 1082, overflow: 'hidden'}}>
+        <div style={{position: 'absolute', left: 0, top: -(H - 1080) / 2, width: W, height: H}}>{layer({filter: filt || undefined}, vid)}</div>
+      </div>
       {/* BUT THEN: cold blue bloom over the darkened frame */}
       {bt && layer({filter: 'blur(22px) brightness(1.7) saturate(0)', mixBlendMode: 'screen', opacity: 0.55}, vid)}
       {bt && <AbsoluteFill style={{background: 'radial-gradient(ellipse 80% 60% at 50% 45%, rgba(30,110,255,0.35), rgba(5,20,70,0.55) 70%, rgba(0,5,30,0.7))', mixBlendMode: 'normal'}} />}
@@ -91,8 +95,8 @@ const baseFont = (size: number): React.CSSProperties => ({fontFamily: FONT, font
 const Txt: React.FC<{t: string; col: string; size: number}> = ({t, col, size}) => {
   const c = COL[col] ?? '#fff'; const white = col === 'white';
   const back: React.CSSProperties = white
-    ? {...baseFont(size), color: '#4a4a4a', WebkitTextStroke: `${size * 0.15}px #353535`, textShadow: `0 0 ${size * 0.05}px #fff, 0 0 ${size * 0.18}px rgba(255,255,255,0.65), 0 ${size * 0.06}px ${size * 0.12}px rgba(0,0,0,0.85)`}
-    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.05}px ${shade(c, 0.45)}`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.06}px ${size * 0.12}px rgba(0,0,0,0.8)`};
+    ? {...baseFont(size), color: '#4a4a4a', WebkitTextStroke: `${size * 0.15}px #353535`, textShadow: `0 0 ${size * 0.05}px #fff, 0 0 ${size * 0.18}px rgba(255,255,255,0.65), 0 ${size * 0.07}px ${size * 0.06}px rgba(0,0,0,0.9), 0 ${size * 0.1}px ${size * 0.22}px rgba(0,0,0,0.75)`}
+    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.05}px ${shade(c, 0.45)}`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.07}px ${size * 0.06}px rgba(0,0,0,0.85), 0 ${size * 0.1}px ${size * 0.22}px rgba(0,0,0,0.7)`};
   const grad = white ? 'linear-gradient(180deg,#ffffff 0%,#f4f4f4 55%,#cfcfcf 100%)' : `linear-gradient(180deg,${shade(c, 1.25)} 0%,${c} 50%,${shade(c, 0.72)} 100%)`;
   const front: React.CSSProperties = {...baseFont(size), position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: grad,
     WebkitBackgroundClip: 'text', backgroundClip: 'text', filter: 'url(#vver1bevel)'};
@@ -102,15 +106,15 @@ export const TextFX: React.FC = () => (
   <svg width={0} height={0} style={{position: 'absolute'}}>
     <filter id="vver1bevel" x="-5%" y="-25%" width="110%" height="150%" colorInterpolationFilters="sRGB">
       <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="blur" />
-      <feSpecularLighting in="blur" surfaceScale="3.5" specularConstant="1.0" specularExponent="16" lightingColor="#ffffff" result="spec">
+      <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.35" specularExponent="14" lightingColor="#ffffff" result="spec">
         <feDistantLight azimuth="270" elevation="48" />
       </feSpecularLighting>
       <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
       <feColorMatrix in="specIn" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0" result="hi" />
-      <feOffset in="SourceAlpha" dy="-3" result="up" />
+      <feOffset in="SourceAlpha" dy="-4" result="up" />
       <feComposite in="SourceAlpha" in2="up" operator="out" result="rim" />
       <feGaussianBlur in="rim" stdDeviation="0.8" result="rimb" />
-      <feFlood floodColor="#000" floodOpacity="0.5" />
+      <feFlood floodColor="#000" floodOpacity="0.7" />
       <feComposite in2="rimb" operator="in" result="dark" />
       <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
       <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 -1.6 1.2" result="gr" />
@@ -136,7 +140,7 @@ const Caption: React.FC<{e: Ev}> = ({e}) => {
   const size = fitSize([lineText], 80); const ls = fitSize([e.label ?? ''], 44);
   const a = interpolate(f, [0, 3], [0, 1], clamp);
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: H * 0.52 - size * 0.55 - (e.label ? ls * 1.05 : 0), textAlign: 'center', opacity: a, filter: `blur(${(1 - a) * 5}px)`}}>
+    <div style={{position: 'absolute', left: 0, width: W, top: H * (e.y ?? 0.52) - size * 0.55 - (e.label ? ls * 1.05 : 0), textAlign: 'center', opacity: a, filter: `blur(${(1 - a) * 5}px)`}}>
       {e.label && <div style={{lineHeight: 1.05}}><Txt t={e.label} col="white" size={ls} /></div>}
       <Line parts={e.parts!} size={size} />
     </div>

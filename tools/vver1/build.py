@@ -75,7 +75,7 @@ def main():
     for s in P.SHOTS:
         n = s['n']; part = (F[f0:f0 + n] + [[]] * n)[:n]
         cx, fb = camera(part, s); cam += cx; face += fb
-        shots.append({k: v for k, v in s.items() if k not in ('a', 'b')} | dict(src=[s['a'], s['b']], f0=f0)); f0 += n
+        shots.append({k: v for k, v in s.items() if k not in ('a', 'b')} | dict(src=[s['a'], s['b']], f0=f0, i=len(shots))); f0 += n
     ev = []
     for e in P.EVENTS:
         s = shots[e['shot']]; st = s['f0'] + round(e.get('at', 0) * FPS)
@@ -86,8 +86,8 @@ def main():
     subs = []
     words = [w for seg in json.load(open(P.WORDS)) for w in seg['w']] if hasattr(P, 'WORDS') else []
     for s in shots:
-        if s.get('duck') or s.get('look') in ('butthen', 'payoff', 'final') or s.get('nosubs'): continue
-        a, b = s['src']; ws = [w for w in words if a - 0.15 <= w[0] < b - 0.04]; cur = []
+        if s.get('duck') or s.get('look') == 'butthen' or s.get('nosubs'): continue
+        a, b = s['src']; ws = [w for w in words if a - 0.15 <= w[0] < b - 0.04 and w[1] - w[0] > 0.02 and w[2].strip().lower().strip(',.') not in getattr(P, 'DROP', {}).get(s['i'], [])]; cur = []
         def flush():
             if not cur: return
             st = s['f0'] + max(0, round((cur[0][0] - a) * FPS)); en = s['f0'] + min(s['n'], round((min(cur[-1][1], b) - a + 0.12) * FPS))
@@ -97,6 +97,13 @@ def main():
             cur.append(w)
         flush()
     for i in range(len(subs) - 1): subs[i]['f1'] = min(subs[i]['f1'], subs[i + 1]['f0'])
+    for x in subs:  # word fixes for transcription slips, e.g. {'HELLO': 'BELLA', 'ON A ROOM': 'OWN ROOM'}
+        for k, v in getattr(P, 'FIXES', {}).items():
+            ks, vs = k.split(), v.split(); ts = [w['t'] for w in x['words']]
+            for i in range(len(ts) - len(ks) + 1):
+                if ts[i:i + len(ks)] == ks:
+                    new = x['words'][:i] + [dict(t=t, f=x['words'][i + min(j, len(ks) - 1)]['f']) for j, t in enumerate(vs)] + x['words'][i + len(ks):]
+                    x['words'] = new; break
     subs = [x for x in subs if x['f1'] > x['f0'] and any(w['t'] for w in x['words'])]
     subs = [x for i, x in enumerate(subs) if not (i and [w['t'] for w in x['words']] == [w['t'] for w in subs[i - 1]['words']])]
     data = dict(name=P.NAME, fps=FPS, subs=subs, frames=f0, shots=shots, cam=[round(v, 1) for v in cam],
