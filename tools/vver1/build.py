@@ -47,7 +47,7 @@ def fill(v):
     return np.interp(i, i[ok], v[ok]) if ok.any() else None
 
 def faces(path):
-    det = cv2.FaceDetectorYN.create('models/yunet.onnx', '', (960, 540), 0.6, 0.3, 5000)
+    det = cv2.FaceDetectorYN.create('models/yunet.onnx', '', (960, 540), 0.5, 0.3, 5000)
     cap = cv2.VideoCapture(path); out = []
     while True:
         ok, f = cap.read()
@@ -67,6 +67,12 @@ def camera(F, s):
     x = speed_limit(gs(fill([b[0] if b else None for b in big]), 8), 5)
     if np.ptp(x) < 70: x = np.full(n, float(np.median(x)))
     cols = [gs(fill([b[j] if b else None for b in big]), 3) for j in range(4)]
+    # keep the whole face inside the full-screen vertical view (1080 / 1.778 = 607 source px visible, 25 px margin);
+    # faces wider than the view stay centred
+    half = 1080 / (1920 / 1080) / 2 - 25
+    lo = cols[0] + cols[2] / 2 - half; hi = cols[0] - cols[2] / 2 + half
+    x = np.where(lo <= hi, np.clip(x, lo, hi), cols[0])
+    x = speed_limit(gs(x, 3), 9)
     return [float(v) for v in x], [[float(cols[j][i]) for j in range(4)] for i in range(n)]
 
 def main():
