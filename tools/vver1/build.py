@@ -8,7 +8,7 @@ relative to a shot. This script:
   2. tracks the main face on every frame (YuNet) -> smooth crop centre for the 3:4 frame + face boxes for
      the arrow / '?!' / label placement,
   3. writes src/vver1/<name>.json with every shot/event in output frames."""
-import importlib.util, json, os, subprocess, sys
+import importlib.util, json, os, re, subprocess, sys
 import cv2, numpy as np
 
 FPS = 24
@@ -82,7 +82,24 @@ def main():
         end = s['f0'] + s['n'] if e.get('to') is None else shots[e['to'][0]]['f0'] + (round(e['to'][1] * FPS) if e['to'][1] is not None else shots[e['to'][0]]['n'])
         if 'dur' in e: end = st + round(e['dur'] * FPS)
         ev.append({k: v for k, v in e.items() if k not in ('shot', 'at', 'to', 'dur')} | dict(f0=st, f1=max(st + 1, end)))
-    data = dict(name=P.NAME, fps=FPS, frames=f0, shots=shots, cam=[round(v, 1) for v in cam],
+    # auto subtitles: word-level transcript mapped onto the timeline, 1-3 word chunks, gone as soon as speech stops
+    subs = []
+    words = [w for seg in json.load(open(P.WORDS)) for w in seg['w']] if hasattr(P, 'WORDS') else []
+    for s in shots:
+        if s.get('duck') or s.get('look') in ('butthen', 'payoff', 'final') or s.get('nosubs'): continue
+        a, b = s['src']; ws = [w for w in words if a - 0.15 <= w[0] < b - 0.04]; cur = []
+        def flush():
+            if not cur: return
+            st = s['f0'] + max(0, round((cur[0][0] - a) * FPS)); en = s['f0'] + min(s['n'], round((min(cur[-1][1], b) - a + 0.12) * FPS))
+            subs.append(dict(f0=st, f1=max(st + 5, en), words=[dict(t=re.sub(r'[^A-Za-z0-9\'?!-]', '', w[2]).upper(), f=s['f0'] + max(0, round((w[0] - a) * FPS))) for w in cur]))
+        for w in ws:
+            if cur and (len(cur) >= 3 or w[0] - cur[-1][1] > 0.3 or re.search(r'[.?!,]$', cur[-1][2].strip())): flush(); cur = []
+            cur.append(w)
+        flush()
+    for i in range(len(subs) - 1): subs[i]['f1'] = min(subs[i]['f1'], subs[i + 1]['f0'])
+    subs = [x for x in subs if x['f1'] > x['f0'] and any(w['t'] for w in x['words'])]
+    subs = [x for i, x in enumerate(subs) if not (i and [w['t'] for w in x['words']] == [w['t'] for w in subs[i - 1]['words']])]
+    data = dict(name=P.NAME, fps=FPS, subs=subs, frames=f0, shots=shots, cam=[round(v, 1) for v in cam],
                 face=[None if b is None else [round(v, 1) for v in b] for b in face], events=ev, music=P.MUSIC)
     os.makedirs('src/vver1', exist_ok=True); json.dump(data, open(f'src/vver1/{P.NAME}.json', 'w'))
     print(P.NAME, 'frames', f0, f'({f0 / FPS:.2f}s)', 'shots', len(shots), 'events', len(ev), 'face frames', sum(1 for b in face if b))

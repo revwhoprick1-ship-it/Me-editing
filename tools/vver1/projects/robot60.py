@@ -3,6 +3,7 @@ Shot-for-shot mapping onto the reference (ref times in brackets). Source times =
 Never use 838-909 (ad) or 1790+ (ending)."""
 NAME = 'robot60'
 SRC = 'footage/vver1/film.mp4'
+WORDS = 'footage/vver1/film.words.json'
 # bed = quiet pre-drop part of the song; its drop (drop_src) lands on the payoff cut, like the reference
 MUSIC = dict(src='bg/sybau.mp3', drop_src=49.34, vol=0.22, vol_after=0.32)
 R, G, Y, C, P, W = 'red', 'green', 'yellow', 'cyan', 'pink', 'white'
@@ -24,9 +25,9 @@ SHOTS = [
 
 EVENTS = [
     # opening dialogue captions (speaker label + two-tone line, green half alternates like the reference)
-    dict(kind='caption', shot=0, at=0.00, to=(0, 0.75), label='OLD MAN:', parts=[["YOU'RE A", W], ['DAMN ANIMAL', G]]),
-    dict(kind='caption', shot=0, at=0.77, to=(0, None), label='OLD MAN:', parts=[["YOU'D SHOOT", G], ['A LITTLE GIRL', W]]),
-    dict(kind='caption', shot=1, at=0.00, to=(1, None), label='COP:', parts=[['NOT A', G], ['LITTLE GIRL', W]]),
+    dict(kind='caption', dialogue=True, shot=0, at=0.00, to=(0, 0.75), label='OLD MAN:', parts=[["YOU'RE A", W], ['DAMN ANIMAL', G]]),
+    dict(kind='caption', dialogue=True, shot=0, at=0.77, to=(0, None), label='OLD MAN:', parts=[["YOU'D SHOOT", G], ['A LITTLE GIRL', W]]),
+    dict(kind='caption', dialogue=True, shot=1, at=0.00, to=(1, None), label='COP:', parts=[['NOT A', G], ['LITTLE GIRL', W]]),
     # title
     dict(kind='flash', shot=2, at=0, dur=0.30, color='#F5B800'),
     dict(kind='type', shot=2, at=0.0, to=(2, None), y=0.60, size=92, rows=[[['*ONE OF', R], ['THEM IS', W]], [['A ROBOT*', Y]]]),

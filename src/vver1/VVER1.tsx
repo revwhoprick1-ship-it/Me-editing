@@ -1,12 +1,12 @@
 // VVER1: exact replica of the "his students had other plans" edit, applied to new footage.
-// 1080x1440 (3:4). Data: tools/vver1/build.py -> src/vver1/<name>.json. Spec: analysis/VVER1_STYLE.md
+// 1080x1920 (9:16, YouTube Shorts). Data: tools/vver1/build.py -> src/vver1/<name>.json. Spec: analysis/VVER1_STYLE.md
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Easing, Freeze, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {measureText} from '@remotion/layout-utils';
 import robot60 from './robot60.json';
 
-export const W = 1080, H = 1440;
+export const W = 1080, H = 1920;
 const FONT = 'Montserrat';
 const fontsReady = loadFont({family: FONT, url: staticFile('fonts/montserrat-var-normal.woff2'), weight: '100 900'});
 const useFonts = () => {
@@ -18,7 +18,7 @@ const useFonts = () => {
 type Shot = {f0: number; n: number; zoom?: number[]; rot?: number[]; ease?: string; duck?: boolean; look?: 'butthen' | 'payoff' | 'final'};
 type Part = [string, string];
 type Ev = {kind: string; f0: number; f1: number; label?: string; parts?: Part[]; rows?: Part[][]; y?: number; size?: number; text?: string; color?: string; src?: string; vol?: number; emoji?: string};
-export type VData = {name: string; fps: number; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}};
+export type VData = {name: string; fps: number; subs: {f0: number; f1: number; words: {t: string; f: number}[]}[]; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}};
 export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData};
 
 const COL: Record<string, string> = {red: '#FF2D2D', green: '#2BFF4F', yellow: '#FFD400', cyan: '#2FE5FF', pink: '#FF4DF0', white: '#FFFFFF'};
@@ -82,20 +82,50 @@ const Picture: React.FC<{d: VData}> = ({d}) => {
 const MAXW = 1000;
 const mw = (text: string, size: number) => measureText({text, fontFamily: FONT, fontWeight: '800', fontSize: size, letterSpacing: `${size * 0.02}px`}).width;
 const fitSize = (texts: string[], base: number) => Math.min(base, ...texts.map((t) => Math.floor(base * Math.min(1, MAXW / mw(t, base)))));
-const wordStyle = (col: string, size: number): React.CSSProperties => {
-  const c = COL[col] ?? '#fff';
-  const base: React.CSSProperties = {fontFamily: FONT, fontWeight: 800, fontSize: size, letterSpacing: size * 0.02, textTransform: 'uppercase', whiteSpace: 'pre', lineHeight: 1.08};
-  return col === 'white'
-    ? {...base, color: '#FFFFFF', WebkitTextStroke: `${Math.max(2.5, size * 0.05)}px #3A3A3A`, paintOrder: 'fill',
-       textShadow: `0 0 ${size * 0.14}px rgba(255,255,255,0.6), 0 ${size * 0.05}px ${size * 0.12}px rgba(0,0,0,0.8)`}
-    : {...base, color: c, WebkitTextStroke: `${Math.max(2, size * 0.03)}px rgba(0,0,0,0.6)`, paintOrder: 'stroke fill',
-       textShadow: `0 0 ${size * 0.12}px ${c}, 0 0 ${size * 0.34}px ${c}CC, 0 0 ${size * 0.6}px ${c}66, 0 ${size * 0.05}px ${size * 0.1}px rgba(0,0,0,0.7)`};
+const shade = (hex: string, k: number) => {
+  const n = parseInt(hex.slice(1), 16); const f = (c: number) => Math.max(0, Math.min(255, Math.round(c * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
 };
+const baseFont = (size: number): React.CSSProperties => ({fontFamily: FONT, fontWeight: 800, fontSize: size, letterSpacing: size * 0.02, textTransform: 'uppercase', whiteSpace: 'pre', lineHeight: 1.08});
+// Reference text = bevel + grain: lighter top edge, dark bottom rim, top-to-bottom shade, fine noise; glow/shadow on a layer behind
+const Txt: React.FC<{t: string; col: string; size: number}> = ({t, col, size}) => {
+  const c = COL[col] ?? '#fff'; const white = col === 'white';
+  const back: React.CSSProperties = white
+    ? {...baseFont(size), color: '#4a4a4a', WebkitTextStroke: `${size * 0.15}px #353535`, textShadow: `0 0 ${size * 0.05}px #fff, 0 0 ${size * 0.18}px rgba(255,255,255,0.65), 0 ${size * 0.06}px ${size * 0.12}px rgba(0,0,0,0.85)`}
+    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.05}px ${shade(c, 0.45)}`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.06}px ${size * 0.12}px rgba(0,0,0,0.8)`};
+  const grad = white ? 'linear-gradient(180deg,#ffffff 0%,#f4f4f4 55%,#cfcfcf 100%)' : `linear-gradient(180deg,${shade(c, 1.25)} 0%,${c} 50%,${shade(c, 0.72)} 100%)`;
+  const front: React.CSSProperties = {...baseFont(size), position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: grad,
+    WebkitBackgroundClip: 'text', backgroundClip: 'text', filter: 'url(#vver1bevel)'};
+  return <span style={{position: 'relative', display: 'inline-block'}}><span style={back}>{t}</span><span style={front}>{t}</span></span>;
+};
+export const TextFX: React.FC = () => (
+  <svg width={0} height={0} style={{position: 'absolute'}}>
+    <filter id="vver1bevel" x="-5%" y="-25%" width="110%" height="150%" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.8" result="blur" />
+      <feSpecularLighting in="blur" surfaceScale="3.5" specularConstant="1.0" specularExponent="16" lightingColor="#ffffff" result="spec">
+        <feDistantLight azimuth="270" elevation="48" />
+      </feSpecularLighting>
+      <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn" />
+      <feColorMatrix in="specIn" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0" result="hi" />
+      <feOffset in="SourceAlpha" dy="-3" result="up" />
+      <feComposite in="SourceAlpha" in2="up" operator="out" result="rim" />
+      <feGaussianBlur in="rim" stdDeviation="0.8" result="rimb" />
+      <feFlood floodColor="#000" floodOpacity="0.5" />
+      <feComposite in2="rimb" operator="in" result="dark" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 -1.6 1.2" result="gr" />
+      <feComposite in="gr" in2="SourceAlpha" operator="in" result="grain" />
+      <feColorMatrix in="grain" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.18 0" result="grainA" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="grainA" /><feMergeNode in="dark" /><feMergeNode in="hi" /></feMerge>
+    </filter>
+  </svg>
+);
+const wordStyle = (col: string, size: number): React.CSSProperties => ({...baseFont(size), color: COL[col] ?? '#fff'});
 const Line: React.FC<{parts: Part[]; size: number; shown?: number}> = ({parts, size, shown = 1e9}) => {
   let used = 0;
   return <div style={{whiteSpace: 'nowrap'}}>{parts.map(([t, c], i) => {
     const txt = (i > 0 ? ' ' : '') + t; const vis = Math.max(0, Math.min(txt.length, shown - used)); used += txt.length;
-    return <span key={i} style={wordStyle(c, size)}>{txt.slice(0, vis)}<span style={{opacity: 0}}>{txt.slice(vis)}</span></span>;
+    return <React.Fragment key={i}>{vis > 0 && <Txt t={txt.slice(0, vis)} col={c} size={size} />}<span style={{...wordStyle(c, size), opacity: 0}}>{txt.slice(vis)}</span></React.Fragment>;
   })}</div>;
 };
 
@@ -107,7 +137,7 @@ const Caption: React.FC<{e: Ev}> = ({e}) => {
   const a = interpolate(f, [0, 3], [0, 1], clamp);
   return (
     <div style={{position: 'absolute', left: 0, width: W, top: H * 0.52 - size * 0.55 - (e.label ? ls * 1.05 : 0), textAlign: 'center', opacity: a, filter: `blur(${(1 - a) * 5}px)`}}>
-      {e.label && <div style={{lineHeight: 1.05}}><span style={wordStyle('white', ls)}>{e.label}</span></div>}
+      {e.label && <div style={{lineHeight: 1.05}}><Txt t={e.label} col="white" size={ls} /></div>}
       <Line parts={e.parts!} size={size} />
     </div>
   );
@@ -127,24 +157,19 @@ const Typewriter: React.FC<{e: Ev; fps: number}> = ({e, fps}) => {
 };
 export const titleTop = (d: VData) => { const t = d.events.find((x) => x.kind === 'type'); return H * (t?.y ?? 0.6); };
 
-// curved red arrow (white outline), drawn on in 5 frames, tip at the tracked face
+// the reference's own red curved arrow (cut out of the reference -> public/vver1/arrow.png), revealed tail-first, tip at the tracked face
+const ARW = 342, ARH = 364; // png size; tip at (0.86, 0.11), tail at (0.10, 1.0)
 const Arrow: React.FC<{d: VData; e: Ev}> = ({d, e}) => {
   const f = useCurrentFrame(); const face = faceAt(d, e.f0 + f) ?? {x: W * 0.55, y: H * 0.36, w: 300, h: 380};
+  const tip = {x: Math.min(W - 60, face.x - face.w * 0.3), y: face.y + face.h * 0.05};
+  const tailY = titleTop(d) + 40;
+  const sc = Math.max(0.8, Math.min(1.9, (tailY - tip.y) / (ARH * 0.89)));
+  const w = ARW * sc, h = ARH * sc;
+  const tx = Math.max(30 + 0.86 * w, tip.x); // keep the whole arrow on screen
+  const left = tx - 0.86 * w, top = tip.y - 0.11 * h;
   const p = interpolate(f, [0, 5], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
-  const Hd = {x: Math.max(400, Math.min(W - 80, face.x - face.w * 0.4)), y: Math.max(200, Math.min(titleTop(d) - 300, face.y + face.h * 0.05))};
-  const T = {x: Math.max(120, Hd.x - 330), y: titleTop(d) + 30};
-  const Cp = {x: T.x - 20, y: Hd.y + 40};
-  const ang = Math.atan2(Hd.y - Cp.y, Hd.x - Cp.x); const hs = 96;
-  const end = {x: Hd.x - Math.cos(ang) * 44, y: Hd.y - Math.sin(ang) * 44};
-  const pt = (a: number, r: number) => `${Hd.x + Math.cos(ang + a) * r},${Hd.y + Math.sin(ang + a) * r}`;
-  const path = `M${T.x},${T.y} Q${Cp.x},${Cp.y} ${end.x},${end.y}`; const len = 1000;
-  return (
-    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.45))'}}>
-      <path d={path} stroke="#fff" strokeWidth={78} fill="none" strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
-      <path d={path} stroke="#F21D1D" strokeWidth={58} fill="none" strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
-      {p > 0.8 && <polygon points={`${pt(0, 26)} ${pt(2.45, hs)} ${pt(-2.45, hs)}`} fill="#F21D1D" stroke="#fff" strokeWidth={9} strokeLinejoin="round" />}
-    </svg>
-  );
+  return <Img src={staticFile('vver1/arrow.png')} style={{position: 'absolute', left, top, width: w, height: h,
+    clipPath: `inset(${(1 - p) * 100}% 0 0 0)`, filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.45))'}} />;
 };
 
 const HeadText: React.FC<{d: VData; e: Ev; mode: 'pop' | 'label'}> = ({d, e, mode}) => {
@@ -153,7 +178,7 @@ const HeadText: React.FC<{d: VData; e: Ev; mode: 'pop' | 'label'}> = ({d, e, mod
   const sc = interpolate(f, [0, 2, 4], [0.4, 1.15, 1], clamp);
   const half = mw(e.text!, size) / 2; const x = Math.max(half + 30, Math.min(W - half - 30, face.x));
   const y = mode === 'pop' ? face.y - face.h * 0.42 - size * 0.5 : Math.max(H * 0.1, face.y - face.h * 0.75 - size * 1.1);
-  return <div style={{position: 'absolute', left: x - half - 30, width: half * 2 + 60, top: y, textAlign: 'center', transform: `scale(${sc})`}}><span style={wordStyle(e.color!, size)}>{e.text}</span></div>;
+  return <div style={{position: 'absolute', left: x - half - 30, width: half * 2 + 60, top: y, textAlign: 'center', transform: `scale(${sc})`}}><Txt t={e.text!} col={e.color!} size={size} /></div>;
 };
 
 const Flash: React.FC<{color: string; n: number}> = ({color, n}) => {
@@ -166,6 +191,20 @@ const Overlay: React.FC<{e: Ev}> = ({e}) => {
   return <Img src={staticFile(`vver1/emoji-${e.emoji}.svg`)} style={{position: 'absolute', left: W / 2 - 330, top: H * 0.46 - 330, width: 660, height: 660, opacity: o, transform: `scale(${s})`}} />;
 };
 
+// auto subtitles: 1-3 words, white bevel text, spoken word yellow, lower third, cleared as soon as speech stops
+const Subtitle: React.FC<{sub: VData['subs'][number]}> = ({sub}) => {
+  const f = useCurrentFrame() + sub.f0;
+  const size = fitSize([sub.words.map((w) => w.t).join(' ')], 66);
+  return (
+    <div style={{position: 'absolute', left: 0, width: W, top: H * 0.72, textAlign: 'center'}}>
+      <div style={{whiteSpace: 'nowrap'}}>{sub.words.map((w, i) => {
+        const active = f >= w.f && (i === sub.words.length - 1 || f < sub.words[i + 1].f);
+        return <React.Fragment key={i}>{i > 0 && <span style={wordStyle('white', size)}> </span>}<Txt t={w.t} col={active ? 'yellow' : 'white'} size={size} /></React.Fragment>;
+      })}</div>
+    </div>
+  );
+};
+
 export const VVER1: React.FC<{project: string}> = ({project}) => {
   const ok = useFonts(); const d = PROJECTS[project];
   if (!ok) return <AbsoluteFill style={{background: '#000'}} />;
@@ -175,7 +214,9 @@ export const VVER1: React.FC<{project: string}> = ({project}) => {
   const loudShot = (f: number) => { const s = shotAt(d, f); return !!s.duck || s.look === 'butthen'; };
   return (
     <AbsoluteFill style={{background: '#000'}}>
+      <TextFX />
       <Picture d={d} />
+      {d.subs.filter((x) => !d.events.some((e) => e.kind === 'caption' && (e as Ev & {dialogue?: boolean}).dialogue && x.f0 < e.f1 && x.f1 > e.f0)).map((x, i) => <Sequence key={`sub${i}`} from={x.f0} durationInFrames={x.f1 - x.f0} layout="none"><Subtitle sub={x} /></Sequence>)}
       {d.events.map((e, i) => {
         const n = e.f1 - e.f0; const at = Math.max(0, e.f0);
         switch (e.kind) {
