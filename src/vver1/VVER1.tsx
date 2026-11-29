@@ -92,8 +92,8 @@ const Txt: React.FC<{t: string; col: string; size: number; bold?: boolean}> = ({
   const c = COL[col] ?? '#fff'; const white = col === 'white'; const fr = useCurrentFrame();
   const sweep = ((fr % 36) / 36) * 260 - 80; // light band travels left -> right every 1.5 s
   const back: React.CSSProperties = white
-    ? {...baseFont(size), color: '#000', WebkitTextStroke: `${size * 0.1}px #000`, textShadow: `0 ${size * 0.08}px ${size * 0.03}px #000, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.95), 0 0 ${size * 0.15}px rgba(0,0,0,0.7)`}
-    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.07}px #000`, textShadow: `0 0 ${size * 0.14}px ${c}, 0 0 ${size * 0.38}px ${c}CC, 0 0 ${size * 0.7}px ${c}55, 0 ${size * 0.08}px ${size * 0.03}px #000, 0 ${size * 0.12}px ${size * 0.2}px rgba(0,0,0,0.95)`};
+    ? {...baseFont(size), color: '#000', WebkitTextStroke: `${size * 0.045}px #000`, textShadow: `0 0 ${size * 0.1}px rgba(255,255,255,0.95), 0 0 ${size * 0.28}px rgba(255,255,255,0.7), 0 0 ${size * 0.55}px rgba(255,255,255,0.4), 0 ${size * 0.07}px ${size * 0.03}px #000, 0 ${size * 0.11}px ${size * 0.18}px rgba(0,0,0,0.9)`}
+    : {...baseFont(size), color: c, WebkitTextStroke: `${size * 0.035}px #000`, textShadow: `0 0 ${size * 0.12}px ${c}, 0 0 ${size * 0.3}px ${c}, 0 0 ${size * 0.6}px ${c}DD, 0 0 ${size * 1.0}px ${c}88, 0 ${size * 0.07}px ${size * 0.03}px #000, 0 ${size * 0.11}px ${size * 0.18}px rgba(0,0,0,0.9)`};
   const grad = white ? 'linear-gradient(180deg,#ffffff 0%,#ffffff 65%,#ededed 100%)' : `linear-gradient(180deg,${shade(c, 1.25)} 0%,${c} 50%,${shade(c, 0.8)} 100%)`;
   const shine = `linear-gradient(105deg, rgba(255,255,255,0) ${sweep - 18}%, rgba(255,255,255,${white ? 0.55 : 0.75}) ${sweep}%, rgba(255,255,255,0) ${sweep + 18}%)`;
   const front: React.CSSProperties = {...baseFont(size), ...(bold ? {fontWeight: 900} : {}), position: 'absolute', left: 0, top: 0, color: 'transparent', backgroundImage: `${shine}, ${grad}`,
