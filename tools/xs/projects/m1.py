@@ -12,11 +12,11 @@ COLORS = {'BACKYARD': 'yellow', 'SCARED': 'red', 'SURPRISES': 'yellow', 'SURPRIS
           'GOOD': 'green', 'EVER': 'green', 'HEAR': 'cyan', 'SOMETHING': 'cyan', 'F*CK': 'red', 'HOLY': 'yellow',
           'SH*T': 'yellow', 'WAY': 'red', 'ONE-OF-ONE': 'yellow', 'SURFER': 'cyan', 'LITERALLY': 'green',
           'BEST': 'green', 'GIFT': 'green', 'LIFE': 'green'}
-LINE_CHARS = 18
+LINE_CHARS = 24
 BREAK_BEFORE = ['A GOOD SURPRISE', 'I EVER GOT']
 CAP_Y = 1330
 MUSIC = dict(src='footage/xstariix/songs/blue.mp3', start=81.6, rate=0.84, vol=0.52)
-G, R, Y, C, PK = '#22ff3a', '#ff2020', '#ffe600', '#2ee6ff', '#ff3df2'
+G, R, Y, C, PK = '#22ff3a', '#ff2020', '#ffe600', '#2ee6ff', '#ff3df2'  # R must start with #ff2 (slow red decay)
 STATUE = [[0, 790, 658], [0.25, 831, 694], [0.5, 891, 663], [0.75, 899, 563], [1.0, 908, 563], [1.25, 949, 606], [1.5, 955, 534], [1.7, 958, 525]]
 HELI1 = [[0, 940, 306], [1.0, 945, 299], [2.0, 962, 292], [2.5, 970, 288]]
 HELI2 = [[0, 1090, 312], [0.5, 1089, 323], [1.0, 1081, 323], [1.5, 1078, 332]]
@@ -27,7 +27,7 @@ SEGS = [
        v=[(1436.25, [[t, x] for t, x, _ in STATUE], 600, 1.3, 1.0), (1358.74, 'face', 480, 1.0)],
        fx=[dict(kind='circle', at=0.0, dur=1.0, keys=STATUE, rx=100, ry=72),
            dict(kind='tag', at=0.0, dur=2.46, text='(WHOP SURPRISED MARLON)'),
-           dict(kind='flash', at=1.30, dur=0.22, color=R)]),
+           dict(kind='flash', at=1.30, dur=0.75, color=R)]),
   # 1 rewind (reversed, speed-ramped, B&W) -> earlier that day
   dict(raw=dict(video='xs/m1_rw.mp4', audio='footage/xs_m1/rw.wav', dur=1.0),
        v=[(0, 960, 480, 1.0)], bw=True,
@@ -43,21 +43,21 @@ SEGS = [
   # 4 "oh what the f*ck is that?"
   dict(aud=[(1403.25, 1404.32)],
        v=[(1402.9, 'face', 480, 1.0)],
-       fx=[dict(kind='flash', at=0.10, dur=0.2, color=Y)]),
+       fx=[dict(kind='flash', at=0.10, dur=0.55, color=Y)]),
   # 5 "holy sh*t... there's no f*cking way" -> statue flying over the mansion
   dict(aud=[(1407.62, 1408.80), (1409.40, 1411.95)],
        v=[(1407.40, 800, 480, 1.0, 1.85), (1438.25, [[t, x] for t, x, _ in HELI2], 320, 1.0)],
-       fx=[dict(kind='circle', at=1.85, dur=1.88, keys=HELI2, rx=110, ry=80), dict(kind='flash', at=1.85, dur=0.22, color=R)]),
+       fx=[dict(kind='circle', at=1.85, dur=1.88, keys=HELI2, rx=110, ry=80), dict(kind='flash', at=1.85, dur=0.75, color=R)]),
   # 6 hands on head
   dict(aud=[(1433.0, 1434.9)], nocaps=True,
        v=[(1433.0, 'face', 480, 1.0)],
-       fx=[dict(kind='action', at=0.0, text='*MARLON LOSES IT*', color=R), dict(kind='flash', at=0.0, dur=0.2, color=PK)]),
+       fx=[dict(kind='action', at=0.0, text='*MARLON LOSES IT*', color=R), dict(kind='flash', at=0.0, dur=0.55, color=PK)]),
   # 7 the statue lands
   dict(aud=[(1496.52, 1500.0)],
        v=[(1496.52, 'face', 480, 1.0, 0.98), (1497.5, 980, 560, 1.0, 1.55), (1503.5, 960, 480, 1.0)],
-       fx=[dict(kind='flash', at=0.98, dur=0.25, color=G)]),
+       fx=[dict(kind='flash', at=0.98, dur=0.55, color=G)]),
   # 8 "this is literally me"
-  dict(aud=[(1505.48, 1506.48)], v=[(1505.48, 'face', 480, 1.0)], fx=[dict(kind='flash', at=0.05, dur=0.2, color=G)]),
+  dict(aud=[(1505.48, 1506.48)], v=[(1505.48, 'face', 480, 1.0)], fx=[dict(kind='flash', at=0.05, dur=0.55, color=G)]),
   # 9 "this is the best gift I ever got in my life"
   dict(aud=[(1526.32, 1528.10)], v=[(1526.32, 'face', 480, 1.0, None, 780)]),
   # 10 "it's literally me, bro"

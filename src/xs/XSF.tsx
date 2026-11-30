@@ -28,7 +28,7 @@ const SIZE = 50;
 // wide heavy sans, all caps: white words = hard dark drop shadow, coloured words glow in their own colour (refs)
 const wordStyle = (c: string): React.CSSProperties => {
   const col = COL[c] ?? c; const white = col.toLowerCase() === '#ffffff';
-  return {color: col, fontFamily: FONT, fontWeight: 800, fontSize: SIZE, letterSpacing: '0.03em', lineHeight: 1.1, whiteSpace: 'pre',
+  return {color: col, fontFamily: FONT, fontWeight: 800, fontSize: SIZE, letterSpacing: '0.06em', lineHeight: 1.1, whiteSpace: 'pre',
     textShadow: white ? '0 0 2px #000, 0 3px 0 rgba(0,0,0,0.9), 0 6px 9px rgba(0,0,0,0.75)'
       : `0 0 2px rgba(0,0,0,0.6), 0 0 10px ${col}, 0 0 26px ${col}aa, 0 3px 0 rgba(0,0,0,0.8), 0 6px 9px rgba(0,0,0,0.6)`};
 };
@@ -48,8 +48,8 @@ const Line: React.FC<{ws: Word[]}> = ({ws}) => {
   return (
     <div style={{display: 'flex', justifyContent: 'center', gap: '0.34em', fontSize: SIZE}}>
       {ws.map((w, i) => {
-        const on = f >= w.f; const p = interpolate(f - w.f, [0, 2], [1.12, 1], clamp);
-        return <span key={i} style={{...wordStyle(w.c), opacity: on ? 1 : 0, transform: `scale(${on ? p : 1})`, display: 'inline-block'}}>{w.t}</span>;
+        const on = f >= w.f;  // words appear instantly (refs: no pop/scale)
+        return <span key={i} style={{...wordStyle(w.c), opacity: on ? 1 : 0, display: 'inline-block'}}>{w.t}</span>;
       })}
     </div>
   );
@@ -71,12 +71,14 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
-const Flash: React.FC<{e: Ev}> = ({e}) => {
-  const f = useCurrentFrame(); const n = e.f1 - e.f0;
-  const a = interpolate(f, [0, 1, n], [0.95, 0.85, 0], clamp);
+// colour flash, measured on the refs: full tint on the hit frame, then exponential fade (~0.5 s; red ~0.7 s)
+const Flash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps;
+  const k = e.color && e.color.toLowerCase().startsWith('#ff2') ? 2.4 : 4.8;
+  const a = 0.92 * Math.exp(-k * t);
   return (<>
     <AbsoluteFill style={{background: e.color, mixBlendMode: 'color', opacity: a}} />
-    <AbsoluteFill style={{background: e.color, mixBlendMode: 'screen', opacity: a * 0.35}} />
+    <AbsoluteFill style={{background: e.color, mixBlendMode: 'screen', opacity: a * 0.38}} />
   </>);
 };
 
@@ -134,7 +136,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   if (!ok) return null;
   const layer = (k: string) => d.ev.filter((e) => e.kind === k).map((e, i) => (
     <Sequence key={k + i} from={e.f0} durationInFrames={Math.max(1, e.f1 - e.f0)} layout="none">
-      {k === 'flash' ? <Flash e={e} /> : k === 'circle' ? <Circle e={e} /> : k === 'action' ? <Action e={e} d={d} />
+      {k === 'flash' ? <Flash e={e} d={d} /> : k === 'circle' ? <Circle e={e} /> : k === 'action' ? <Action e={e} d={d} />
         : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
     </Sequence>
   ));
