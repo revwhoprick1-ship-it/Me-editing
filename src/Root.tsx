@@ -3,6 +3,7 @@ import {Main} from './Main';
 import {TestEdit, TEST_EDIT_FRAMES} from './testedit/TestEdit';
 import {LJClip, CLIPS, outFrames} from './lj/LJClip';
 import {VVER1, PROJECTS} from './vver1/VVER1';
+import {XS, PROJECTS as XSP} from './xs/XS';
 
 // Add compositions here. Main is an empty vertical canvas to start from.
 export const Root: React.FC = () => (
@@ -35,6 +36,9 @@ export const Root: React.FC = () => (
     <Composition id="WD-l3" component={VVER1} defaultProps={{project: 'l3', wide: true, hook: ["The AI is in this room 🤖", "watch closely… who is it?"]}} durationInFrames={PROJECTS.l3.frames} fps={PROJECTS.l3.fps} width={1080} height={1920} />
     <Composition id="WD-l4" component={VVER1} defaultProps={{project: 'l4', wide: true, hook: ["He pulled the trigger to prove he's human…", "but is he? 🤖"]}} durationInFrames={PROJECTS.l4.frames} fps={PROJECTS.l4.fps} width={1080} height={1920} />
     <Composition id="WD-l5" component={VVER1} defaultProps={{project: 'l5', wide: true, hook: ["Her turn to prove she's human 🔫", "is she lying? watch till the end"]}} durationInFrames={PROJECTS.l5.frames} fps={PROJECTS.l5.fps} width={1080} height={1920} />
+    {Object.values(XSP).map((p) => (
+      <Composition key={p.name} id={`XS-${p.name}`} component={XS} defaultProps={{project: p.name}} durationInFrames={p.frames} fps={p.fps} width={1080} height={1920} />
+    ))}
     <Composition id="VVER1-rr3-square" component={VVER1} defaultProps={{project: 'rr3', square: true, hook: ['He put a gun to his own head', 'to prove he isn\'t the robot 😨']}}
       durationInFrames={PROJECTS.rr3.frames} fps={PROJECTS.rr3.fps} width={1080} height={1920} />
   </>
