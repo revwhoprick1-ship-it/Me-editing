@@ -150,7 +150,7 @@ def main():
     def clean(t):
         t = t.upper()
         for k, v in getattr(P, 'CENSOR', {}).items(): t = re.sub(rf'\b{k}\b', v, t)
-        return re.sub(r"[^A-Z0-9'?!*,.\-]", '', t)
+        return re.sub(r"[^A-Z0-9'?!*,.\-$]", '', t)
     caps = []; brk = [x.split() for x in getattr(P, 'BREAK_BEFORE', [])]; col = getattr(P, 'COLORS', {})
     for sg in segs:
         if sg['S'].get('nocaps'): continue
