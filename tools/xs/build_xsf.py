@@ -1,0 +1,179 @@
+"""xstariix-style builder, FULL vertical frame (no split screen): the vlog cropped 9:16 around the speaker's face,
+with the refs' captions / action text / colour flashes / red circles / emoji / B&W time skip / fire-burst loop.
+usage: python3 tools/xs/build_xsf.py tools/xs/projects/<name>.py
+
+SEGS: each segment = aud (source ranges we hear, from the demucs vocal stems) + v (clips filling the segment):
+  v clip = (src_start, cx, cy, zoom[, length]); cx='face' tracks the biggest face, cx=[[t,x],...] follows keyframes.
+fx times are seconds from the segment start. Writes public/xs/<name>.wav and src/xs/<name>.json."""
+import importlib.util, json, os, re, subprocess, sys
+import cv2, numpy as np
+
+spec = importlib.util.spec_from_file_location('p', sys.argv[1]); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
+FPS = 24000 / 1001
+W, H, VH = 1080, 1920, 975          # VH: never show source rows below this (the vlog burns subtitles there)
+TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
+fr = lambda s: int(round(s * FPS))
+def run(c): subprocess.run(c, check=True)
+
+def stem_for(t):
+    for path, off, dur in P.STEMS:
+        if off <= t < off + dur: return path, off
+    raise SystemExit(f'no stem covers {t}')
+
+def words_for(a, b):
+    out = []
+    for path, off in P.WORDS:
+        for s in json.load(open(path)):
+            for w in s['w']:
+                t0, t1 = w[0] + off, w[1] + off
+                if a - 0.03 <= t0 < b - 0.03 and t1 > a + 0.02: out.append([t0, min(t1, b), w[2].strip()])
+    out.sort(key=lambda w: w[0]); m = []
+    for w in out:
+        if m and (w[2].startswith("'") or w[2].startswith('-')): m[-1][2] += w[2]; m[-1][1] = w[1]; continue
+        if m and w[2] == m[-1][2] and abs(w[0] - m[-1][0]) < 0.05: continue
+        m.append(w)
+    return [tuple(w) for w in m]
+
+DET = cv2.FaceDetectorYN.create('models/yunet.onnx', '', (960, 540), 0.6, 0.3, 5000)
+def gs(a, sigma):
+    a = np.asarray(a, float)
+    if len(a) < 3: return a
+    r = int(3 * sigma); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
+    return np.convolve(np.pad(a, r, mode='edge'), k, 'valid')
+def face_track(src, n, fallback):
+    """source-x centre per output frame for n frames from src (biggest face, smoothed, speed-limited)"""
+    cap = cv2.VideoCapture(P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000); xs = []
+    for i in range(n):
+        ok, f = cap.read()
+        if not ok: xs.append(None); continue
+        _, d = DET.detect(cv2.resize(f, (960, 540)))
+        if d is None: xs.append(None); continue
+        b = max(d, key=lambda r: r[2] * r[3]); xs.append(float(b[0] * 2 + b[2]))
+    have = [x for x in xs if x is not None]
+    if len(have) < max(2, 0.25 * n): return [float(fallback)] * n
+    idx = np.arange(n); ok = np.array([x is not None for x in xs])
+    x = np.interp(idx, idx[ok], np.array([v for v in xs if v is not None]))
+    x = gs(x, 6)
+    y = x.copy()
+    for i in range(1, n): y[i] = y[i - 1] + np.clip(x[i] - y[i - 1], -6, 6)
+    if np.ptp(y) < 40: y[:] = np.median(y)
+    return [round(float(v), 1) for v in y]
+
+def place(cx, cy, z):
+    s = H / VH * z; vw = W / s
+    cx = min(1920 - vw / 2, max(vw / 2, cx))
+    top = min(0, max(H - VH * s, H / 2 - cy * s))
+    return s, cx, top
+
+def main():
+    segs, clips, t_out, pieces = [], [], 0.0, []
+    for si, S in enumerate(P.SEGS):
+        if 'raw' in S:  # prebuilt piece (speed-ramped rewind): its own file + audio
+            dur = S['raw']['dur']; aud_file = S['raw']['audio']
+            pieces.append(aud_file)
+        else:
+            aud = S['aud']; dur = sum(b - a for a, b in aud)
+            for a, b in aud:
+                path, off = stem_for(a); p = f'{TMP}/a{len(pieces):02d}.wav'; d = b - a
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{a - off:.4f}', '-t', f'{d:.4f}', '-i', path, '-ac', '2', '-ar', '48000',
+                     '-af', f'afade=t=in:d=0.008,afade=t=out:st={max(0, d - 0.008):.4f}:d=0.008', p])
+                pieces.append(p)
+        used = 0.0; vs = S['v']
+        for k, c in enumerate(vs):
+            src, cx, cy, z = c[:4]; ln = c[4] if len(c) > 4 and k < len(vs) - 1 else dur - used
+            a0, a1 = fr(t_out + used), fr(t_out + used + ln); n = a1 - a0
+            if n <= 0: used += ln; continue
+            if cx == 'face': xs = face_track(src, n, c[5] if len(c) > 5 else 960)
+            elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
+            else: xs = [float(cx)] * n
+            pl = [place(x, cy, z) for x in xs]
+            clips.append(dict(f0=a0, n=n, src=round(src, 3), file=S['raw']['video'] if 'raw' in S else None,
+                              s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw'))))
+            used += ln
+        ws, tc = [], t_out
+        for a, b in S.get('aud', []):
+            for (w0, w1, t) in words_for(a, b): ws.append((tc + (w0 - a), tc + (w1 - a), t))
+            tc += b - a
+        segs.append(dict(i=si, f0=fr(t_out), n=fr(t_out + dur) - fr(t_out), words=ws, S=S, t0=t_out, dur=dur))
+        t_out += dur
+    total = fr(t_out)
+
+    # ---- captions (word by word, max 2 balanced lines, clear at phrase ends)
+    def clean(t):
+        t = t.upper()
+        for k, v in getattr(P, 'CENSOR', {}).items(): t = re.sub(rf'\b{k}\b', v, t)
+        return re.sub(r"[^A-Z0-9'?!*,.\-]", '', t)
+    caps = []; brk = [x.split() for x in getattr(P, 'BREAK_BEFORE', [])]; col = getattr(P, 'COLORS', {})
+    for sg in segs:
+        if sg['S'].get('nocaps'): continue
+        ws = [(a, b, clean(t)) for a, b, t in sg['words']]
+        for k, v in getattr(P, 'FIX', {}).items():
+            ks, vv = k.split(), v.split(); toks = [w[2].strip(',.?!') for w in ws]
+            for i in range(len(toks) - len(ks) + 1):
+                if toks[i:i + len(ks)] == [x.strip(',.?!') for x in ks]:
+                    a0, b0 = ws[i][0], ws[i + len(ks) - 1][1]; st = (b0 - a0) / len(vv)
+                    ws = ws[:i] + [(a0 + j * st, a0 + (j + 1) * st, x) for j, x in enumerate(vv)] + ws[i + len(ks):]; break
+        cur = []
+        def flush(end):
+            if not cur: return
+            toks = [w[2].strip(',') for w in cur]; LC = getattr(P, 'LINE_CHARS', 20)
+            if len(' '.join(toks)) <= LC or len(cur) < 3: lines = [cur]
+            else:
+                b = min(range(1, len(cur)), key=lambda k: max(len(' '.join(toks[:k])), len(' '.join(toks[k:])))); lines = [cur[:b], cur[b:]]
+            caps.append(dict(f0=fr(cur[0][0]), f1=fr(end), lines=[[dict(t=w[2].strip(','), f=fr(w[0]), c=col.get(w[2].strip(',.?!'), 'white')) for w in l] for l in lines]))
+        for i, w in enumerate(ws):
+            nxt = ws[i + 1][0] if i + 1 < len(ws) else sg['t0'] + sg['dur']; up = [x[2].strip(',.?!') for x in ws[i + 1:i + 4]]
+            cur.append(w)
+            if re.search(r'[.?!]$', w[2]) or len(cur) >= 8 or nxt - w[1] > 0.3 or i + 1 == len(ws) or any(up[:len(k)] == k for k in brk):
+                flush(min(nxt, sg['t0'] + sg['dur'])); cur = []
+    for i in range(len(caps) - 1): caps[i]['f1'] = min(caps[i]['f1'], caps[i + 1]['f0'])
+    caps = [c for c in caps if c['f1'] > c['f0']]
+
+    # ---- effects
+    ev = []
+    for sg in segs:
+        for e in sg['S'].get('fx', []):
+            e = dict(e); a = e.pop('at', 0.0); d = e.pop('dur', None)
+            f0 = fr(sg['t0'] + a); f1 = sg['f0'] + sg['n'] if d is None else fr(sg['t0'] + a + d)
+            if e['kind'] == 'circle':  # source keyframes -> output px per frame through the clip's (moving) crop
+                pts = []
+                for f in range(f0, f1):
+                    c = [x for x in clips if x['f0'] <= f < x['f0'] + x['n']][0]; t = (f - f0) / FPS
+                    kx = float(np.interp(t, [k[0] for k in e['keys']], [k[1] for k in e['keys']]))
+                    ky = float(np.interp(t, [k[0] for k in e['keys']], [k[2] for k in e['keys']]))
+                    cxf = c['cx'][f - c['f0']]; pts.append([round(W / 2 + (kx - cxf) * c['s'], 1), round(c['top'] + ky * c['s'], 1)])
+                e['pts'] = pts; c0 = [x for x in clips if x['f0'] <= f0 < x['f0'] + x['n']][0]
+                e['rx'] = round(e['rx'] * c0['s'], 1); e['ry'] = round(e['ry'] * c0['s'], 1); del e['keys']
+            ev.append(dict(e, f0=f0, f1=max(f0 + 1, f1)))
+    for e in getattr(P, 'GLOBAL_FX', []):
+        e = dict(e)
+        if e.get('fromEnd') is not None: e['f0'] = total - e['fromEnd']; e['f1'] = total
+        ev.append(e)
+
+    # ---- audio: voice + music + sfx (+ low helicopter bed)
+    open(f'{TMP}/list.txt', 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in pieces))
+    run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{TMP}/list.txt', '-c', 'pcm_s16le', '-ar', '48000', '-ac', '2', f'{TMP}/voice.wav'])
+    M = P.MUSIC; dur = total / FPS
+    inputs = ['-i', f'{TMP}/voice.wav', '-ss', f"{M['start']:.3f}", '-i', M['src']]
+    fl = [f"[0]aresample=48000,apad,atrim=0:{dur:.3f}[v]",
+          f"[1]asetrate={int(44100 * M.get('rate', 1.0))},aresample=48000,atrim=0:{dur:.3f},afade=t=out:st={dur - 0.25:.3f}:d=0.25,volume={M['vol']}[m]"]
+    mix = ['[v]', '[m]']; nin = 2
+    def tseg(x): return segs[x['seg']]['t0'] + x.get('off', 0.0) if 'seg' in x else (dur - x['fromEnd'] if 'fromEnd' in x else x['at'])
+    for k, s in enumerate(getattr(P, 'SFX', [])):
+        t = max(0.0, tseg(s)); inputs += ['-ss', f"{s.get('ss', 0):.3f}", '-t', f"{s.get('len', 1.5):.3f}", '-i', s['src']]
+        fl.append(f"[{nin}]aresample=48000,afade=t=out:st={max(0, s.get('len', 1.5) - 0.15):.3f}:d=0.15,volume={s.get('vol', 0.5)},adelay={int(t * 1000)}:all=1[s{k}]")
+        mix.append(f'[s{k}]'); nin += 1
+    for k, a in enumerate(getattr(P, 'AMBI', [])):
+        sg = segs[a['seg']]; inputs += ['-ss', f"{a['src'] - a['off']:.3f}", '-t', f"{sg['dur']:.3f}", '-i', a['stem']]
+        fl.append(f"[{nin}]aresample=48000,lowpass=f={a.get('lp', 160)},volume={a.get('vol', 0.5)},afade=t=in:d=0.1,afade=t=out:st={sg['dur'] - 0.1:.3f}:d=0.1,adelay={int(sg['t0'] * 1000)}:all=1[b{k}]")
+        mix.append(f'[b{k}]'); nin += 1
+    fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[o]")
+    run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
+
+    data = dict(name=P.NAME, fps=FPS, frames=total, src=P.SRC_STATIC, audio=f'xs/{P.NAME}.wav', clips=clips, caps=caps, ev=ev,
+                capY=getattr(P, 'CAP_Y', 1180))
+    os.makedirs('src/xs', exist_ok=True); json.dump(data, open(f'src/xs/{P.NAME}.json', 'w'))
+    print(P.NAME, 'frames', total, f'({dur:.2f}s)', 'caps', len(caps), 'events', len(ev), 'clips', len(clips))
+    for s in segs: print(f"  seg {s['i']}: {s['t0']:6.2f}s +{s['dur']:.2f}  " + ' '.join(w[2] for w in s['words']))
+
+if __name__ == '__main__': main()
