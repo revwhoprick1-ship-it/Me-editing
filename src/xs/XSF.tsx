@@ -53,11 +53,11 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   const f = useCurrentFrame(); const cx = c.cx[Math.min(c.cx.length - 1, f)];
   const k = c.enter ? 1 - Math.pow(1 - Math.min(1, f / ENTER_N), 3) : 1;   // 0 -> 1
   const z = 1 + 0.26 * (1 - k), blur = 14 * (1 - k);
-  const base = c.bw ? 'grayscale(1) contrast(1.3) brightness(1.05)' : 'saturate(1.18) contrast(1.06)';
+  const base = c.bw ? 'grayscale(1) contrast(1.3) brightness(1.05)' : '';
   const fx = k < 1 ? (c.enter === 'bw' ? ` grayscale(${1 - k})` : c.enter === 'white' ? ` brightness(${1 + 1.8 * (1 - k)})` : '') + ` blur(${blur}px)` : '';
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{filter: base + fx, transform: `scale(${z * (1 + 0.05 * Math.min(1, f / Math.max(1, c.n)))})`}}>
+      <AbsoluteFill style={{filter: (base + fx).trim() || undefined, transform: `scale(${z * (1 + 0.05 * Math.min(1, f / Math.max(1, c.n)))})`}}>
         <OffthreadVideo src={staticFile(c.file ?? d.src)} startFrom={c.file ? 0 : Math.round(c.src * d.fps)} muted
           style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: 1920 * c.s, height: 1080 * c.s, maxWidth: 'none'}} />
       </AbsoluteFill>

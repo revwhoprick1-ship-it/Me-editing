@@ -2,7 +2,7 @@
 Source: Whop Originals x Marlon (MgXKzk8u6ng). SFX downloaded from Mixkit (matched against the refs, see analysis/XSTARIIX_STYLE.md)."""
 NAME = 'm1'
 SRC = 'footage/marlon/src.mp4'
-SRC_STATIC = 'xs/marlon.mp4'
+SRC_STATIC = 'xs/marlon_graded.mp4'  # AE-style quality fix: denoise, S-curve, vibrance, CAS + unsharp (see tools/xs/grade.sh)
 STEMS = [('footage/marlon/sep/htdemucs/heli/vocals.wav', 1340.0, 225.0),
          ('footage/marlon/sep/htdemucs/surp/vocals.wav', 570.0, 20.0)]
 WORDS = [('footage/marlon/heli_v.words.json', 1340.0), ('footage/marlon/surp_v.words.json', 570.0)]
