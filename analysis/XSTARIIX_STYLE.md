@@ -48,3 +48,21 @@ Refs were uploaded by the user (YouTube downloads are blocked here). They are 48
 - v4 17.7 s (green "SAVES HIM" flash): a bright harmonic chime/ding.
 - v4 30.3 s ($$$ emoji): a short bright transient with harmonics, likely a cash-register cha-ching.
 - Outro: boom/impact under the emoji.
+
+## Round-2 findings (used in tools/xs/build_xsf.py + src/xs/XSF.tsx)
+- **Layout:** the refs split the screen only because Speed plays a game. For vlog sources like Marlon, use the full 9:16 frame cropped around the speaker's face, with the same text and effects.
+- **Flashes (measured):** full tint on the hit frame, then an exponential fade. Green, yellow, cyan and pink fade in about 0.5 s; red fades in about 0.7 s.
+- **Speech captions:** words appear instantly, with no pop or scale. Lines run up to about 24 characters before wrapping, with wide tracking (about 0.06 em).
+- **Action captions:** typed at about 1 letter per frame.
+- **SFX:** found by subtracting the known song from the ref's no-vocals stem, then scoring 530 online candidates (Mixkit and Myinstants) at each hit.
+
+| Mixkit file | Use | Match |
+|---|---|---|
+| `fire_1341` (fire whoosh) | fire-burst intro/outro | 0.80–0.84 in v5 and v6 |
+| `whoosh_1714` | red flash | 0.78 in v4 |
+| `coin_271` | ding on green/positive hits | recurring in v4 |
+| `impact_833` | impact hits | recurring in v4 |
+
+- **Time-skip sound:** the rising sweep at v5 9.2 s is the clip's own audio, speed-ramped. It is not a separate SFX, so we speed-ramp real footage, reversed for "earlier that day".
+- **Music muffle:** the music is low-passed under long dialogue (v4 20.7–26.6 s and 30.8–35.3 s) and opens on the punchline flash.
+- **Punch transition (v6 15.0 s):** one posterised B&W frame, one white frame, then the cut.

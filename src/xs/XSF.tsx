@@ -82,6 +82,12 @@ const Flash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   </>);
 };
 
+// hard-cut punch (ref v6): one posterised B&W frame, then one white frame
+const Punch: React.FC = () => {
+  const f = useCurrentFrame();
+  return f === 0 ? <AbsoluteFill style={{backdropFilter: 'grayscale(1) contrast(9) brightness(1.1)'}} /> : <AbsoluteFill style={{background: '#fff'}} />;
+};
+
 // thin red ellipse with a dark-red glow (the refs' CapCut shape), pops in, follows the tracked object
 const Circle: React.FC<{e: Ev}> = ({e}) => {
   const f = useCurrentFrame(); const [x, y] = e.pts![Math.min(e.pts!.length - 1, f)];
@@ -137,7 +143,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   const layer = (k: string) => d.ev.filter((e) => e.kind === k).map((e, i) => (
     <Sequence key={k + i} from={e.f0} durationInFrames={Math.max(1, e.f1 - e.f0)} layout="none">
       {k === 'flash' ? <Flash e={e} d={d} /> : k === 'circle' ? <Circle e={e} /> : k === 'action' ? <Action e={e} d={d} />
-        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
+        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'punch' ? <Punch /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
     </Sequence>
   ));
   return (
@@ -151,6 +157,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('action')}
       {layer('tag')}
       {layer('fire')}
+      {layer('punch')}
       <Audio src={staticFile(d.audio)} />
     </AbsoluteFill>
   );

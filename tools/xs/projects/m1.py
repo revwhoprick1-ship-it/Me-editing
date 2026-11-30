@@ -15,6 +15,7 @@ COLORS = {'BACKYARD': 'yellow', 'SCARED': 'red', 'SURPRISES': 'yellow', 'SURPRIS
 LINE_CHARS = 24
 BREAK_BEFORE = ['A GOOD SURPRISE', 'I EVER GOT']
 CAP_Y = 1330
+MUFFLE = [((2, 0.0), (4, 0.10))]   # kitchen talk + the tease, opens on 'what the f*ck is that'
 MUSIC = dict(src='footage/xstariix/songs/blue.mp3', start=81.6, rate=0.84, vol=0.52)
 G, R, Y, C, PK = '#22ff3a', '#ff2020', '#ffe600', '#2ee6ff', '#ff3df2'  # R must start with #ff2 (slow red decay)
 STATUE = [[0, 790, 658], [0.25, 831, 694], [0.5, 891, 663], [0.75, 899, 563], [1.0, 908, 563], [1.25, 949, 606], [1.5, 955, 534], [1.7, 958, 525]]
@@ -54,8 +55,8 @@ SEGS = [
        fx=[dict(kind='action', at=0.0, text='*MARLON LOSES IT*', color=R), dict(kind='flash', at=0.0, dur=0.55, color=PK)]),
   # 7 the statue lands
   dict(aud=[(1496.52, 1500.0)],
-       v=[(1496.52, 'face', 480, 1.0, 0.98), (1497.5, 980, 560, 1.0, 1.55), (1503.5, 960, 480, 1.0)],
-       fx=[dict(kind='flash', at=0.98, dur=0.55, color=G)]),
+       v=[(1496.52, 'face', 480, 1.0, 0.98), (1497.56, 980, 560, 1.0, 1.55), (1503.5, 960, 480, 1.0)],
+       fx=[dict(kind='punch', at=0.98 - 2 / 23.976, dur=2 / 23.976), dict(kind='flash', at=0.98, dur=0.55, color=G)]),
   # 8 "this is literally me"
   dict(aud=[(1505.48, 1506.48)], v=[(1505.48, 'face', 480, 1.0)], fx=[dict(kind='flash', at=0.05, dur=0.55, color=G)]),
   # 9 "this is the best gift I ever got in my life"

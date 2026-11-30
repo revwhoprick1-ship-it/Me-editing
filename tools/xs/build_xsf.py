@@ -156,7 +156,13 @@ def main():
     M = P.MUSIC; dur = total / FPS
     inputs = ['-i', f'{TMP}/voice.wav', '-ss', f"{M['start']:.3f}", '-i', M['src']]
     fl = [f"[0]aresample=48000,apad,atrim=0:{dur:.3f}[v]",
-          f"[1]asetrate={int(44100 * M.get('rate', 1.0))},aresample=48000,atrim=0:{dur:.3f},afade=t=out:st={dur - 0.25:.3f}:d=0.25,volume={M['vol']}[m]"]
+          f"[1]asetrate={int(44100 * M.get('rate', 1.0))},aresample=48000,atrim=0:{dur:.3f},afade=t=out:st={dur - 0.25:.3f}:d=0.25,volume={M['vol']}[m0]"]
+    # music muffle (refs: low-passed under long dialogue, opens on the punchline)
+    mf = [(segs[a]['t0'] + oa, segs[b]['t0'] + ob) for (a, oa), (b, ob) in getattr(P, 'MUFFLE', [])]
+    if mf:
+        cond = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in mf)
+        fl.append(f"[m0]asplit=2[mA][mB];[mA]volume='1-({cond})':eval=frame[mOpen];[mB]lowpass=f=420,lowpass=f=420,volume='1.25*({cond})':eval=frame[mLow];[mOpen][mLow]amix=inputs=2:normalize=0[m]")
+    else: fl.append('[m0]anull[m]')
     mix = ['[v]', '[m]']; nin = 2
     def tseg(x): return segs[x['seg']]['t0'] + x.get('off', 0.0) if 'seg' in x else (dur - x['fromEnd'] if 'fromEnd' in x else x['at'])
     for k, s in enumerate(getattr(P, 'SFX', [])):
