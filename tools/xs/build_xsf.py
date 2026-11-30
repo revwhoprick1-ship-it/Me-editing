@@ -114,18 +114,30 @@ def main():
                 p = f'{TMP}/a{len(pieces):02d}.wav'
                 run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f"{S['tail']:.4f}", p]); pieces.append(p)
         used = 0.0; vs = S['v']
+        # 'sync' clips follow the (snapped) audio: one sub-clip per audio range, so lips always match the voice
+        def sync_parts(t0s, ln):
+            out, tc = [], 0.0
+            for a, b in S.get('aud', []):
+                d = b - a; lo, hi = max(t0s, tc), min(t0s + ln, tc + d)
+                if hi > lo + 1e-6: out.append((a + (lo - tc), hi - lo))
+                tc += d
+            if t0s + ln > tc + 1e-6:  # tail (silence after the last range): keep rolling the last range
+                last = S['aud'][-1]; out.append((last[1] + max(0.0, t0s - tc), t0s + ln - max(tc, t0s)))
+            return out
         for k, c in enumerate(vs):
-            src, cx, cy, z = c[:4]; ln = c[4] if len(c) > 4 and k < len(vs) - 1 else dur - used
-            a0, a1 = fr(t_out + used), fr(t_out + used + ln); n = a1 - a0
-            if n <= 0: used += ln; continue
-            if cx == 'face': xs = face_track(src, n, c[5] if len(c) > 5 else 960)
-            elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
-            else: xs = [float(cx)] * n
-            pl = [place(x, cy, z) for x in xs]
-            ent = None if (a0 == 0 or c[6:7] == ['cont'] or S.get('noenter')) else ENTER[len(clips) % len(ENTER)]
-            clips.append(dict(f0=a0, n=n, src=round(src, 3), enter=ent, file=S['raw']['video'] if 'raw' in S else None,
-                              s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw'))))
-            used += ln
+            src, cx, cy, z = c[:4]; ln = c[4] if len(c) > 4 and c[4] is not None and k < len(vs) - 1 else dur - used
+            parts = sync_parts(used, ln) if src == 'sync' else [(src, ln)]
+            for j, (psrc, pln) in enumerate(parts):
+                a0, a1 = fr(t_out + used), fr(t_out + used + pln); n = a1 - a0
+                if n <= 0: used += pln; continue
+                if cx == 'face': xs = face_track(psrc, n, c[5] if len(c) > 5 and c[5] is not None else 960)
+                elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
+                else: xs = [float(cx)] * n
+                pl = [place(x, cy, z) for x in xs]
+                ent = None if (a0 == 0 or S.get('noenter')) else ENTER[len(clips) % len(ENTER)]
+                clips.append(dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, file=S['raw']['video'] if 'raw' in S else None,
+                                  s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw'))))
+                used += pln
         ws, tc = [], t_out
         for a, b in S.get('aud', []):
             for (w0, w1, t) in words_for(a, b): ws.append((tc + (w0 - a), tc + (w1 - a), t))
