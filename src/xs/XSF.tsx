@@ -4,6 +4,7 @@ import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, Offt
 import {loadFont} from '@remotion/fonts';
 import {XSLine, xsFontFaces, XS_DEFAULT, fillStyle} from './textStyle';
 import m1 from './m1.json';
+import m2 from './m2.json';
 
 export const W = 1080, H = 1920;
 const FONT = 'Montserrat';
@@ -20,7 +21,7 @@ type Cap = {f0: number; f1: number; lines: Word[][]};
 type Ev = {kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number};
 export type FData = {name: string; fps: number; frames: number; src: string; audio: string; clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number};
-export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData};
+export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData, m2: m2 as unknown as FData};
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -123,7 +124,7 @@ const Circle: React.FC<{e: Ev}> = ({e}) => {
 const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const s = e.size ?? 180;
   const p = interpolate(f, [0, 3, 6], [0.2, 1.15, 1], clamp); const wob = Math.sin(f / 3) * 3;
-  return <Img src={staticFile(e.src!)} style={{position: 'absolute', left: W / 2 - s / 2, top: (e.y ?? d.capY) - s - 6, width: s, height: s,
+  return <Img src={staticFile(e.src!)} style={{position: 'absolute', left: ((e as {x?: number}).x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 6, width: s, height: s,
     transform: `scale(${p}) rotate(${wob}deg)`, filter: 'drop-shadow(0 0 14px rgba(255,230,140,0.85)) drop-shadow(0 6px 8px rgba(0,0,0,0.6))'}} />;
 };
 
@@ -148,6 +149,13 @@ const Rewind: React.FC = () => {
   );
 };
 
+// meme video overlay on a black background (money rain etc.), screen-blended over the shot
+const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const n = e.f1 - e.f0;
+  const o = interpolate(f, [0, 3, n - 4, n], [0, 1, 1, 0], clamp);
+  return <AbsoluteFill style={{mixBlendMode: 'screen', opacity: o}}><OffthreadVideo src={staticFile(e.src!)} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} /></AbsoluteFill>;
+};
+
 // fire burst: opens as it fades, ends as it starts -> the Short loops
 const Fire: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
@@ -167,13 +175,14 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   const layer = (k: string) => d.ev.filter((e) => e.kind === k).map((e, i) => (
     <Sequence key={k + i} from={e.f0} durationInFrames={Math.max(1, e.f1 - e.f0)} layout="none">
       {k === 'flash' ? <Flash e={e} d={d} /> : k === 'circle' ? <Circle e={e} /> : k === 'action' ? <Action e={e} d={d} />
-        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'punch' ? <Punch /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
+        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'punch' ? <Punch /> : k === 'overlay' ? <Overlay e={e} d={d} /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
     </Sequence>
   ));
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <CamFX d={d}>{d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}{layer('circle')}</CamFX>
       <Vignette />
+      {layer('overlay')}
       {layer('flash')}
       {layer('rewind')}
       <Captions d={d} />
