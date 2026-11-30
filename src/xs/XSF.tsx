@@ -153,7 +153,8 @@ const Rewind: React.FC = () => {
 const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
   const o = interpolate(f, [0, 3, n - 4, n], [0, 1, 1, 0], clamp);
-  return <AbsoluteFill style={{mixBlendMode: 'screen', opacity: o}}><OffthreadVideo src={staticFile(e.src!)} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} /></AbsoluteFill>;
+  const alpha = e.src!.endsWith('.webm');  // keyed overlay with real transparency; otherwise black-bg overlay, screen-blended
+  return <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o}}><OffthreadVideo src={staticFile(e.src!)} transparent={alpha} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} /></AbsoluteFill>;
 };
 
 // fire burst: opens as it fades, ends as it starts -> the Short loops

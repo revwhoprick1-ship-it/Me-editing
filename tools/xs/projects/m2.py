@@ -11,7 +11,7 @@ COLORS = {'BEAT': 'red', 'BUZZ': 'yellow', 'HEAD.': 'yellow', 'HEAD': 'yellow', 
           'EASY.': 'green', 'TRIMMER': 'cyan', 'SAD': 'red', 'KNEES.': 'red', '3-0': 'yellow', 'HAIRCUT': 'yellow', 'BUZZCUT': 'yellow', 'HEAD?': 'cyan', 'SHOT.': 'red'}
 LINE_CHARS = 24
 CAP_Y = 1330
-MUSIC = dict(src='footage/xstariix/songs/funkab.mp3', start=58.5, rate=0.95, vol=0.5)
+MUSIC = dict(src='footage/xstariix/songs/funkab.mp3', start=58.5, rate=0.95, vol=0.28)
 G, R, Y, C, PK = '#22ff3a', '#ff2020', '#ffe600', '#2ee6ff', '#ff3df2'
 AY = 1205   # action captions sit above the speech captions
 E_ = 'xs/emoji/'; M_ = 'xs/meme/'
@@ -23,7 +23,7 @@ SEGS = [
            dict(kind='flash', at=3.54, dur=0.55, color=Y)]),
   # 1 the stakes: $1000 to the audience
   dict(aud=[(1168.54, 1173.2, 'pin_out')], v=[('sync', 'face', 480, 1.0)],
-       fx=[dict(kind='overlay', at=1.85, dur=2.3, src=M_ + 'moneyfall.mp4', from_=1.0),
+       fx=[dict(kind='overlay', at=1.85, dur=2.3, src=M_ + 'moneyfall_a.webm', from_=1.0),
            dict(kind='flash', at=1.88, dur=0.55, color=G),
            dict(kind='action', at=1.9, dur=2.2, text='*$1,000 ON THE LINE*', color=G, y=AY)]),
   # 2 "you got a trimmer to buzz my head or?" -> thinking meme
@@ -55,7 +55,7 @@ SEGS = [
        fx=[dict(kind='flash', at=1.95, dur=0.55, color=PK), dict(kind='emoji', at=2.0, src=M_ + 'rizz.png', size=200, y=820, x=840)]),
   # 11 outro: still pays the $1000
   dict(aud=[(1240.36, 1242.05, 'pin_out')], v=[('sync', 'face', 480, 1.0)], tail=0.6,
-       fx=[dict(kind='overlay', at=0.2, src=M_ + 'moneyfall.mp4', from_=6.0), dict(kind='flash', at=1.25, dur=0.55, color=G),
+       fx=[dict(kind='overlay', at=0.2, src=M_ + 'moneyfall_a.webm', from_=6.0), dict(kind='flash', at=1.25, dur=0.55, color=G),
            dict(kind='action', at=0.3, text='*MARLON STILL PAYS UP*', color=G, y=AY)]),
 ]
 GLOBAL_FX = [dict(kind='fire', f0=0, f1=12, from_=2.6, mode='out'), dict(kind='fire', fromEnd=7, from_=0.80, mode='in')]
