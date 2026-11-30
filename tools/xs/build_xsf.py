@@ -247,6 +247,17 @@ def main():
     fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[o]")
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
 
+    # ---- AE-style quality-fix grade, only on the pieces the edit uses (denoise, S-curve, vibrance, CAS + unsharp)
+    G = getattr(P, 'GRADE', None)
+    if G:
+        gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)
+        for k, c in enumerate(clips):
+            if c['file']: continue
+            out = f'{gd}/{k:02d}.mp4'; d = c['n'] / FPS + 0.25
+            run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', P.SRC, '-t', f'{d:.3f}', '-an', '-vf', G,
+                 '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
+            c['file'] = out[len('public/'):]; c['src'] = 0.0
+        print('graded', sum(1 for c in clips if c['file'] and c['file'].startswith(f'xs/{P.NAME}_g')), 'clips')
     data = dict(name=P.NAME, fps=FPS, frames=total, src=P.SRC_STATIC, audio=f'xs/{P.NAME}.wav', clips=clips, caps=caps, ev=ev,
                 capY=getattr(P, 'CAP_Y', 1180))
     os.makedirs('src/xs', exist_ok=True); json.dump(data, open(f'src/xs/{P.NAME}.json', 'w'))
