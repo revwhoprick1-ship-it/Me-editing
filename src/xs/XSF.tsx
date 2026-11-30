@@ -50,7 +50,7 @@ const grow = (t: number) => `scale(${Math.min(1.12, 1 + 0.08 * t)})`;
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
-  if (!c || d.ev.some((e) => e.kind === 'action' && f >= e.f0 && f < e.f1)) return null;
+  if (!c || d.ev.some((e) => e.kind === 'action' && e.y === undefined && f >= e.f0 && f < e.f1)) return null;
   const t = (f - c.f0) / d.fps;
   return (
     <div style={{position: 'absolute', left: 0, width: W, top: d.capY, transform: grow(t), transformOrigin: '50% 30%'}}>

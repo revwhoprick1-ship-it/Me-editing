@@ -65,6 +65,9 @@ SEGS = [
        fx=[dict(kind='emoji', at=0.0, src='xs/emoji/face-holding-back-tears_1f979.png', size=170),
            dict(kind='action', at=0.05, text="*MARLON'S BEST GIFT EVER*", color=G)]),
 ]
+EXTRA_ACTIONS = [(2, 0.0, 1.7, '*MARLON HATES SURPRISES*', 'Y'), (3, 0.0, 1.7, '*HELICOPTER INCOMING*', 'R'), (4, 0.0, 1.5, '*MARLON SPOTS IT*', 'Y'), (5, 1.44, 1.8, '*STATUE IN THE SKY*', 'C'), (7, 0.98, 1.6, '*IT LANDS*', 'G'), (9, 0.0, 1.7, '*SPEECHLESS*', 'G')]
+for _s, _at, _d, _t, _c in EXTRA_ACTIONS:
+    SEGS[_s].setdefault('fx', []).append(dict(kind='action', at=_at, dur=_d, text=_t, color={'Y': Y, 'R': R, 'C': C, 'G': G}[_c], y=1205))
 GLOBAL_FX = [dict(kind='fire', f0=0, f1=12, from_=2.6, mode='out'),
              dict(kind='fire', fromEnd=7, from_=0.80, mode='in')]
 FW, WH, DG, IM = 'public/xs/sfx/fire_whoosh.mp3', 'public/xs/sfx/whoosh.mp3', 'public/xs/sfx/ding.mp3', 'public/xs/sfx/impact.mp3'
@@ -80,6 +83,9 @@ SFX = [dict(src=FW, at=0.0, ss=0.30, len=1.3, vol=0.55),                # intro 
        dict(src=DG, seg=8, off=0.05, len=0.55, vol=0.5),
        dict(src=DG, seg=11, off=0.0, len=0.55, vol=0.55),               # emoji pop
        dict(src=FW, fromEnd=0.45, ss=0.0, len=0.45, vol=0.55)]          # outro fire burst (loops into the intro)
+KEYS = 'public/xs/sfx/keys.mp3'
+SFX += [dict(src=KEYS, seg=_s, off=_at, len=min(0.9, 0.04 * len(_t)), vol=0.45) for _s, _at, _d, _t, _c in EXTRA_ACTIONS]
+SFX += [dict(src=KEYS, seg=1, off=0.0, len=0.8, vol=0.45), dict(src=KEYS, seg=6, off=0.0, len=0.7, vol=0.45), dict(src=KEYS, seg=11, off=0.05, len=0.9, vol=0.45)]
 AMBI = [dict(seg=0, stem='footage/marlon/sep/htdemucs/heli/no_vocals.wav', off=1340.0, src=1436.25, lp=160, vol=0.55),
         dict(seg=3, stem='footage/marlon/sep/htdemucs/heli/no_vocals.wav', off=1340.0, src=1403.05, lp=160, vol=0.45),
         dict(seg=5, stem='footage/marlon/sep/htdemucs/heli/no_vocals.wav', off=1340.0, src=1407.62, lp=160, vol=0.7),
