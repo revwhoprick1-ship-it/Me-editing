@@ -86,6 +86,7 @@ SFX = [dict(src=FW, at=0.0, ss=0.30, len=1.3, vol=0.55),                # intro 
 KEYS = 'public/xs/sfx/keys.mp3'
 SFX += [dict(src=KEYS, seg=_s, off=_at, len=min(0.9, 0.04 * len(_t)), vol=0.45) for _s, _at, _d, _t, _c in EXTRA_ACTIONS]
 SFX += [dict(src=KEYS, seg=1, off=0.0, len=0.8, vol=0.45), dict(src=KEYS, seg=6, off=0.0, len=0.7, vol=0.45), dict(src=KEYS, seg=11, off=0.05, len=0.9, vol=0.45)]
+AUTO_SFX = True
 AMBI = [dict(seg=0, stem='footage/marlon/sep/htdemucs/heli/no_vocals.wav', off=1340.0, src=1436.25, lp=160, vol=0.55),
         dict(seg=3, stem='footage/marlon/sep/htdemucs/heli/no_vocals.wav', off=1340.0, src=1403.05, lp=160, vol=0.45),
         dict(seg=5, stem='footage/marlon/sep/htdemucs/heli/no_vocals.wav', off=1340.0, src=1407.62, lp=160, vol=0.7),

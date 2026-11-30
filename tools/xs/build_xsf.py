@@ -198,6 +198,29 @@ def main():
         if e.get('fromEnd') is not None: e['f0'] = total - e['fromEnd']; e['f1'] = total
         ev.append(e)
 
+    # ---- auto SFX (refs are dense): whoosh on every shot entrance, riser into every flash / punch / action, hit per flash colour
+    if getattr(P, 'AUTO_SFX', False):
+        X = 'public/xs/sfx/'; add = []
+        for c in clips:
+            if c['enter']: add.append(dict(src=X + ('swoosh.mp3' if len(add) % 2 else 'fastwhoosh.mp3'), at=c['f0'] / FPS - (0.05 if len(add) % 2 else 0.45), len=0.8, vol=0.4))
+        last_riser = -9
+        for e in sorted(ev, key=lambda e: e['f0']):
+            t = e['f0'] / FPS
+            if e['kind'] in ('flash', 'punch') or (e['kind'] == 'action' and e.get('y') is None):
+                if t - last_riser > 1.2 and t > 1.0:   # riser peaks (1.7 s into the file) exactly on the hit
+                    add.append(dict(src=X + 'riser.mp3', at=t - 1.7 + 0.45, ss=0.45, len=1.3, vol=0.55)); last_riser = t
+            if e['kind'] == 'flash':
+                col = e.get('color', '').lower()
+                if col.startswith('#22ff') or col.startswith('#2'): add.append(dict(src=X + 'ding.mp3', at=t, len=0.55, vol=0.5))
+                if col.startswith('#ff2'): add += [dict(src=X + 'boom.mp3', at=t, len=1.2, vol=0.55), dict(src=X + 'impact.mp3', at=t, len=0.6, vol=0.45)]
+                if col.startswith('#ffe'): add.append(dict(src=X + 'shock.mp3', at=t - 0.1, len=1.0, vol=0.45))
+                if col.startswith('#ff3'): add.append(dict(src=X + 'boom.mp3', at=t, len=1.0, vol=0.5))
+                add.append(dict(src=X + 'camflash.mp3', at=t - 0.2, len=0.6, vol=0.35))
+            if e['kind'] == 'circle': add.append(dict(src=X + 'swoosh.mp3', at=t - 0.05, len=0.4, vol=0.35))
+            if e['kind'] == 'emoji': add += [dict(src=X + 'boom.mp3', at=t, len=1.2, vol=0.45), dict(src=X + 'ding.mp3', at=t, len=0.55, vol=0.45)]
+        P.SFX = list(getattr(P, 'SFX', [])) + add
+        print('auto sfx', len(add))
+
     # ---- audio: voice + music + sfx (+ low helicopter bed)
     open(f'{TMP}/list.txt', 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in pieces))
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{TMP}/list.txt', '-c', 'pcm_s16le', '-ar', '48000', '-ac', '2', f'{TMP}/voice.wav'])
