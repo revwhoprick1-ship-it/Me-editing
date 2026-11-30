@@ -26,6 +26,11 @@ import x2 from './x2.json';
 import x3 from './x3.json';
 import x4 from './x4.json';
 import x5 from './x5.json';
+import l1 from './l1.json';
+import l2 from './l2.json';
+import l3 from './l3.json';
+import l4 from './l4.json';
+import l5 from './l5.json';
 
 
 export const W = 1080, H = 1920;
@@ -43,7 +48,7 @@ type Shot = {f0: number; n: number; zoom?: number[]; rot?: number[]; ease?: stri
 type Part = [string, string];
 type Ev = {kind: string; f0: number; f1: number; label?: string; parts?: Part[]; rows?: Part[][]; y?: number; size?: number; text?: string; color?: string; src?: string; vol?: number; emoji?: string};
 export type VData = {name: string; fps: number; subs: {f0: number; f1: number; words: {t: string; f: number}[]}[]; frames: number; shots: Shot[]; cam: number[]; face: (number[] | null)[]; events: Ev[]; music: {src: string; drop_src: number; vol: number; vol_after: number}; square?: boolean; wide?: boolean; hook?: string[]};
-export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData, walter: walter as unknown as VData, reveal: reveal as unknown as VData, body: body as unknown as VData, rrnarr: rrnarr as unknown as VData, hernarr: hernarr as unknown as VData, rr3: rr3 as unknown as VData, k1: k1 as unknown as VData, k2: k2 as unknown as VData, k3: k3 as unknown as VData, k4: k4 as unknown as VData, k5: k5 as unknown as VData, w1: w1 as unknown as VData, w2: w2 as unknown as VData, w3: w3 as unknown as VData, w4: w4 as unknown as VData, w5: w5 as unknown as VData, x1: x1 as unknown as VData, x2: x2 as unknown as VData, x3: x3 as unknown as VData, x4: x4 as unknown as VData, x5: x5 as unknown as VData};
+export const PROJECTS: Record<string, VData> = {robot60: robot60 as unknown as VData, walter: walter as unknown as VData, reveal: reveal as unknown as VData, body: body as unknown as VData, rrnarr: rrnarr as unknown as VData, hernarr: hernarr as unknown as VData, rr3: rr3 as unknown as VData, k1: k1 as unknown as VData, k2: k2 as unknown as VData, k3: k3 as unknown as VData, k4: k4 as unknown as VData, k5: k5 as unknown as VData, w1: w1 as unknown as VData, w2: w2 as unknown as VData, w3: w3 as unknown as VData, w4: w4 as unknown as VData, w5: w5 as unknown as VData, x1: x1 as unknown as VData, x2: x2 as unknown as VData, x3: x3 as unknown as VData, x4: x4 as unknown as VData, x5: x5 as unknown as VData, l1: l1 as unknown as VData, l2: l2 as unknown as VData, l3: l3 as unknown as VData, l4: l4 as unknown as VData, l5: l5 as unknown as VData};
 
 const COL: Record<string, string> = {red: '#FF2D2D', green: '#2BFF4F', yellow: '#FFD400', cyan: '#2FE5FF', pink: '#FF4DF0', white: '#FFFFFF'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -213,7 +218,7 @@ const Typewriter: React.FC<{d: VData; e: Ev; fps: number}> = ({d, e, fps}) => {
   const f = useCurrentFrame(); const rows = e.rows!;
   const rowText = rows.map((r) => r.map((p) => p[0]).join(' '));
   const {size, top} = typeBox(d, e);
-  const shown = Math.floor(f * 44 / fps) + 1; let used = 0;
+  const shown = Math.floor(f * ((e as {cps?: number}).cps ?? 44) / fps) + 1; let used = 0;
   return (
     <div style={{position: 'absolute', left: 0, width: W, top, textAlign: 'center'}}>
       {rows.map((r, i) => { const s0 = used; used += rowText[i].length; return <Line key={i} parts={r} size={size} shown={shown - s0} />; })}

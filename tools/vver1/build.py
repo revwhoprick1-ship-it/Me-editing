@@ -104,6 +104,7 @@ def main():
         flush()
     # narration subtitles (VO = dict(words=<json>, shot=<index>, at=<s>)): same chunking, timed on the voice-over
     for VOx in ([P.VO] if isinstance(getattr(P, 'VO', None), dict) else getattr(P, 'VO', [])):  # one or several narration chunks
+        if VOx.get('nosubs'): continue
         vw = [w for seg in json.load(open(VOx['words'])) for w in seg['w']]; base = shots[VOx['shot']]['f0'] + round(VOx.get('at', 0) * FPS); cur = []
         def vflush():
             if cur: subs.append(dict(f0=base + round(cur[0][0] * FPS), f1=base + round((cur[-1][1] + 0.15) * FPS),
