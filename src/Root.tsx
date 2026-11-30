@@ -25,6 +25,11 @@ export const Root: React.FC = () => (
     <Composition id="WD-w3" component={VVER1} defaultProps={{project: 'w3', wide: true, hook: ["Prove you're human in 60 seconds", "or they'll pull the trigger 🔫"]}} durationInFrames={PROJECTS.w3.frames} fps={PROJECTS.w3.fps} width={1080} height={1920} />
     <Composition id="WD-w4" component={VVER1} defaultProps={{project: 'w4', wide: true, hook: ["They had to kill the AI…", "but they shot the wrong person 😳"]}} durationInFrames={PROJECTS.w4.frames} fps={PROJECTS.w4.fps} width={1080} height={1920} />
     <Composition id="WD-w5" component={VVER1} defaultProps={{project: 'w5', wide: true, hook: ["1 bullet. 6 chambers.", "Would an AI ever risk it? 🤖"]}} durationInFrames={PROJECTS.w5.frames} fps={PROJECTS.w5.fps} width={1080} height={1920} />
+    <Composition id="WD-x1" component={VVER1} defaultProps={{project: 'x1', wide: true, hook: ["They woke up trapped with an AI…", "and the cop just grabbed the gun 🔫"]}} durationInFrames={PROJECTS.x1.frames} fps={PROJECTS.x1.fps} width={1080} height={1920} />
+    <Composition id="WD-x2" component={VVER1} defaultProps={{project: 'x2', wide: true, hook: ["To escape they must kill the AI…", "so he aimed the gun at her 😨"]}} durationInFrames={PROJECTS.x2.frames} fps={PROJECTS.x2.fps} width={1080} height={1920} />
+    <Composition id="WD-x3" component={VVER1} defaultProps={{project: 'x3', wide: true, hook: ["Kill the AI or never leave…", "then the gun hit the floor 😳"]}} durationInFrames={PROJECTS.x3.frames} fps={PROJECTS.x3.fps} width={1080} height={1920} />
+    <Composition id="WD-x4" component={VVER1} defaultProps={{project: 'x4', wide: true, hook: ["He pulled the trigger", "to prove he's not the AI 💀"]}} durationInFrames={PROJECTS.x4.frames} fps={PROJECTS.x4.fps} width={1080} height={1920} />
+    <Composition id="WD-x5" component={VVER1} defaultProps={{project: 'x5', wide: true, hook: ["Her turn to prove", "she's not the AI 🔫"]}} durationInFrames={PROJECTS.x5.frames} fps={PROJECTS.x5.fps} width={1080} height={1920} />
     <Composition id="VVER1-rr3-square" component={VVER1} defaultProps={{project: 'rr3', square: true, hook: ['He put a gun to his own head', 'to prove he isn\'t the robot 😨']}}
       durationInFrames={PROJECTS.rr3.frames} fps={PROJECTS.rr3.fps} width={1080} height={1920} />
   </>
