@@ -19,7 +19,7 @@ S = {
  # x3  NARR -> REAL -> NARR -> REAL x3 : the fight for the gun
  'x3': dict(doc='narration > real > narration > real (fight for the gun)', vo=[('x3a', 0), ('x3b', 5)],
    shots=[(676.00, 678.20, 'm'), (678.50, 680.00, 'mb'), (683.60, 686.50, ''), (686.90, 688.30, ''), (688.40, 690.80, ''),
-          (696.00, 699.00, 'm'), (705.50, 711.50, ''), (713.00, 715.90, ''), (717.60, 721.20, 'p'), (724.05, 726.40, 'f')],
+          (696.00, 699.00, 'm'), (705.50, 711.50, ''), (713.00, 715.90, ''), (717.60, 721.20, 'p'), (724.30, 726.40, 'f')],
    title=(5, [['*THE GUN', 'white']], [['HIT THE FLOOR*', 'red']]), butthen=1, pop=4, label=(7, '*HE GOT IT*', 'red'),
    cap=(2, 'THE SHOOTER:', [['*PANICS*', 'yellow']]),
    extra=["dict(kind='sfx', shot=4, at=0.1, src='res/808-boom.mp3', vol=0.35, dur=1.2)",
