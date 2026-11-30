@@ -24,6 +24,28 @@ export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData};
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
+// camera FX on every hit (flash / punch / emoji): zoom punch-in that eases back, a short shake, RGB split on red hits
+const hitsOf = (d: FData) => d.ev.filter((e) => e.kind === 'flash' || e.kind === 'punch' || e.kind === 'emoji').map((e) => ({f: e.f0, red: (e.color ?? '').toLowerCase().startsWith('#ff2')}));
+const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
+  const f = useCurrentFrame(); let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0;
+  for (const h of hitsOf(d)) {
+    const k = f - h.f; if (k < 0 || k > 14) continue;
+    z = Math.max(z, 1 + 0.14 * Math.exp(-k / 3.5));
+    if (k < 8) { const a = 22 * (1 - k / 8); dx += a * Math.sin(k * 2.7 + h.f); dy += a * Math.cos(k * 3.3 + h.f); blur = Math.max(blur, 4 * (1 - k / 8)); }
+    if (h.red && k < 5) rgb = Math.max(rgb, 14 * (1 - k / 5));
+  }
+  const tr = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(4)})`;
+  return (
+    <AbsoluteFill style={{transform: tr, filter: blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : undefined}}>
+      {children}
+      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.55, transform: `translateX(${rgb}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
+      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.55, transform: `translateX(${-rgb}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
+    </AbsoluteFill>
+  );
+};
+// subtle dark vignette (refs: edges a touch darker)
+const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.38) 100%)'}} />;
+
 // shot entrance (refs, every cut): starts ~25% zoomed in, heavily blurred and B&W / yellow-tinted / blown-out white,
 // settles in ~7 frames (ease-out)
 const ENTER_N = 7;
@@ -35,7 +57,7 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   const fx = k < 1 ? (c.enter === 'bw' ? ` grayscale(${1 - k})` : c.enter === 'white' ? ` brightness(${1 + 1.8 * (1 - k)})` : '') + ` blur(${blur}px)` : '';
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{filter: base + fx, transform: `scale(${z})`}}>
+      <AbsoluteFill style={{filter: base + fx, transform: `scale(${z * (1 + 0.05 * Math.min(1, f / Math.max(1, c.n)))})`}}>
         <OffthreadVideo src={staticFile(c.file ?? d.src)} startFrom={c.file ? 0 : Math.round(c.src * d.fps)} muted
           style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: 1920 * c.s, height: 1080 * c.s, maxWidth: 'none'}} />
       </AbsoluteFill>
@@ -150,8 +172,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   ));
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      {d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}
-      {layer('circle')}
+      <CamFX d={d}>{d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}{layer('circle')}</CamFX>
+      <Vignette />
       {layer('flash')}
       {layer('rewind')}
       <Captions d={d} />
