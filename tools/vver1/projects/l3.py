@@ -16,7 +16,7 @@ SHOTS = [
     dict(a=705.50, b=711.50),
     dict(a=717.60, b=721.20, look='payoff'),
     dict(a=97.45, b=98.17, mute=True, nosubs=True),
-    dict(a=89.00, b=89.72, mute=True, nosubs=True),
+    dict(a=89.10, b=89.82, mute=True, nosubs=True),
     dict(a=101.00, b=101.72, mute=True, nosubs=True),
     dict(a=1036.00, b=1036.72, mute=True, nosubs=True),
 ]

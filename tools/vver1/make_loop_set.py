@@ -7,7 +7,7 @@ import json
 HDR = open('tools/vver1/projects/walter.py').read(); HDR = HDR[HDR.index('TYPE = '):HDR.index('EVENTS = [')]
 
 # clean close-ups for the line-up: (start, max_end) in film seconds
-SUSPECTS = [(97.45, 99.30), (89.00, 89.85), (101.00, 103.00), (1036.00, 1038.40), (454.20, 455.40)]
+SUSPECTS = [(97.45, 99.30), (89.10, 89.85), (101.00, 103.00), (1036.00, 1038.40), (454.60, 455.40)]
 
 S = {
  'l1': dict(doc='gun grab', vo=[('x1a', 1)], end=('e1', 5),
