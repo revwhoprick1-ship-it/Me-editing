@@ -6,6 +6,7 @@ import {XSLine, xsFontFaces, XS_DEFAULT, fillStyle} from './textStyle';
 import m1 from './m1.json';
 import m2 from './m2.json';
 import m3 from './m3.json';
+import m4 from './m4.json';
 
 export const W = 1080, H = 1920;
 const FONT = 'Montserrat';
@@ -22,7 +23,7 @@ type Cap = {f0: number; f1: number; lines: Word[][]};
 type Ev = {kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number};
 export type FData = {name: string; fps: number; frames: number; src: string; audio: string; clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number};
-export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData};
+export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData};
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
