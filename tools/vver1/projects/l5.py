@@ -18,10 +18,10 @@ SHOTS = [
     dict(a=1224.50, b=1226.20),
     dict(a=1231.00, b=1233.60, look='payoff'),
     dict(a=1236.00, b=1237.30, look='final'),
-    dict(a=97.45, b=98.61, mute=True, nosubs=True),
-    dict(a=89.10, b=89.85, mute=True, nosubs=True),
-    dict(a=101.00, b=102.16, mute=True, nosubs=True),
-    dict(a=1036.00, b=1037.16, mute=True, nosubs=True),
+    dict(a=97.45, b=98.63, mute=True, nosubs=True),
+    dict(a=89.05, b=89.74, mute=True, nosubs=True),
+    dict(a=101.00, b=102.18, mute=True, nosubs=True),
+    dict(a=1036.00, b=1037.18, mute=True, nosubs=True),
 ]
 TYPE = 'res/typing 2 sfx.mp3'; KEYS = 'res/keyboard-typing.mp3'; BELL = 'res/jorho-ting.mp3'; DING = 'res/ding sfx.mp3'
 RISER = 'res/riser sfx.mp3'; RING = 'res/akward sfx.mp3'; SWOOSH = 'res/swoosh-sound-effects (1).mp3'; WHOOSH = 'res/fast-whoosh.mp3'; POP = 'res/jorho-pop.mp3'
