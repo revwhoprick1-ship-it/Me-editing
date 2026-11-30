@@ -6,6 +6,7 @@ SRC_STATIC = 'xs/marlon.mp4'
 STEMS = [('footage/marlon/sep/htdemucs/heli/vocals.wav', 1340.0, 225.0),
          ('footage/marlon/sep/htdemucs/surp/vocals.wav', 570.0, 20.0)]
 WORDS = [('footage/marlon/heli_v.words.json', 1340.0), ('footage/marlon/surp_v.words.json', 570.0)]
+DROP_RANGES = [(1357.40, 1357.745)]   # whisper hallucinated 'what is that?' x8 here
 CENSOR = {'FUCKING': 'F*CKING', 'FUCK': 'F*CK', 'SHIT': 'SH*T'}
 FIX = {'BACKGROUND?': 'BACKYARD?', 'SILVER SERVER': 'SILVER SURFER', 'GUY EVER': 'GIFT I EVER'}
 COLORS = {'BACKYARD': 'yellow', 'SCARED': 'red', 'SURPRISES': 'yellow', 'SURPRISE': 'yellow', 'MID': 'red',
@@ -50,7 +51,7 @@ SEGS = [
        v=[(1407.40, 800, 480, 1.0, 1.85), (1438.25, [[t, x] for t, x, _ in HELI2], 320, 1.0)],
        fx=[dict(kind='circle', at=1.85, dur=1.88, keys=HELI2, rx=110, ry=80), dict(kind='flash', at=1.85, dur=0.75, color=R)]),
   # 6 hands on head
-  dict(aud=[(1433.0, 1434.9)], nocaps=True,
+  dict(aud=[(1433.0, 1434.55)], nocaps=True,
        v=[(1433.0, 'face', 480, 1.0)],
        fx=[dict(kind='action', at=0.0, text='*MARLON LOSES IT*', color=R), dict(kind='flash', at=0.0, dur=0.55, color=PK)]),
   # 7 the statue lands
@@ -60,11 +61,11 @@ SEGS = [
   # 8 "this is literally me"
   dict(aud=[(1505.48, 1506.48)], v=[(1505.48, 'face', 480, 1.0)], fx=[dict(kind='flash', at=0.05, dur=0.55, color=G)]),
   # 9 "this is the best gift I ever got in my life"
-  dict(aud=[(1526.32, 1528.10)], v=[(1526.32, 'face', 480, 1.0, None, 780)]),
+  dict(aud=[(1526.44, 1528.10, 'pin_in')], v=[(1526.32, 'face', 480, 1.0, None, 780)]),
   # 10 "it's literally me, bro"
   dict(aud=[(1558.10, 1559.92)], v=[(1558.10, 'face', 480, 1.0)]),
   # 11 outro
-  dict(aud=[(1559.92, 1561.20)], nocaps=True,
+  dict(aud=[(1559.92, 1560.46)], nocaps=True, nosnap=True, tail=0.75,
        v=[(1559.92, 'face', 480, 1.0, 0.55), (1557.30, 'face', 480, 1.0)],
        fx=[dict(kind='emoji', at=0.0, src='xs/emoji/face-holding-back-tears_1f979.png', size=170),
            dict(kind='action', at=0.05, text="*MARLON'S BEST GIFT EVER*", color=G)]),

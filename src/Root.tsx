@@ -4,6 +4,7 @@ import {TestEdit, TEST_EDIT_FRAMES} from './testedit/TestEdit';
 import {LJClip, CLIPS, outFrames} from './lj/LJClip';
 import {VVER1, PROJECTS} from './vver1/VVER1';
 import {XSF, FPROJECTS} from './xs/XSF';
+import {TextLab} from './xs/TextLab';
 
 // Add compositions here. Main is an empty vertical canvas to start from.
 export const Root: React.FC = () => (
@@ -39,6 +40,8 @@ export const Root: React.FC = () => (
     {Object.values(FPROJECTS).map((p) => (
       <Composition key={p.name} id={`XS-${p.name}`} component={XSF} defaultProps={{project: p.name}} durationInFrames={p.frames} fps={p.fps} width={1080} height={1920} />
     ))}
+    <Composition id="TL" component={TextLab} durationInFrames={1} fps={30} width={1080} height={1440}
+      defaultProps={{bg: 'xs/lab/a.png', y: 760, lines: [[['GETTING', 'yellow'], ['JASON', 'yellow'], ['OUT', 'yellow'], ['OF', 'yellow'], ['THE', 'yellow']]]}} />
     <Composition id="VVER1-rr3-square" component={VVER1} defaultProps={{project: 'rr3', square: true, hook: ['He put a gun to his own head', 'to prove he isn\'t the robot 😨']}}
       durationInFrames={PROJECTS.rr3.frames} fps={PROJECTS.rr3.fps} width={1080} height={1920} />
   </>

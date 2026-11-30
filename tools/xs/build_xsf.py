@@ -11,6 +11,7 @@ import cv2, numpy as np
 spec = importlib.util.spec_from_file_location('p', sys.argv[1]); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
 FPS = 24000 / 1001
 W, H, VH = 1080, 1920, 975          # VH: never show source rows below this (the vlog burns subtitles there)
+ENTER = getattr(P, 'ENTER', ['bw', 'yellow', 'bw', 'white'])
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)
@@ -26,13 +27,42 @@ def words_for(a, b):
         for s in json.load(open(path)):
             for w in s['w']:
                 t0, t1 = w[0] + off, w[1] + off
-                if a - 0.03 <= t0 < b - 0.03 and t1 > a + 0.02: out.append([t0, min(t1, b), w[2].strip()])
+                d = max(t1 - t0, 0.06)
+                if a - 0.15 <= t0 and min(t0 + d, b) - max(t0, a) > 0.5 * d and not (t1 - t0 < 0.01 and any(x0 <= t0 <= x1 for x0, x1 in getattr(P, 'DROP_RANGES', []))):
+                    out.append([t0, min(t1, b), w[2].strip()])
     out.sort(key=lambda w: w[0]); m = []
     for w in out:
         if m and (w[2].startswith("'") or w[2].startswith('-')): m[-1][2] += w[2]; m[-1][1] = w[1]; continue
         if m and w[2] == m[-1][2] and abs(w[0] - m[-1][0]) < 0.05: continue
         m.append(w)
     return [tuple(w) for w in m]
+
+
+ALLW = []
+for _p, _o in P.WORDS:
+    for _s in json.load(open(_p)):
+        for _w in _s['w']:
+            if _w[1] - _w[0] >= 0.02: ALLW.append((_w[0] + _o, _w[1] + _o))
+ALLW.sort()
+def env(t0, t1):
+    path, off = stem_for(t0)
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{max(0, t0 - off):.3f}', '-t', f'{t1 - t0:.3f}', '-i', path, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+                                     capture_output=True).stdout, np.int16).astype(float) / 32768
+    h = 160; n = max(1, (len(x) - 320) // h)
+    return np.array([20 * np.log10(np.sqrt((x[i * h:i * h + 320] ** 2).mean()) + 1e-7) for i in range(n)])  # 20 ms windows, 10 ms hop
+def quiet_thr(t):
+    e = env(max(0.0, t - 1.5), t + 1.5)
+    return max(-38.0, float(np.percentile(e, 15)) + 6.0)   # relative to the local floor (helicopter noise leaks into the vocal stem)
+def snap_out(b):
+    inw = [w for w in ALLW if w[0] < b < w[1] + 0.02]
+    b0 = max([b] + [w[1] for w in inw]); nxt = min([w[0] for w in ALLW if w[0] > b0 + 0.01] + [b0 + 0.9])
+    hi = max(b0 + 0.04, min(b0 + 0.9, nxt + 0.04)); e = env(b0, hi); q = np.where(e < quiet_thr(b0))[0]
+    return round(b0 + 0.01 * (q[0] if len(q) else int(np.argmin(e))) + 0.03, 3)
+def snap_in(a):
+    inw = [w for w in ALLW if w[0] - 0.02 < a < w[1]]
+    a0 = min([a] + [w[0] for w in inw]); prv = max([w[1] for w in ALLW if w[1] < a0 - 0.01] + [a0 - 0.6])
+    lo = min(a0 - 0.04, max(a0 - 0.6, prv - 0.04)); e = env(lo, a0); q = np.where(e < quiet_thr(a0))[0]
+    return round(lo + 0.01 * (q[-1] if len(q) else int(np.argmin(e))) - 0.01, 3)
 
 DET = cv2.FaceDetectorYN.create('models/yunet.onnx', '', (960, 540), 0.6, 0.3, 5000)
 def gs(a, sigma):
@@ -72,12 +102,17 @@ def main():
             dur = S['raw']['dur']; aud_file = S['raw']['audio']
             pieces.append(aud_file)
         else:
-            aud = S['aud']; dur = sum(b - a for a, b in aud)
+            if not S.get('nosnap'):
+                S['aud'] = [((r[0] if 'pin_in' in r[2:] else snap_in(r[0])), (r[1] if 'pin_out' in r[2:] else snap_out(r[1]))) for r in S['aud']]
+            aud = S['aud']; dur = sum(b - a for a, b in aud) + S.get('tail', 0.0)
             for a, b in aud:
                 path, off = stem_for(a); p = f'{TMP}/a{len(pieces):02d}.wav'; d = b - a
                 run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{a - off:.4f}', '-t', f'{d:.4f}', '-i', path, '-ac', '2', '-ar', '48000',
                      '-af', f'afade=t=in:d=0.008,afade=t=out:st={max(0, d - 0.008):.4f}:d=0.008', p])
                 pieces.append(p)
+            if S.get('tail'):
+                p = f'{TMP}/a{len(pieces):02d}.wav'
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f"{S['tail']:.4f}", p]); pieces.append(p)
         used = 0.0; vs = S['v']
         for k, c in enumerate(vs):
             src, cx, cy, z = c[:4]; ln = c[4] if len(c) > 4 and k < len(vs) - 1 else dur - used
@@ -87,7 +122,8 @@ def main():
             elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
             else: xs = [float(cx)] * n
             pl = [place(x, cy, z) for x in xs]
-            clips.append(dict(f0=a0, n=n, src=round(src, 3), file=S['raw']['video'] if 'raw' in S else None,
+            ent = None if (a0 == 0 or c[6:7] == ['cont'] or S.get('noenter')) else ENTER[len(clips) % len(ENTER)]
+            clips.append(dict(f0=a0, n=n, src=round(src, 3), enter=ent, file=S['raw']['video'] if 'raw' in S else None,
                               s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw'))))
             used += ln
         ws, tc = [], t_out
@@ -180,6 +216,6 @@ def main():
                 capY=getattr(P, 'CAP_Y', 1180))
     os.makedirs('src/xs', exist_ok=True); json.dump(data, open(f'src/xs/{P.NAME}.json', 'w'))
     print(P.NAME, 'frames', total, f'({dur:.2f}s)', 'caps', len(caps), 'events', len(ev), 'clips', len(clips))
-    for s in segs: print(f"  seg {s['i']}: {s['t0']:6.2f}s +{s['dur']:.2f}  " + ' '.join(w[2] for w in s['words']))
+    for s in segs: print(f"  seg {s['i']}: {s['t0']:6.2f}s +{s['dur']:.2f} {s['S'].get('aud')}  " + ' '.join(w[2] for w in s['words']))
 
 if __name__ == '__main__': main()

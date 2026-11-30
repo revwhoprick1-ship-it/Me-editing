@@ -2,18 +2,19 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
+import {XSLine, xsFontFaces, XS_DEFAULT, fillStyle} from './textStyle';
 import m1 from './m1.json';
 
 export const W = 1080, H = 1920;
 const FONT = 'Montserrat';
-const fontsReady = loadFont({family: FONT, url: staticFile('fonts/montserrat-var-normal.woff2'), weight: '100 900'});
+const fontsReady = Promise.all(xsFontFaces.map(([family, url, weight, style]) => loadFont({family, url: staticFile(url), weight, style})));
 const useFonts = () => {
   const [ok, setOk] = useState(false); const [h] = useState(() => delayRender('fonts'));
   useEffect(() => { fontsReady.then(() => { setOk(true); continueRender(h); }); }, [h]);
   return ok;
 };
 
-type Clip = {f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; bw: boolean};
+type Clip = {f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; bw: boolean; enter: string | null};
 type Word = {t: string; f: number; c: string};
 type Cap = {f0: number; f1: number; lines: Word[][]};
 type Ev = {kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
@@ -21,52 +22,50 @@ type Ev = {kind: string; f0: number; f1: number; color?: string; text?: string; 
 export type FData = {name: string; fps: number; frames: number; src: string; audio: string; clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number};
 export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData};
 
-const COL: Record<string, string> = {white: '#ffffff', red: '#ff2626', green: '#2bff3c', yellow: '#ffe81a', cyan: '#2ee6ff', pink: '#ff3df2'};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const SIZE = 50;
 
-// wide heavy sans, all caps: white words = hard dark drop shadow, coloured words glow in their own colour (refs)
-const wordStyle = (c: string): React.CSSProperties => {
-  const col = COL[c] ?? c; const white = col.toLowerCase() === '#ffffff';
-  return {color: col, fontFamily: FONT, fontWeight: 800, fontSize: SIZE, letterSpacing: '0.06em', lineHeight: 1.1, whiteSpace: 'pre',
-    textShadow: white ? '0 0 2px #000, 0 3px 0 rgba(0,0,0,0.9), 0 6px 9px rgba(0,0,0,0.75)'
-      : `0 0 2px rgba(0,0,0,0.6), 0 0 10px ${col}, 0 0 26px ${col}aa, 0 3px 0 rgba(0,0,0,0.8), 0 6px 9px rgba(0,0,0,0.6)`};
-};
-
+// shot entrance (refs, every cut): starts ~25% zoomed in, heavily blurred and B&W / yellow-tinted / blown-out white,
+// settles in ~7 frames (ease-out)
+const ENTER_N = 7;
 const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   const f = useCurrentFrame(); const cx = c.cx[Math.min(c.cx.length - 1, f)];
+  const k = c.enter ? 1 - Math.pow(1 - Math.min(1, f / ENTER_N), 3) : 1;   // 0 -> 1
+  const z = 1 + 0.26 * (1 - k), blur = 14 * (1 - k);
+  const base = c.bw ? 'grayscale(1) contrast(1.3) brightness(1.05)' : 'saturate(1.18) contrast(1.06)';
+  const fx = k < 1 ? (c.enter === 'bw' ? ` grayscale(${1 - k})` : c.enter === 'white' ? ` brightness(${1 + 1.8 * (1 - k)})` : '') + ` blur(${blur}px)` : '';
   return (
-    <AbsoluteFill style={{overflow: 'hidden', filter: c.bw ? 'grayscale(1) contrast(1.3) brightness(1.05)' : 'saturate(1.18) contrast(1.06)'}}>
-      <OffthreadVideo src={staticFile(c.file ?? d.src)} startFrom={c.file ? 0 : Math.round(c.src * d.fps)} muted
-        style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: 1920 * c.s, height: 1080 * c.s, maxWidth: 'none'}} />
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <AbsoluteFill style={{filter: base + fx, transform: `scale(${z})`}}>
+        <OffthreadVideo src={staticFile(c.file ?? d.src)} startFrom={c.file ? 0 : Math.round(c.src * d.fps)} muted
+          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: 1920 * c.s, height: 1080 * c.s, maxWidth: 'none'}} />
+      </AbsoluteFill>
+      {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#ffe600', mixBlendMode: 'color', opacity: 0.85 * (1 - k)}} />}
+      {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#fff3a0', mixBlendMode: 'screen', opacity: 0.35 * (1 - k)}} />}
     </AbsoluteFill>
   );
 };
 
-const Line: React.FC<{ws: Word[]}> = ({ws}) => {
-  const f = useCurrentFrame();
-  return (
-    <div style={{display: 'flex', justifyContent: 'center', gap: '0.34em', fontSize: SIZE}}>
-      {ws.map((w, i) => {
-        const on = f >= w.f;  // words appear instantly (refs: no pop/scale)
-        return <span key={i} style={{...wordStyle(w.c), opacity: on ? 1 : 0, display: 'inline-block'}}>{w.t}</span>;
-      })}
-    </div>
-  );
-};
+// refs: captions grow slowly while on screen (~8 %/s)
+const grow = (t: number) => `scale(${Math.min(1.12, 1 + 0.08 * t)})`;
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && f >= e.f0 && f < e.f1)) return null;
-  return <div style={{position: 'absolute', left: 0, width: W, top: d.capY}}>{c.lines.map((l, i) => <Line key={i} ws={l} />)}</div>;
+  const t = (f - c.f0) / d.fps;
+  return (
+    <div style={{position: 'absolute', left: 0, width: W, top: d.capY, transform: grow(t), transformOrigin: '50% 30%'}}>
+      {c.lines.map((l, i) => <XSLine key={i} t={t} seed={c.f0 + i} gs={l.map((w) => ({t: w.t, c: w.c, o: f >= w.f ? 1 : 0}))} />)}
+    </div>
+  );
 };
 
-// typed action caption; asterisks stay white
+// typed action caption (~1 letter / frame, each letter fades in over 2 frames); asterisks stay white
 const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
-  const f = useCurrentFrame(); const t = e.text!; const shown = Math.min(t.length, Math.floor(f * 30 / d.fps) + 1);
+  const f = useCurrentFrame(); const t = f / d.fps; const rate = 30 / d.fps;
+  const gs = e.text!.split('').map((ch, i) => ({t: ch, c: ch === '*' ? 'white' : e.color!, o: Math.max(0, Math.min(1, (f * rate - i + 1) / 2))}));
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? d.capY, display: 'flex', justifyContent: 'center'}}>
-      {t.slice(0, shown).split('').map((ch, i) => <span key={i} style={wordStyle(ch === '*' ? 'white' : e.color!)}>{ch}</span>)}
+    <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? d.capY, transform: grow(t), transformOrigin: '50% 30%'}}>
+      <XSLine t={t} gs={gs} gap={0} seed={e.f0} />
     </div>
   );
 };
@@ -107,11 +106,14 @@ const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 };
 
 // small white context tag above the caption (ref v6: "(MISSION)")
-const Tag: React.FC<{e: Ev; d: FData}> = ({e, d}) => (
-  <div style={{position: 'absolute', left: 0, width: W, top: d.capY - 52, display: 'flex', justifyContent: 'center'}}>
-    <span style={{...wordStyle('white'), fontSize: 32}}>{e.text}</span>
-  </div>
-);
+const Tag: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  return (
+    <div style={{position: 'absolute', left: 0, width: W, top: d.capY - 44}}>
+      <XSLine t={f / d.fps} st={{...XS_DEFAULT, size: Math.round(XS_DEFAULT.size * 0.6)}} gs={e.text!.split(' ').map((w) => ({t: w, c: 'white', o: 1}))} />
+    </div>
+  );
+};
 
 // big white rewind glyph for the B&W time skip (ref: white fast-forward arrows on the B&W shot)
 const Rewind: React.FC = () => {
