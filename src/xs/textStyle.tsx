@@ -19,9 +19,9 @@ export type XSStyle = {
 export const XS_DEFAULT: XSStyle = {
   family: 'LemonMilkBold', size: 53, weight: 700, tracking: 0.075, gap: 0.42,
   edge: 1.0, edgeDark: 0.3, dx: 3, dy: 4, blur: 4, shadowAlpha: 0.95,
-  glow: 11, glowAlpha: 1, glow2: 30, glow2Alpha: 0.85, shade: 0.22,
-  shine: 0.85, shinePeriod: 480, shineWidth: 0.5, shineSpeed: 300, letterLight: 0.62, letterAngle: 100,
-  colors: {white: '#ffffff', red: '#f50f1c', green: '#4cf53a', yellow: '#f6f02c', cyan: '#2ee6ff', pink: '#ff3df2'},
+  glow: 14, glowAlpha: 1, glow2: 34, glow2Alpha: 1, shade: 0.12,
+  shine: 0.85, shinePeriod: 480, shineWidth: 0.5, shineSpeed: 300, letterLight: 0.72, letterAngle: 100,
+  colors: {white: '#ffffff', red: '#ff4048', green: '#72ff62', yellow: '#fff65c', cyan: '#62efff', pink: '#ff6af5'},  // lightened
 };
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const colOf = (c: string, st: XSStyle) => st.colors[c] ?? c;
@@ -40,13 +40,13 @@ const css = (c: number[], a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 export const backStyle = (c: string, st: XSStyle = XS_DEFAULT): React.CSSProperties => {
   const col = colOf(c, st); const rgbc = rgb(col); const white = isWhite(col);
   const dk = white ? [24, 24, 28] : rgbc.map((v) => Math.round(v * st.edgeDark));
-  const glowCol = (a: number) => white ? css([255, 255, 255], a * 0.45) : css(rgbc, a);
+  const glowCol = (a: number) => white ? css([255, 255, 255], Math.min(1, a * 0.7)) : css(rgbc, a);
   const red = col === st.colors.red ? 1.5 : 1;
   const ext = [1, 2, 3, 4].map((i) => `${(st.dx * i / 4).toFixed(1)}px ${(st.dy * i / 4).toFixed(1)}px 0 ${css(dk, i < 4 ? 1 : 0.85)}`);
   return {
     ...base(st, col, italicFor(col, st)), color: css(dk), WebkitTextStroke: `${st.edge * 2}px ${css(dk)}`,
     textShadow: [...ext, `${st.dx * 1.3}px ${st.dy * 1.3}px ${st.blur}px ${css(dk, st.shadowAlpha * 0.8)}`,
-      `0 0 ${st.glow * red}px ${glowCol(st.glowAlpha)}`, `0 0 ${st.glow2 * red}px ${glowCol(st.glow2Alpha)}`].join(', '),
+      `0 0 ${st.glow * red}px ${glowCol(st.glowAlpha)}`, `0 0 ${st.glow2 * red}px ${glowCol(st.glow2Alpha)}`, `0 0 ${st.glow2 * 1.9 * red}px ${glowCol(0.7)}`].join(', '),
   };
 };
 // fill layer, per letter: pale (towards white) on the letter's left, full colour on its right
