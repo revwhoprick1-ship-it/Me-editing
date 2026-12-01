@@ -10,7 +10,8 @@ import cv2, numpy as np
 
 spec = importlib.util.spec_from_file_location('p', sys.argv[1]); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
 FPS = 24000 / 1001
-W, H, VH = 1080, 1920, 975          # VH: never show source rows below this (the vlog burns subtitles there)
+W, H = 1080, 1920
+VH = getattr(P, 'VH', 975)          # never show source rows below this (the Marlon vlog burns subtitles there)
 ENTER = getattr(P, 'ENTER', ['bw', 'yellow', 'bw', 'white'])
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
