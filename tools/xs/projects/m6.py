@@ -24,9 +24,9 @@ SEGS = [
   dict(aud=[(1143.20, 1146.98, 'pin_in', 'pin_out')], v=[('sync', 'face', 480, 1.0)],
        fx=[dict(kind='action', at=0.0, dur=3.8, text='*SOLD OUT IN 30 MIN*', color=G, y=AY), dict(kind='flash', at=2.66, dur=0.75, color=R)]),
   dict(aud=[(1147.00, 1149.80, 'pin_in', 'pin_out')], v=[('sync', 'face', 480, 1.0)]),
-  dict(aud=[(1152.74, 1156.34, 'pin_in')], v=[('sync', 'face', 480, 1.0)],
+  dict(aud=[(1152.74, 1156.30, 'pin_in', 'pin_out')], v=[('sync', 'face', 480, 1.0)],
        fx=[dict(kind='action', at=0.9, dur=2.7, text='*20 HOODIES INCOMING*', color=G, y=AY), dict(kind='flash', at=2.65, dur=0.55, color=G)]),
-  dict(aud=[(1156.34, 1159.10)], v=[('sync', 'face', 480, 1.0)], tail=0.5,
+  dict(aud=[(1156.36, 1159.10, 'pin_in')], v=[('sync', 'face', 480, 1.0)], tail=0.5,
        fx=[dict(kind='flash', at=0.85, dur=0.55, color=PK), dict(kind='action', at=0.85, text='*PRE-WORN?!*', color=PK, y=AY)]),
 ]
 GLOBAL_FX = [dict(kind='fire', f0=0, f1=12, from_=2.6, mode='out'), dict(kind='fire', fromEnd=7, from_=0.80, mode='in')]
