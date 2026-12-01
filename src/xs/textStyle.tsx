@@ -17,7 +17,7 @@ export type XSStyle = {
   colors: Record<string, string>;
 };
 export const XS_DEFAULT: XSStyle = {
-  family: 'LemonMilk', size: 53, weight: 700, tracking: 0.075, gap: 0.42,
+  family: 'LemonMilkBold', size: 53, weight: 700, tracking: 0.075, gap: 0.42,
   edge: 1.0, edgeDark: 0.3, dx: 3, dy: 4, blur: 4, shadowAlpha: 0.95,
   glow: 11, glowAlpha: 1, glow2: 30, glow2Alpha: 0.85, shade: 0.22,
   shine: 0.85, shinePeriod: 480, shineWidth: 0.5, shineSpeed: 300, letterLight: 0.62, letterAngle: 100,
@@ -97,6 +97,7 @@ export const XSLine: React.FC<{gs: Glyph[]; t: number; st?: XSStyle; gap?: numbe
 
 // fonts: LEMON MILK (the refs' font; marsnev, free for personal use, donationware for commercial) + Montserrat fallback
 export const xsFontFaces = [
+  ['LemonMilkBold', 'fonts/lemonmilk/LEMONMILK-Bold.otf', '100 900', 'normal'], ['LemonMilkBold', 'fonts/lemonmilk/LEMONMILK-BoldItalic.otf', '100 900', 'italic'],
   ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Bold.otf', '700', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-BoldItalic.otf', '700', 'italic'],
   ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Medium.otf', '500', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-MediumItalic.otf', '500', 'italic'],
   ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Regular.otf', '400', 'normal'],

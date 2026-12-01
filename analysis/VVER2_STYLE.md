@@ -13,7 +13,7 @@ The design references are in `analysis/XSTARIIX_STYLE.md`.
   - Contrast-adaptive sharpening plus an unsharp mask.
 
 ## Text
-Captions use LEMON MILK Bold in stacked layers:
+Captions use LEMON MILK Bold (font family `LemonMilkBold`, locked to LEMONMILK-Bold.otf) in stacked layers:
 - A thin dark edge and a 3D extrude down-right.
 - A wide glow in the word's own color.
 - A per-letter gradient, pale on the left and full color on the right.
