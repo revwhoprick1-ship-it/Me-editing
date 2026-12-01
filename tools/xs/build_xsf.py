@@ -174,7 +174,7 @@ def main():
         for i, w in enumerate(ws):
             nxt = ws[i + 1][0] if i + 1 < len(ws) else sg['t0'] + sg['dur']; up = [x[2].strip(',.?!') for x in ws[i + 1:i + 4]]
             cur.append(w)
-            if re.search(r'[.?!]$', w[2]) or len(cur) >= 8 or nxt - w[1] > 0.3 or i + 1 == len(ws) or any(up[:len(k)] == k for k in brk):
+            if re.search(r'[.?!]$', w[2]) or len(cur) >= 8 or len(' '.join(x[2] for x in cur)) >= 2 * getattr(P, 'LINE_CHARS', 20) - 6 or nxt - w[1] > 0.3 or i + 1 == len(ws) or any(up[:len(k)] == k for k in brk):
                 flush(min(nxt, sg['t0'] + sg['dur'])); cur = []
     for i in range(len(caps) - 1): caps[i]['f1'] = min(caps[i]['f1'], caps[i + 1]['f0'])
     caps = [c for c in caps if c['f1'] > c['f0']]

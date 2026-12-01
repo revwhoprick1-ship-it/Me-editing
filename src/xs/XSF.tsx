@@ -2,7 +2,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {XSLine, xsFontFaces, XS_DEFAULT, fillStyle} from './textStyle';
+import {XSLine, xsFontFaces, XS_DEFAULT, fillStyle, lineFit} from './textStyle';
 import m1 from './m1.json';
 import m2 from './m2.json';
 import m3 from './m3.json';
@@ -73,7 +73,7 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
 };
 
 // refs: captions grow slowly while on screen (~8 %/s)
-const grow = (t: number) => `scale(${Math.min(1.12, 1 + 0.08 * t)})`;
+const grow = (t: number) => `scale(${Math.min(1.06, 1 + 0.05 * t)})`;
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
@@ -81,7 +81,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const t = (f - c.f0) / d.fps;
   return (
     <div style={{position: 'absolute', left: 0, width: W, top: d.capY, transform: grow(t), transformOrigin: '50% 30%'}}>
-      {c.lines.map((l, i) => <XSLine key={i} t={t} seed={c.f0 + i} gs={l.map((w) => ({t: w.t, c: w.c, o: f >= w.f ? 1 : 0}))} />)}
+      {c.lines.map((l, i) => <XSLine key={i} t={t} seed={c.f0 + i} fitOverride={Math.min(...c.lines.map((x) => lineFit(x.map((w) => w.t))))} gs={l.map((w) => ({t: w.t, c: w.c, o: f >= w.f ? 1 : 0}))} />)}
     </div>
   );
 };

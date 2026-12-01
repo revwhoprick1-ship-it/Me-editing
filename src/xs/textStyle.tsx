@@ -4,6 +4,7 @@
 //   3 shade : slight darkening toward the bottom of the letters
 //   4 shine : soft white patches drifting through the fill (After Effects animated gradient look)
 import React from 'react';
+import {measureText} from '@remotion/layout-utils';
 
 export type XSStyle = {
   family: string; size: number; weight: number; tracking: number; gap: number;
@@ -27,7 +28,7 @@ const colOf = (c: string, st: XSStyle) => st.colors[c] ?? c;
 const isWhite = (col: string) => col.toLowerCase() === '#ffffff';
 
 const base = (st: XSStyle, col: string, italic: boolean): React.CSSProperties => ({
-  fontFamily: st.family, fontWeight: st.weight, fontSize: st.size, letterSpacing: `${st.tracking}em`, lineHeight: 1.15,
+  fontFamily: st.family, fontWeight: st.weight, fontSize: '1em', letterSpacing: `${st.tracking}em`, lineHeight: 1.15,
   fontStyle: italic ? 'italic' : 'normal', whiteSpace: 'pre', color: col,
 });
 const italicFor = (_col: string, _st: XSStyle) => false;   // refs: most captions upright (italic only on some yellow lines)
@@ -70,8 +71,16 @@ export type Glyph = {t: string; c: string; o: number};
 const chars = (g: Glyph, st: XSStyle, f: (c: string) => React.CSSProperties) =>
   g.t.split('').map((ch, k) => <span key={k} style={{...f(g.c), opacity: g.o}}>{ch}</span>);
 // one caption line, all layers stacked with identical layout (letters are separate spans so each has its own gradient)
-export const XSLine: React.FC<{gs: Glyph[]; t: number; st?: XSStyle; gap?: number; seed?: number}> = ({gs, t, st = XS_DEFAULT, gap, seed = 0}) => {
-  const row: React.CSSProperties = {display: 'flex', justifyContent: 'center', gap: `${gap ?? st.gap}em`, fontSize: st.size};
+// fit: scale a line down if it would come within 60 px of the frame edges (captions also grow ~6 %)
+export const lineFit = (words: string[], st: XSStyle = XS_DEFAULT, g: number = st.gap) => {
+  const wid = words.reduce((a, t) => a + measureText({text: t, fontFamily: st.family, fontWeight: String(st.weight), fontSize: st.size, letterSpacing: `${st.tracking}em`}).width, 0)
+    + Math.max(0, words.length - 1) * g * st.size + st.edge * 4 + st.dx;
+  return Math.min(1, (1080 - 120) / 1.07 / Math.max(1, wid));
+};
+export const XSLine: React.FC<{gs: Glyph[]; t: number; st?: XSStyle; gap?: number; seed?: number; fitOverride?: number}> = ({gs, t, st = XS_DEFAULT, gap, seed = 0, fitOverride}) => {
+  const g = gap ?? st.gap;
+  const fit = fitOverride ?? lineFit(gs.map((x) => x.t), st, g);
+  const row: React.CSSProperties = {display: 'flex', justifyContent: 'center', gap: `${g}em`, fontSize: st.size * fit};
   const over: React.CSSProperties = {...row, position: 'absolute', left: 0, top: 0, width: '100%'};
   const shade = `linear-gradient(180deg, transparent 50%, rgba(0,0,0,${st.shade}) 100%)`;
   const word = (g: Glyph, i: number, f: (c: string) => React.CSSProperties) => <span key={i} style={{whiteSpace: 'pre'}}>{chars(g, st, f)}</span>;

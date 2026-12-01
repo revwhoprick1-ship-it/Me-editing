@@ -9,7 +9,7 @@ CENSOR = {'FUCKING': 'F*CKING', 'FUCK': 'F*CK', 'SHIT': 'SH*T'}
 FIX = {'NINE TO FIVE.': '9 TO 5.', 'NASTY': 'NASTY,'}
 COLORS = {'SH*T': 'yellow', 'BED': 'red', 'FLOOR': 'red', 'WALLS.': 'red', 'FIRST': 'yellow', 'JOB': 'yellow', 'ELDERLY': 'cyan', 'RETIREMENT': 'cyan',
           'TALK': 'cyan', 'FUNCTION': 'cyan', 'HUMBLING': 'green', 'NASTY': 'red', 'MOM': 'pink', 'CONTROL': 'yellow', 'RISKS.': 'green', 'LOT': 'green'}
-LINE_CHARS = 24
+LINE_CHARS = 20
 CAP_Y = 1330
 MUSIC = dict(src='footage/xstariix/songs/blue.mp3', start=81.6, rate=0.84, vol=0.15)
 G, R, Y, C, PK = '#22ff3a', '#ff2020', '#ffe600', '#2ee6ff', '#ff3df2'
@@ -19,8 +19,7 @@ SEGS = [
   # 0 HOOK
   dict(aud=[(754.50, 761.95, 'pin_in', 'pin_out')], v=[('sync', 'face', 480, 1.0)],
        fx=[dict(kind='action', at=0.0, dur=2.9, text="*MARLON'S FIRST JOB*", color=Y, y=AY),
-           dict(kind='punch', at=3.12 - 2 / 23.976, dur=2 / 23.976), dict(kind='flash', at=3.12, dur=0.75, color=R),
-           dict(kind='emoji', at=3.12, src=E_ + 'nauseated-face_1f922.png', size=190, y=820, x=840)]),
+           dict(kind='punch', at=3.12 - 2 / 23.976, dur=2 / 23.976), dict(kind='flash', at=3.12, dur=0.75, color=R)]),
   # 1 what the job was
   dict(aud=[(725.70, 732.00, 'pin_out')], v=[('sync', 'face', 480, 1.0)],
        fx=[dict(kind='action', at=0.0, dur=2.5, text='*BEFORE THE FAME*', color=C, y=AY), dict(kind='flash', at=4.3, dur=0.55, color=C)]),
@@ -28,13 +27,12 @@ SEGS = [
   dict(aud=[(738.55, 742.75, 'pin_in', 'pin_out')], v=[('sync', 'face', 480, 1.0)]),
   # 3 humbling
   dict(aud=[(762.24, 766.75, 'pin_out')], v=[('sync', 'face', 480, 1.0)],
-       fx=[dict(kind='flash', at=0.6, dur=0.55, color=G), dict(kind='emoji', at=2.9, src=M_ + 'laugh.png', size=180, y=820, x=840)]),
+       fx=[dict(kind='flash', at=0.6, dur=0.55, color=G)]),
   # 4 the respect moment
   dict(aud=[(766.95, 772.30, 'pin_in', 'pin_out')], v=[('sync', 'face', 480, 1.0)],
-       fx=[dict(kind='action', at=2.4, dur=2.6, text='*RESPECT*', color=PK, y=AY), dict(kind='flash', at=2.4, dur=0.55, color=PK),
-           dict(kind='emoji', at=2.4, src=E_ + 'folded-hands_1f64f.png', size=180, y=820, x=840)]),
+       fx=[dict(kind='action', at=2.4, dur=2.6, text='*RESPECT*', color=PK, y=AY), dict(kind='flash', at=2.4, dur=0.55, color=PK)]),
   # 5 it taught him
-  dict(aud=[(773.85, 778.40, 'pin_out')], v=[('sync', 'face', 480, 1.0)], fx=[dict(kind='flash', at=3.6, dur=0.55, color=G)]),
+  dict(aud=[(773.85, 778.32, 'pin_out')], v=[('sync', 'face', 480, 1.0)], fx=[dict(kind='flash', at=3.6, dur=0.55, color=G)]),
   # 6 NOW: the Brabus
   dict(aud=[(782.0, 784.6)], nocaps=True, nosnap=True, v=[(782.0, 960, 480, 1.0)], tail=0.0,
        fx=[dict(kind='punch', at=0.0, dur=2 / 23.976), dict(kind='flash', at=2 / 23.976, dur=0.75, color=G),
