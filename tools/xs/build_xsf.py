@@ -71,15 +71,17 @@ def gs(a, sigma):
     if len(a) < 3: return a
     r = int(3 * sigma); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
     return np.convolve(np.pad(a, r, mode='edge'), k, 'valid')
-def face_track(src, n, fallback):
+SW, SH = getattr(P, 'SRC_W', 1920), getattr(P, 'SRC_H', 1080)
+def face_track(src, n, fallback, path=None):
     """source-x centre per output frame for n frames from src (biggest face, smoothed, speed-limited)"""
-    cap = cv2.VideoCapture(P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000); xs = []
+    cap = cv2.VideoCapture(path or P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000); xs = []
+    k = SW / 960; DET.setInputSize((960, int(round(SH / k))))
     for i in range(n):
         ok, f = cap.read()
         if not ok: xs.append(None); continue
-        _, d = DET.detect(cv2.resize(f, (960, 540)))
+        _, d = DET.detect(cv2.resize(f, (960, int(round(SH / k)))))
         if d is None: xs.append(None); continue
-        b = max(d, key=lambda r: r[2] * r[3]); xs.append(float(b[0] * 2 + b[2]))
+        b = max(d, key=lambda r: r[2] * r[3]); xs.append(float((b[0] + b[2] / 2) * k))
     have = [x for x in xs if x is not None]
     if len(have) < max(2, 0.25 * n): return [float(fallback)] * n
     idx = np.arange(n); ok = np.array([x is not None for x in xs])
@@ -92,7 +94,7 @@ def face_track(src, n, fallback):
 
 def place(cx, cy, z):
     s = H / VH * z; vw = W / s
-    cx = min(1920 - vw / 2, max(vw / 2, cx))
+    cx = min(SW - vw / 2, max(vw / 2, cx))
     top = min(0, max(H - VH * s, H / 2 - cy * s))
     return s, cx, top
 
@@ -132,12 +134,12 @@ def main():
                 psrc, pln = part[0], part[1]; is_tail = len(part) > 2
                 a0, a1 = fr(t_out + used), fr(t_out + used + pln); n = a1 - a0
                 if n <= 0: used += pln; continue
-                if cx == 'face': xs = face_track(psrc, n, c[5] if len(c) > 5 and c[5] is not None else 960)
+                if cx == 'face': xs = face_track(psrc, n, c[5] if len(c) > 5 and c[5] is not None else SW / 2, S.get('src'))
                 elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
                 else: xs = [float(cx)] * n
                 pl = [place(x, cy, z) for x in xs]
                 ent = None if (a0 == 0 or S.get('noenter') or is_tail) else ENTER[len(clips) % len(ENTER)]
-                clips.append(dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, file=S['raw']['video'] if 'raw' in S else None,
+                clips.append(dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, srcfile=S.get('src', P.SRC), sw=SW, sh=SH, file=S['raw']['video'] if 'raw' in S else None,
                                   s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw'))))
                 used += pln
         ws, tc = [], t_out
@@ -198,6 +200,7 @@ def main():
     for e in getattr(P, 'GLOBAL_FX', []):
         e = dict(e)
         if e.get('fromEnd') is not None: e['f0'] = total - e['fromEnd']; e['f1'] = total
+        e.setdefault('f1', total)
         ev.append(e)
 
     # ---- auto SFX (refs are dense): whoosh on every shot entrance, riser into every flash / punch / action, hit per flash colour
@@ -254,9 +257,9 @@ def main():
     if G:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)
         for k, c in enumerate(clips):
-            if c['file']: continue
+            if c['file'] and not c['file'].startswith('xs/' + P.NAME + '_g'): continue
             out = f'{gd}/{k:02d}.mp4'; d = c['n'] / FPS + 0.25
-            run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', P.SRC, '-t', f'{d:.3f}', '-an', '-vf', G,
+            run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G,
                  '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             c['file'] = out[len('public/'):]; c['src'] = 0.0
         print('graded', sum(1 for c in clips if c['file'] and c['file'].startswith(f'xs/{P.NAME}_g')), 'clips')

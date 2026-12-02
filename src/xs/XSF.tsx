@@ -8,6 +8,7 @@ import m2 from './m2.json';
 import m3 from './m3.json';
 import m4 from './m4.json';
 import r1 from './r1.json';
+import b1 from './b1.json';
 import m5 from './m5.json';
 import m2b from './m2b.json';
 import m6 from './m6.json';
@@ -21,13 +22,13 @@ const useFonts = () => {
   return ok;
 };
 
-type Clip = {f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; bw: boolean; enter: string | null};
+type Clip = {f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; bw: boolean; sw?: number; sh?: number; enter: string | null};
 type Word = {t: string; f: number; c: string};
 type Cap = {f0: number; f1: number; lines: Word[][]};
 type Ev = {kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number};
 export type FData = {name: string; fps: number; frames: number; src: string; audio: string; clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number};
-export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData, r1: r1 as unknown as FData, m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData};
+export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData, r1: r1 as unknown as FData, b1: b1 as unknown as FData, m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData};
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 
@@ -66,7 +67,7 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <AbsoluteFill style={{filter: (base + fx).trim() || undefined, transform: `scale(${z * (1 + 0.05 * Math.min(1, f / Math.max(1, c.n)))})`}}>
         <OffthreadVideo src={staticFile(c.file ?? d.src)} startFrom={c.file ? 0 : Math.round(c.src * d.fps)} muted
-          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: 1920 * c.s, height: 1080 * c.s, maxWidth: 'none'}} />
+          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: (c.sw ?? 1920) * c.s, height: (c.sh ?? 1080) * c.s, maxWidth: 'none'}} />
       </AbsoluteFill>
       {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#ffe600', mixBlendMode: 'color', opacity: 0.85 * (1 - k)}} />}
       {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#fff3a0', mixBlendMode: 'screen', opacity: 0.35 * (1 - k)}} />}
@@ -163,6 +164,13 @@ const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   return <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o}}><OffthreadVideo src={staticFile(e.src!)} transparent={alpha} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} /></AbsoluteFill>;
 };
 
+// fixed title hook at the top (same text look as the captions, no animation so frame 1 is clean)
+const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const lines = (e.text ?? '').split('|').map((l) => l.trim().split(' ').map((w) => (w.startsWith('~') ? {t: w.slice(1), c: e.color ?? 'yellow', o: 1} : {t: w, c: 'white', o: 1})));
+  return <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 210}}>{lines.map((l, i) => <XSLine key={i} t={f / d.fps} seed={i + 7} gs={l} />)}</div>;
+};
+
 // fire burst: opens as it fades, ends as it starts -> the Short loops
 const Fire: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
@@ -182,7 +190,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   const layer = (k: string) => d.ev.filter((e) => e.kind === k).map((e, i) => (
     <Sequence key={k + i} from={e.f0} durationInFrames={Math.max(1, e.f1 - e.f0)} layout="none">
       {k === 'flash' ? <Flash e={e} d={d} /> : k === 'circle' ? <Circle e={e} /> : k === 'action' ? <Action e={e} d={d} />
-        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'punch' ? <Punch /> : k === 'overlay' ? <Overlay e={e} d={d} /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
+        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'punch' ? <Punch /> : k === 'overlay' ? <Overlay e={e} d={d} /> : k === 'title' ? <Title e={e} d={d} /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
     </Sequence>
   ));
   return (
@@ -194,6 +202,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('rewind')}
       <Captions d={d} />
       {layer('emoji')}
+      {layer('title')}
       {layer('action')}
       {layer('tag')}
       {layer('fire')}
