@@ -229,7 +229,13 @@ def main():
     # ---- audio: voice + music + sfx (+ low helicopter bed)
     open(f'{TMP}/list.txt', 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in pieces))
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{TMP}/list.txt', '-c', 'pcm_s16le', '-ar', '48000', '-ac', '2', f'{TMP}/voice.wav'])
-    M = P.MUSIC; dur = total / FPS
+    M = dict(P.MUSIC); dur = total / FPS
+    if 'rel_db' in M:  # auto level: music sits rel_db below the voice (integrated loudness), whatever the song's mastering
+        def lufs(args):
+            out = subprocess.run(['ffmpeg', '-nostdin'] + args + ['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+            m = re.findall(r'I:\s+(-?[\d.]+) LUFS', out); return float(m[-1]) if m else -20.0
+        lv = lufs(['-i', f'{TMP}/voice.wav']); lm = lufs(['-ss', f"{M['start']:.3f}", '-t', f'{dur:.3f}', '-i', M['src']])
+        M['vol'] = round(10 ** ((lv + M['rel_db'] - lm) / 20), 4); print(f'music auto level: voice {lv} LUFS, song {lm} LUFS -> gain {M["vol"]}')
     inputs = ['-i', f'{TMP}/voice.wav', '-ss', f"{M['start']:.3f}", '-i', M['src']]
     fl = [f"[0]aresample=48000,apad,atrim=0:{dur:.3f}[v]",
           f"[1]asetrate={int(44100 * M.get('rate', 1.0))},aresample=48000,atrim=0:{dur:.3f},afade=t=out:st={dur - 0.25:.3f}:d=0.25,volume={M['vol']}[m0]"]
