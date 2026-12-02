@@ -25,7 +25,7 @@ SEGS = [
            dict(kind='action', at=2.6, dur=2.8, text='*HIPPO INCOMING*', color=R, y=AY), dict(kind='flash', at=6.7, dur=0.75, color=R)]),
   dict(aud=[(2342.60, 2350.55, 'pin_in', 'pin_out')], v=[('sync', 'face', 540, 1.0)],
        fx=[dict(kind='action', at=0.0, dur=3.2, text='*THE ELEPHANT LOCKED IN*', color=Y, y=AY), dict(kind='flash', at=5.4, dur=0.55, color=G)]),
-  dict(aud=[(2364.15, 2374.45, 'pin_in', 'pin_out')], v=[('sync', 'face', 540, 1.0)],
+  dict(aud=[(2364.15, 2374.45, 'pin_in', 'pin_out')], v=[(2364.30, 'face', 540, 1.0)],  # start on the camera cut (no 4-frame Marlon flash)
        fx=[dict(kind='action', at=5.6, dur=4.6, text='*DIAMONDS PROTECT ALL THIS*', color=C, y=AY)]),
   dict(aud=[(2406.80, 2410.95, 'pin_in', 'pin_out')], v=[('sync', 'face', 540, 1.0)]),
 ]
