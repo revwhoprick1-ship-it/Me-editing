@@ -65,12 +65,28 @@ If they're missing, download them from the OpenCV Zoo (`face_detection_yunet`, `
 - `lemonmilk/LEMONMILK-*.otf`: LEMON MILK by marsnev, from dafont. Free for personal use; donationware for commercial use.
 - `montserrat-var-*.woff2` as the fallback.
 
-## 3. Assets (not all in git)
-- `public/xs/sfx/`: whoosh, swoosh, riser, ding, boom, vine boom, impact, shock, cash, bruh, huh, glitch, crowd gasp, aww, mogged, keyboard typing, camera flash and fire whoosh. They come from Mixkit, Myinstants and my EDITING RESOURCES folder. The mp3s are gitignored, so copy them over.
-- `public/xs/emoji/`: Apple emoji PNGs from emojipedia (`em-content.zobj.net/source/apple/391/<name>.png`). These are committed.
-- `public/xs/meme/`: `think.png`, `laugh.png`, `rizz.png`, `fewmoments.mp4` ("A Few Moments Later"), and `moneyfall_a.webm`, a keyed alpha money rain. Recreate it from `money fall.mp4` with `chromakey=0x0dff00:0.18:0.08,despill=type=green` into VP9 alpha.
-- `public/resources/`: my EDITING RESOURCES Google Drive folder (songs, SFX, overlays). Get it with `bash tools/get_resources.sh`. Songs are in `public/resources/EDITING RESOURCES/BGSONGS/`.
-- `footage/`, `out/` and the source videos in `public/xs/*.mp4|*.mov` are local only. Hard-link or copy each source into `public/xs/` so Remotion can serve it.
+## 3. Assets: one command gets them all
+Run this after cloning and installing:
+```
+bash tools/xs/get_assets.sh
+```
+It downloads every asset that isn't in git from its original source.
+
+| Asset | Where it comes from |
+|---|---|
+| Songs, most SFX, meme images (`think`, `laugh`, `rizz`), "A Few Moments Later", money-rain video | The EDITING RESOURCES Google Drive folder, https://drive.google.com/drive/folders/1Sf4n4Ve2tKlpiLiYoCbkFxcQIYEY1B0L. Downloaded with gdown into `public/resources/`. |
+| `fire_whoosh`, `whoosh`, `ding`, `impact` SFX | Mixkit (free): `assets.mixkit.co/active_storage/sfx/<1341, 1714, 271, 833>/<id>-preview.mp3` |
+| `vineboom`, `cash`, `bruh`, `crowdshock`, `glitch`, `boom`, `fastwhoosh` | Myinstants: `myinstants.com/media/sounds/<file>.mp3` (file names are in the script) |
+| `moneyfall_a.webm` (money rain without the green screen) | Built by the script from `money fall.mp4` with ffmpeg `chromakey` + `despill` into VP9 alpha |
+| Fire burst overlay (`public/xs/fire.mp4`) | Mixkit stock video 48288 |
+| Apple emoji PNGs (`public/xs/emoji/`) | Already in git. More can be fetched from `em-content.zobj.net/source/apple/391/<name>_<code>.png`. |
+| LEMON MILK font | Already in git (`public/fonts/lemonmilk/`). Original: dafont.com/lemon-milk.font |
+| Face and tracking models | Already in git (`models/yunet.onnx`, `models/vittrack.onnx`). Originals: OpenCV Zoo. |
+| Whisper and demucs models | Download themselves on first use (`small.en`/`medium.en`, `htdemucs`). |
+
+Not in git and not downloadable by the script: campaign footage. Put each campaign's source videos in `footage/<campaign>/`, then hard-link or copy them into `public/xs/` so Remotion can serve them.
+
+One file is a stand-in: the original keyboard-typing SFX had no known source, so the script uses `typing sfx.mp3` from EDITING RESOURCES instead.
 
 ## 4. How to make a VVER2 clip
 1. **Read the campaign brief.** List the required names, hashtags, banned timestamps, logo rules and topic.
