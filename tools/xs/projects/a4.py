@@ -154,7 +154,7 @@ SEGS = [
             dict(kind='poori_wipe', at=25.50, dur=0.32, mode='transition', color='#fae965', intensity=0.88),
             dict(kind='poori_cc', at=25.54, dur=3.48, mode='gold', intensity=0.88),
             dict(kind='flash', at=27.00, dur=0.40, color=Y, intensity=0.68),
-            dict(kind='action', at=27.02, dur=1.94, text="*EMMA'S SON APPROVED*", preset='poori_text_gold_aura', anim='poori', size=64, y=AY),
+            dict(kind='action', at=27.02, dur=1.94, text='*HER SON LOVES HIM*', preset='poori_text_gold_aura', anim='poori', size=64, y=AY),
         ],
     ),
 ]
