@@ -5,7 +5,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, measureLineWidth, parseToken, resolveFont, resolvePooriStyle, PooriTextPresetId, POORI_TEXT_PRESETS} from './textStyle';
+import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, measureLineWidth, parseToken, resolveFont, resolvePooriStyle, TextPresetId, POORI_TEXT_PRESETS} from './textStyle';
 import {
   clamp01,
   cyclicEase,
@@ -14,9 +14,16 @@ import {
   EASE_TEXT_ZOOM_16,
   EASE_TEXT_ZOOM_51,
   EASE_TEXT_ZOOM_74,
+  EASE_VIPFX_CIRCLE,
+  EASE_VIPFX_COLOR_SCALE,
+  EASE_VIPFX_FADE_TT,
+  EASE_VIPFX_SCALE_DOWN,
+  EASE_VIPFX_SCALE_UP,
   elasticEase,
   evalPooriShake,
   evalPooriSlideBlur,
+  evalVipfxShake1,
+  evalVipfxShake2,
   lerp,
 } from './pooriMath';
 import m1 from './m1.json';
@@ -57,18 +64,19 @@ type Cap = {f0: number; f1: number; lines: Word[][]};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
-  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade' | 'poori'; shake?: boolean | number;
+  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade' | 'poori' | 'vipfx'; shake?: boolean | number;
   hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
   glowColor?: string; noCamFx?: boolean; minY?: number;
   font?: string; shine?: number; width?: number; opacity?: number; count?: number; drain?: boolean; boost?: boolean;
   echo?: boolean; intensity?: number;
-  preset?: PooriTextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
+  preset?: TextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
   fromScale?: number; toScale?: number; angle?: number;
+  pack?: 'bluegreen' | 'purplegold'; n?: number;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
   clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number;
-  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number; preset?: PooriTextPresetId};
+  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number; preset?: TextPresetId};
 };
 export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
@@ -136,6 +144,7 @@ const hitsOf = (d: FData) =>
       || e.kind === 'emoji' || e.kind === 'whipblur' || e.kind === 'dipblur' || e.kind === 'brightcut' || e.kind === 'blockglitch'
       || e.kind === 'poori_slide_blur' || e.kind === 'poori_shake' || e.kind === 'poori_zoom'
       || e.kind === 'poori_wave' || e.kind === 'poori_displace'
+      || e.kind === 'vipfx_shake1' || e.kind === 'vipfx_shake2'
     ))
     .map((e) => ({
       f: e.f0,
@@ -164,6 +173,32 @@ const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): C
     if (k < 0) continue;
     const t = k / d.fps;
     const durS = h.dur / d.fps;
+    if (h.kind === 'vipfx_shake1') {
+      if (k >= h.dur) continue;
+      const sh = evalVipfxShake1(t, durS, h.intensity, h.f);
+      dx += sh.x;
+      dy += sh.y;
+      rot += sh.rot;
+      z *= sh.scale;
+      bright *= Math.pow(2, sh.exposureEv * 0.52);
+      blur = Math.max(blur, sh.blurPx);
+      shutterTune = Math.max(shutterTune, sh.shutterTune);
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'vipfx_shake2') {
+      if (k >= h.dur) continue;
+      const sh = evalVipfxShake2(t, durS, h.intensity, h.f);
+      dx += sh.x;
+      dy += sh.y;
+      rot += sh.rot;
+      z *= sh.scale;
+      bright *= Math.pow(2, sh.exposureEv * 0.48);
+      blur = Math.max(blur, sh.blurPx);
+      shutterTune = Math.max(shutterTune, sh.shutterTune);
+      mirror = true;
+      continue;
+    }
     if (h.kind === 'poori_slide_blur') {
       if (k >= h.dur) continue;
       const sb = evalPooriSlideBlur(t, durS, h.dir, h.intensity);
@@ -477,7 +512,7 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const rem = (n - f) / d.fps;
   const preset = e.preset;
   const sp = preset ? POORI_TEXT_PRESETS[preset] : undefined;
-  const anim = e.anim ?? (preset ? 'poori' : 'type');
+  const anim = e.anim ?? (preset ? (preset.startsWith('vipfx_') ? 'vipfx' : 'poori') : 'type');
   const italic = e.italic ?? (sp ? sp.italic : true);
   const outline = Boolean(e.outline) || Boolean(sp?.strokePx);
   const baseSt = resolveFont(e.font, XS_DEFAULT);
@@ -494,9 +529,37 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 
   let sc = 1;
   let op = 1;
-  if (anim === 'poori' && preset) {
-    // Exact preset_poori.xml scale & opacity curves per text layer!
-    if (preset === 'poori_text_blue_pop') {
+  if ((anim === 'vipfx' || anim === 'poori') && preset) {
+    // Exact vipfx XML & preset_poori.xml scale & opacity curves per text layer!
+    if (preset === 'vipfx_text_popup') {
+      // Texts L0: scale 1.055->1.391 (0.76->1.0) over 0.325s via elastic(0.3580729, 1.0, 0.0, 0.56369483)
+      const p = clamp01(t / Math.min(0.325, Math.max(0.18, dur * 0.30)));
+      sc = lerp(0.76, 1.0, elasticEase(p, 0.3580729, 0.135));
+      op = clamp01(t / 0.11);
+    } else if (preset === 'vipfx_text_scale' || preset === 'vipfx_text') {
+      // Texts L1: scale 0.65->1.00 over 37% (EASE_VIPFX_SCALE_UP), hold to 75%, then 1.00->0.68 (EASE_VIPFX_SCALE_DOWN)
+      const pUp = clamp01(t / Math.max(0.20, dur * 0.3708));
+      const pDn = clamp01((t - dur * 0.7546) / Math.max(0.14, dur * 0.2454));
+      sc = t < dur * 0.7546 ? lerp(0.65, 1.0, EASE_VIPFX_SCALE_UP(pUp)) : lerp(1.0, 0.68, EASE_VIPFX_SCALE_DOWN(pDn));
+      op = clamp01(t / Math.max(0.08, dur * 0.11));
+    } else if (preset === 'vipfx_text_money') {
+      // Texts L4: giant slam-down elastic 2.224->1.404 (1.55->1.00) over 0.458s via elastic(0.35416666, 1.0, 0.0, 1.0)
+      const p = clamp01(t / Math.min(0.458, Math.max(0.22, dur * 0.28)));
+      const peakStart = Math.min(1.52, maxPopPeak);
+      sc = lerp(peakStart, 1.0, elasticEase(p, 0.35416666, 0.14));
+      op = Math.min(1, t / 0.04 + 0.6);
+    } else if (preset === 'vipfx_text_colorchange') {
+      // Texts L3: scale 0.87->1.00 over 58% via cubicBezier(0, 0, 0.44641986, 1)
+      sc = lerp(0.87, 1.0, EASE_VIPFX_COLOR_SCALE(clamp01(t / Math.max(0.22, dur * 0.5828))));
+      op = 1;
+    } else if (preset === 'vipfx_text_texture') {
+      // Texts L6: scale 0.87->1.00 over 75% via cubicBezier(0, 0, 0.7448, 1)
+      sc = lerp(0.87, 1.0, EASE_TEXT_ZOOM_74(clamp01(t / Math.max(0.22, dur * 0.7475))));
+      op = 1;
+    } else if (preset === 'vipfx_text_fade' || preset === 'vipfx_text_realization' || preset === 'vipfx_text_stroke') {
+      sc = 1.0;
+      op = 1;
+    } else if (preset === 'poori_text_blue_pop') {
       // L45: scale 0.379->0.923 (0.41->1.0) over 0.492s via elastic(0.31705728, 1.0, 0.12849265, 1.0)
       const p = clamp01(t / Math.min(0.492, Math.max(0.24, dur * 0.35)));
       sc = lerp(0.41, 1.0, elasticEase(p, 0.31705728, 0.12849265));
@@ -558,7 +621,11 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   // Build glyphs (Fade Up Characters for 'type', full words for 'pop'/'fade'/'poori')
   // For L40/L42/L44 texttransform presets, reveal words progressively via XML end curve
   const rate = 30 / d.fps;
-  const useTextTransform = anim === 'poori' && (preset === 'poori_text_wave_pink' || preset === 'poori_text_rainbow' || preset === 'poori_text_fire');
+  const useTextTransform = (anim === 'poori' || anim === 'vipfx') && (
+    preset === 'poori_text_wave_pink' || preset === 'poori_text_rainbow' || preset === 'poori_text_fire'
+    || preset === 'vipfx_text_fade' || preset === 'vipfx_text_colorchange' || preset === 'vipfx_text_realization'
+    || preset === 'vipfx_text_texture' || preset === 'vipfx_text_stroke'
+  );
   const wordsArr = text.split(' ');
   const gs = anim === 'type'
     ? text.split('').map((ch, i) => ({
@@ -569,9 +636,10 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
       }))
     : useTextTransform
       ? wordsArr.map((w, i) => {
-          const revEnd = clamp01(lerp(0.15, 1.0, t / Math.max(0.25, dur * 0.45)));
+          const pRev = clamp01(t / Math.max(0.22, dur * 0.45));
+          const revEnd = clamp01(lerp(0.18, 1.0, preset === 'vipfx_text_fade' ? EASE_VIPFX_FADE_TT(pRev) : pRev));
           const wPos = (i + 0.5) / Math.max(1, wordsArr.length);
-          const wo = clamp01((revEnd - wPos + 0.22) / 0.22);
+          const wo = clamp01((revEnd - wPos + 0.24) / 0.24);
           return {t: w, c: color, o: wo, outline};
         })
       : wordsArr.map((w) => ({t: w, c: color, o: 1, outline}));
@@ -808,13 +876,13 @@ const Rewind: React.FC = () => {
   );
 };
 
-// Meme video overlay (keyed .webm or black-bg screen-blended)
+// Meme / snow / optical video overlay (keyed .webm or black-bg screen-blended; supports e.opacity)
 const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
-  const o = interpolate(f, [0, 3, n - 4, n], [0, 1, 1, 0], clamp);
+  const o = interpolate(f, [0, 3, Math.max(4, n - 4), Math.max(5, n)], [0, 1, 1, 0], clamp) * (e.opacity ?? 1.0);
   const alpha = e.src!.endsWith('.webm');
   return (
-    <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o}}>
+    <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o, pointerEvents: 'none'}}>
       <OffthreadVideo src={staticFile(e.src!)} transparent={alpha} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} />
     </AbsoluteFill>
   );
@@ -1242,6 +1310,116 @@ const PooriFlicker: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+// vipfx Ready-Made Optical Transition Overlay (`kind='vipfx_trans'`, pack='bluegreen'|'purplegold', n=1..23)
+// All 44 pack clips are optical prism/light-leak sweeps on pure #000000 black -> screen blend centered on the cut!
+const VipfxTrans: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const pack = e.pack ?? 'purplegold';
+  const num = String(e.n ?? 1).padStart(2, '0');
+  const src = e.src ?? `xs/vipfx/trans/${pack}/${num}.mp4`;
+  const fadeF = Math.min(3, Math.floor(n / 4));
+  const env = fadeF > 0 ? interpolate(f, [0, fadeF, n - fadeF, n], [0, 1, 1, 0], clamp) : 1;
+  const op = env * (e.opacity ?? 0.96);
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: op, pointerEvents: 'none'}}>
+      <OffthreadVideo
+        src={staticFile(src)}
+        startFrom={Math.round((e.from_ ?? 0) * d.fps)}
+        muted
+        style={{width: W, height: H, objectFit: 'cover'}}
+      />
+    </AbsoluteFill>
+  );
+};
+
+// vipfx Color Correction Real-Time Lift Stack (`kind='vipfx_cc'`, mode='cc1'|'cc1_aura'|'cc2'|'cc2_dark')
+const VipfxCC: React.FC<{e: Ev; d: FData}> = ({e}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const mode = (e.mode ?? 'cc1').toLowerCase();
+  const strength = e.intensity ?? 1.0;
+  const isBurst = mode === 'cc1_aura' || mode === 'cc2_dark';
+  const fadeF = isBurst ? Math.min(4, Math.floor(n / 4)) : 0;
+  const env = fadeF > 0 ? interpolate(f, [0, fadeF, n - fadeF, n], [0, 1, 1, 0], clamp) * strength : strength;
+
+  if (mode === 'cc1_aura') {
+    // CC+SHAKE #1 L20-L25: warm screen colorhot + Orton soft-light contrast + overlay top-down lighting + subtle 10Hz flicker
+    const fl = 0.5 + 0.5 * Math.sin(f * 2.1);
+    return (
+      <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 72% 62% at 50% 44%, rgba(255,215,170,0.22) 0%, rgba(255,95,45,0.14) 55%, transparent 100%)', mixBlendMode: 'screen'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(136,136,136,0.24) 100%)', mixBlendMode: 'soft-light'}} />
+        <AbsoluteFill style={{background: '#ffffff', mixBlendMode: 'screen', opacity: 0.04 * fl}} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'cc2') {
+    // CC+SHAKE #2 L3-L9: warm colortemperature(6.30) + soft lighten halation + radial soft-light + violet-purple rays(#8c1ef6)
+    return (
+      <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,232,196,0.12) 0%, rgba(25,35,68,0.16) 100%)', mixBlendMode: 'soft-light'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 64% 56% at 50% 44%, rgba(255,255,255,0.18) 0%, transparent 72%)', mixBlendMode: 'soft-light'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 50% at 15% 22%, rgba(140,30,246,0.14) 0%, transparent 68%)', mixBlendMode: 'screen'}} />
+      </AbsoluteFill>
+    );
+  }
+  if (mode === 'cc2_dark') {
+    // CC+SHAKE #2 L11-L25: moody desaturated vignette + bottom-dark multiply gradient + subtle #ff5566 lightglow
+    return (
+      <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+        <AbsoluteFill style={{background: 'linear-gradient(0deg, rgba(0,0,0,0.48) 0%, transparent 55%)', mixBlendMode: 'multiply'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 68% 60% at 50% 46%, rgba(255,140,150,0.12) 0%, rgba(0,0,0,0.34) 100%)', mixBlendMode: 'overlay'}} />
+      </AbsoluteFill>
+    );
+  }
+  // Default cc1 (CC+SHAKE #1 L3-L13): moody bottom-dark multiply vignette + soft-light vibrance + cool cyan-blue overlay glaze (-118.8°)
+  return (
+    <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+      <AbsoluteFill style={{background: 'linear-gradient(0deg, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0.10) 42%, transparent 72%)', mixBlendMode: 'multiply'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse 76% 64% at 50% 44%, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0.28) 100%)', mixBlendMode: 'multiply'}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(110,195,245,0.12) 0%, rgba(45,105,180,0.08) 100%)', mixBlendMode: 'overlay'}} />
+    </AbsoluteFill>
+  );
+};
+
+// vipfx Circle Effect (`Texts` L8: 23-ray sunburst ring rotating 5.49°->108.66° via cubicBezier(0.42,0,0.58,1), Deep Glow + Edge Glow)
+const VipfxCircle: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const p = clamp01(f / Math.max(1, n - 1));
+  const rotDeg = lerp(5.49, 108.66, EASE_VIPFX_CIRCLE(p));
+  const op = interpolate(p, [0, 0.08, 0.82, 1], [0, 1, 1, 0], clamp) * (e.opacity ?? 0.95);
+  const s = e.size ?? 380;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? H * 0.45];
+  const col = parseToken(e.color ?? '#ff7200').col;
+  const rays = 23;
+  const rOut = 92;
+  const rIn = 80;
+  const wedges = Array.from({length: rays}, (_, i) => {
+    const a0 = (i / rays) * Math.PI * 2;
+    const a1 = ((i + 0.5) / rays) * Math.PI * 2;
+    const x1 = 100 + rOut * Math.cos(a0), y1 = 100 + rOut * Math.sin(a0);
+    const x2 = 100 + rOut * Math.cos(a1), y2 = 100 + rOut * Math.sin(a1);
+    const x3 = 100 + rIn * Math.cos(a1), y3 = 100 + rIn * Math.sin(a1);
+    const x4 = 100 + rIn * Math.cos(a0), y4 = 100 + rIn * Math.sin(a0);
+    return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z`;
+  });
+  return (
+    <svg
+      width={s} height={s} viewBox="0 0 200 200"
+      style={{
+        position: 'absolute', left: pt[0] - s / 2, top: pt[1] - s / 2, opacity: op, pointerEvents: 'none', overflow: 'visible',
+        transform: `rotate(${rotDeg.toFixed(2)}deg)`,
+        filter: `drop-shadow(0 0 8px ${col}) drop-shadow(0 0 22px ${col}cc) drop-shadow(0 0 42px ${col}88)`,
+      }}>
+      {wedges.map((dPath, idx) => (
+        <path key={idx} d={dPath} fill={col} stroke="rgba(255,255,255,0.45)" strokeWidth={0.8} />
+      ))}
+    </svg>
+  );
+};
+
 export const XSF: React.FC<{project: string}> = ({project}) => {
   const ok = useFonts(); const d = FPROJECTS[project];
   if (!ok) return null;
@@ -1254,12 +1432,14 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'label' ? <Label e={e} d={d} />
         : k === 'glitch' ? <Glitch e={e} />
         : k === 'circle' ? <Circle e={e} d={d} />
+        : k === 'vipfx_circle' ? <VipfxCircle e={e} d={d} />
         : k === 'action' ? <Action e={e} d={d} />
         : k === 'emoji' ? <Emoji e={e} d={d} />
         : k === 'rewind' ? <Rewind />
         : k === 'tag' ? <Tag e={e} d={d} />
         : k === 'punch' ? <Punch />
         : k === 'overlay' ? <Overlay e={e} d={d} />
+        : k === 'vipfx_trans' ? <VipfxTrans e={e} d={d} />
         : k === 'lightleak' ? <LightLeak e={e} d={d} />
         : k === 'filmburn' ? <FilmBurn e={e} d={d} />
         : k === 'particles' ? <Particles e={e} d={d} />
@@ -1270,6 +1450,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'title' ? <Title e={e} d={d} />
         : k === 'fire' ? <Fire e={e} d={d} />
         : k === 'poori_cc' ? <PooriCC e={e} d={d} />
+        : k === 'vipfx_cc' ? <VipfxCC e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
         : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
         : null}
@@ -1281,12 +1462,15 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         {d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}
         {layer('spotlight')}
         {layer('circle')}
+        {layer('vipfx_circle')}
         {layer('arrow')}
       </CamFX>
       {layer('poori_cc')}
+      {layer('vipfx_cc')}
       {layer('poori_flicker')}
       <Vignette />
       {layer('overlay')}
+      {layer('vipfx_trans')}
       {layer('particles')}
       {layer('lightleak')}
       {layer('filmburn')}

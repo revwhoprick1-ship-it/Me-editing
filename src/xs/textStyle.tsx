@@ -13,13 +13,16 @@ import {
   lerp,
   PooriTextPresetId,
   samplePooriRainbow,
+  sampleVipfxRainbow,
+  TextPresetId,
+  VipfxTextPresetId,
 } from './pooriMath';
 
-export type {PooriTextPresetId};
-export type XSFontPreset = 'lemonmilk' | 'lemonmilk_medium' | 'rubik' | 'rubik_black' | 'luckiest';
+export type {PooriTextPresetId, VipfxTextPresetId, TextPresetId};
+export type XSFontPreset = 'lemonmilk' | 'lemonmilk_medium' | 'lemonmilk_regular' | 'lemonmilk_light' | 'rubik' | 'rubik_black' | 'luckiest';
 
 export type PooriSpec = {
-  id: PooriTextPresetId;
+  id: TextPresetId;
   family: string;
   weight: number;
   italic: boolean;
@@ -45,14 +48,15 @@ export type PooriSpec = {
   dsAlpha: number;
   layerShadowSize: number;
   layerShadowOff?: [number, number];
-  stripes?: boolean;     // L41 exact 135° white moving shine
-  rainbow14?: boolean;   // L42 exact 14-stop solidcolor cycle
-  fireTurb?: boolean;    // L44 turbulence2 #ea1900 <-> #ffffff magma
-  waveWarp?: boolean;    // L40 wavewarp2 + fractalwarp4
-  displace?: boolean;    // L39 randomdisplace + motionblur4
+  stripes?: boolean;     // L41 / vipfx L1 exact 135° white moving shine
+  rainbow14?: boolean;   // poori L42 exact 14-stop solidcolor cycle
+  rainbow9?: boolean;    // vipfx L3 exact 9-stop solidcolor cycle
+  fireTurb?: boolean;    // poori L44 / vipfx L6 turbulence2 #ea1900 <-> #ffffff magma
+  waveWarp?: boolean;    // poori L40 / vipfx L5 wavewarp2 + fractalwarp4
+  displace?: boolean;    // poori L39 randomdisplace + motionblur4
 };
 
-export const POORI_TEXT_PRESETS: Record<PooriTextPresetId, PooriSpec> = {
+export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   // L41 (18.033-20.048s): LEMONMILK-BoldItalic + 2x smoothbevel + stripes(135°, w=0.04, smooth=0.015, phase 1.19->0.84) + 2x edgeglow(0.33,0.81) + dropshadow(5,2)
   // Default shine color calibrated to deagzzz bright yellow (#fdf418, short1 "RKO ON THE TABLE!"); pass color='orange' or '#ff8e00' for pack orange option
   poori_text: {
@@ -154,9 +158,94 @@ export const POORI_TEXT_PRESETS: Record<PooriTextPresetId, PooriSpec> = {
     dsX: 2, dsY: 2, dsBlur: 4, dsAlpha: 0.95, layerShadowSize: 33,
     stripes: true,
   },
+
+  // =========================================================================
+  // vipfx IshowSpeed Editing Pack Text Presets (Texts like deadzzzshorts XML)
+  // =========================================================================
+  // Texts L1 ("Scale Up/Down Text") & CC+SHAKE #1 L19 ("AURA"):
+  // LEMONMILK-MediumItalic + skew -6° + 2x smoothbevel(r=4,6) + 135° stripes moving shine + 2x edgeglow(0.19,0.81) + dropshadow(5,2) + layerShadow(61)
+  vipfx_text: {
+    id: 'vipfx_text', family: 'LemonMilk', weight: 500, italic: true, skewDeg: -6,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#fdf418',
+    bevelColor: '#ffffff', bevelStrength: 0.54, bevelAngle: 135,
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 61, layerShadowOff: [9.6, 12],
+    stripes: true,
+  },
+  vipfx_text_scale: {
+    id: 'vipfx_text_scale', family: 'LemonMilk', weight: 500, italic: true, skewDeg: -6,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#fdf418',
+    bevelColor: '#ffff00', bevelStrength: 0.58, bevelAngle: 135,
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 61, layerShadowOff: [9.6, 12],
+    stripes: true,
+  },
+  // Texts L0 ("Pop Up Text Effect"): LEMONMILK-Medium + #0092c7 cyan-blue + smoothbevel(r=6, white) + 2x edgeglow(0.19,0.81) + elastic(0.358, 1, 0, 0.564)
+  vipfx_text_popup: {
+    id: 'vipfx_text_popup', family: 'LemonMilk', weight: 500, italic: false,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#0092c7',
+    bevelColor: '#ffffff', bevelStrength: 0.52, bevelAngle: 135,
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.68, layerShadowSize: 36,
+    stripes: true,
+  },
+  // Texts L2 ("FADE IN/OUT TEXT"): LEMONMILK-MediumItalic + #cd2d00 + smoothbevel(r=4,#ff9400) + 2x edgeglow(0.19,0.81) + tracking 0.01->0.06
+  vipfx_text_fade: {
+    id: 'vipfx_text_fade', family: 'LemonMilk', weight: 500, italic: true,
+    tracking0: 0.01, tracking1: 0.06, defaultColor: '#cd2d00',
+    bevelColor: '#ff9400', bevelStrength: 0.52, bevelAngle: 125,
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.68, layerShadowSize: 40, layerShadowOff: [9.6, 12],
+    stripes: true,
+  },
+  // Texts L3 ("COLOR CHANGE TEXT"): LEMONMILK-LightItalic + skew -10° + 9-stop solidcolor cycle + smoothbevel(r=6,#ffe400) + 2x edgeglow(0.19,0.81)
+  vipfx_text_colorchange: {
+    id: 'vipfx_text_colorchange', family: 'LemonMilk', weight: 300, italic: true, skewDeg: -10,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#ff8f00',
+    bevelColor: '#ffe400', bevelStrength: 0.50, bevelAngle: 125,
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.68, layerShadowSize: 43, layerShadowOff: [9.6, 12],
+    rainbow9: true,
+  },
+  // Texts L4 ("MONEY POP-UP TEXT"): LEMONMILK-MediumItalic + #ff00ff (overrideable e.g. green) + double smoothbevel(white/#ffe400) + edgeglow(0.41,0.81) + dropshadow(7,2,a=0.84)
+  vipfx_text_money: {
+    id: 'vipfx_text_money', family: 'LemonMilk', weight: 500, italic: true,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#ff00ff',
+    bevelColor: '#ffffff', bevelStrength: 0.56, bevelAngle: 130,
+    glowMode: 'edgeglow2', eg1: 0.41, eg2: 0.81,
+    dsX: 7, dsY: 2, dsBlur: 5, dsAlpha: 0.84, layerShadowSize: 38, layerShadowOff: [9.6, 12],
+    stripes: true,
+  },
+  // Texts L5 ("*MOMENT OF RELEASTION*"): LEMONMILK-Medium + skew -10° + gradient(#ffffff->#3d4cf5) + smoothbevel(r=2) + 2x edgeglow + wavewarp2 + fractalwarp4
+  vipfx_text_realization: {
+    id: 'vipfx_text_realization', family: 'LemonMilk', weight: 500, italic: false, skewDeg: -10,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#3d4cf5',
+    grad: ['#ffffff', '#3d4cf5', 180],
+    bevelColor: '#ffffff', bevelStrength: 0.44, bevelAngle: 125,
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.68, layerShadowSize: 36, layerShadowOff: [9.6, 12],
+    waveWarp: true,
+  },
+  // Texts L6 ("TEXTURE TEXT"): LEMONMILK-RegularItalic + skew -10° + turbulence2(#ea1900<->#fff, evo 1.17->3.01) + 2x edgeglow(0.19,0.81) + dropshadow(5,2,a=0.72)
+  vipfx_text_texture: {
+    id: 'vipfx_text_texture', family: 'LemonMilk', weight: 400, italic: true, skewDeg: -10,
+    tracking0: 0.05, tracking1: 0.05, defaultColor: '#ea1900',
+    glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 39, layerShadowOff: [9.6, 12],
+    fireTurb: true,
+  },
+  // Texts L7 Group 1 ("STROKE TEXT"): LEMONMILK-Medium + skew -10° + #ff0000 fill + 2.5px centered white stroke + edgeglow(0.42,0.81) + dropshadow(5,2)
+  vipfx_text_stroke: {
+    id: 'vipfx_text_stroke', family: 'LemonMilk', weight: 500, italic: false, skewDeg: -10,
+    tracking0: 0.04, tracking1: 0.04, defaultColor: '#ff0000',
+    strokePx: 2.9, strokeColor: '#ffffff',
+    glowMode: 'edgeglow2', eg1: 0.42, eg2: 0.81,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.70, layerShadowSize: 36, layerShadowOff: [9.6, 12],
+    stripes: true,
+  },
 };
 
-export const isPooriTextPreset = (p?: string): p is PooriTextPresetId =>
+export const isPooriTextPreset = (p?: string): p is TextPresetId =>
   Boolean(p && Object.prototype.hasOwnProperty.call(POORI_TEXT_PRESETS, p));
 
 export type XSStyle = {
@@ -198,15 +287,17 @@ export const XS_DEFAULT: XSStyle = {
 
 export const resolveFont = (preset?: string, baseStyle: XSStyle = XS_DEFAULT): XSStyle => {
   if (!preset || preset === 'lemonmilk') return baseStyle;
-  if (preset === 'lemonmilk_medium') return {...baseStyle, family: 'LemonMilk', weight: 500, tracking: 0.04};
+  if (preset === 'lemonmilk_medium') return {...baseStyle, family: 'LemonMilk', weight: 500, tracking: 0.05};
+  if (preset === 'lemonmilk_regular') return {...baseStyle, family: 'LemonMilk', weight: 400, tracking: 0.05};
+  if (preset === 'lemonmilk_light') return {...baseStyle, family: 'LemonMilk', weight: 300, tracking: 0.05};
   if (preset === 'rubik') return {...baseStyle, family: 'Rubik', weight: 700, tracking: 0.06};
   if (preset === 'rubik_black') return {...baseStyle, family: 'Rubik', weight: 900, tracking: 0.03};
   if (preset === 'luckiest') return {...baseStyle, family: 'LuckiestGuy', weight: 400, tracking: 0.05};
   return {...baseStyle, family: preset};
 };
 
-// Resolve XSStyle overrides for any Poori text preset (for layout/measurement and rendering)
-export const resolvePooriStyle = (presetId: PooriTextPresetId, baseStyle: XSStyle = XS_DEFAULT, t = 0, dur = 2.015): XSStyle => {
+// Resolve XSStyle overrides for any Poori or Vipfx text preset (for layout/measurement and rendering)
+export const resolvePooriStyle = (presetId: TextPresetId, baseStyle: XSStyle = XS_DEFAULT, t = 0, dur = 2.015): XSStyle => {
   const sp = POORI_TEXT_PRESETS[presetId];
   const p = Math.max(0, Math.min(1, t / Math.max(0.2, dur)));
   const tracking = lerp(sp.tracking0, sp.tracking1, p);
@@ -262,11 +353,12 @@ const pooriColorHex = (raw: string, st: XSStyle, sp: PooriSpec): {hex: string; t
   const tok = parseToken(raw, st);
   const base0 = raw.split(':')[0];
   if (base0 === 'yellow') return {hex: '#fdf418', tok: {...tok, col: '#fdf418'}};
-  const hex = isWhite(tok.col) && sp.id !== 'poori_text' ? sp.defaultColor : tok.col;
+  const keepWhite = sp.id === 'poori_text' || sp.id === 'vipfx_text';
+  const hex = isWhite(tok.col) && !keepWhite ? sp.defaultColor : tok.col;
   return {hex, tok};
 };
 
-// Back layer for Poori presets: exact dropshadow + layerShadow + Deep Glow (stacked blurs) OR Double Edge Glow
+// Back layer for Poori & Vipfx presets: exact dropshadow + layerShadow + Deep Glow (stacked blurs) OR Double Edge Glow
 const pooriBackStyle = (
   c: string,
   sp: PooriSpec,
@@ -278,9 +370,11 @@ const pooriBackStyle = (
   const {hex: resolvedHex, tok} = pooriColorHex(c, st, sp);
   const effectiveHex = sp.rainbow14
     ? samplePooriRainbow(t)
-    : sp.fireTurb
-      ? '#ea1900'
-      : resolvedHex;
+    : sp.rainbow9
+      ? sampleVipfxRainbow(t)
+      : sp.fireTurb
+        ? '#ea1900'
+        : resolvedHex;
   const rgbc = rgb(effectiveHex);
   const white = isWhite(effectiveHex);
   const italic = forceItalic || tok.italic || sp.italic;
@@ -357,8 +451,8 @@ const pooriFillStyle = (
       backgroundPosition: `${((evo * 38) % 100).toFixed(1)}% ${((evo * 24) % 100).toFixed(1)}%`,
     };
   }
-  if (sp.rainbow14) {
-    const col = samplePooriRainbow(t);
+  if (sp.rainbow14 || sp.rainbow9) {
+    const col = sp.rainbow9 ? sampleVipfxRainbow(t) : samplePooriRainbow(t);
     const rgbc = rgb(col);
     const bev = sp.bevelColor ? rgb(sp.bevelColor) : [255, 255, 255];
     const rim = mix(rgbc, bev, sp.bevelStrength ?? 0.50);
@@ -372,7 +466,7 @@ const pooriFillStyle = (
     };
   }
   // If the preset has a signature 2-stop gradientoverlay2 and the word isn't overridden to white/another color
-  const usePresetGrad = Boolean(sp.grad) && (sp.id !== 'poori_text' && (isWhite(tok.col) || tok.col.toLowerCase() === sp.defaultColor.toLowerCase()));
+  const usePresetGrad = Boolean(sp.grad) && (sp.id !== 'poori_text' && sp.id !== 'vipfx_text' && (isWhite(tok.col) || tok.col.toLowerCase() === sp.defaultColor.toLowerCase()));
   if (usePresetGrad && sp.grad) {
     const [topHex, botHex, ang] = sp.grad;
     const topC = rgb(topHex);
@@ -595,7 +689,7 @@ export const lineFit = (words: string[], st: XSStyle = XS_DEFAULT, g: number = s
 export const XSLine: React.FC<{
   gs: Glyph[]; t: number; st?: XSStyle; gap?: number; seed?: number;
   fitOverride?: number; italic?: boolean; hueDeg?: number;
-  preset?: PooriTextPresetId; dur?: number;
+  preset?: TextPresetId; dur?: number;
 }> = ({gs, t, st = XS_DEFAULT, gap, seed = 0, fitOverride, italic = false, hueDeg = 0, preset, dur = 2.015}) => {
   const sp = preset ? POORI_TEXT_PRESETS[preset] : undefined;
   const effSt = sp ? resolvePooriStyle(preset!, st, t, dur) : st;
@@ -616,7 +710,8 @@ export const XSLine: React.FC<{
     const tok = parseToken(x.c, effSt);
     return (x.outline || tok.outline) && tok.hollow;
   });
-  const hasColored = Boolean(sp && sp.id !== 'poori_text') || gs.some((x) => {
+  const isMultiColorCaptionPreset = sp && (sp.id === 'poori_text' || sp.id === 'vipfx_text');
+  const hasColored = Boolean(sp && !isMultiColorCaptionPreset) || gs.some((x) => {
     const tok = parseToken(x.c, effSt);
     return !isWhite(tok.col) && !tok.hollow;
   });
@@ -625,7 +720,7 @@ export const XSLine: React.FC<{
   // White shine applies strictly inside solid colored letters (never over pure white or hollow stroked words)
   const shineW = (c: string, it: boolean, out: boolean): React.CSSProperties => {
     const tok = parseToken(c, effSt);
-    const forceColored = Boolean(sp && sp.id !== 'poori_text');
+    const forceColored = Boolean(sp && !isMultiColorCaptionPreset);
     const skip = (!forceColored && isWhite(tok.col)) || tok.hollow || (out && !tok.col);
     return {
       ...base(effSt, '#ffffff', it),
@@ -749,7 +844,8 @@ export const xsFontFaces = [
   ['LemonMilkBold', 'fonts/lemonmilk/LEMONMILK-Bold.otf', '100 900', 'normal'], ['LemonMilkBold', 'fonts/lemonmilk/LEMONMILK-BoldItalic.otf', '100 900', 'italic'],
   ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Bold.otf', '700', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-BoldItalic.otf', '700', 'italic'],
   ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Medium.otf', '500', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-MediumItalic.otf', '500', 'italic'],
-  ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Regular.otf', '400', 'normal'],
+  ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Regular.otf', '400', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-RegularItalic.otf', '400', 'italic'],
+  ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Light.otf', '300', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-LightItalic.otf', '300', 'italic'],
   ['Rubik', 'fonts/rubik/Rubik-Normal.ttf', '100 900', 'normal'], ['Rubik', 'fonts/rubik/Rubik-Italic.ttf', '100 900', 'italic'],
   ['LuckiestGuy', 'fonts/luckiestguy/LuckiestGuy-Regular.ttf', '400', 'normal'],
   ['Montserrat', 'fonts/montserrat-var-normal.woff2', '100 900', 'normal'], ['Montserrat', 'fonts/montserrat-var-italic.woff2', '100 900', 'italic'],

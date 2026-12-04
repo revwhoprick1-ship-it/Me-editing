@@ -14,6 +14,19 @@ export type PooriTextPresetId =
   | 'poori_text_blue_pop'
   | 'poori_text_red_stroke';
 
+export type VipfxTextPresetId =
+  | 'vipfx_text'
+  | 'vipfx_text_scale'
+  | 'vipfx_text_popup'
+  | 'vipfx_text_fade'
+  | 'vipfx_text_colorchange'
+  | 'vipfx_text_money'
+  | 'vipfx_text_realization'
+  | 'vipfx_text_texture'
+  | 'vipfx_text_stroke';
+
+export type TextPresetId = PooriTextPresetId | VipfxTextPresetId;
+
 export const clamp01 = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
 
 // Exact cubic-bezier(x1, y1, x2, y2) solver via Newton-Raphson + bisection fallback
@@ -246,4 +259,124 @@ export const evalPooriSlideBlur = (
   const exposureEv = 1.01 * (1 - EASE_EXPOSURE_DECAY(expP)) * intensity;
   const shutterTune = (1.0 + 3.0 * (1 - p)) * intensity;
   return {dx, dy, exposureEv, shutterTune};
+};
+
+// =============================================================================
+// vipfx IshowSpeed Editing Pack exact curves & shake evaluators
+// (Texts, CC + SHAKE #1, CC + SHAKE #2 by @vipfxofficial)
+// =============================================================================
+export const EASE_VIPFX_SCALE_UP = cubicBezier(0.0, 0.0, 0.24218747, 1.0); // Texts L1 scale-up
+export const EASE_VIPFX_SCALE_DOWN = cubicBezier(0.7760417, 0.0, 1.0, 1.0); // Texts L1 scale-down
+export const EASE_VIPFX_FADE_TT = cubicBezier(0.0, 0.0, 0.796875, 1.0); // Texts L2 texttransform
+export const EASE_VIPFX_COLOR_SCALE = cubicBezier(0.0, 0.0, 0.44641986, 1.0); // Texts L3 scale
+export const EASE_VIPFX_SHAKE_DECAY = cubicBezier(0.0, 0.0, 0.0, 1.0); // CC+SHAKE #1 & #2 fast snap-out
+export const EASE_VIPFX_DBLUR = cubicBezier(0.0, 1.0, 0.58489096, 1.0); // CC+SHAKE #1 13x horiz dblur
+export const EASE_VIPFX_EXP2 = cubicBezier(0.0, 0.49329162, 0.47041, 1.0); // CC+SHAKE #2 exposure
+export const EASE_VIPFX_DBLUR2 = cubicBezier(0.0, 0.49880213, 0.4831371, 1.0); // CC+SHAKE #2 vert dblur
+export const EASE_VIPFX_CIRCLE = cubicBezier(0.42, 0.0, 0.58, 1.0); // Texts L8 Circle Effect rotation
+
+// Texts L3 exact 9-keyframe solidcolor neon spectrum cycle
+export const VIPFX_RAINBOW_STOPS: ReadonlyArray<[number, [number, number, number]]> = [
+  [0.0000, [255, 143, 0]],
+  [0.0958, [255, 74, 0]],
+  [0.1494, [255, 227, 0]],
+  [0.2841, [145, 255, 0]],
+  [0.4205, [0, 255, 0]],
+  [0.5828, [0, 255, 110]],
+  [0.6899, [0, 255, 255]],
+  [0.7987, [0, 176, 255]],
+  [0.9334, [0, 59, 255]],
+  [1.0000, [255, 143, 0]],
+];
+
+export const sampleVipfxRainbow = (tSec: number, cycleDur = 1.349): string => {
+  const p = (((tSec / Math.max(0.2, cycleDur)) % 1) + 1) % 1;
+  for (let i = 0; i < VIPFX_RAINBOW_STOPS.length - 1; i++) {
+    const [t0, c0] = VIPFX_RAINBOW_STOPS[i];
+    const [t1, c1] = VIPFX_RAINBOW_STOPS[i + 1];
+    if (p >= t0 && p <= t1) {
+      const k = (p - t0) / Math.max(1e-5, t1 - t0);
+      const r = Math.round(lerp(c0[0], c1[0], k));
+      const g = Math.round(lerp(c0[1], c1[1], k));
+      const b = Math.round(lerp(c0[2], c1[2], k));
+      return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+    }
+  }
+  return '#ff8f00';
+};
+
+// Exact CC + SHAKE #1 evaluator (Group 1 + L15-L18, 2.016s):
+//   oscillate3(0° horiz, 2.94 Hz, phase=0.28, mag 455->0 over 0.317s)
+//   + oscillate3(45° diag, 9.32 Hz, mag 25->0 over 0.387s)
+//   + transform.scale(1.38->1.00 over 0.629s)
+//   + exposure(+2.0->0 over 0.238s & L15 4x +0.64->0 over 0.266s)
+//   + 13x dblur(180° horiz, 0.30->0 over 0.333s) + gaussianblur(0.54->0)
+//   + randomdisplace(mag=8, evo 0->10.26) + swing2(6.58 Hz, ±0.30°)
+export const evalVipfxShake1 = (
+  tSec: number,
+  durSec = 2.016,
+  intensity = 1.0,
+  seed = 0,
+): {x: number; y: number; rot: number; scale: number; exposureEv: number; blurPx: number; shutterTune: number} => {
+  const pOsc1 = clamp01(tSec / 0.317);
+  const mag1 = 455 * (1 - EASE_VIPFX_SHAKE_DECAY(pOsc1)) * 0.26 * intensity;
+  const x1 = mag1 * Math.sin(2 * Math.PI * 2.94 * tSec + 0.28 * Math.PI);
+
+  const pOsc2 = clamp01(tSec / 0.387);
+  const mag2 = 25 * (1 - EASE_VIPFX_SHAKE_DECAY(pOsc2)) * intensity;
+  const diag = mag2 * Math.sin(2 * Math.PI * 9.32 * tSec + 0.28 * Math.PI + seed);
+  const x2 = diag * Math.SQRT1_2;
+  const y2 = diag * Math.SQRT1_2;
+
+  const pSc = clamp01(tSec / 0.629);
+  const scale = 1 + 0.38 * (1 - EASE_VIPFX_SHAKE_DECAY(pSc)) * intensity;
+
+  const pExp = clamp01(tSec / 0.266);
+  const exposureEv = 1.15 * (1 - EASE_SNAP_OUT(pExp)) * intensity;
+
+  const pBlur = clamp01(tSec / 0.333);
+  const blurPx = (14.0 * (1 - EASE_VIPFX_DBLUR(pBlur)) + 6.0 * (1 - EASE_VIPFX_SHAKE_DECAY(clamp01(tSec / 0.238)))) * intensity;
+
+  // Continuous subtle randomdisplace(8) + swing2(6.58 Hz, ±0.30°)
+  const evo = lerp(0, 10.26, clamp01(tSec / Math.max(0.3, durSec)));
+  const rdx = 4.0 * intensity * Math.sin(evo * 3.7 + seed);
+  const rdy = 4.0 * intensity * Math.cos(evo * 4.3 + seed * 1.3);
+  const rot = 0.30 * intensity * Math.sin(2 * Math.PI * 6.58 * tSec);
+  const shutterTune = Math.max(0.15, (1 - pBlur) * 1.6) * intensity;
+
+  return {x: x1 + x2 + rdx, y: y2 + rdy, rot, scale, exposureEv, blurPx, shutterTune};
+};
+
+// Exact CC + SHAKE #2 evaluator (Group 1 + Null 1, 2.016s):
+//   randomdisplace(mag 280->0 over 0.428s, evo 10.44->0)
+//   + exposure(+1.0->0 via EASE_VIPFX_EXP2)
+//   + dblur(90° vert, 0.16->0 over 0.428s via EASE_VIPFX_DBLUR2) + gaussianblur(0.05->0)
+//   + Null 1 parent: randomdisplace(15, scatter=0.5) + swing2(1.70 Hz, ±0.50°)
+export const evalVipfxShake2 = (
+  tSec: number,
+  durSec = 2.016,
+  intensity = 1.0,
+  seed = 0,
+): {x: number; y: number; rot: number; scale: number; exposureEv: number; blurPx: number; shutterTune: number} => {
+  const pDisp = clamp01(tSec / 0.428);
+  const mag = 280 * (1 - EASE_VIPFX_SHAKE_DECAY(pDisp)) * 0.24 * intensity;
+  const evo = 10.44 * (1 - pDisp);
+  const dx = mag * Math.sin(evo * 2.9 + seed * 1.7);
+  const dy = mag * Math.cos(evo * 3.3 + seed * 2.3);
+
+  const pExp = clamp01(tSec / Math.max(0.35, durSec * 0.55));
+  const exposureEv = 0.90 * (1 - EASE_VIPFX_EXP2(pExp)) * intensity;
+
+  const pBlur = clamp01(tSec / 0.428);
+  const blurPx = 10.5 * (1 - EASE_VIPFX_DBLUR2(pBlur)) * intensity;
+
+  // Null 1 parent smooth handheld drift (mag=15, swing 1.70 Hz ±0.50°)
+  const nEvo = tSec * 2.6;
+  const nx = 6.5 * intensity * Math.sin(nEvo * 1.7 + seed);
+  const ny = 6.5 * intensity * Math.cos(nEvo * 1.3 + seed * 1.9);
+  const rot = 0.50 * intensity * Math.sin(2 * Math.PI * 1.70 * tSec);
+  const scale = 1 + 0.10 * (1 - EASE_VIPFX_SHAKE_DECAY(pDisp)) * intensity;
+  const shutterTune = Math.max(0.15, (1 - pDisp) * 1.2) * intensity;
+
+  return {x: dx + nx, y: dy + ny, rot, scale, exposureEv, blurPx, shutterTune};
 };

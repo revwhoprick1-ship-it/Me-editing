@@ -6,6 +6,7 @@ import {VVER1, PROJECTS} from './vver1/VVER1';
 import {XSF, FPROJECTS} from './xs/XSF';
 import {TextLab} from './xs/TextLab';
 import {PooriLab, PooriRefPreview} from './xs/PooriLab';
+import {VipfxLab} from './xs/VipfxLab';
 
 // Add compositions here. Main is an empty vertical canvas to start from.
 export const Root: React.FC = () => (
@@ -45,6 +46,7 @@ export const Root: React.FC = () => (
       defaultProps={{bg: 'xs/lab/a.png', y: 760, lines: [[['GETTING', 'yellow'], ['JASON', 'yellow'], ['OUT', 'yellow'], ['OF', 'yellow'], ['THE', 'yellow']]]}} />
     <Composition id="PooriLab" component={PooriLab} durationInFrames={540} fps={30} width={1080} height={1920} />
     <Composition id="PooriRefPreview" component={PooriRefPreview} durationInFrames={936} fps={30} width={1080} height={1300} />
+    <Composition id="VipfxLab" component={VipfxLab} durationInFrames={510} fps={30} width={1080} height={1920} />
     <Composition id="VVER1-rr3-square" component={VVER1} defaultProps={{project: 'rr3', square: true, hook: ['He put a gun to his own head', 'to prove he isn\'t the robot 😨']}}
       durationInFrames={PROJECTS.rr3.frames} fps={PROJECTS.rr3.fps} width={1080} height={1920} />
   </>

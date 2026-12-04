@@ -20,6 +20,10 @@ DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.06/0.045 0.48/0.52 0.80/
 POORI_CC1_GRADE = "hqdn3d=1.5:1.5:3.0:3.0,curves=m='0/0 0.12/0.095 0.50/0.525 0.82/0.915 1/1',eq=contrast=1.12:saturation=1.155:gamma=1.04,unsharp=13:13:0.55:5:5:0.0,cas=strength=0.52"
 # Poori CC2 (preset_poori.xml L31-L38): CC1 + cool cyan-teal multiply (-177.5°) & soft-light (-123.2°) balance + satvib(+0.155)
 POORI_CC2_GRADE = "hqdn3d=1.5:1.5:3.0:3.0,curves=m='0/0 0.12/0.09 0.50/0.515 0.82/0.91 1/1':r='0/0 0.5/0.47 1/0.97':g='0/0 0.5/0.51 1/1':b='0/0 0.5/0.54 1/1',eq=contrast=1.13:saturation=1.155:gamma=1.03,unsharp=13:13:0.55:5:5:0.0,cas=strength=0.54"
+# vipfx CC #1 (CC + SHAKE #1 L3-L13): rich shadow depth (-0.70 subtract @ 0.44) + soft-light satvib(+0.285, vib=1.37) + highlightshadow(1.06, 1.14) + cool cyan-blue balance
+VIPFX_CC1_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0 0.10/0.075 0.48/0.51 0.84/0.91 1/1':r='0/0 0.5/0.485 1/0.98':g='0/0 0.5/0.505 1/1':b='0/0 0.5/0.535 1/1',eq=contrast=1.14:saturation=1.22:gamma=1.05,unsharp=13:13:0.55:5:5:0.0,cas=strength=0.52"
+# vipfx CC #2 (CC + SHAKE #2 L3-L9): warm colortemperature(6.30) + crisp sharpen(1.0, r=1.5) + highlights lift + cool shadow contrast
+VIPFX_CC2_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0 0.10/0.08 0.50/0.53 0.80/0.92 1/1':r='0/0 0.5/0.52 1/1':g='0/0 0.5/0.505 1/1':b='0/0 0.5/0.48 1/0.97',eq=contrast=1.13:saturation=1.12:gamma=1.04,unsharp=9:9:0.75:5:5:0.0,cas=strength=0.60"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)
@@ -231,11 +235,39 @@ def main():
     caps = [c for c in caps if c['f1'] > c['f0']]
 
     # ---- effects
+    vipfx_trans_cat = {}
+    if os.path.isfile('analysis/deagzzz/vipfx/TRANSITIONS_CATALOG.json'):
+        vipfx_trans_cat = json.load(open('analysis/deagzzz/vipfx/TRANSITIONS_CATALOG.json'))
+    min_fx_f = 0 if getattr(P, 'ALLOW_EARLY_FX', False) else fr(1.0)
     ev = []
     for sg in segs:
         for e in sg['S'].get('fx', []):
             e = dict(e); a = e.pop('at', 0.0); d = e.pop('dur', None)
-            f0 = fr(sg['t0'] + a); f1 = sg['f0'] + sg['n'] if d is None else fr(sg['t0'] + a + d)
+            if e.get('kind') == 'vipfx_trans':
+                pack = e.get('pack', 'purplegold')
+                n_id = int(e.get('n', 1))
+                meta = vipfx_trans_cat.get(pack, {}).get(str(n_id)) or vipfx_trans_cat.get(pack, {}).get(n_id)
+                if meta:
+                    e.setdefault('src', meta['file'])
+                    tdur = float(d) if d is not None else float(meta['dur'])
+                    pk_s = float(meta['peak_s'])
+                    cut_t = sg['t0'] + a
+                    t_start = cut_t - pk_s
+                    if t_start < (0.0 if getattr(P, 'ALLOW_EARLY_FX', False) else 1.0):
+                        # Trim start of transition video so it never starts before 1.0 s while keeping peak aligned on cut_t
+                        trim_in = (1.0 - t_start)
+                        e['from_'] = round(e.get('from_', 0.0) + trim_in, 3)
+                        t_start = 1.0
+                        tdur = max(0.20, tdur - trim_in)
+                    f0 = max(min_fx_f, fr(t_start))
+                    f1 = min(total, fr(t_start + tdur))
+                else:
+                    e.setdefault('src', f'xs/vipfx/trans/{pack}/{n_id:02d}.mp4')
+                    tdur = float(d) if d is not None else 0.70
+                    f0 = max(min_fx_f, fr(sg['t0'] + a - tdur * 0.5))
+                    f1 = min(total, fr(sg['t0'] + a + tdur * 0.5))
+            else:
+                f0 = fr(sg['t0'] + a); f1 = sg['f0'] + sg['n'] if d is None else fr(sg['t0'] + a + d)
             if 'keys' in e:  # source keyframes -> output px per frame through the clip's (moving) crop (circle/spotlight/arrow/label/action)
                 pts = []
                 for f in range(f0, max(f0 + 1, f1)):
@@ -291,7 +323,8 @@ def main():
         add_fx = []
         # 1. Cut transitions (brightcut / dipblur alternating on cuts >= 1.0 s that don't already have a transition)
         cut_kinds = ('flash', 'whiteflash', 'filmburn', 'lightleak', 'whipblur', 'dipblur', 'brightcut', 'blockglitch', 'glitch',
-                     'poori_slide_blur', 'poori_wipe', 'poori_shake', 'poori_displace', 'poori_zoom')
+                     'poori_slide_blur', 'poori_wipe', 'poori_shake', 'poori_displace', 'poori_zoom',
+                     'vipfx_trans', 'vipfx_shake1', 'vipfx_shake2')
         cut_idx = 0
         for ci, c in enumerate(clips):
             ct = c['f0'] / FPS
@@ -332,10 +365,10 @@ def main():
         print('auto fx', len(add_fx))
 
     # ---- auto SFX (True = legacy dense; 'deagzzz' = ref_fx-calibrated density with -60ms lead-in & 2-tier voice-safe loudness)
-    # All SFX must come from public/xs/sfx/mi/ (downloaded from myinstants.com only, never generated)
+    # Allowed SFX sources: public/xs/sfx/vipfx/ (preferred house pack) and public/xs/sfx/mi/ (myinstants.com fallback); never generated.
     auto_sfx = getattr(P, 'AUTO_SFX', False)
     if auto_sfx:
-        MI = 'public/xs/sfx/mi/'; add = []
+        VP = 'public/xs/sfx/vipfx/'; MI = 'public/xs/sfx/mi/'; add = []
         min_t = 0.0 if getattr(P, 'ALLOW_EARLY_FX', False) else 1.0
         manual_ts = []
         for ms in getattr(P, 'SFX', []):
@@ -344,15 +377,16 @@ def main():
         def has_sfx_near(t_s, win=0.26):
             return any(abs(t_s - x) < win for x in manual_ts) or any(abs(t_s - x['at']) < win for x in add)
         if auto_sfx == 'deagzzz':
-            # Calibrated to ref_fx.mp4: median -60ms lead-in, Tier 1 (0.38-0.46) on cuts/hits, Tier 2 (0.20-0.28) on mid-speech pops/dings/ticks
+            # Calibrated to ref_fx.mp4: median -60ms lead-in, Tier 1 (0.36-0.44) on cuts/hits, Tier 2 (0.20-0.26) on mid-speech pops/dings/ticks
+            # Prefers vipfx pack SFX first (with measured acoustic-onset ss trims), falling back to myinstants where needed.
             lead = 0.06
             for ci, c in enumerate(clips):
                 ct = c['f0'] / FPS
                 if ci == 0 or ct < min_t or has_sfx_near(ct - lead, 0.24): continue
                 if c['enter'] in ('bw', 'white'):
-                    add.append(dict(src=MI + 'sub_drop.mp3', at=max(min_t, ct - lead), len=0.75, vol=0.38, norm=True))
+                    add.append(dict(src=VP + 'whoosh_wind.mp3', at=max(min_t, ct - lead), ss=0.05, len=0.55, vol=0.38, norm=True))
                 elif c['enter'] == 'punch':
-                    add.append(dict(src=MI + 'swoosh.mp3', at=max(min_t, ct - lead), len=0.42, vol=0.30, norm=True))
+                    add.append(dict(src=VP + 'swoosh.mp3', at=max(min_t, ct - lead), ss=0.14, len=0.50, vol=0.30, norm=True))
             for e in sorted(ev, key=lambda e: e['f0']):
                 t = e['f0'] / FPS
                 if t < min_t: continue
@@ -360,53 +394,59 @@ def main():
                 if knd == 'flash' and not has_sfx_near(t - lead, 0.22):
                     col = e.get('color', '').lower()
                     if col.startswith('#16f') or col.startswith('#1cf') or col.startswith('#22f') or col == 'green':
-                        add.append(dict(src=MI + 'ding.mp3', at=max(min_t, t - lead), len=0.60, vol=0.34, norm=True))
+                        add.append(dict(src=VP + 'correct_ding.mp3', at=max(min_t, t - lead), ss=1.88, len=0.65, vol=0.34, norm=True))
                     elif col.startswith('#ff1') or col.startswith('#ff2') or col == 'red':
-                        add.append(dict(src=MI + 'vine_boom.mp3', at=max(min_t, t - lead), len=0.95, vol=0.44, norm=True))
+                        add.append(dict(src=VP + 'punch.mp3', at=max(min_t, t - lead), ss=2.02, len=0.70, vol=0.42, norm=True))
                     elif col.startswith('#f6e') or col.startswith('#fdf') or col.startswith('#ffe') or col == 'yellow':
-                        add.append(dict(src=MI + 'bell.mp3', at=max(min_t, t - lead), len=0.55, vol=0.32, norm=True))
+                        add.append(dict(src=VP + 'taco_bell_bong_sfx.mp3', at=max(min_t, t - lead), ss=0.04, len=0.60, vol=0.32, norm=True))
                     else:
-                        add.append(dict(src=MI + 'chime_sparkle.mp3', at=max(min_t, t - lead), len=0.65, vol=0.30, norm=True))
+                        add.append(dict(src=VP + 'camera_flash.mp3', at=max(min_t, t - lead), ss=0.06, len=0.55, vol=0.32, norm=True))
+                elif knd == 'vipfx_trans' and not has_sfx_near(t + 0.08, 0.28):
+                    add.append(dict(src=VP + 'swoosh_2.mp3', at=max(min_t, t + 0.06), ss=0.12, len=0.55, vol=0.38, norm=True))
+                elif knd in ('vipfx_shake1', 'vipfx_shake2') and not has_sfx_near(t - lead, 0.24):
+                    add.append(dict(src=VP + ('punch.mp3' if knd == 'vipfx_shake1' else 'explosion.mp3'), at=max(min_t, t - lead), ss=(2.02 if knd == 'vipfx_shake1' else 0.26), len=0.65, vol=0.40, norm=True))
                 elif knd == 'filmburn' and not has_sfx_near(t - lead, 0.24):
                     add.append(dict(src=MI + 'film_burn.mp3', at=max(min_t, t - 0.10), len=0.80, vol=0.42, norm=True))
                 elif knd in ('whiteflash', 'lightleak') and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=MI + 'camera_flash.mp3', at=max(min_t, t - lead), len=0.50, vol=0.40, norm=True))
+                    add.append(dict(src=VP + 'camera_flash.mp3', at=max(min_t, t - lead), ss=0.06, len=0.55, vol=0.40, norm=True))
                 elif knd in ('dipblur', 'brightcut') and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=MI + ('sub_drop.mp3' if knd == 'dipblur' else 'swoosh.mp3'), at=max(min_t, t - lead), len=0.60, vol=0.36, norm=True))
-                elif knd == 'whipblur' and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=MI + 'whoosh_fast.mp3', at=max(min_t, t - lead), len=0.50, vol=0.38, norm=True))
-                elif knd == 'poori_slide_blur' and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=MI + 'whoosh_fast.mp3', at=max(min_t, t - lead), len=0.52, vol=0.40, norm=True))
+                    if knd == 'dipblur':
+                        add.append(dict(src=MI + 'sub_drop.mp3', at=max(min_t, t - lead), len=0.60, vol=0.36, norm=True))
+                    else:
+                        add.append(dict(src=VP + 'swoosh.mp3', at=max(min_t, t - lead), ss=0.14, len=0.48, vol=0.34, norm=True))
+                elif knd in ('whipblur', 'poori_slide_blur') and not has_sfx_near(t - lead, 0.24):
+                    add.append(dict(src=VP + 'whoosh_wind.mp3', at=max(min_t, t - lead), ss=0.05, len=0.52, vol=0.38, norm=True))
                 elif knd == 'poori_shake' and not has_sfx_near(t - lead, 0.24):
                     add.append(dict(src=MI + 'sub_drop.mp3', at=max(min_t, t - lead), len=0.75, vol=0.42, norm=True))
                 elif knd in ('poori_wipe', 'poori_zoom') and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=MI + 'swoosh.mp3', at=max(min_t, t - lead), len=0.45, vol=0.34, norm=True))
-                elif knd == 'poori_displace' and not has_sfx_near(t, 0.24):
+                    add.append(dict(src=VP + 'swoosh.mp3', at=max(min_t, t - lead), ss=0.14, len=0.48, vol=0.34, norm=True))
+                elif knd in ('poori_displace', 'glitch', 'blockglitch') and not has_sfx_near(t, 0.24):
                     add.append(dict(src=MI + 'glitch_static.mp3', at=t, len=0.36, vol=0.34, norm=True))
                 elif knd == 'poori_wave' and not has_sfx_near(t - lead, 0.24):
                     add.append(dict(src=MI + 'chime_sparkle.mp3', at=max(min_t, t - lead), len=0.60, vol=0.30, norm=True))
-                elif knd in ('glitch', 'blockglitch') and not has_sfx_near(t, 0.24):
-                    add.append(dict(src=MI + 'glitch_static.mp3', at=t, len=0.36, vol=0.34, norm=True))
                 elif knd == 'alert' and not has_sfx_near(t - 0.04, 0.22):
-                    snd = 'boing.mp3' if '?' in (e.get('text') or '') else 'pop_bubble.mp3'
-                    add.append(dict(src=MI + snd, at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
-                elif knd in ('emoji', 'circle', 'arrow') and not has_sfx_near(t - 0.04, 0.22):
-                    add.append(dict(src=MI + 'pop_bubble.mp3', at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
+                    if '?' in (e.get('text') or ''):
+                        add.append(dict(src=MI + 'boing.mp3', at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
+                    else:
+                        add.append(dict(src=VP + 'twitch_alert.mp3', at=max(min_t, t - 0.04), ss=1.08, len=0.55, vol=0.30, norm=True))
+                elif knd in ('emoji', 'circle', 'vipfx_circle', 'arrow') and not has_sfx_near(t - 0.04, 0.22):
+                    add.append(dict(src=VP + 'pop.mp3', at=max(min_t, t - 0.04), ss=2.92, len=0.45, vol=0.30, norm=True))
                 elif knd == 'action' and e.get('anim', 'type') == 'type':
-                    # ref_fx f=602-710: soft crisp keystroke ticks synced to typing action callouts
                     n_ticks = min(4, max(2, len(e.get('text', '')) // 4))
                     for ti in range(n_ticks):
                         tt = t + ti * 0.11
                         if tt >= min_t and not has_sfx_near(tt, 0.08):
-                            add.append(dict(src=MI + 'typing_tick.mp3', at=tt, len=0.18, vol=0.20, norm=True))
+                            add.append(dict(src=VP + 'minecraft_click_cropped.mp3', at=tt, ss=0.0, len=0.18, vol=0.22, norm=True))
             # Tier 2 subtle ear-candy pops on emphasized caption words not already near any SFX
             for cap in caps:
                 for line in cap['lines']:
                     for w in line:
                         wt = w['f'] / FPS
                         if wt >= min_t and w['c'] != 'white' and not has_sfx_near(wt - 0.05, 0.70):
-                            snd = 'ding.mp3' if ('green' in w['c'] or 'yellow' in w['c']) else 'pop_bubble.mp3'
-                            add.append(dict(src=MI + snd, at=max(min_t, wt - 0.05), len=0.38, vol=0.22, norm=True))
+                            if 'green' in w['c'] or 'yellow' in w['c']:
+                                add.append(dict(src=VP + 'correct_ding.mp3', at=max(min_t, wt - 0.05), ss=1.88, len=0.42, vol=0.20, norm=True))
+                            else:
+                                add.append(dict(src=VP + 'minecraft_click_cropped.mp3', at=max(min_t, wt - 0.05), ss=0.0, len=0.22, vol=0.24, norm=True))
         else:
             for c in clips:
                 if c['enter']: add.append(dict(src=MI + ('swoosh.mp3' if len(add) % 2 else 'whoosh_fast.mp3'), at=c['f0'] / FPS - (0.05 if len(add) % 2 else 0.35), len=0.8, vol=0.4))
@@ -468,14 +508,17 @@ def main():
         return min(3.5, 0.79 / max(0.05, pk))  # normalize peak to -2 dBFS before applying vol
     sfx_norm_default = bool(getattr(P, 'SFX_NORM', False))
     mi_dir = os.path.realpath('public/xs/sfx/mi')
+    vipfx_dir = os.path.realpath('public/xs/sfx/vipfx')
     for k, s in enumerate(getattr(P, 'SFX', [])):
         src_path = s['src']
         norm_p = os.path.normpath(src_path).replace('\\', '/')
         real_p = os.path.realpath(src_path)
-        if not (norm_p.startswith('public/xs/sfx/mi/') and os.path.commonpath([mi_dir, real_p]) == mi_dir):
-            raise ValueError(f"SFX path must be inside public/xs/sfx/mi/ (myinstants.com only, never generated): {src_path}")
+        ok_vipfx = norm_p.startswith('public/xs/sfx/vipfx/') and os.path.commonpath([vipfx_dir, real_p]) == vipfx_dir
+        ok_mi = norm_p.startswith('public/xs/sfx/mi/') and os.path.commonpath([mi_dir, real_p]) == mi_dir
+        if not (ok_vipfx or ok_mi):
+            raise ValueError(f"SFX path must be inside public/xs/sfx/vipfx/ or public/xs/sfx/mi/ (never generated): {src_path}")
         if not os.path.isfile(real_p):
-            raise FileNotFoundError(f"Missing myinstants SFX file: {src_path} (run bash tools/xs/get_assets.sh)")
+            raise FileNotFoundError(f"Missing SFX file: {src_path}")
         t = max(0.0, tseg(s)); ss = s.get('ss', 0); ln = s.get('len', 1.5)
         inputs += ['-ss', f"{ss:.3f}", '-t', f"{ln:.3f}", '-i', src_path]
         g = s.get('vol', 0.5) * (sfx_norm_gain(src_path, ss, ln) if s.get('norm', sfx_norm_default) else 1.0)
@@ -494,6 +537,8 @@ def main():
     if G == 'deagzzz': G = DEAGZZZ_GRADE
     elif G == 'poori_cc1': G = POORI_CC1_GRADE
     elif G == 'poori_cc2': G = POORI_CC2_GRADE
+    elif G == 'vipfx_cc1': G = VIPFX_CC1_GRADE
+    elif G == 'vipfx_cc2': G = VIPFX_CC2_GRADE
     need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
     if need_pre:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)

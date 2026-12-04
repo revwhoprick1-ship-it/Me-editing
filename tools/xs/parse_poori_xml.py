@@ -11,6 +11,7 @@ Outputs:
 """
 import json
 import os
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 
@@ -151,6 +152,8 @@ def infer_layer_type(el, media_map):
         return 'text'
     if tag == 'embedScene':
         return 'embedScene'
+    if tag == 'nullobj':
+        return 'nullobj'
     if tag == 'shape':
         if el.attrib.get('fillType') == 'media' or 'fillImage' in el.attrib:
             return 'media'
@@ -225,6 +228,13 @@ def parse_layer(el, idx: int, media_map: dict, parent_offset_ms: int = 0):
     if shadow is not None:
         layer['shadow'] = shadow
 
+    border_el = el.find('border')
+    if border_el is not None:
+        layer['border'] = parse_shadow(border_el, start_ms, end_ms)
+
+    if 'parent' in el.attrib:
+        layer['parent'] = el.attrib['parent']
+
     # Shape-specific properties (e.g. rect size)
     extra_props = []
     for prop in el.findall('property'):
@@ -264,7 +274,7 @@ def parse_scene(scene_el, media_map: dict, parent_offset_ms: int = 0):
     layers = []
     idx = 0
     for child in scene_el:
-        if child.tag in ('shape', 'text', 'embedScene'):
+        if child.tag in ('shape', 'text', 'embedScene', 'nullobj'):
             layers.append(parse_layer(child, idx, local_media, parent_offset_ms))
             idx += 1
 
@@ -349,6 +359,8 @@ def render_layer_md(L, prefix=''):
         extra_meta.append(f"shape=`{L['attrib']['s']}`")
     if L['attrib'].get('fillType'):
         extra_meta.append(f"fillType=`{L['attrib']['fillType']}`")
+    if L.get('parent'):
+        extra_meta.append(f"parent=`{L['parent']}`")
     meta_s = (' | ' + ', '.join(extra_meta)) if extra_meta else ''
 
     lines.append(
@@ -394,6 +406,12 @@ def render_layer_md(L, prefix=''):
         lines.append(
             f"- **Layer Shadow:** enabled=`{sh.get('enabled', 'true')}`, dir=`{sh.get('direction')}`, color=`{c.get('raw')}` ({c.get('rgba', '')}), size={fmt_anim(sh.get('size'))}, offset={fmt_anim(sh.get('offset'))}"
         )
+    if 'border' in L:
+        bd = L['border']
+        c = bd.get('color', {})
+        lines.append(
+            f"- **Border:** enabled=`{bd.get('enabled', 'true')}`, dir=`{bd.get('direction')}`, color=`{c.get('raw')}` ({c.get('rgba', '')}), size={fmt_anim(bd.get('size'))}"
+        )
     if 'shape_properties' in L:
         sp = ', '.join(f"{p['name']}({p['type']})={fmt_anim(p)}" for p in L['shape_properties'])
         lines.append(f"- **Shape Properties:** {sp}")
@@ -430,17 +448,19 @@ def render_layer_md(L, prefix=''):
 
 
 def main():
-    xml_path = 'footage/deagzzz/preset_poori.xml'
+    xml_path = sys.argv[1] if len(sys.argv) > 1 else 'footage/deagzzz/preset_poori.xml'
+    out_dir = sys.argv[2] if len(sys.argv) > 2 else 'analysis/deagzzz/preset'
+    base_name = sys.argv[3] if len(sys.argv) > 3 else 'PRESET_DUMP'
+
     tree = ET.parse(xml_path)
     root = tree.getroot()
     scene = parse_scene(root, {})
     stats = collect_stats(scene)
 
-    out_dir = 'analysis/deagzzz/preset'
     os.makedirs(out_dir, exist_ok=True)
 
     payload = {'source': xml_path, 'stats': stats, 'scene': scene}
-    json_path = os.path.join(out_dir, 'PRESET_DUMP.json')
+    json_path = os.path.join(out_dir, f'{base_name}.json')
     with open(json_path, 'w') as f:
         json.dump(payload, f, indent=2)
 
@@ -477,7 +497,7 @@ def main():
     for L in scene['layers']:
         md.extend(render_layer_md(L))
 
-    md_path = os.path.join(out_dir, 'PRESET_DUMP.md')
+    md_path = os.path.join(out_dir, f'{base_name}.md')
     with open(md_path, 'w') as f:
         f.write('\n'.join(md))
 
