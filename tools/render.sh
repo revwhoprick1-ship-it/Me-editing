@@ -14,6 +14,6 @@ C=${RENDER_CONCURRENCY:-$(nproc)}
 raw="${out%.mp4}_raw.mp4"
 npx remotion render src/index.ts "$comp" "$raw" ${B:+--browser-executable="$B"} \
   --concurrency="$C" --x264-preset=ultrafast --crf=12 \
-  --offthreadvideo-cache-size-in-bytes=2000000000 --log=error
+  --offthreadvideo-cache-size-in-bytes=4000000000 --jpeg-quality=90 --log=error
 tools/export.sh "$raw" "$out"
 rm -f "$raw"

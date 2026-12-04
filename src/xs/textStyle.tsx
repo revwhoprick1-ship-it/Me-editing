@@ -295,6 +295,9 @@ export const resolveFont = (preset?: string, baseStyle: XSStyle = XS_DEFAULT): X
   if (preset === 'rubik') return {...baseStyle, family: 'Rubik', weight: 700, tracking: 0.06};
   if (preset === 'rubik_black') return {...baseStyle, family: 'Rubik', weight: 900, tracking: 0.03};
   if (preset === 'luckiest') return {...baseStyle, family: 'LuckiestGuy', weight: 400, tracking: 0.05};
+  // deagzzz multi-font: Montserrat ExtraBold ('I NEED A GREEN APPLE', '*SCAMMED HIMSELF*'), Fredoka for reaction marks ('???')
+  if (preset === 'montserrat') return {...baseStyle, family: 'Montserrat', weight: 800, tracking: 0.04};
+  if (preset === 'fredoka') return {...baseStyle, family: 'Fredoka', weight: 700, tracking: 0.04};
   return {...baseStyle, family: preset};
 };
 
@@ -854,5 +857,6 @@ export const xsFontFaces = [
   ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-Light.otf', '300', 'normal'], ['LemonMilk', 'fonts/lemonmilk/LEMONMILK-LightItalic.otf', '300', 'italic'],
   ['Rubik', 'fonts/rubik/Rubik-Normal.ttf', '100 900', 'normal'], ['Rubik', 'fonts/rubik/Rubik-Italic.ttf', '100 900', 'italic'],
   ['LuckiestGuy', 'fonts/luckiestguy/LuckiestGuy-Regular.ttf', '400', 'normal'],
+  ['Fredoka', 'fonts/fredoka-700-normal.woff2', '700', 'normal'],
   ['Montserrat', 'fonts/montserrat-var-normal.woff2', '100 900', 'normal'], ['Montserrat', 'fonts/montserrat-var-italic.woff2', '100 900', 'italic'],
 ] as const;

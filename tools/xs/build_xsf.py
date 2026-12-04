@@ -549,7 +549,9 @@ def main():
         real_p = os.path.realpath(src_path)
         ok_vipfx = norm_p.startswith('public/xs/sfx/vipfx/') and os.path.commonpath([vipfx_dir, real_p]) == vipfx_dir
         ok_mi = norm_p.startswith('public/xs/sfx/mi/') and os.path.commonpath([mi_dir, real_p]) == mi_dir
-        if not (ok_vipfx or ok_mi):
+        sfx_root = os.path.realpath('public/xs/sfx')
+        ok_pack = norm_p.startswith('public/xs/sfx/') and os.path.commonpath([sfx_root, real_p]) == sfx_root  # any library pack (se/, vipfx/, mi/ ...)
+        if not (ok_vipfx or ok_mi or ok_pack):
             raise ValueError(f"SFX path must be inside public/xs/sfx/vipfx/ or public/xs/sfx/mi/ (never generated): {src_path}")
         if not os.path.isfile(real_p):
             raise FileNotFoundError(f"Missing SFX file: {src_path}")
@@ -566,6 +568,46 @@ def main():
     fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I={tgt_lufs:.1f}:TP=-1.5:LRA=11[o]")
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
 
+    # ---- deagzzz head-tracked captions ("Limes Are Yellow"): each caption sits just under the speaker's face and follows it
+    if getattr(P, 'CAP_TRACK', False):
+        gap = float(getattr(P, 'CAP_TRACK_GAP', 34)); cap_h = float(getattr(P, 'CAP_TRACK_H', 190))
+        ymin, ymax = getattr(P, 'CAP_TRACK_RANGE', (300, 1480))
+        def face_out(f):
+            c = next((c for c in clips if c['f0'] <= f < c['f0'] + c['n']), None)
+            if c is None or c.get('file'): return None
+            t = c['src'] + (f - c['f0']) / FPS
+            cap_v = cv2.VideoCapture(c.get('srcfile', P.SRC)); cap_v.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, img = cap_v.read(); cap_v.release()
+            if not ok: return None
+            k = img.shape[1] / 960; DET.setInputSize((960, int(round(img.shape[0] / k))))
+            _, dd = DET.detect(cv2.resize(img, (960, int(round(img.shape[0] / k)))))
+            if dd is None: return None
+            cx = c['cx'][min(len(c['cx']) - 1, f - c['f0'])]; s = c['s']
+            boxes = []
+            for b in dd:
+                x0, y0, bw, bh = [v * k for v in b[:4]]
+                ox = W / 2 + (x0 + bw / 2 - cx) * s
+                if 80 < ox < W - 80: boxes.append((bw * bh, c['top'] + y0 * s, c['top'] + (y0 + bh) * s))
+            if not boxes: return None
+            _, ft, fb = max(boxes)
+            y = fb + gap
+            if y + cap_h > ymax: y = ft - cap_h - gap          # face low in frame: text goes above the head
+            return float(min(ymax - cap_h, max(ymin, y)))
+        for cap in caps:
+            n = cap['f1'] - cap['f0']
+            fs = sorted({cap['f0'], cap['f0'] + n // 2, cap['f1'] - 1}) if n > 12 else [cap['f0']]
+            yk = [[f, y] for f in fs for y in [face_out(f)] if y is not None]
+            if yk:
+                cap['yk'] = [[f, round(y, 1)] for f, y in yk]
+        print('tracked caps', sum(1 for c in caps if 'yk' in c), '/', len(caps))
+    for o in getattr(P, 'CAP_OVERRIDES', []):   # per-speaker look: font / whole-line colour / quotes, by timeline seconds
+        for cap in caps:
+            if o['t0'] - 0.05 <= cap['f0'] / FPS < o['t1']:
+                if o.get('font'): cap['font'] = o['font']
+                if o.get('color'):
+                    for l in cap['lines']:
+                        for w in l: w['c'] = o['color']
+                if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
+
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
     G = getattr(P, 'GRADE', None)
     if G == 'deagzzz': G = DEAGZZZ_GRADE
@@ -577,10 +619,10 @@ def main():
     need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
     if need_pre:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)
-        for k, c in enumerate(clips):
+        def _grade(k, c):  # one shot; all shots run in parallel on every CPU core (faster builds)
             frz = c.pop('_freeze', None); slw = c.pop('_slowmo', None)
-            if c['file'] and not c['file'].startswith('xs/' + P.NAME + '_g'): continue
-            if not (frz or slw or G): continue
+            if c['file'] and not c['file'].startswith('xs/' + P.NAME + '_g'): return
+            if not (frz or slw or G): return
             out = f'{gd}/{k:02d}.mp4'; d = c['n'] / FPS + 0.25
             vf = [G] if G else []
             if G and getattr(P, 'GRADE_AUTO', False):
@@ -604,6 +646,9 @@ def main():
                 run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G_clip,
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             c['file'] = out[len('public/'):]; c['src'] = 0.0
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
+            list(ex.map(lambda kc: _grade(*kc), list(enumerate(clips))))
         print('graded', sum(1 for c in clips if c['file'] and c['file'].startswith(f'xs/{P.NAME}_g')), 'clips')
     data = dict(name=P.NAME, fps=FPS, frames=total, src=P.SRC_STATIC, audio=f'xs/{P.NAME}.wav', clips=clips, caps=caps, ev=ev,
                 capY=getattr(P, 'CAP_Y', 1180))

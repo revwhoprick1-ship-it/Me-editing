@@ -48,6 +48,7 @@ import a3 from './a3.json';
 import a4 from './a4.json';
 import a5 from './a5.json';
 import a6 from './a6.json';
+import a7 from './a7.json';
 import mb1 from './mb1.json';
 
 export const W = 1080, H = 1920;
@@ -63,7 +64,7 @@ type Clip = {
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
 };
 type Word = {t: string; f: number; c: string};
-type Cap = {f0: number; f1: number; lines: Word[][]};
+type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; font?: string};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
@@ -85,7 +86,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -453,13 +454,20 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   );
 };
 
+// deagzzz head tracking: caption top follows the speaker's face (builder writes yk = [[frame, y], ...])
+const capTop = (c: Cap, f: number, dflt: number): number => {
+  if (!c.yk || !c.yk.length) return dflt;
+  if (c.yk.length === 1) return c.yk[0][1];
+  return interpolate(f, c.yk.map((k) => k[0]), c.yk.map((k) => k[1]), {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+};
+
 // Speech captions: soft per-word fade-in (~0.10 s), smooth Easy Ease scale-in (93% -> 100%), subtle organic float, clean exit fade-out
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && e.y === undefined && f >= e.f0 && f < e.f1)) return null;
   const preset = d.capStyle?.preset;
-  const baseSt = resolveFont(d.capStyle?.font, XS_DEFAULT);
+  const baseSt = resolveFont(c.font ?? d.capStyle?.font, XS_DEFAULT);
   const st0: XSStyle = {
     ...baseSt,
     size: d.capStyle?.size ?? baseSt.size,
@@ -488,7 +496,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   return (
     <div
       style={{
-        position: 'absolute', left: 0, width: W, top: d.capY, opacity: exitO,
+        position: 'absolute', left: 0, width: W, top: capTop(c, f, d.capY), opacity: exitO,
         filter: exitBlur > 0.15 ? `blur(${exitBlur.toFixed(1)}px)` : undefined,
         transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
         transformOrigin: '50% 45%',
@@ -1423,6 +1431,53 @@ const VipfxCircle: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+// deagzzz "Limes" full-frame colour wash (red '???' / green '*BOUGHT IT*'): strong tint held ~30% then eased out
+const Wash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const p = f / n;
+  const col = parseToken(e.color ?? '#ff1f14').col;
+  const a = (e.intensity ?? 1) * (p < 0.28 ? 1 : Math.pow(1 - (p - 0.28) / 0.72, 1.6));
+  return (
+    <>
+      <AbsoluteFill style={{background: col, mixBlendMode: 'color', opacity: 0.9 * a}} />
+      <AbsoluteFill style={{background: col, opacity: 0.42 * a}} />
+    </>
+  );
+};
+
+// Anime speed lines (deagzzz 'HEY!' red hit): white radial streaks from the frame edge, re-drawn every 2 frames
+const SpeedLines: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0);
+  const a = (e.intensity ?? 1) * Math.min(1, (n - f) / Math.max(1, n * 0.35));
+  const seed = Math.floor(f / 2) * 7919 + e.f0;
+  const rnd = (i: number) => { const x = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const lines = Array.from({length: 46}, (_, i) => {
+    const ang = rnd(i) * Math.PI * 2; const r0 = 560 + rnd(i + 99) * 380; const r1 = 1500;
+    const cx = W / 2, cy = 960; const w = 2 + rnd(i + 7) * 7;
+    return {x0: cx + Math.cos(ang) * r0, y0: cy + Math.sin(ang) * r0 * 1.6, x1: cx + Math.cos(ang) * r1, y1: cy + Math.sin(ang) * r1 * 1.6, w};
+  });
+  return (
+    <AbsoluteFill style={{opacity: a}}>
+      <svg width={W} height={1920} style={{position: 'absolute'}}>
+        {lines.map((l, i) => <line key={i} x1={l.x0} y1={l.y0} x2={l.x1} y2={l.y1} stroke="#ffffff" strokeWidth={l.w} strokeLinecap="round" opacity={0.85} />)}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+// deagzzz outro: background blurs, dims and desaturates under the closing '*TEXT*' card, then fades to black
+const Outro: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const p = f / n;
+  const k = Math.min(1, p / 0.18);
+  const blk = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+  return (
+    <>
+      <AbsoluteFill style={{backdropFilter: `blur(${(10 * k).toFixed(1)}px) saturate(${(1 - 0.45 * k).toFixed(2)}) brightness(${(1 - 0.22 * k).toFixed(2)})`}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55) 100%)', opacity: k}} />
+      <AbsoluteFill style={{background: '#000', opacity: blk}} />
+    </>
+  );
+};
+
 export const XSF: React.FC<{project: string}> = ({project}) => {
   const ok = useFonts(); const d = FPROJECTS[project];
   if (!ok) return null;
@@ -1456,6 +1511,9 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'vipfx_cc' ? <VipfxCC e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
         : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
+        : k === 'wash' ? <Wash e={e} d={d} />
+        : k === 'speedlines' ? <SpeedLines e={e} d={d} />
+        : k === 'outro' ? <Outro e={e} d={d} />
         : null}
     </Sequence>
   ));
@@ -1480,6 +1538,9 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('poori_wipe')}
       {layer('flare')}
       {layer('glitch')}
+      {layer('outro')}
+      {layer('wash')}
+      {layer('speedlines')}
       {layer('flash')}
       {layer('whiteflash')}
       {layer('rewind')}
