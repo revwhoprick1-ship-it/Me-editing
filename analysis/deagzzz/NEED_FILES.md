@@ -22,3 +22,25 @@ Selected by view count from the `@deagzzzshorts` Shorts tab:
 3. **We made the right person famous 💖💖** (~231M views)
    - **URL:** https://www.youtube.com/shorts/5coWlxtlWMQ
    - **Suggested filename:** `footage/deagzzz/short3.mp4`
+
+---
+
+## Pass 2 — 4 Additional Popular `@deagzzzshorts` Videos
+
+Selected by view count from `@deagzzzshorts/shorts` (excluding the 3 Pass-1 shorts):
+
+4. **Bro met the Cutest Girl on omegle 😭❤️** (~63M views)
+   - **URL:** https://www.youtube.com/shorts/n2c1NroYCLs
+   - **Suggested filename:** `footage/deagzzz/short4.mp4`
+
+5. **W Dad for Showing Up When It Matters Most ❤️‍🩹❤️‍🩹** (~50M views)
+   - **URL:** https://www.youtube.com/shorts/Qq1Z14c_RyQ
+   - **Suggested filename:** `footage/deagzzz/short5.mp4`
+
+6. **Speed Is Built Different FR 💪🔥** (~48M views)
+   - **URL:** https://www.youtube.com/shorts/-FQXx2Zshiw
+   - **Suggested filename:** `footage/deagzzz/short6.mp4`
+
+7. **Rudy Just Wanted To Aura Farm 😂🔥** (~39M views)
+   - **URL:** https://www.youtube.com/shorts/fHZI03_3Inw
+   - **Suggested filename:** `footage/deagzzz/short7.mp4`
