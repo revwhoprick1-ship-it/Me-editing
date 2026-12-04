@@ -42,7 +42,7 @@ type Ev = {
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
   rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade'; shake?: boolean | number;
   hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
-  glowColor?: string; noCamFx?: boolean;
+  glowColor?: string; noCamFx?: boolean; minY?: number;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -374,9 +374,15 @@ const Label: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
   const t = f / d.fps;
-  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? 300];
+  const raw = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? 300];
   const col = parseToken(e.color ?? 'cyan').col;
   const st: XSStyle = {...XS_DEFAULT, size: e.size ?? 44};
+  // keep the whole label (text + triangle) inside the frame and below the top title hook
+  const halfW = Math.min(W / 2 - 60, ((e.text ?? '').length * st.size * 0.72) / 2 + 24);
+  const pt = [
+    Math.max(60 + halfW, Math.min(W - 60 - halfW, raw[0])),
+    Math.max(e.minY ?? 420, Math.min(H - 560, raw[1])),
+  ];
   const sc = interpolate(f, [0, 3, 6], [0.5, 1.10, 1.0], clamp);
   const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
   const fl = (e.f0 + f) >= d.fps ? floatXYR(t, e.f0 + 7, 1.5, 0.20) : {x: 0, y: 0, r: 0};

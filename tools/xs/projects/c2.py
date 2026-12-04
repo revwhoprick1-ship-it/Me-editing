@@ -19,7 +19,8 @@ AY = 1320
 SEGS = [
   dict(aud=[(1.20, 12.40, 'pin_in', 'pin_out')], v=[('sync', 'face', 640, 1.0)],
        float=True,
-       fx=[dict(kind='whiteflash', at=8.40, dur=0.30),
+       fx=[dict(kind='label', at=1.6, dur=1.8, track='face', offset=[0, -260], text='COCO JONES', color='pink'),
+           dict(kind='whiteflash', at=8.40, dur=0.30),
            dict(kind='action', at=8.45, dur=1.4, text='*TRANSITION*', color=Y, anim='pop', shake=True, y=AY)]),
   dict(aud=[(14.50, 22.62, 'pin_in', 'pin_out')], v=[('sync', 'face', 640, 1.0)],
        fx=[dict(kind='action', at=0.0, dur=2.3, text='*IT ACTUALLY ATE*', color=Y, anim='pop', hueShift=85, y=AY)]),
