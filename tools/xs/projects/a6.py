@@ -21,6 +21,7 @@ SRC_STATIC = 'xs/a6_g/00.mp4'
 SRC_W, SRC_H = 1920, 1080
 VH = 1080
 GRADE = 'deagzzz'
+GRADE_AUTO = True  # per-shot exposure match to the deagzzz reference range (Team task 8 QA)
 STEMS = [('footage/aspire/a6_stem.wav', 1628.0, 62.0)]
 WORDS = [('footage/aspire/ep.words.json', 0.0)]
 CENSOR = {}
@@ -73,15 +74,18 @@ SEGS = [
     dict(
         aud=[(1629.660, 1639.560, 'pin_in', 'pin_out')],
         v=[
-            ('sync', 850,  420, 1.04, 3.555),   # 0.000-3.555s (S01, Emma): clean 0-1s open
-            ('sync', 1010, 440, 1.04, 3.837),   # 3.555-7.392s (S02, Speed stadium MEX vs KOR, 55.4M subs)
-            ('sync', 1020, 440, 1.04),          # 7.392-9.900s (S03, Speed Spain jersey stadium, 58.7M subs)
+            ('sync', 870, 420, 1.04, 1.610),   # 0.000-3.555s (S01, Emma): clean 0-1s open
+            ('sync', 'face', 420, 1.20, 1.945, 850),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 440, 1.04, 1.795, 1010),   # 3.555-7.392s (S02, Speed stadium MEX vs KOR, 55.4M subs)
+            ('sync', 'face', 440, 1.20, 2.042, 1010),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 440, 1.04, 1.058, 1020),          # 7.392-9.900s (S03, Speed Spain jersey stadium, 58.7M subs)
+            ('sync', 'face', 440, 1.20, None, 1020),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
         ],
-        enter=[None, None, None],
+        enter=[None, 'punch', None, 'punch', None, 'punch'],
         float=True,
         fx=[
             # Continuous CC starting cleanly after 1.0 s (zero FX in 0-1 s!)
-            dict(kind='vipfx_cc', at=1.05, dur=8.85, mode='cc1', intensity=0.72),
+            dict(kind='vipfx_cc', at=1.05, dur=8.85, mode='cc1', intensity=0.35),
 
             # --- S02 (3.555-7.392s, Stadium B-roll #1): "FIFA, Fox and YouTube..." ---
             dict(kind='vipfx_trans', at=3.555, pack='bluegreen', n=6, opacity=0.92),
@@ -101,15 +105,18 @@ SEGS = [
     dict(
         aud=[(1662.820, 1672.060, 'pin_in', 'pin_out')],
         v=[
-            ('sync', 880,  460, 1.08, 2.460),   # 0.000-2.460s (S15a, Speed med): "And what these broadcasters are looking for"
-            ('sync', 880,  455, 1.18, 2.469),   # 2.460-4.929s (S15b, Speed punch-in): "are the people who don't watch traditional TV."
-            ('sync', 810,  450, 1.06, 1.627),   # 4.929-6.556s (S16,  Emma mug nod): NO Speed action pop!
-            ('sync', 960,  580, 1.06),          # 6.556-9.240s (S17,  Speed CU): "And what do I have to offer? I have that."
+            ('sync', 'face', 460, 1.08, 1.190, 880),   # 0.000-2.460s (S15a, Speed med): "And what these broadcasters are looking for"
+            ('sync', 'face', 460, 1.24, 1.270, 880),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 455, 1.18, 1.170, 880),   # 2.460-4.929s (S15b, Speed punch-in): "are the people who don't watch traditional TV."
+            ('sync', 'face', 455, 1.34, 1.299, 880),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 450, 1.06, 1.627, 810),   # 4.929-6.556s (S16,  Emma mug nod): NO Speed action pop!
+            ('sync', 'face', 580, 1.06, 1.384, 960),          # 6.556-9.240s (S17,  Speed CU): "And what do I have to offer? I have that."
+            ('sync', 'face', 560, 1.22, None, 960),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
         ],
-        enter=[None, 'punch', None, None],
+        enter=[None, 'punch', None, 'punch', None, None, 'punch'],
         float=True,
         fx=[
-            dict(kind='vipfx_cc', at=0.00, dur=9.24, mode='cc2', intensity=0.72),
+            dict(kind='vipfx_cc', at=0.00, dur=9.24, mode='cc2', intensity=0.35),
             dict(kind='vipfx_trans', at=0.00, pack='purplegold', n=7, opacity=0.90),
 
             # --- S15b (2.460-4.929s, Speed): "...who don't watch traditional TV." ---
@@ -133,18 +140,21 @@ SEGS = [
     dict(
         aud=[(1674.900, 1685.720, 'pin_in', 'pin_out')],
         v=[
-            ('sync', 780,  340, 1.06, 2.359),   # 0.000-2.359s (S18,  Emma): "What did you do? Did you lose your mind?"
-            ('sync', 955,  390, 1.08, 2.191),   # 2.359-4.550s (S19a, Speed): "I was, nah, I ain't gonna lie. I was crazy."
-            ('sync', 955,  385, 1.18, 1.938),   # 4.550-6.488s (S19b, Speed punch-in): "I was like, yo, what? I can stream games? What? What?"
-            ('sync', 1430, 420, 1.38, 2.127),   # 6.488-8.615s (S20,  Speed zoomed in wide 2-shot): "Yeah, no, it was— That's crazy."
-            ('sync', 820,  360, 1.06, 1.543),   # 8.615-10.158s (S21, Emma smiling): NO Speed action pop!
-            ('sync', 1070, 360, 1.10),          # 10.158-10.820s (S22, Speed smiling closer): "creator dream."
+            ('sync', 'face', 340, 1.06, 1.050, 780),   # 0.000-2.359s (S18,  Emma): "What did you do? Did you lose your mind?"
+            ('sync', 'face', 340, 1.22, 1.309, 780),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 390, 1.08, 0.981, 955),   # 2.359-4.550s (S19a, Speed): "I was, nah, I ain't gonna lie. I was crazy."
+            ('sync', 'face', 390, 1.24, 1.210, 955),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 385, 1.18, 1.938, 955),   # 4.550-6.488s (S19b, Speed punch-in): "I was like, yo, what? I can stream games? What? What?"
+            ('sync', 1430, 420, 1.38, 1.112),   # 6.488-8.615s (S20,  Speed zoomed in wide 2-shot): "Yeah, no, it was— That's crazy."
+            ('sync', 1430, 420, 1.56, 1.015),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 360, 1.06, 1.543, 820),   # 8.615-10.158s (S21, Emma smiling): NO Speed action pop!
+            ('sync', 'face', 360, 1.10, None, 1070),          # 10.158-10.820s (S22, Speed smiling closer): "creator dream."
         ],
-        enter=[None, None, 'punch', None, None, None],
+        enter=[None, 'punch', None, 'punch', 'punch', None, 'punch', None, None],
         float=True,
         fx=[
             dict(kind='vipfx_trans', at=0.00, pack='bluegreen', n=4, opacity=0.90),
-            dict(kind='vipfx_cc', at=0.00, dur=8.62, mode='cc2_dark', intensity=0.68),
+            dict(kind='vipfx_cc', at=0.00, dur=8.62, mode='cc2', intensity=0.35),
 
             # --- S19a (2.359-4.550s, Speed): "...I was crazy." ---
             dict(kind='vipfx_trans', at=2.359, pack='purplegold', n=6, opacity=0.92),
@@ -205,3 +215,4 @@ SFX = [
 ]
 AUTO_FX = False
 AUTO_SFX = 'deagzzz'
+SFX_T2_GAP = 0.40  # denser Tier-2 caption pops toward ref_fx SFX rate (Team task 8 QA)

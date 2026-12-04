@@ -165,16 +165,19 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   // Texts L1 ("Scale Up/Down Text") & CC+SHAKE #1 L19 ("AURA"):
   // LEMONMILK-MediumItalic + skew -6° + 2x smoothbevel(r=4,6) + 135° stripes moving shine + 2x edgeglow(0.19,0.81) + dropshadow(5,2) + layerShadow(61)
   vipfx_text: {
-    id: 'vipfx_text', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: -6,
-    tracking0: 0.05, tracking1: 0.05, defaultColor: '#fdf418',
+    // Team task 8 QA vs out/team/A/text/*_4x.png: deagzzz captions are UPRIGHT LEMON MILK Bold (white words) with only the
+    // colored ':italic' words in BoldItalic (the font's own ~11° slant, no extra skew) and wide ~0.06em tracking.
+    id: 'vipfx_text', family: 'LemonMilkBold', weight: 700, italic: false, skewDeg: 0,
+    tracking0: 0.06, tracking1: 0.06, defaultColor: '#fdf418',
     bevelColor: '#ffffff', bevelStrength: 0.54, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
     dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 61, layerShadowOff: [9.6, 12],
     stripes: true,
   },
   vipfx_text_scale: {
-    id: 'vipfx_text_scale', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: -6,
-    tracking0: 0.05, tracking1: 0.05, defaultColor: '#fdf418',
+    // Action callouts (*CHEF WALKS UP*, *KAI CENAT FIRST*): BoldItalic only, no extra skew (Team task 8 QA)
+    id: 'vipfx_text_scale', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: 0,
+    tracking0: 0.06, tracking1: 0.06, defaultColor: '#fdf418',
     bevelColor: '#ffff00', bevelStrength: 0.58, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
     dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 61, layerShadowOff: [9.6, 12],
@@ -398,13 +401,15 @@ const pooriBackStyle = (
       }),
     );
   } else {
-    const mult = (white || hollow) ? 0.42 : 1.0;
+    const cleanOutline = tok.outline && !hollow && !sp.strokePx; // deagzzz red_outline: clean white border, no colored halo
+    const mult = (white || hollow) ? 0.42 : cleanOutline ? 0.18 : 1.0;
     shadows.push(...buildEdgeGlowShadows(glowRgb, (sp.eg1 ?? 0.19) * mult, (sp.eg2 ?? 0.81) * mult, 1.5));
   }
 
   const sw = sp.strokePx ?? st.strokeWidth;
+  // red_outline / white_outline tokens: deagzzz draws a crisp WHITE outer border around the solid fill (ref 12_s2_misson_red_outline)
   const stroke = outline
-    ? `${hollow ? sw : sw * 2}px ${hollow ? 'rgba(255,255,255,0.90)' : css(glowRgb, 0.92)}`
+    ? `${hollow ? sw : sw * 2}px ${hollow || (tok.outline && !sp.strokePx) ? 'rgba(255,255,255,0.95)' : css(glowRgb, 0.92)}`
     : undefined;
 
   return {
@@ -415,6 +420,8 @@ const pooriBackStyle = (
     textShadow: shadows.join(', '),
     filter: (white || hollow)
       ? 'drop-shadow(0 0 10px rgba(255,255,255,0.34))'
+      : (tok.outline && !sp.strokePx)
+      ? 'drop-shadow(0 4px 8px rgba(0,0,0,0.6))'
       : `drop-shadow(0 0 ${sp.glowMode === 'deepglow2' ? Math.round(24 * (sp.dgStrength ?? 0.3) + 10) : 16}px ${css(glowRgb, 0.56)})`,
   };
 };
@@ -483,7 +490,7 @@ const pooriFillStyle = (
   const {hex: col} = pooriColorHex(c, st, sp);
   const rgbc = rgb(col);
   const white = isWhite(col);
-  if (outline && !sp.bevelColor) {
+  if (outline && (!sp.bevelColor || (tok.outline && !sp.strokePx))) {
     const topC = mix(rgbc, [255, 225, 225], 0.14);
     const botC = mix(rgbc, [0, 0, 0], 0.12);
     return {

@@ -26,6 +26,36 @@ VIPFX_CC1_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0 0.10/0.075 0.48/0.51 0.8
 VIPFX_CC2_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0 0.10/0.08 0.50/0.53 0.80/0.92 1/1':r='0/0 0.5/0.52 1/1':g='0/0 0.5/0.505 1/1':b='0/0 0.5/0.48 1/0.97',eq=contrast=1.13:saturation=1.12:gamma=1.04,unsharp=9:9:0.75:5:5:0.0,cas=strength=0.60"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
+def auto_expose(c, d):
+    """Per-shot exposure match to the @deagzzzshorts reference grade (Team task 8 QA, measured on the 9:16 crop):
+    pre-grade levels so each shot's crop lands near luma_mean ~98 / white_p95 ~232 / black_p05 ~12 after DEAGZZZ_GRADE."""
+    import numpy as np, cv2
+    cap = cv2.VideoCapture(c.get('srcfile', P.SRC)); fps_s = cap.get(5) or 30.0
+    cw = 1080.0 / c['s'] if c.get('s') else cap.get(4) * 9 / 16
+    cx = float(np.median(c['cx'])) if c.get('cx') else cap.get(3) / 2
+    ys = []
+    for k in range(5):
+        cap.set(0, (c['src'] + d * (k + 0.5) / 5) * 1000.0); ok, f = cap.read()
+        if not ok: continue
+        x0 = int(max(0, min(f.shape[1] - cw, cx - cw / 2)))
+        y = cv2.cvtColor(f[:, x0:x0 + int(cw)], cv2.COLOR_BGR2GRAY)
+        ys.append(cv2.resize(y, (y.shape[1] // 4, y.shape[0] // 4)).ravel())
+    if not ys: return 'null'
+    y = np.concatenate(ys).astype(float) / 255.0
+    lo, hi = np.percentile(y, 2), np.percentile(y, 97)
+    hi_t = min(1.0, max(hi, lo + 0.3)) if hi > 0.95 else min(1.0, hi / 0.95)  # white point gain, capped
+    hi_t = max(hi_t, 0.70)                                                      # never more than ~1.43x gain
+    lo_t = max(0.0, min(lo, 0.05)) * 0.5
+    def m(v, g): return np.clip((v - lo_t) / (hi_t - lo_t), 0, 1) ** (1 / g)
+    g = 1.0
+    for _ in range(40):  # solve gamma so the mean lands on ~0.37 (DEAGZZZ_GRADE then adds ~+0.02)
+        mu = m(y, g).mean(); g *= 1 + 1.2 * (0.37 - mu)
+        g = float(np.clip(g, 0.8, 1.8))
+    pts = [0.0, 0.1, 0.25, 0.5, 0.75, 1.0]
+    lift = 0.03
+    cur = ' '.join(f'{x:.3f}/{lift + (1 - lift) * float(m(np.array(x), g)):.3f}' for x in pts)
+    return f"curves=m='{cur}'"
+
 def run(c): subprocess.run(c, check=True)
 
 def stem_for(t):
@@ -442,7 +472,7 @@ def main():
                 for line in cap['lines']:
                     for w in line:
                         wt = w['f'] / FPS
-                        if wt >= min_t and w['c'] != 'white' and not has_sfx_near(wt - 0.05, 0.70):
+                        if wt >= min_t and w['c'] != 'white' and not has_sfx_near(wt - 0.05, float(getattr(P, 'SFX_T2_GAP', 0.70))):
                             if 'green' in w['c'] or 'yellow' in w['c']:
                                 add.append(dict(src=VP + 'correct_ding.mp3', at=max(min_t, wt - 0.05), ss=1.88, len=0.42, vol=0.20, norm=True))
                             else:
@@ -548,6 +578,11 @@ def main():
             if not (frz or slw or G): continue
             out = f'{gd}/{k:02d}.mp4'; d = c['n'] / FPS + 0.25
             vf = [G] if G else []
+            if G and getattr(P, 'GRADE_AUTO', False):
+                vf = [auto_expose(c, d)] + vf
+                G_clip = ','.join(vf)
+            else:
+                G_clip = G
             if frz:
                 ss_frz = c['src'] + (max(0.0, c['n'] / FPS - 0.05) if frz == 'last' else 0.0)
                 vf_str = ','.join(vf + [f'tpad=stop_mode=clone:stop_duration={d:.3f}'])
@@ -561,7 +596,7 @@ def main():
                      '-an', '-vf', vf_str, '-t', f'{d:.3f}',
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             else:
-                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G,
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G_clip,
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             c['file'] = out[len('public/'):]; c['src'] = 0.0
         print('graded', sum(1 for c in clips if c['file'] and c['file'].startswith(f'xs/{P.NAME}_g')), 'clips')
