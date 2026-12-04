@@ -121,25 +121,25 @@ GLOBAL_FX = [
     dict(kind='watermark', f0=0, src='xs/aspire_logo.png', x=755, y=56, width=280, opacity=0.95, boost=True),
 ]
 
-D = 'public/xs/sfx/deagzzz/'
-# Curated primary hits with ref_fx -60ms lead-in; AUTO_SFX='deagzzz' automatically layers typing ticks & Tier-2 word pops cleanly!
+MI = 'public/xs/sfx/mi/'
+# Curated primary hits (myinstants.com only) with ref_fx -60ms lead-in; AUTO_SFX='deagzzz' automatically layers typing ticks & Tier-2 word pops cleanly!
 SFX = [
-    dict(src=D + 'bell_ding.mp3',      seg=0, off=1.68, len=0.55, vol=0.32),
-    dict(src=D + 'vineboom_mi.mp3',    seg=0, off=3.99, len=0.90, vol=0.42),
-    dict(src=D + 'bubble_pop.mp3',     seg=0, off=5.19, len=0.45, vol=0.32),
-    dict(src=D + 'sub_drop.mp3',       seg=0, off=6.38, len=0.75, vol=0.40),
-    dict(src=D + 'boing_pop.mp3',      seg=0, off=7.38, len=0.50, vol=0.30),
-    dict(src=D + 'swoosh_air.mp3',     seg=0, off=8.74, len=0.42, vol=0.32),
-    dict(src=D + 'sparkle_chime.mp3',  seg=0, off=9.26, len=0.65, vol=0.30),
-    dict(src=D + 'camera_shutter.mp3', seg=0, off=10.60, len=0.45, vol=0.32),
-    dict(src=D + 'film_burn.mp3',      seg=0, off=12.42, len=0.80, vol=0.42),
-    dict(src=D + 'chime_bright.mp3',   seg=0, off=13.44, len=0.60, vol=0.34),
-    dict(src=D + 'glitch_static.mp3',  seg=0, off=15.38, len=0.38, vol=0.36),
-    dict(src=D + 'vineboom_mi.mp3',    seg=0, off=15.46, len=0.85, vol=0.42),
-    dict(src=D + 'whoosh_fast.mp3',    seg=0, off=16.34, len=0.50, vol=0.38),
-    dict(src=D + 'bubble_pop.mp3',     seg=0, off=16.80, len=0.45, vol=0.30),
-    dict(src=D + 'sub_drop.mp3',       seg=0, off=17.68, len=0.85, vol=0.44),
-    dict(src=D + 'chime_bright.mp3',   seg=0, off=17.74, len=0.70, vol=0.38),
+    dict(src=MI + 'bell.mp3',          seg=0, off=1.68, len=0.55, vol=0.32),
+    dict(src=MI + 'vine_boom.mp3',     seg=0, off=3.99, len=0.90, vol=0.42),
+    dict(src=MI + 'pop_bubble.mp3',    seg=0, off=5.19, len=0.45, vol=0.32),
+    dict(src=MI + 'sub_drop.mp3',      seg=0, off=6.38, len=0.75, vol=0.40),
+    dict(src=MI + 'boing.mp3',         seg=0, off=7.38, len=0.50, vol=0.30),
+    dict(src=MI + 'swoosh.mp3',        seg=0, off=8.74, len=0.42, vol=0.32),
+    dict(src=MI + 'chime_sparkle.mp3', seg=0, off=9.26, len=0.65, vol=0.30),
+    dict(src=MI + 'camera_flash.mp3',  seg=0, off=10.60, len=0.45, vol=0.32),
+    dict(src=MI + 'film_burn.mp3',     seg=0, off=12.42, len=0.80, vol=0.42),
+    dict(src=MI + 'ding.mp3',          seg=0, off=13.44, len=0.60, vol=0.34),
+    dict(src=MI + 'glitch_static.mp3', seg=0, off=15.38, len=0.38, vol=0.36),
+    dict(src=MI + 'vine_boom.mp3',     seg=0, off=15.46, len=0.85, vol=0.42),
+    dict(src=MI + 'whoosh_fast.mp3',   seg=0, off=16.34, len=0.50, vol=0.38),
+    dict(src=MI + 'pop_bubble.mp3',    seg=0, off=16.80, len=0.45, vol=0.30),
+    dict(src=MI + 'sub_drop.mp3',      seg=0, off=17.68, len=0.85, vol=0.44),
+    dict(src=MI + 'ding.mp3',          seg=0, off=17.74, len=0.70, vol=0.38),
 ]
 AUTO_FX = False
 AUTO_SFX = 'deagzzz'

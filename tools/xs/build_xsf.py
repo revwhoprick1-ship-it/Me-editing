@@ -327,9 +327,10 @@ def main():
         print('auto fx', len(add_fx))
 
     # ---- auto SFX (True = legacy dense; 'deagzzz' = ref_fx-calibrated density with -60ms lead-in & 2-tier voice-safe loudness)
+    # All SFX must come from public/xs/sfx/mi/ (downloaded from myinstants.com only, never generated)
     auto_sfx = getattr(P, 'AUTO_SFX', False)
     if auto_sfx:
-        X = 'public/xs/sfx/'; D = 'public/xs/sfx/deagzzz/'; add = []
+        MI = 'public/xs/sfx/mi/'; add = []
         min_t = 0.0 if getattr(P, 'ALLOW_EARLY_FX', False) else 1.0
         manual_ts = []
         for ms in getattr(P, 'SFX', []):
@@ -344,9 +345,9 @@ def main():
                 ct = c['f0'] / FPS
                 if ci == 0 or ct < min_t or has_sfx_near(ct - lead, 0.24): continue
                 if c['enter'] in ('bw', 'white'):
-                    add.append(dict(src=D + 'sub_drop.mp3', at=max(min_t, ct - lead), len=0.75, vol=0.38, norm=True))
+                    add.append(dict(src=MI + 'sub_drop.mp3', at=max(min_t, ct - lead), len=0.75, vol=0.38, norm=True))
                 elif c['enter'] == 'punch':
-                    add.append(dict(src=D + 'swoosh_air.mp3', at=max(min_t, ct - lead), len=0.42, vol=0.30, norm=True))
+                    add.append(dict(src=MI + 'swoosh.mp3', at=max(min_t, ct - lead), len=0.42, vol=0.30, norm=True))
             for e in sorted(ev, key=lambda e: e['f0']):
                 t = e['f0'] / FPS
                 if t < min_t: continue
@@ -354,64 +355,64 @@ def main():
                 if knd == 'flash' and not has_sfx_near(t - lead, 0.22):
                     col = e.get('color', '').lower()
                     if col.startswith('#16f') or col.startswith('#1cf') or col.startswith('#22f') or col == 'green':
-                        add.append(dict(src=D + 'chime_bright.mp3', at=max(min_t, t - lead), len=0.60, vol=0.34, norm=True))
+                        add.append(dict(src=MI + 'ding.mp3', at=max(min_t, t - lead), len=0.60, vol=0.34, norm=True))
                     elif col.startswith('#ff1') or col.startswith('#ff2') or col == 'red':
-                        add.append(dict(src=D + 'vineboom_mi.mp3', at=max(min_t, t - lead), len=0.95, vol=0.44, norm=True))
+                        add.append(dict(src=MI + 'vine_boom.mp3', at=max(min_t, t - lead), len=0.95, vol=0.44, norm=True))
                     elif col.startswith('#f6e') or col.startswith('#fdf') or col.startswith('#ffe') or col == 'yellow':
-                        add.append(dict(src=D + 'bell_ding.mp3', at=max(min_t, t - lead), len=0.55, vol=0.32, norm=True))
+                        add.append(dict(src=MI + 'bell.mp3', at=max(min_t, t - lead), len=0.55, vol=0.32, norm=True))
                     else:
-                        add.append(dict(src=D + 'sparkle_chime.mp3', at=max(min_t, t - lead), len=0.65, vol=0.30, norm=True))
+                        add.append(dict(src=MI + 'chime_sparkle.mp3', at=max(min_t, t - lead), len=0.65, vol=0.30, norm=True))
                 elif knd == 'filmburn' and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=D + 'film_burn.mp3', at=max(min_t, t - 0.10), len=0.80, vol=0.42, norm=True))
+                    add.append(dict(src=MI + 'film_burn.mp3', at=max(min_t, t - 0.10), len=0.80, vol=0.42, norm=True))
                 elif knd in ('whiteflash', 'lightleak') and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=D + 'camera_shutter.mp3', at=max(min_t, t - lead), len=0.50, vol=0.40, norm=True))
+                    add.append(dict(src=MI + 'camera_flash.mp3', at=max(min_t, t - lead), len=0.50, vol=0.40, norm=True))
                 elif knd in ('dipblur', 'brightcut') and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=D + ('sub_drop.mp3' if knd == 'dipblur' else 'swoosh_air.mp3'), at=max(min_t, t - lead), len=0.60, vol=0.36, norm=True))
+                    add.append(dict(src=MI + ('sub_drop.mp3' if knd == 'dipblur' else 'swoosh.mp3'), at=max(min_t, t - lead), len=0.60, vol=0.36, norm=True))
                 elif knd == 'whipblur' and not has_sfx_near(t - lead, 0.24):
-                    add.append(dict(src=D + 'whoosh_fast.mp3', at=max(min_t, t - lead), len=0.50, vol=0.38, norm=True))
+                    add.append(dict(src=MI + 'whoosh_fast.mp3', at=max(min_t, t - lead), len=0.50, vol=0.38, norm=True))
                 elif knd in ('glitch', 'blockglitch') and not has_sfx_near(t, 0.24):
-                    add.append(dict(src=D + 'glitch_static.mp3', at=t, len=0.36, vol=0.34, norm=True))
+                    add.append(dict(src=MI + 'glitch_static.mp3', at=t, len=0.36, vol=0.34, norm=True))
                 elif knd == 'alert' and not has_sfx_near(t - 0.04, 0.22):
-                    snd = 'boing_pop.mp3' if '?' in (e.get('text') or '') else 'bubble_pop.mp3'
-                    add.append(dict(src=D + snd, at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
+                    snd = 'boing.mp3' if '?' in (e.get('text') or '') else 'pop_bubble.mp3'
+                    add.append(dict(src=MI + snd, at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
                 elif knd in ('emoji', 'circle', 'arrow') and not has_sfx_near(t - 0.04, 0.22):
-                    add.append(dict(src=D + 'bubble_pop.mp3', at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
+                    add.append(dict(src=MI + 'pop_bubble.mp3', at=max(min_t, t - 0.04), len=0.45, vol=0.30, norm=True))
                 elif knd == 'action' and e.get('anim', 'type') == 'type':
                     # ref_fx f=602-710: soft crisp keystroke ticks synced to typing action callouts
                     n_ticks = min(4, max(2, len(e.get('text', '')) // 4))
                     for ti in range(n_ticks):
                         tt = t + ti * 0.11
                         if tt >= min_t and not has_sfx_near(tt, 0.08):
-                            add.append(dict(src=D + 'type_tick.mp3', at=tt, len=0.18, vol=0.20, norm=True))
+                            add.append(dict(src=MI + 'typing_tick.mp3', at=tt, len=0.18, vol=0.20, norm=True))
             # Tier 2 subtle ear-candy pops on emphasized caption words not already near any SFX
             for cap in caps:
                 for line in cap['lines']:
                     for w in line:
                         wt = w['f'] / FPS
                         if wt >= min_t and w['c'] != 'white' and not has_sfx_near(wt - 0.05, 0.70):
-                            snd = 'chime_bright.mp3' if ('green' in w['c'] or 'yellow' in w['c']) else 'bubble_pop.mp3'
-                            add.append(dict(src=D + snd, at=max(min_t, wt - 0.05), len=0.38, vol=0.22, norm=True))
+                            snd = 'ding.mp3' if ('green' in w['c'] or 'yellow' in w['c']) else 'pop_bubble.mp3'
+                            add.append(dict(src=MI + snd, at=max(min_t, wt - 0.05), len=0.38, vol=0.22, norm=True))
         else:
             for c in clips:
-                if c['enter']: add.append(dict(src=D + ('swoosh_air.mp3' if len(add) % 2 else 'whoosh_fast.mp3'), at=c['f0'] / FPS - (0.05 if len(add) % 2 else 0.35), len=0.8, vol=0.4))
+                if c['enter']: add.append(dict(src=MI + ('swoosh.mp3' if len(add) % 2 else 'whoosh_fast.mp3'), at=c['f0'] / FPS - (0.05 if len(add) % 2 else 0.35), len=0.8, vol=0.4))
             last_riser = -9
             for e in sorted(ev, key=lambda e: e['f0']):
                 t = e['f0'] / FPS
                 if e['kind'] in ('flash', 'punch') or (e['kind'] == 'action' and e.get('y') is None):
                     if t - last_riser > 1.2 and t > 1.0:
-                        add.append(dict(src=X + 'riser.mp3', at=t - 1.7 + 0.45, ss=0.45, len=1.3, vol=0.55)); last_riser = t
+                        add.append(dict(src=MI + 'riser.mp3', at=t - 1.7 + 0.45, ss=0.45, len=1.3, vol=0.55)); last_riser = t
                 if e['kind'] == 'flash':
                     col = e.get('color', '').lower()
-                    if col.startswith('#22ff') or col.startswith('#2') or col == 'green': add.append(dict(src=D + 'ding_mi.mp3', at=t, len=0.55, vol=0.45))
-                    if col.startswith('#ff2') or col == 'red': add += [dict(src=D + 'vineboom_mi.mp3', at=t, len=1.1, vol=0.50), dict(src=D + 'impact_thud.mp3', at=t, len=0.6, vol=0.45)]
-                    if col.startswith('#ffe') or col == 'yellow': add.append(dict(src=X + 'shock.mp3', at=t - 0.1, len=1.0, vol=0.45))
-                    if col.startswith('#ff3') or col == 'pink': add.append(dict(src=D + 'sparkle_chime.mp3', at=t, len=0.9, vol=0.42))
-                    add.append(dict(src=D + 'camera_shutter.mp3', at=max(0.0, t - 0.12), len=0.6, vol=0.35))
-                if e['kind'] in ('whiteflash', 'lightleak'): add.append(dict(src=D + 'camera_shutter.mp3', at=max(0.0, t - 0.08), len=0.6, vol=0.45))
-                if e['kind'] == 'glitch': add.append(dict(src=D + 'glitch_static.mp3', at=t, len=0.35, vol=0.45))
-                if e['kind'] in ('circle', 'arrow', 'alert'): add.append(dict(src=D + 'pop_click.mp3', at=max(0.0, t - 0.04), len=0.4, vol=0.38))
-                if e['kind'] == 'whipblur': add.append(dict(src=D + 'whoosh_fast.mp3', at=max(0.0, t - 0.08), len=0.55, vol=0.45))
-                if e['kind'] == 'emoji': add += [dict(src=D + 'vineboom_mi.mp3', at=t, len=1.1, vol=0.42), dict(src=D + 'ding_mi.mp3', at=t, len=0.55, vol=0.42)]
+                    if col.startswith('#22ff') or col.startswith('#2') or col == 'green': add.append(dict(src=MI + 'ding.mp3', at=t, len=0.55, vol=0.45))
+                    if col.startswith('#ff2') or col == 'red': add += [dict(src=MI + 'vine_boom.mp3', at=t, len=1.1, vol=0.50), dict(src=MI + 'impact_thud.mp3', at=t, len=0.6, vol=0.45)]
+                    if col.startswith('#ffe') or col == 'yellow': add.append(dict(src=MI + 'shock.mp3', at=t - 0.1, len=1.0, vol=0.45))
+                    if col.startswith('#ff3') or col == 'pink': add.append(dict(src=MI + 'chime_sparkle.mp3', at=t, len=0.9, vol=0.42))
+                    add.append(dict(src=MI + 'camera_flash.mp3', at=max(0.0, t - 0.12), len=0.6, vol=0.35))
+                if e['kind'] in ('whiteflash', 'lightleak'): add.append(dict(src=MI + 'camera_flash.mp3', at=max(0.0, t - 0.08), len=0.6, vol=0.45))
+                if e['kind'] == 'glitch': add.append(dict(src=MI + 'glitch_static.mp3', at=t, len=0.35, vol=0.45))
+                if e['kind'] in ('circle', 'arrow', 'alert'): add.append(dict(src=MI + 'pop_bubble.mp3', at=max(0.0, t - 0.04), len=0.4, vol=0.38))
+                if e['kind'] == 'whipblur': add.append(dict(src=MI + 'whoosh_fast.mp3', at=max(0.0, t - 0.08), len=0.55, vol=0.45))
+                if e['kind'] == 'emoji': add += [dict(src=MI + 'vine_boom.mp3', at=t, len=1.1, vol=0.42), dict(src=MI + 'ding.mp3', at=t, len=0.55, vol=0.42)]
         P.SFX = list(getattr(P, 'SFX', [])) + add
         print('auto sfx', len(add))
 
@@ -451,10 +452,18 @@ def main():
         pk = float(np.max(np.abs(arr))) if len(arr) else 1.0
         return min(3.5, 0.79 / max(0.05, pk))  # normalize peak to -2 dBFS before applying vol
     sfx_norm_default = bool(getattr(P, 'SFX_NORM', False))
+    mi_dir = os.path.realpath('public/xs/sfx/mi')
     for k, s in enumerate(getattr(P, 'SFX', [])):
+        src_path = s['src']
+        norm_p = os.path.normpath(src_path).replace('\\', '/')
+        real_p = os.path.realpath(src_path)
+        if not (norm_p.startswith('public/xs/sfx/mi/') and os.path.commonpath([mi_dir, real_p]) == mi_dir):
+            raise ValueError(f"SFX path must be inside public/xs/sfx/mi/ (myinstants.com only, never generated): {src_path}")
+        if not os.path.isfile(real_p):
+            raise FileNotFoundError(f"Missing myinstants SFX file: {src_path} (run bash tools/xs/get_assets.sh)")
         t = max(0.0, tseg(s)); ss = s.get('ss', 0); ln = s.get('len', 1.5)
-        inputs += ['-ss', f"{ss:.3f}", '-t', f"{ln:.3f}", '-i', s['src']]
-        g = s.get('vol', 0.5) * (sfx_norm_gain(s['src'], ss, ln) if s.get('norm', sfx_norm_default) else 1.0)
+        inputs += ['-ss', f"{ss:.3f}", '-t', f"{ln:.3f}", '-i', src_path]
+        g = s.get('vol', 0.5) * (sfx_norm_gain(src_path, ss, ln) if s.get('norm', sfx_norm_default) else 1.0)
         fl.append(f"[{nin}]aresample=48000,highpass=f=35,afade=t=out:st={max(0, ln - 0.12):.3f}:d=0.12,volume={g:.4f},adelay={int(t * 1000)}:all=1[s{k}]")
         mix.append(f'[s{k}]'); nin += 1
     for k, a in enumerate(getattr(P, 'AMBI', [])):
