@@ -24,6 +24,7 @@ import m2b from './m2b.json';
 import m6 from './m6.json';
 import a1 from './a1.json';
 import a2 from './a2.json';
+import a3 from './a3.json';
 
 export const W = 1080, H = 1920;
 const fontsReady = Promise.all(xsFontFaces.map(([family, url, weight, style]) => loadFont({family, url: staticFile(url), weight, style})));
@@ -46,6 +47,7 @@ type Ev = {
   hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
   glowColor?: string; noCamFx?: boolean; minY?: number;
   font?: string; shine?: number; width?: number; opacity?: number; count?: number; drain?: boolean; boost?: boolean;
+  echo?: boolean; intensity?: number;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -56,7 +58,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -80,21 +82,30 @@ const popScale = (t: number, maxPeak = 1.5) => {
   return 1.00;
 };
 
-// Camera FX on hits (flash / whiteflash / punch / emoji / whipblur): zoom punch-in, damped shake, flash impact blur, RGB split on red
+// Camera FX on hits (flash / whiteflash / filmburn / punch / emoji / whipblur / dipblur / brightcut / blockglitch):
+// zoom punch-in, damped shake, impact blur, exposure dips/lifts, RGB split, and real horizontal slice displacement glitch (ref_fx f=188-196)
 const hitsOf = (d: FData) =>
   d.ev
-    .filter((e) => !e.noCamFx && (e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'punch' || e.kind === 'emoji' || e.kind === 'whipblur'))
+    .filter((e) => !e.noCamFx && (
+      e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'filmburn' || e.kind === 'punch'
+      || e.kind === 'emoji' || e.kind === 'whipblur' || e.kind === 'dipblur' || e.kind === 'brightcut' || e.kind === 'blockglitch'
+    ))
     .map((e) => ({
       f: e.f0,
       dur: Math.max(1, e.f1 - e.f0),
-      isFlash: e.kind === 'flash' || e.kind === 'whiteflash',
+      kind: e.kind,
+      isFlash: e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'filmburn',
       isWhip: e.kind === 'whipblur',
-      red: (e.color ?? '').toLowerCase().startsWith('#ff2') || (e.color ?? '').toLowerCase() === 'red',
+      isDip: e.kind === 'dipblur',
+      isBright: e.kind === 'brightcut',
+      isBlockGlitch: e.kind === 'blockglitch',
+      intensity: e.intensity ?? 1.0,
+      red: (e.color ?? '').toLowerCase().startsWith('#ff1') || (e.color ?? '').toLowerCase().startsWith('#ff2') || (e.color ?? '').toLowerCase() === 'red',
     }));
 
 const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
   const f = useCurrentFrame();
-  let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0, bright = 1;
+  let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0, bright = 1, glitchStrength = 0, glitchSeed = 0;
   for (const h of hitsOf(d)) {
     const k = f - h.f;
     if (k < 0) continue;
@@ -103,31 +114,82 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
       if (k >= h.dur) continue;
       const p = k / Math.max(1, h.dur - 1);
       const bell = Math.sin(p * Math.PI);
-      z = Math.max(z, 1 + 0.28 * bell);
-      blur = Math.max(blur, 28 * bell);
-      bright = Math.max(bright, 1 + 0.72 * bell);
+      z = Math.max(z, 1 + 0.28 * bell * h.intensity);
+      blur = Math.max(blur, 28 * bell * h.intensity);
+      bright = Math.max(bright, 1 + 0.72 * bell * h.intensity);
+      continue;
+    }
+    if (h.isDip) {
+      // ref_fx f=113-118 & f=215-220: dark exposure dip + motion blur + slight zoom-in bell across cut
+      if (k >= h.dur) continue;
+      const p = k / Math.max(1, h.dur - 1);
+      const bell = Math.sin(p * Math.PI);
+      z = Math.max(z, 1 + 0.12 * bell * h.intensity);
+      blur = Math.max(blur, 16 * bell * h.intensity);
+      bright = Math.min(bright, 1 - 0.45 * bell * h.intensity);
+      continue;
+    }
+    if (h.isBright) {
+      // ref_fx f=64-68 & f=280-285: soft luminous white-exposure cut + blur + zoom punch
+      if (k >= h.dur) continue;
+      const p = k / Math.max(1, h.dur - 1);
+      const bell = Math.sin(p * Math.PI);
+      z = Math.max(z, 1 + 0.14 * bell * h.intensity);
+      blur = Math.max(blur, 12 * bell * h.intensity);
+      bright = Math.max(bright, 1 + 0.65 * bell * h.intensity);
+      continue;
+    }
+    if (h.isBlockGlitch) {
+      // ref_fx f=188-196: real horizontal slice displacement + RGB split + jitter
+      if (k >= h.dur) continue;
+      const p = k / Math.max(1, h.dur - 1);
+      const env = Math.sin(p * Math.PI);
+      glitchStrength = Math.max(glitchStrength, env * h.intensity);
+      glitchSeed = h.f + k * 19;
+      rgb = Math.max(rgb, 18 * env * h.intensity);
+      z = Math.max(z, 1 + 0.08 * env * h.intensity);
+      dx += 14 * env * Math.sin(k * 7.3 + h.f);
       continue;
     }
     if (t > 0.65) continue;
-    z = Math.max(z, 1 + 0.16 * Math.exp(-t / 0.11));
+    z = Math.max(z, 1 + 0.16 * h.intensity * Math.exp(-t / 0.11));
     if (t < 0.30) {
-      const a = 24 * (1 - t / 0.30);
+      const a = 24 * h.intensity * (1 - t / 0.30);
       dx += a * Math.sin(t * 28.0 + h.f);
       dy += a * Math.cos(t * 34.0 + h.f * 1.3);
       // deagzzz flashes hit with heavy initial blur that rapidly clears (~0.25s)
-      const peakBlur = h.isFlash ? 16.0 : 5.0;
+      const peakBlur = (h.isFlash ? 16.0 : 5.0) * h.intensity;
       blur = Math.max(blur, peakBlur * Math.exp(-t / 0.10));
     }
-    if (h.red && t < 0.22) rgb = Math.max(rgb, 14 * (1 - t / 0.22));
+    if (h.red && t < 0.22) rgb = Math.max(rgb, 14 * h.intensity * (1 - t / 0.22));
   }
   const tr = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(4)})`;
   const fltParts = [
     blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : '',
-    bright > 1.02 ? `brightness(${bright.toFixed(3)})` : '',
+    Math.abs(bright - 1) > 0.02 ? `brightness(${bright.toFixed(3)})` : '',
   ].filter(Boolean);
+  const slices = glitchStrength > 0.08
+    ? Array.from({length: 6}, (_, i) => {
+        const y0 = ((glitchSeed * (i + 3) * 17) % 82);
+        const hPct = 5 + ((glitchSeed + i * 11) % 12);
+        const dir = ((glitchSeed + i) % 2 === 0 ? 1 : -1);
+        const shift = dir * (22 + ((glitchSeed * (i + 1) * 13) % 58)) * glitchStrength;
+        return {y0, y1: Math.max(0, 100 - y0 - hPct), shift};
+      })
+    : [];
   return (
     <AbsoluteFill style={{transform: tr, filter: fltParts.join(' ') || undefined}}>
       {children}
+      {slices.map((s, i) => (
+        <AbsoluteFill
+          key={'gl' + i}
+          style={{
+            clipPath: `inset(${s.y0}% 0% ${s.y1}% 0%)`,
+            transform: `translateX(${s.shift.toFixed(1)}px)`,
+          }}>
+          {children}
+        </AbsoluteFill>
+      ))}
       {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${rgb.toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
       {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${(-rgb).toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
     </AbsoluteFill>
@@ -204,8 +266,9 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   // Scale-in: 0.93 -> 1.00 over 0.26s, then very slight gentle push up to 1.03 (no motion at f=0 if caption starts in first 1s)
   const scIn = c.f0 < d.fps ? 1.0 : 0.93 + 0.07 * smoothstep(t / 0.26);
   const scDrift = 1 + Math.min(0.03, 0.02 * t);
-  // Soft exit fade over final 0.12 s for phrases longer than 0.40 s
+  // Soft exit fade + phantom blur dissolve over final 0.12 s (ref_fx f=48-52)
   const exitO = dur > 0.40 ? Math.min(1, rem / 0.12) : 1;
+  const exitBlur = exitO < 0.99 ? (1 - exitO) * 3.5 : 0;
   // Subtle BCC+Camera Shake organic float (suppressed in first 1.0 s)
   const fl = f >= d.fps ? floatXYR(t, c.f0, 1.8, 0.22) : {x: 0, y: 0, r: 0};
   const wordFadeFrames = Math.max(2, Math.round(0.10 * d.fps));
@@ -215,6 +278,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
     <div
       style={{
         position: 'absolute', left: 0, width: W, top: d.capY, opacity: exitO,
+        filter: exitBlur > 0.15 ? `blur(${exitBlur.toFixed(1)}px)` : undefined,
         transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
         transformOrigin: '50% 45%',
       }}>
@@ -484,13 +548,26 @@ const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     transform: `scale(${p.toFixed(4)}) rotate(${wob.toFixed(2)}deg)`,
     filter: `drop-shadow(0 0 22px ${glow}) drop-shadow(0 0 46px ${glow}) drop-shadow(0 8px 12px rgba(0,0,0,0.68))`,
   };
-  if (e.src) {
-    return <Img src={staticFile(e.src)} style={commonStyle} />;
-  }
+  // Shockwave ghost echo pulse (ref_fx f=745-760: expanding translucent emoji 1.0x -> 3.4x fading out over 0.48s)
+  const echoDur = 0.48;
+  const echoP = Math.min(1, t / echoDur);
+  const showEcho = Boolean(e.echo) && t < echoDur;
+  const echoScale = 1.0 + 2.4 * (1 - Math.pow(1 - echoP, 2.2));
+  const echoOp = 0.58 * Math.pow(1 - echoP, 1.6);
+  const echoStyle: React.CSSProperties = {
+    position: 'absolute', left: (e.x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 8, width: s, height: s,
+    opacity: echoOp, pointerEvents: 'none',
+    transform: `scale(${echoScale.toFixed(4)})`,
+    filter: `blur(${(echoP * 5).toFixed(1)}px) drop-shadow(0 0 28px ${glow})`,
+  };
+  const renderGlyph = (st: React.CSSProperties) => e.src
+    ? <Img src={staticFile(e.src)} style={st} />
+    : <div style={{...st, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(s * 0.82), lineHeight: 1}}>{e.text ?? '🔥'}</div>;
   return (
-    <div style={{...commonStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(s * 0.82), lineHeight: 1}}>
-      {e.text ?? '🔥'}
-    </div>
+    <>
+      {showEcho && renderGlyph(echoStyle)}
+      {renderGlyph(commonStyle)}
+    </>
   );
 };
 
@@ -642,7 +719,64 @@ const Flare: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
-// Iconic red "!" alert badge above subject's head (short7 0.5s)
+// 35mm Orange-to-White Full-Bleed Film Burn Transition (ref_fx f=593-601 & f=660-667: orange edge burn -> pure whiteout -> crisp settle)
+const FilmBurn: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const p = f / Math.max(1, n - 1);
+  // Warm orange-amber swells 0..0.52, blazing pure whiteout peak at 0.50..0.64, cool clean fade 0.64..1.0
+  const warmEnv = p < 0.52 ? smoothstep(p / 0.52) : Math.pow(Math.max(0, 1 - (p - 0.52) / 0.48), 1.8);
+  const whitePeak = p < 0.40 ? 0 : p < 0.56 ? smoothstep((p - 0.40) / 0.16) : Math.pow(Math.max(0, 1 - (p - 0.56) / 0.44), 2.2);
+  const cx = 15 + p * 70;
+  return (
+    <>
+      <AbsoluteFill
+        style={{
+          mixBlendMode: 'screen', opacity: warmEnv * (e.opacity ?? 0.98), pointerEvents: 'none',
+          background: `radial-gradient(ellipse 95% 90% at ${cx.toFixed(1)}% 48%, rgba(255,235,140,0.98) 0%, rgba(255,145,25,0.92) 48%, rgba(255,65,10,0.65) 85%, transparent 100%)`,
+        }}
+      />
+      {whitePeak > 0.01 && (
+        <AbsoluteFill style={{background: '#fffdf5', opacity: whitePeak * 0.96, pointerEvents: 'none'}} />
+      )}
+    </>
+  );
+};
+
+// Standalone drifting white sparkle/dust bokeh particles (ref_fx f=745-790)
+const Particles: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const p = f / Math.max(1, n - 1);
+  const env = interpolate(p, [0, 0.12, 0.85, 1], [0, 1, 1, 0], clamp);
+  const count = e.count ?? 28;
+  const tint = e.color ?? '#ffffff';
+  const dots = Array.from({length: count}, (_, i) => {
+    const sx = ((i * 197 + e.f0 * 41) % 1020) + 30;
+    const sy = ((i * 337 + e.f0 * 67) % 1720) + 100;
+    const sz = 3 + (i % 4) * 2.5;
+    const dx = Math.sin(t * 1.8 + i * 1.7) * 24;
+    const dy = -t * (32 + (i % 5) * 14);
+    const tw = 0.35 + 0.65 * Math.abs(Math.sin(t * 4.2 + i * 2.1));
+    return {x: sx + dx, y: ((sy + dy) % H + H) % H, sz, o: tw};
+  });
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.85), pointerEvents: 'none'}}>
+      {dots.map((pt, i) => (
+        <div
+          key={i}
+          style={{
+            position: 'absolute', left: pt.x, top: pt.y, width: pt.sz, height: pt.sz, borderRadius: '50%',
+            background: '#ffffff', opacity: pt.o, boxShadow: `0 0 ${pt.sz * 2.5}px ${tint}`,
+          }}
+        />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+// Iconic red "!" alert badge OR custom floating reaction text ("???", "?!", etc. — ref_fx f=406-428) above subject's head
 const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
@@ -652,13 +786,28 @@ const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const s = e.size ?? 170;
   const sc = popScale(t, 1.35);
   const op = interpolate(t, [0, 0.06, Math.max(0.10, dur - 0.10), dur], [0, 1, 1, 0], clamp);
+  const wob = Math.sin(t * 7.5 + e.f0) * 3.5;
+  if (e.text) {
+    const st: XSStyle = {...resolveFont(e.font ?? 'rubik', XS_DEFAULT), size: e.size ?? 68};
+    const col = e.color ?? 'yellow';
+    return (
+      <div
+        style={{
+          position: 'absolute', left: pt[0] - W / 2, top: pt[1] - st.size / 2, width: W, opacity: op, pointerEvents: 'none',
+          transform: `rotate(${((e.rot ?? 0) + wob).toFixed(1)}deg) scale(${sc.toFixed(4)})`,
+          transformOrigin: '50% 50%',
+        }}>
+        <XSLine t={t} st={st} gs={[{t: e.text, c: col, o: 1}]} seed={e.f0 + 3} italic={e.italic ?? true} />
+      </div>
+    );
+  }
   const col = parseToken(e.color ?? '#ff1e1e').col;
   return (
     <svg
       width={s} height={s} viewBox="0 0 120 140"
       style={{
         position: 'absolute', left: pt[0] - s / 2, top: pt[1] - s / 2, opacity: op, overflow: 'visible',
-        transform: `rotate(${(e.rot ?? 12).toFixed(1)}deg) scale(${sc.toFixed(4)})`,
+        transform: `rotate(${((e.rot ?? 12) + wob * 0.5).toFixed(1)}deg) scale(${sc.toFixed(4)})`,
         filter: `drop-shadow(0 0 18px rgba(0,0,0,0.85)) drop-shadow(0 0 14px ${col}aa)`,
       }}>
       <path d="M 46 14 L 78 14 L 70 84 L 52 84 Z" fill={col} stroke="#140000" strokeWidth={5} strokeLinejoin="round" />
@@ -757,6 +906,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'punch' ? <Punch />
         : k === 'overlay' ? <Overlay e={e} d={d} />
         : k === 'lightleak' ? <LightLeak e={e} d={d} />
+        : k === 'filmburn' ? <FilmBurn e={e} d={d} />
+        : k === 'particles' ? <Particles e={e} d={d} />
         : k === 'flare' ? <Flare e={e} d={d} />
         : k === 'alert' ? <Alert e={e} d={d} />
         : k === 'hearts' ? <Hearts e={e} d={d} />
@@ -776,7 +927,9 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       </CamFX>
       <Vignette />
       {layer('overlay')}
+      {layer('particles')}
       {layer('lightleak')}
+      {layer('filmburn')}
       {layer('flare')}
       {layer('glitch')}
       {layer('flash')}

@@ -57,13 +57,14 @@ const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 
 const mix = (c: number[], w: number[], k: number) => c.map((v, i) => Math.round(v + (w[i] - v) * k));
 const css = (c: number[], a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 
-// Parse token modifiers: e.g. 'red_outline', 'white_outline', 'hollow', 'red_outline:italic', 'yellow:italic', '#ff2e16:outline:italic'
+// Parse token modifiers: e.g. 'red_outline', 'white_outline', 'hollow', 'red_outline:italic', 'yellow:italic', 'green:rainbow:italic'
 export const parseToken = (raw: string, st: XSStyle = XS_DEFAULT) => {
   const parts = raw.split(':');
   let baseName = parts[0] || 'white';
   let outline = parts.includes('outline');
   let hollow = parts.includes('hollow');
   const italic = parts.includes('italic');
+  const rainbow = parts.includes('rainbow');
   if (baseName === 'hollow' || baseName === 'white_outline') {
     outline = true;
     hollow = true;
@@ -76,7 +77,7 @@ export const parseToken = (raw: string, st: XSStyle = XS_DEFAULT) => {
     baseName = baseName.slice(0, -'_outline'.length) || 'outline';
   }
   const col = st.colors[baseName] ?? (baseName.startsWith('#') ? baseName : '#ffffff');
-  return {col, outline, hollow, italic};
+  return {col, outline, hollow, italic, rainbow};
 };
 
 const isWhite = (col: string) => col.toLowerCase() === '#ffffff';
@@ -210,10 +211,12 @@ export const shineMask = (t: number, st: XSStyle = XS_DEFAULT, seed = 0, seconda
 
 export type Glyph = {t: string; c: string; o: number; b?: number; italic?: boolean; outline?: boolean};
 
-const wordSpan = (g: Glyph, i: number, styleFn: (c: string, it: boolean, out: boolean) => React.CSSProperties, lineItalic: boolean) => {
+const wordSpan = (g: Glyph, i: number, styleFn: (c: string, it: boolean, out: boolean) => React.CSSProperties, lineItalic: boolean, t = 0) => {
   const blurFilter = g.b && g.b > 0.1 ? `blur(${g.b.toFixed(1)}px)` : undefined;
+  const tok = parseToken(g.c);
+  const rainbowFilter = tok.rainbow ? `hue-rotate(${((t * 260 + i * 35) % 360).toFixed(1)}deg)` : undefined;
   const s = styleFn(g.c, lineItalic || Boolean(g.italic), Boolean(g.outline));
-  const combinedFilter = [s.filter, blurFilter].filter(Boolean).join(' ') || undefined;
+  const combinedFilter = [s.filter, rainbowFilter, blurFilter].filter(Boolean).join(' ') || undefined;
   return (
     <span key={i} style={{...s, opacity: g.o, filter: combinedFilter, display: 'inline-block'}}>
       {g.t}
@@ -264,21 +267,21 @@ export const XSLine: React.FC<{
   };
   return (
     <div style={{position: 'relative', filter: Math.abs(hueDeg) > 0.5 ? `hue-rotate(${hueDeg.toFixed(1)}deg)` : undefined}}>
-      <div style={row}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => backStyle(c, st, it, out), italic))}</div>
-      {hasSolidOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeUnderStyle(c, st, it, out), italic))}</div>}
-      <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => fillStyle(c, st, it, out), italic))}</div>
+      <div style={row}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => backStyle(c, st, it, out), italic, t))}</div>
+      {hasSolidOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeUnderStyle(c, st, it, out), italic, t))}</div>}
+      <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => fillStyle(c, st, it, out), italic, t))}</div>
       {st.shine > 0 && hasColored && (
         <>
           <div style={{...over, ...shineMask(t, st, seed, false)}}>
-            {gs.map((x, i) => wordSpan(x, i, (c, it, out) => shineW(c, it, out), italic))}
+            {gs.map((x, i) => wordSpan(x, i, (c, it, out) => shineW(c, it, out), italic, t))}
           </div>
           <div style={{...over, ...shineMask(t, st, seed, true)}}>
-            {gs.map((x, i) => wordSpan(x, i, (c, it, out) => shineW(c, it, out), italic))}
+            {gs.map((x, i) => wordSpan(x, i, (c, it, out) => shineW(c, it, out), italic, t))}
           </div>
         </>
       )}
-      {hasHollowOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeOverStyle(c, st, it, out), italic))}</div>}
-      {shade && <div style={{...over, WebkitMaskImage: shade, maskImage: shade}}>{gs.map((x, i) => wordSpan(x, i, (_c, it) => base(st, '#000', it), italic))}</div>}
+      {hasHollowOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeOverStyle(c, st, it, out), italic, t))}</div>}
+      {shade && <div style={{...over, WebkitMaskImage: shade, maskImage: shade}}>{gs.map((x, i) => wordSpan(x, i, (_c, it) => base(st, '#000', it), italic, t))}</div>}
     </div>
   );
 };
