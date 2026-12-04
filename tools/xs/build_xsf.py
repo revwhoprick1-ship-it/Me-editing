@@ -9,8 +9,9 @@ import importlib.util, json, os, re, subprocess, sys
 import cv2, numpy as np
 
 spec = importlib.util.spec_from_file_location('p', sys.argv[1]); P = importlib.util.module_from_spec(spec); spec.loader.exec_module(P)
-FPS = 24000 / 1001
+FPS = getattr(P, 'FPS', 24000 / 1001)
 W, H = 1080, 1920
+CROP_PAD = getattr(P, 'CROP_PAD', 0)   # rows hidden top+bottom by a final 3:4 crop (deagzzz refs are 1440x1920 = 3:4)
 VH = getattr(P, 'VH', 975)          # never show source rows below this (the Marlon vlog burns subtitles there)
 ENTER = getattr(P, 'ENTER', ['bw', 'white', 'bw', 'yellow'])
 # Pass 3 replica-calibrated against 7 @deagzzzshorts histograms + a1_d1 side-by-side audit:
@@ -120,30 +121,43 @@ def gs(a, sigma):
     r = int(3 * sigma); k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); k /= k.sum()
     return np.convolve(np.pad(a, r, mode='edge'), k, 'valid')
 SW, SH = getattr(P, 'SRC_W', 1920), getattr(P, 'SRC_H', 1080)
+LAST_Y = None
 def face_track(src, n, fallback, path=None):
     """source-x centre per output frame for n frames from src (biggest face, smoothed, speed-limited)"""
-    cap = cv2.VideoCapture(path or P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000); xs = []
+    global LAST_Y
+    cap = cv2.VideoCapture(path or P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000); xs = []; YS = []; LAST_Y = None
+    step = 24000 / 1001 / FPS   # source frames per output frame
     k = SW / 960; DET.setInputSize((960, int(round(SH / k))))
+    last_si, f, ok = -1, None, True
     for i in range(n):
-        ok, f = cap.read()
-        if not ok: xs.append(None); continue
+        si = int(i * step)
+        while last_si < si and ok:
+            ok, f = cap.read(); last_si += 1
+        if not ok: xs.append(None); YS.append(None); continue
         _, d = DET.detect(cv2.resize(f, (960, int(round(SH / k)))))
-        if d is None: xs.append(None); continue
-        b = max(d, key=lambda r: r[2] * r[3]); xs.append(float((b[0] + b[2] / 2) * k))
+        if d is None: xs.append(None); YS.append(None); continue
+        b = max(d, key=lambda r: r[2] * r[3]); xs.append(float((b[0] + b[2] / 2) * k)); YS.append(float((b[1] + b[3] / 2) * k))
+        continue
     have = [x for x in xs if x is not None]
     if len(have) < max(2, 0.25 * n): return [float(fallback)] * n
     idx = np.arange(n); ok = np.array([x is not None for x in xs])
     x = np.interp(idx, idx[ok], np.array([v for v in xs if v is not None]))
-    x = gs(x, 6)
+    HF = getattr(P, 'HEAD_FOLLOW', False)
+    sg = 3.0 * FPS / 23.976 if HF else 6
+    x = gs(x, sg)
     y = x.copy()
-    for i in range(1, n): y[i] = y[i - 1] + np.clip(x[i] - y[i - 1], -6, 6)
-    if np.ptp(y) < 40: y[:] = np.median(y)
+    lim = 6 * 23.976 / FPS * (2.0 if HF else 1.0)
+    for i in range(1, n): y[i] = y[i - 1] + np.clip(x[i] - y[i - 1], -lim, lim)
+    if not HF and np.ptp(y) < 40: y[:] = np.median(y)
+    oky = np.array([v is not None for v in YS])
+    if HF and oky.sum() >= 2:
+        yy = np.interp(idx, idx[oky], np.array([v for v in YS if v is not None])); LAST_Y = [round(float(v), 1) for v in gs(yy, sg)]
     return [round(float(v), 1) for v in y]
 
 def place(cx, cy, z):
     s = H / VH * z; vw = W / s
     cx = min(SW - vw / 2, max(vw / 2, cx))
-    top = min(0, max(H - VH * s, H / 2 - cy * s))
+    top = min(CROP_PAD, max(H - VH * s - CROP_PAD, H / 2 - cy * s))
     return s, cx, top
 
 def main():
@@ -182,10 +196,18 @@ def main():
                 psrc, pln = part[0], part[1]; is_tail = len(part) > 2
                 a0, a1 = fr(t_out + used), fr(t_out + used + pln); n = a1 - a0
                 if n <= 0: used += pln; continue
+                LAST_Y = None
                 if cx == 'face': xs = face_track(psrc, n, c[5] if len(c) > 5 and c[5] is not None else SW / 2, S.get('src'))
                 elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
                 else: xs = [float(cx)] * n
-                pl = [place(x, cy, z) for x in xs]
+                ly = globals().get('LAST_Y')
+                if cx == 'face' and getattr(P, 'HEAD_FOLLOW', False) and ly:
+                    # camera follows the head vertically too: face held at HEAD_Y (output px); cy = fallback face row
+                    hy = getattr(P, 'HEAD_Y', 720); s0 = H / VH * z
+                    cys = [v + (H / 2 - hy) / s0 for v in ly]
+                else:
+                    cys = [cy] * n
+                pl = [place(x, cyv, z) for x, cyv in zip(xs, cys)]
                 early_block = (a0 < fr(1.0)) and not getattr(P, 'ALLOW_EARLY_FX', False)
                 seg_ent = S.get('enter')
                 if a0 == 0 or early_block or is_tail:
@@ -199,6 +221,7 @@ def main():
                 clip_d = dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, srcfile=S.get('src', P.SRC), sw=SW, sh=SH,
                               file=S['raw']['video'] if 'raw' in S else None,
                               s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw')))
+                if len(set(round(p[2], 1) for p in pl)) > 1: clip_d['tops'] = [round(p[2], 1) for p in pl]
                 if S.get('float'): clip_d['float'] = True
                 if S.get('zoom') is not None: clip_d['zoom'] = float(S['zoom'])
                 if S.get('freeze'): clip_d['_freeze'] = S['freeze']

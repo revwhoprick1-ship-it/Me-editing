@@ -64,7 +64,7 @@ const useFonts = () => {
 };
 
 type Clip = {
-  f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[];
+  f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; tops?: number[];
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
 };
 type Word = {t: string; f: number; c: string};
@@ -470,7 +470,7 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
           src={staticFile(c.file ?? d.src)}
           startFrom={c.file ? 0 : Math.round(c.src * d.fps)}
           muted
-          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: (c.sw ?? 1920) * c.s, height: (c.sh ?? 1080) * c.s, maxWidth: 'none'}}
+          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.tops ? c.tops[Math.min(c.tops.length - 1, Math.max(0, f))] : c.top, width: (c.sw ?? 1920) * c.s, height: (c.sh ?? 1080) * c.s, maxWidth: 'none'}}
         />
       </AbsoluteFill>
       {whiteSolidA > 0.01 && <AbsoluteFill style={{background: '#ffffff', opacity: whiteSolidA}} />}
@@ -1588,7 +1588,10 @@ const Outro: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     : 0;
   return (
     <>
-      <AbsoluteFill style={{backdropFilter: `blur(${(10 * k).toFixed(1)}px) saturate(${(1 - 0.35 * k).toFixed(2)}) brightness(${(1 - 0.16 * k).toFixed(2)})`}} />
+      <AbsoluteFill style={{backdropFilter: e.mode === 'cc3'
+        // Speed Edits CC 3 ending (deagzzz closers): moody desaturated (satvib -0.33) + soft haze, light defocus, slight dim
+        ? `blur(${(3 * k).toFixed(1)}px) saturate(${(1 - 0.45 * k).toFixed(2)}) brightness(${(1 - 0.12 * k).toFixed(2)}) contrast(${(1 + 0.06 * k).toFixed(2)})`
+        : `blur(${(10 * k).toFixed(1)}px) saturate(${(1 - 0.35 * k).toFixed(2)}) brightness(${(1 - 0.16 * k).toFixed(2)})`}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.52) 100%)', opacity: k}} />
       {flk > 0.005 && <AbsoluteFill style={{background: '#000', opacity: Math.min(0.45, flk)}} />}
       <AbsoluteFill style={{background: '#000', opacity: blk}} />
