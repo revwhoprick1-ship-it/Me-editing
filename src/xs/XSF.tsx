@@ -5,7 +5,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, parseToken} from './textStyle';
+import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, parseToken, resolveFont} from './textStyle';
 import m1 from './m1.json';
 import m2 from './m2.json';
 import m3 from './m3.json';
@@ -43,11 +43,12 @@ type Ev = {
   rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade'; shake?: boolean | number;
   hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
   glowColor?: string; noCamFx?: boolean; minY?: number;
+  font?: string; shine?: number; width?: number; opacity?: number; count?: number; drain?: boolean; boost?: boolean;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
   clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number;
-  capStyle?: {italic?: boolean; size?: number};
+  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number};
 };
 export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
@@ -77,13 +78,15 @@ const popScale = (t: number, maxPeak = 1.5) => {
   return 1.00;
 };
 
-// Camera FX on hits (flash / whiteflash / punch / emoji): zoom punch-in, damped shake, flash impact blur, RGB split on red
+// Camera FX on hits (flash / whiteflash / punch / emoji / whipblur): zoom punch-in, damped shake, flash impact blur, RGB split on red
 const hitsOf = (d: FData) =>
   d.ev
-    .filter((e) => !e.noCamFx && (e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'punch' || e.kind === 'emoji'))
+    .filter((e) => !e.noCamFx && (e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'punch' || e.kind === 'emoji' || e.kind === 'whipblur'))
     .map((e) => ({
       f: e.f0,
+      dur: Math.max(1, e.f1 - e.f0),
       isFlash: e.kind === 'flash' || e.kind === 'whiteflash',
+      isWhip: e.kind === 'whipblur',
       red: (e.color ?? '').toLowerCase().startsWith('#ff2') || (e.color ?? '').toLowerCase() === 'red',
     }));
 
@@ -92,6 +95,14 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
   let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0;
   for (const h of hitsOf(d)) {
     const k = f - h.f;
+    if (h.isWhip) {
+      if (k < 0 || k >= h.dur) continue;
+      const p = k / Math.max(1, h.dur - 1);
+      const bell = Math.sin(p * Math.PI);
+      z = Math.max(z, 1 + 0.16 * bell);
+      blur = Math.max(blur, 14 * bell);
+      continue;
+    }
     if (k < 0 || k > 15) continue;
     const t = k / d.fps;
     z = Math.max(z, 1 + 0.13 * Math.exp(-t / 0.13));
@@ -171,7 +182,12 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && e.y === undefined && f >= e.f0 && f < e.f1)) return null;
-  const st: XSStyle = d.capStyle?.size ? {...XS_DEFAULT, size: d.capStyle.size} : XS_DEFAULT;
+  const baseSt = resolveFont(d.capStyle?.font, XS_DEFAULT);
+  const st: XSStyle = {
+    ...baseSt,
+    size: d.capStyle?.size ?? baseSt.size,
+    shine: d.capStyle?.shine ?? baseSt.shine,
+  };
   const lineItalic = Boolean(d.capStyle?.italic);
   const t = (f - c.f0) / d.fps;
   const rem = (c.f1 - f) / d.fps;
@@ -217,7 +233,8 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const anim = e.anim ?? 'type';
   const italic = e.italic ?? true;
   const outline = Boolean(e.outline);
-  const st: XSStyle = e.size ? {...XS_DEFAULT, size: e.size} : XS_DEFAULT;
+  const baseSt = resolveFont(e.font, XS_DEFAULT);
+  const st: XSStyle = {...baseSt, size: e.size ?? baseSt.size, shine: e.shine ?? baseSt.shine};
   const text = e.text ?? '';
   const color = e.color ?? 'yellow';
 
@@ -376,7 +393,7 @@ const Label: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const t = f / d.fps;
   const raw = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? 300];
   const col = parseToken(e.color ?? 'cyan').col;
-  const st: XSStyle = {...XS_DEFAULT, size: e.size ?? 44};
+  const st: XSStyle = {...resolveFont(e.font, XS_DEFAULT), size: e.size ?? 44};
   // keep the whole label (text + triangle) inside the frame and below the top title hook
   const halfW = Math.min(W / 2 - 60, ((e.text ?? '').length * st.size * 0.72) / 2 + 24);
   const pt = [
@@ -488,7 +505,8 @@ const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 // Fixed title hook at the top (clean on frame 1; ~word uses accent color, ^word uses signature red+4px white stroke!)
 const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
-  const st: XSStyle = e.size ? {...XS_DEFAULT, size: e.size} : XS_DEFAULT;
+  const baseSt = resolveFont(e.font, XS_DEFAULT);
+  const st: XSStyle = {...baseSt, size: e.size ?? baseSt.size, shine: e.shine ?? baseSt.shine};
   const accent = e.color ?? 'yellow';
   const lines = (e.text ?? '').split('|').map((l) =>
     l.trim().split(' ').map((w) => {
@@ -501,6 +519,146 @@ const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   return (
     <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 200}}>
       {lines.map((l, i) => <XSLine key={i} t={f / d.fps} st={st} seed={i + 7} fitOverride={fit} italic={Boolean(e.italic)} gs={l} />)}
+    </div>
+  );
+};
+
+// Warm gold film burn (short2 5.1s, short5 29.0s, short6 8.5s/40.5s) or pink/magenta light leak (short1 14.4s, short5 1.0s)
+const LightLeak: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const p = f / Math.max(1, n - 1);
+  // Fast front-loaded flash peak (~20% into duration), smooth warm exponential tail
+  const env = p < 0.22 ? smoothstep(p / 0.22) : Math.pow(Math.max(0, 1 - (p - 0.22) / 0.78), 2.1);
+  const mode = (e.color ?? 'gold').toLowerCase();
+  const c1 = mode === 'pink' ? 'rgba(255,60,210,0.92)' : mode === 'cyan' ? 'rgba(60,235,255,0.88)' : 'rgba(255,195,55,0.95)';
+  const c2 = mode === 'pink' ? 'rgba(255,130,245,0.65)' : mode === 'cyan' ? 'rgba(180,250,255,0.60)' : 'rgba(255,95,25,0.72)';
+  const cx1 = 22 + p * 38;
+  const cx2 = 82 - p * 34;
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.92), pointerEvents: 'none'}}>
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(ellipse 75% 60% at ${cx1.toFixed(1)}% 28%, ${c1} 0%, ${c2} 42%, transparent 78%), radial-gradient(ellipse 65% 55% at ${cx2.toFixed(1)}% 72%, rgba(255,255,220,0.75) 0%, ${c1} 36%, transparent 74%)`,
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+// Anamorphic optical flare + drifting white dust/sparkle particles (short1 28.95s)
+const Flare: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const p = f / Math.max(1, n - 1);
+  const env = interpolate(p, [0, 0.15, 0.75, 1], [0, 1, 0.85, 0], clamp);
+  const tint = e.color ?? '#9ceeff';
+  const y = e.y ?? 340;
+  const dots = Array.from({length: 18}, (_, i) => {
+    const sx = ((i * 197 + e.f0 * 31) % 980) + 50;
+    const sy = ((i * 313 + e.f0 * 53) % 1480) + 200;
+    const sz = 4 + (i % 4) * 3;
+    const dx = Math.sin(t * 2.1 + i * 1.3) * 18;
+    const dy = -t * (35 + (i % 5) * 14);
+    return {x: sx + dx, y: sy + dy, sz, o: 0.45 + 0.5 * Math.abs(Math.sin(t * 5 + i))};
+  });
+  return (
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.90), pointerEvents: 'none'}}>
+      {/* Horizontal anamorphic streak */}
+      <div
+        style={{
+          position: 'absolute', left: -80, width: W + 160, top: y - 55, height: 110,
+          background: `radial-gradient(ellipse 52% 45% at 50% 50%, rgba(255,255,255,0.95) 0%, ${tint}aa 32%, transparent 74%)`,
+          filter: 'blur(8px)',
+        }}
+      />
+      {/* Drifting bokeh dust particles */}
+      {dots.map((pt, i) => (
+        <div
+          key={i}
+          style={{
+            position: 'absolute', left: pt.x, top: pt.y, width: pt.sz, height: pt.sz, borderRadius: '50%',
+            background: '#ffffff', opacity: pt.o, boxShadow: `0 0 ${pt.sz * 2}px ${tint}`,
+          }}
+        />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+// Iconic red "!" alert badge above subject's head (short7 0.5s)
+const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W * 0.56, e.y ?? 420];
+  const s = e.size ?? 170;
+  const sc = popScale(t, 1.35);
+  const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
+  const col = parseToken(e.color ?? '#ff1e1e').col;
+  return (
+    <svg
+      width={s} height={s} viewBox="0 0 120 140"
+      style={{
+        position: 'absolute', left: pt[0] - s / 2, top: pt[1] - s / 2, opacity: op, overflow: 'visible',
+        transform: `rotate(${(e.rot ?? 12).toFixed(1)}deg) scale(${sc.toFixed(4)})`,
+        filter: `drop-shadow(0 0 18px rgba(0,0,0,0.85)) drop-shadow(0 0 14px ${col}aa)`,
+      }}>
+      <path d="M 46 14 L 78 14 L 70 84 L 52 84 Z" fill={col} stroke="#140000" strokeWidth={5} strokeLinejoin="round" />
+      <circle cx={61} cy={112} r={14} fill={col} stroke="#140000" strokeWidth={5} />
+    </svg>
+  );
+};
+
+// Pixelated Minecraft hearts row (short2 0.5s, short6 25.0-27.5s), optional drain animation
+const Hearts: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const p = f / Math.max(1, n - 1);
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? 340];
+  const count = e.count ?? 4;
+  const s = e.size ?? 68;
+  const op = interpolate(f, [0, 3, Math.max(4, n - 4), n], [0, 1, 1, 0], clamp);
+  const sc = interpolate(f, [0, 3, 6], [0.4, 1.12, 1.0], clamp);
+  const filled = e.drain ? Math.max(0, Math.round(count * (1 - p))) : count;
+  const totalW = count * (s + 8) - 8;
+  return (
+    <div
+      style={{
+        position: 'absolute', left: pt[0] - totalW / 2, top: pt[1] - s / 2, display: 'flex', gap: 8, opacity: op,
+        transform: `scale(${sc.toFixed(4)})`, filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.75))',
+      }}>
+      {Array.from({length: count}, (_, i) => {
+        const alive = i < filled;
+        return (
+          <svg key={i} width={s} height={s} viewBox="0 0 16 16" shapeRendering="crispEdges">
+            <path d="M2,3 h4 v1 h1 v1 h2 v-1 h1 v-1 h4 v1 h1 v4 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-1 v1 h-2 v-1 h-1 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 v-4 h1 z" fill="#180000" />
+            <path d="M3,4 h3 v1 h1 v1 h2 v-1 h1 v-1 h3 v4 h-1 v2 h-1 v1 h-1 v1 h-1 v1 h-2 v-1 h-1 v-1 h-1 v-1 h-1 v-2 h-1 z" fill={alive ? '#ff1820' : '#404040'} />
+            {alive && <rect x="4" y="5" width="2" height="2" fill="#ff9e9e" />}
+          </svg>
+        );
+      })}
+    </div>
+  );
+};
+
+// Brand / campaign logo watermark (e.g., Aspire with Emma Grede logo — guaranteed clearly visible over all backgrounds)
+const Watermark: React.FC<{e: Ev}> = ({e}) => {
+  const w = e.width ?? 260;
+  const x = e.x ?? W - w - 44;
+  const y = e.y ?? 58;
+  const op = e.opacity ?? 0.92;
+  const boost = e.boost ?? true;
+  const imgStyle: React.CSSProperties = {
+    position: 'absolute', left: 0, top: 0, width: w, height: 'auto',
+    filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.85)) drop-shadow(0 0 2px rgba(0,0,0,0.95))',
+  };
+  return (
+    <div style={{position: 'absolute', left: x, top: y, width: w, opacity: op, pointerEvents: 'none'}}>
+      {/* Source aspire1.png has 40% pre-baked alpha; dual-pass boost makes it crisp & clearly legible on every frame */}
+      <Img src={staticFile(e.src!)} style={imgStyle} />
+      {boost && <Img src={staticFile(e.src!)} style={{...imgStyle, filter: 'drop-shadow(0 0 6px rgba(0,0,0,0.65))'}} />}
     </div>
   );
 };
@@ -540,6 +698,11 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'tag' ? <Tag e={e} d={d} />
         : k === 'punch' ? <Punch />
         : k === 'overlay' ? <Overlay e={e} d={d} />
+        : k === 'lightleak' ? <LightLeak e={e} d={d} />
+        : k === 'flare' ? <Flare e={e} d={d} />
+        : k === 'alert' ? <Alert e={e} d={d} />
+        : k === 'hearts' ? <Hearts e={e} d={d} />
+        : k === 'watermark' ? <Watermark e={e} />
         : k === 'title' ? <Title e={e} d={d} />
         : k === 'fire' ? <Fire e={e} d={d} />
         : null}
@@ -555,11 +718,15 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       </CamFX>
       <Vignette />
       {layer('overlay')}
+      {layer('lightleak')}
+      {layer('flare')}
       {layer('glitch')}
       {layer('flash')}
       {layer('whiteflash')}
       {layer('rewind')}
       {layer('label')}
+      {layer('alert')}
+      {layer('hearts')}
       <Captions d={d} />
       {layer('emoji')}
       {layer('title')}
@@ -567,6 +734,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('tag')}
       {layer('fire')}
       {layer('punch')}
+      {layer('watermark')}
       <Audio src={staticFile(d.audio)} />
     </AbsoluteFill>
   );

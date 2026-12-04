@@ -13,7 +13,9 @@ FPS = 24000 / 1001
 W, H = 1080, 1920
 VH = getattr(P, 'VH', 975)          # never show source rows below this (the Marlon vlog burns subtitles there)
 ENTER = getattr(P, 'ENTER', ['bw', 'white', 'bw', 'yellow'])
-DEAGZZZ_GRADE = "hqdn3d=1.5:1.5:3:3,eq=contrast=1.06:saturation=1.10:brightness=0.01,unsharp=7:7:0.35:5:5:0.0,cas=strength=0.45"
+# Pass 2 calibrated against 7 @deagzzzshorts histograms (black p01~4, std~68, sat~0.36, Laplacian~2764) + tutorial AE stack
+# (Topaz Proteus cleanup -> Fast Blur 1.0 -> BCC Unsharp Mask Radius 10 -> S_Sharpen micro-detail)
+DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.08/0.04 0.50/0.52 0.85/0.92 1/1',eq=contrast=1.08:saturation=1.16:gamma=1.02,gblur=sigma=0.35,unsharp=11:11:0.55:5:5:0.0,cas=strength=0.58"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)
@@ -243,9 +245,9 @@ def main():
 
     # ---- auto SFX (refs are dense): whoosh on every shot entrance, riser into every flash / punch / action, hit per flash colour
     if getattr(P, 'AUTO_SFX', False):
-        X = 'public/xs/sfx/'; add = []
+        X = 'public/xs/sfx/'; D = 'public/xs/sfx/deagzzz/'; add = []
         for c in clips:
-            if c['enter']: add.append(dict(src=X + ('swoosh.mp3' if len(add) % 2 else 'fastwhoosh.mp3'), at=c['f0'] / FPS - (0.05 if len(add) % 2 else 0.45), len=0.8, vol=0.4))
+            if c['enter']: add.append(dict(src=D + ('swoosh_air.mp3' if len(add) % 2 else 'whoosh_fast.mp3'), at=c['f0'] / FPS - (0.05 if len(add) % 2 else 0.35), len=0.8, vol=0.4))
         last_riser = -9
         for e in sorted(ev, key=lambda e: e['f0']):
             t = e['f0'] / FPS
@@ -254,14 +256,16 @@ def main():
                     add.append(dict(src=X + 'riser.mp3', at=t - 1.7 + 0.45, ss=0.45, len=1.3, vol=0.55)); last_riser = t
             if e['kind'] == 'flash':
                 col = e.get('color', '').lower()
-                if col.startswith('#22ff') or col.startswith('#2'): add.append(dict(src=X + 'ding.mp3', at=t, len=0.55, vol=0.5))
-                if col.startswith('#ff2'): add += [dict(src=X + 'boom.mp3', at=t, len=1.2, vol=0.55), dict(src=X + 'impact.mp3', at=t, len=0.6, vol=0.45)]
-                if col.startswith('#ffe'): add.append(dict(src=X + 'shock.mp3', at=t - 0.1, len=1.0, vol=0.45))
-                if col.startswith('#ff3'): add.append(dict(src=X + 'boom.mp3', at=t, len=1.0, vol=0.5))
-                add.append(dict(src=X + 'camflash.mp3', at=t - 0.2, len=0.6, vol=0.35))
-            if e['kind'] == 'whiteflash': add.append(dict(src=X + 'camflash.mp3', at=max(0.0, t - 0.10), len=0.6, vol=0.45))
-            if e['kind'] == 'circle': add.append(dict(src=X + 'swoosh.mp3', at=t - 0.05, len=0.4, vol=0.35))
-            if e['kind'] == 'emoji': add += [dict(src=X + 'boom.mp3', at=t, len=1.2, vol=0.45), dict(src=X + 'ding.mp3', at=t, len=0.55, vol=0.45)]
+                if col.startswith('#22ff') or col.startswith('#2') or col == 'green': add.append(dict(src=D + 'ding_mi.mp3', at=t, len=0.55, vol=0.45))
+                if col.startswith('#ff2') or col == 'red': add += [dict(src=D + 'vineboom_mi.mp3', at=t, len=1.1, vol=0.50), dict(src=D + 'impact_thud.mp3', at=t, len=0.6, vol=0.45)]
+                if col.startswith('#ffe') or col == 'yellow': add.append(dict(src=X + 'shock.mp3', at=t - 0.1, len=1.0, vol=0.45))
+                if col.startswith('#ff3') or col == 'pink': add.append(dict(src=D + 'sparkle_chime.mp3', at=t, len=0.9, vol=0.42))
+                add.append(dict(src=D + 'camera_shutter.mp3', at=max(0.0, t - 0.12), len=0.6, vol=0.35))
+            if e['kind'] in ('whiteflash', 'lightleak'): add.append(dict(src=D + 'camera_shutter.mp3', at=max(0.0, t - 0.08), len=0.6, vol=0.45))
+            if e['kind'] == 'glitch': add.append(dict(src=D + 'glitch_static.mp3', at=t, len=0.35, vol=0.45))
+            if e['kind'] in ('circle', 'arrow', 'alert'): add.append(dict(src=D + 'pop_click.mp3', at=max(0.0, t - 0.04), len=0.4, vol=0.38))
+            if e['kind'] == 'whipblur': add.append(dict(src=D + 'whoosh_fast.mp3', at=max(0.0, t - 0.08), len=0.55, vol=0.45))
+            if e['kind'] == 'emoji': add += [dict(src=D + 'vineboom_mi.mp3', at=t, len=1.1, vol=0.42), dict(src=D + 'ding_mi.mp3', at=t, len=0.55, vol=0.42)]
         P.SFX = list(getattr(P, 'SFX', [])) + add
         print('auto sfx', len(add))
 
