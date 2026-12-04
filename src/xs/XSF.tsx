@@ -38,6 +38,7 @@ import m6 from './m6.json';
 import a1 from './a1.json';
 import a2 from './a2.json';
 import a3 from './a3.json';
+import a4 from './a4.json';
 
 export const W = 1080, H = 1920;
 const fontsReady = Promise.all(xsFontFaces.map(([family, url, weight, style]) => loadFont({family, url: staticFile(url), weight, style})));
@@ -73,7 +74,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -1133,17 +1134,18 @@ const PooriCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   }
 
   if (mode === 'gold') {
-    // Group 2 L7 color-dodge #ffa900 (0.496) + L8 screen golden threshold halation (#884f00, 0.498) + soft-light warm olive tint
+    // Group 2 L7 warm amber glaze (#ffa900) + L8 screen golden threshold halation (#884f00) + soft-light warm olive tint
+    // Uses smooth soft-light + screen (avoids CSS 8-bit color-dodge banding on dark studio hair/shadows)
     return (
       <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
-        <AbsoluteFill style={{background: 'rgba(255,169,0,0.28)', mixBlendMode: 'color-dodge'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,198,64,0.42) 0%, rgba(255,148,18,0.28) 100%)', mixBlendMode: 'soft-light'}} />
         <AbsoluteFill
           style={{
-            background: 'radial-gradient(ellipse 74% 64% at 50% 46%, rgba(255,220,120,0.34) 0%, rgba(136,79,0,0.32) 52%, rgba(0,0,0,0.22) 100%)',
+            background: 'radial-gradient(ellipse 78% 68% at 50% 44%, rgba(255,232,140,0.42) 0%, rgba(230,145,24,0.26) 48%, rgba(136,79,0,0.16) 78%, transparent 100%)',
             mixBlendMode: 'screen',
           }}
         />
-        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,245,200,0.16) 0%, rgba(0,0,0,0.26) 100%)', mixBlendMode: 'soft-light'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,245,200,0.14) 0%, rgba(40,20,0,0.24) 100%)', mixBlendMode: 'overlay'}} />
       </AbsoluteFill>
     );
   }

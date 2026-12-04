@@ -53,21 +53,22 @@ export type PooriSpec = {
 };
 
 export const POORI_TEXT_PRESETS: Record<PooriTextPresetId, PooriSpec> = {
-  // L41 (18.033-20.048s): LEMONMILK-BoldItalic + 2x smoothbevel(#ffff00) + stripes(135°, w=0.04, smooth=0.015, phase 1.19->0.84) + 2x edgeglow(0.33,0.81) + dropshadow(5,2)
+  // L41 (18.033-20.048s): LEMONMILK-BoldItalic + 2x smoothbevel + stripes(135°, w=0.04, smooth=0.015, phase 1.19->0.84) + 2x edgeglow(0.33,0.81) + dropshadow(5,2)
+  // Default shine color calibrated to deagzzz bright yellow (#fdf418, short1 "RKO ON THE TABLE!"); pass color='orange' or '#ff8e00' for pack orange option
   poori_text: {
     id: 'poori_text', family: 'LemonMilkBold', weight: 700, italic: true,
-    tracking0: 0.03, tracking1: 0.09, defaultColor: '#ff8e00',
-    bevelColor: '#ffff00', bevelStrength: 0.58, bevelAngle: 135,
+    tracking0: 0.03, tracking1: 0.09, defaultColor: '#fdf418',
+    bevelColor: '#ffffff', bevelStrength: 0.56, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.33, eg2: 0.81,
-    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 33,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.78, layerShadowSize: 33,
     stripes: true,
   },
   poori_text_shine: {
     id: 'poori_text_shine', family: 'LemonMilkBold', weight: 700, italic: true,
-    tracking0: 0.03, tracking1: 0.09, defaultColor: '#ff8e00',
-    bevelColor: '#ffff00', bevelStrength: 0.62, bevelAngle: 135,
+    tracking0: 0.03, tracking1: 0.09, defaultColor: '#fdf418',
+    bevelColor: '#ffffff', bevelStrength: 0.58, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.33, eg2: 0.81,
-    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 33,
+    dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.78, layerShadowSize: 33,
     stripes: true,
   },
   // Group 1 L7 ("+999 AURA"): LEMONMILK-BoldItalic + gradient(#fae965->#dc7d00) + smoothbevelnew(r=6,45°) + dropshadow(2.6,4.5) + layerShadow(70) + deepglow2(0.675,1.84) + deepglow(0.24,1.11)
@@ -257,6 +258,14 @@ export const pooriStripesMask = (t: number, dur = 2.015, seed = 0): React.CSSPro
   };
 };
 
+const pooriColorHex = (raw: string, st: XSStyle, sp: PooriSpec): {hex: string; tok: ReturnType<typeof parseToken>} => {
+  const tok = parseToken(raw, st);
+  const base0 = raw.split(':')[0];
+  if (base0 === 'yellow') return {hex: '#fdf418', tok: {...tok, col: '#fdf418'}};
+  const hex = isWhite(tok.col) && sp.id !== 'poori_text' ? sp.defaultColor : tok.col;
+  return {hex, tok};
+};
+
 // Back layer for Poori presets: exact dropshadow + layerShadow + Deep Glow (stacked blurs) OR Double Edge Glow
 const pooriBackStyle = (
   c: string,
@@ -266,14 +275,12 @@ const pooriBackStyle = (
   forceItalic: boolean,
   forceOutline: boolean,
 ): React.CSSProperties => {
-  const tok = parseToken(c, st);
+  const {hex: resolvedHex, tok} = pooriColorHex(c, st, sp);
   const effectiveHex = sp.rainbow14
     ? samplePooriRainbow(t)
     : sp.fireTurb
       ? '#ea1900'
-      : isWhite(tok.col) && sp.id !== 'poori_text'
-        ? sp.defaultColor
-        : tok.col;
+      : resolvedHex;
   const rgbc = rgb(effectiveHex);
   const white = isWhite(effectiveHex);
   const italic = forceItalic || tok.italic || sp.italic;
@@ -380,7 +387,7 @@ const pooriFillStyle = (
       backgroundImage: `linear-gradient(${ang}deg, ${css(rim)} 0%, ${css(topC)} 16%, ${css(botC)} 100%)`,
     };
   }
-  const col = isWhite(tok.col) && sp.id !== 'poori_text' ? sp.defaultColor : tok.col;
+  const {hex: col} = pooriColorHex(c, st, sp);
   const rgbc = rgb(col);
   const white = isWhite(col);
   if (outline && !sp.bevelColor) {

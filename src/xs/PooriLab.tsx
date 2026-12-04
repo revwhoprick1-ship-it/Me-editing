@@ -60,9 +60,9 @@ const CCOverlay: React.FC<{mode: 'cc1' | 'cc2' | 'red' | 'gold'}> = ({mode}) => 
   if (mode === 'gold') {
     return (
       <AbsoluteFill style={{pointerEvents: 'none'}}>
-        <AbsoluteFill style={{background: 'rgba(255,169,0,0.30)', mixBlendMode: 'color-dodge'}} />
-        <AbsoluteFill style={{background: 'radial-gradient(ellipse 74% 64% at 50% 46%, rgba(255,220,120,0.36) 0%, rgba(136,79,0,0.34) 52%, rgba(0,0,0,0.22) 100%)', mixBlendMode: 'screen'}} />
-        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,245,200,0.16) 0%, rgba(0,0,0,0.26) 100%)', mixBlendMode: 'soft-light'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,198,64,0.44) 0%, rgba(255,148,18,0.28) 100%)', mixBlendMode: 'soft-light'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 78% 68% at 50% 44%, rgba(255,232,140,0.42) 0%, rgba(230,145,24,0.26) 48%, rgba(136,79,0,0.16) 78%, transparent 100%)', mixBlendMode: 'screen'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,245,200,0.14) 0%, rgba(40,20,0,0.24) 100%)', mixBlendMode: 'overlay'}} />
       </AbsoluteFill>
     );
   }
@@ -380,7 +380,11 @@ export const PooriRefPreview: React.FC = () => {
   if (!active) return <AbsoluteFill style={{background: '#000'}} />;
   const lt = t - active.t0;
   const dur = active.t1 - active.t0;
-  const words = ['“Preset', 'after', '100', 'like”'].map((w) => ({t: w, c: 'white', o: 1}));
+  const words = ['“Preset', 'after', '100', 'like”'].map((w) => ({
+    t: w,
+    c: active.preset === 'poori_text_shine' ? '#ff8e00' : 'white',
+    o: 1,
+  }));
   let sc = 1;
   if (active.preset === 'poori_text_blue_pop') sc = lerp(0.379, 0.923, elasticEase(clamp01(lt / 0.492), 0.31705728, 0.12849265));
   else if (active.preset === 'poori_text_orange') sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_16(clamp01(lt / (dur * 0.4923))));
