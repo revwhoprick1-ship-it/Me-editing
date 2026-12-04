@@ -23,24 +23,24 @@ export type XSStyle = {
 };
 
 export const XS_DEFAULT: XSStyle = {
-  family: 'LemonMilkBold', size: 60, weight: 700, tracking: 0.08, gap: 0.36,
-  edge: 0, edgeDark: 0.2, dx: 5, dy: 5, blur: 8, shadowAlpha: 0.95,
-  ambientBlur: 32, ambientAlpha: 0.84,
-  glow: 11, glowAlpha: 0.92, glow2: 26, glow2Alpha: 0.66, shade: 0.0,
-  bevel: 0.24,
-  // Pass 2 verified (60fps short1/short5/short7): glossy slanted white glints moving strictly inside colored letters
-  shine: 0.86, shinePeriod: 320, shineWidth: 0.24, shineSpeed: 120, shineAngle: 105,
-  letterLight: 0.26, letterAngle: 180,
+  family: 'LemonMilkBold', size: 70, weight: 700, tracking: 0.06, gap: 0.30,
+  edge: 0, edgeDark: 0.2, dx: 6, dy: 6, blur: 9, shadowAlpha: 0.96,
+  ambientBlur: 48, ambientAlpha: 0.90,
+  glow: 14, glowAlpha: 0.98, glow2: 34, glow2Alpha: 0.78, shade: 0.0,
+  bevel: 0.34,
+  // Pass 3 replica-calibrated (60fps short1/short5/short7): fast glossy slanted white glints moving strictly inside colored letters
+  shine: 0.95, shinePeriod: 340, shineWidth: 0.30, shineSpeed: 215, shineAngle: 106,
+  letterLight: 0.14, letterAngle: 180,
   strokeWidth: 3.6,
   colors: {
     white: '#ffffff',
-    red: '#ff2e16',
-    green: '#1cfb14',
-    yellow: '#fdf418',
-    cyan: '#2cf2ff',
-    pink: '#ff4df0',
-    orange: '#ff7b1c',
-    outline: '#e8383f',
+    red: '#ff1f14',
+    green: '#16f014',
+    yellow: '#f6e00e',
+    cyan: '#24eeff',
+    pink: '#ff48ec',
+    orange: '#ff7816',
+    outline: '#e62c34',
     hollow: '#141418',
   },
 };
@@ -108,23 +108,24 @@ export const backStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = fal
     `0 0 ${Math.round(st.glow2 * 1.9 * glowBoost)}px ${css(glowRgb, g3)}`,
   ];
 
-  // For white-stroked emphasis words, give the back layer a matching stroke width so shadow/glow hugs the full outer silhouette
+  // For white-stroked emphasis words, give the back layer a matching outer stroke width so shadow/glow hugs the full outer silhouette
   const stroke = outline
-    ? `${st.strokeWidth}px ${hollow ? 'rgba(255,255,255,0.85)' : css(glowRgb, 0.9)}`
+    ? `${hollow ? st.strokeWidth : st.strokeWidth * 2}px ${hollow ? 'rgba(255,255,255,0.88)' : css(glowRgb, 0.92)}`
     : (st.edge > 0 ? `${st.edge * 2}px rgba(0,0,0,0.85)` : undefined);
   return {
     ...base(st, col, italic),
     color: hollow ? 'rgba(0,0,0,0.35)' : (outline ? col : (white ? '#ffffff' : col)),
     WebkitTextStroke: stroke,
+    paintOrder: 'stroke fill',
     textShadow: shadows.join(', '),
     filter: (white || hollow)
-      ? `drop-shadow(0 0 10px rgba(255,255,255,0.32))`
-      : `drop-shadow(0 0 ${Math.round(14 * glowBoost)}px ${css(glowRgb, 0.48)})`,
+      ? `drop-shadow(0 0 12px rgba(255,255,255,0.38))`
+      : `drop-shadow(0 0 ${Math.round(18 * glowBoost)}px ${css(glowRgb, 0.58)})`,
   };
 };
 
-// Fill layer: AE S_Gradient vertical top-to-bottom + Bevel Alpha 2 top specular rim,
-// OR crisp red/accent fill for white-stroked emphasis words, OR translucent dark fill for hollow white-stroke words
+// Fill layer: AE S_Gradient vertical top-to-bottom + Bevel Alpha 2 crisp top specular rim,
+// OR rich vivid red/accent fill for white-stroked emphasis words, OR translucent dark fill for hollow white-stroke words
 export const fillStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = false, forceOutline = false): React.CSSProperties => {
   const tok = parseToken(c, st);
   const col = tok.col; const rgbc = rgb(col); const white = isWhite(col);
@@ -132,55 +133,73 @@ export const fillStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = fal
   const outline = forceOutline || tok.outline;
   if (tok.hollow) {
     return {
-      ...base(st, 'rgba(0,0,0,0.32)', italic),
-      color: 'rgba(0,0,0,0.32)',
+      ...base(st, 'rgba(0,0,0,0.34)', italic),
+      color: 'rgba(0,0,0,0.34)',
     };
   }
   if (outline) {
-    // Rich translucent-feeling red/accent interior (matches deagzzzshorts "NO WAY" / "MADE THIS WAFFLE")
-    const topC = mix(rgbc, [255, 200, 200], 0.16);
-    const botC = mix(rgbc, [0, 0, 0], 0.10);
+    // Rich vivid red/accent interior (matches deagzzzshorts "NO WAY" / "WOULD'VE CAME" / "IS THAT SUPPOSED")
+    const topC = mix(rgbc, [255, 215, 215], 0.16);
+    const botC = mix(rgbc, [0, 0, 0], 0.14);
     return {
       ...base(st, col, italic),
       color: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text',
-      backgroundImage: `linear-gradient(180deg, ${css(topC)} 0%, ${css(rgbc)} 50%, ${css(botC)} 100%)`,
+      backgroundImage: `linear-gradient(180deg, ${css(topC)} 0%, ${css(rgbc)} 45%, ${css(botC)} 100%)`,
     };
   }
-  const rim = white ? [255, 255, 255] : mix(rgbc, [255, 255, 255], Math.min(0.68, st.bevel ?? 0.44));
+  const rim = white ? [255, 255, 255] : mix(rgbc, [255, 255, 255], Math.min(0.72, st.bevel ?? 0.34));
   const lite = white ? [255, 255, 255] : mix(rgbc, [255, 255, 255], st.letterLight);
-  const deep = white ? [236, 238, 244] : mix(rgbc, [0, 0, 0], 0.05);
+  const deep = white ? [234, 236, 242] : mix(rgbc, [0, 0, 0], 0.10);
   return {
     ...base(st, col, italic),
     color: 'transparent', WebkitBackgroundClip: 'text', backgroundClip: 'text',
-    backgroundImage: `linear-gradient(${st.letterAngle}deg, ${css(rim)} 0%, ${css(lite)} 18%, ${css(rgbc)} 50%, ${css(deep)} 100%)`,
+    backgroundImage: `linear-gradient(${st.letterAngle}deg, ${css(rim)} 0%, ${css(lite)} 10%, ${css(rgbc)} 46%, ${css(deep)} 100%)`,
   };
 };
 
-// Crisp white stroke-over-fill layer for AE "Stroke Over Fill = 4 px" emphasis words (both red_outline and hollow white_outline)
+// Outer-only white border behind solid fill for red_outline (so thin stems like 1/I/L keep 100% vivid red interior!)
+const strokeUnderStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = false, forceOutline = false): React.CSSProperties => {
+  const tok = parseToken(c, st);
+  const italic = forceItalic || tok.italic;
+  const outline = (forceOutline || tok.outline) && !tok.hollow;
+  if (!outline) {
+    return {...base(st, 'transparent', italic), color: 'transparent'};
+  }
+  return {
+    ...base(st, '#ffffff', italic),
+    color: '#ffffff',
+    WebkitTextStroke: `${(st.strokeWidth * 2.0).toFixed(1)}px #ffffff`,
+    WebkitTextFillColor: '#ffffff',
+    paintOrder: 'stroke fill',
+    filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.72))',
+  };
+};
+
+// Crisp white stroke-over-fill layer for hollow white_outline words (short7 "PROFESSIONALS")
 const strokeOverStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = false, forceOutline = false): React.CSSProperties => {
   const tok = parseToken(c, st);
   const italic = forceItalic || tok.italic;
-  const outline = forceOutline || tok.outline;
-  if (!outline) {
+  const isHollow = tok.hollow && (forceOutline || tok.outline);
+  if (!isHollow) {
     return {...base(st, 'transparent', italic), color: 'transparent'};
   }
   return {
     ...base(st, 'transparent', italic),
     color: 'transparent',
     WebkitTextStroke: `${st.strokeWidth}px #ffffff`,
-    filter: 'drop-shadow(0 0 3px rgba(255,255,255,0.68))',
+    filter: 'drop-shadow(0 0 4px rgba(255,255,255,0.78))',
   };
 };
 
-// Moving white shine strictly INSIDE colored letters (Pass 2 verified at 60fps on short1/short5/short7):
-// Slanted soft-feathered Gaussian-like white light bands gliding across the glyphs (angle ~105deg matching italic slant)
+// Moving white shine strictly INSIDE colored letters (Pass 3 calibrated against 60fps short1/short5/short7):
+// Fast slanted soft-feathered Gaussian-like white light bands gliding across the glyphs (angle ~106deg matching italic slant)
 export const shineMask = (t: number, st: XSStyle = XS_DEFAULT, seed = 0, secondary = false): React.CSSProperties => {
-  const ang = (st.shineAngle ?? 105) + (secondary ? -4 : 0);
-  const period = secondary ? Math.round(st.shinePeriod * 1.47) : st.shinePeriod;
-  const speed = secondary ? -st.shineSpeed * 0.42 : st.shineSpeed;
-  const alpha = secondary ? st.shine * 0.48 : st.shine;
-  const w = Math.min(44, st.shineWidth * 50 * (secondary ? 1.15 : 1.0));
-  const m = `linear-gradient(${ang}deg, transparent ${50 - w}%, rgba(0,0,0,${(alpha * 0.22).toFixed(3)}) ${50 - w * 0.58}%, rgba(0,0,0,${alpha.toFixed(3)}) 50%, rgba(0,0,0,${(alpha * 0.22).toFixed(3)}) ${50 + w * 0.58}%, transparent ${50 + w}%)`;
+  const ang = (st.shineAngle ?? 106) + (secondary ? -5 : 0);
+  const period = secondary ? Math.round(st.shinePeriod * 1.43) : st.shinePeriod;
+  const speed = secondary ? -st.shineSpeed * 0.45 : st.shineSpeed;
+  const alpha = secondary ? st.shine * 0.52 : st.shine;
+  const w = Math.min(46, st.shineWidth * 54 * (secondary ? 1.18 : 1.0));
+  const m = `linear-gradient(${ang}deg, transparent ${50 - w}%, rgba(0,0,0,${(alpha * 0.28).toFixed(3)}) ${50 - w * 0.56}%, rgba(0,0,0,${alpha.toFixed(3)}) 50%, rgba(0,0,0,${(alpha * 0.28).toFixed(3)}) ${50 + w * 0.56}%, transparent ${50 + w}%)`;
   const x = ((t * speed + seed * (secondary ? 89 : 137)) % period + period) % period;
   const sz = `${period}px 100%`;
   return {
@@ -202,10 +221,14 @@ const wordSpan = (g: Glyph, i: number, styleFn: (c: string, it: boolean, out: bo
   );
 };
 
+// Measured raw line width in px at st.size
+export const measureLineWidth = (words: string[], st: XSStyle = XS_DEFAULT, g: number = st.gap) =>
+  words.reduce((a, t) => a + measureText({text: t, fontFamily: st.family, fontWeight: String(st.weight), fontSize: st.size, letterSpacing: `${st.tracking}em`}).width, 0)
+  + Math.max(0, words.length - 1) * g * st.size + st.strokeWidth * 2 + st.dx + 12;
+
 // Fit: scale a line down if it would come within 64 px of frame edges (with room for subtle float/scale)
 export const lineFit = (words: string[], st: XSStyle = XS_DEFAULT, g: number = st.gap, safety = 1.07) => {
-  const wid = words.reduce((a, t) => a + measureText({text: t, fontFamily: st.family, fontWeight: String(st.weight), fontSize: st.size, letterSpacing: `${st.tracking}em`}).width, 0)
-    + Math.max(0, words.length - 1) * g * st.size + st.strokeWidth * 2 + st.dx + 12;
+  const wid = measureLineWidth(words, st, g);
   return Math.min(1, (1080 - 128) / safety / Math.max(1, wid));
 };
 
@@ -217,7 +240,14 @@ export const XSLine: React.FC<{
   const fit = fitOverride ?? lineFit(gs.map((x) => x.t), st, g);
   const row: React.CSSProperties = {display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: `${g}em`, fontSize: st.size * fit};
   const over: React.CSSProperties = {...row, position: 'absolute', left: 0, top: 0, width: '100%'};
-  const hasOutline = gs.some((x) => x.outline || parseToken(x.c, st).outline);
+  const hasSolidOutline = gs.some((x) => {
+    const tok = parseToken(x.c, st);
+    return (x.outline || tok.outline) && !tok.hollow;
+  });
+  const hasHollowOutline = gs.some((x) => {
+    const tok = parseToken(x.c, st);
+    return (x.outline || tok.outline) && tok.hollow;
+  });
   const hasColored = gs.some((x) => {
     const tok = parseToken(x.c, st);
     return !isWhite(tok.col) && !tok.hollow;
@@ -235,6 +265,7 @@ export const XSLine: React.FC<{
   return (
     <div style={{position: 'relative', filter: Math.abs(hueDeg) > 0.5 ? `hue-rotate(${hueDeg.toFixed(1)}deg)` : undefined}}>
       <div style={row}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => backStyle(c, st, it, out), italic))}</div>
+      {hasSolidOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeUnderStyle(c, st, it, out), italic))}</div>}
       <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => fillStyle(c, st, it, out), italic))}</div>
       {st.shine > 0 && hasColored && (
         <>
@@ -246,7 +277,7 @@ export const XSLine: React.FC<{
           </div>
         </>
       )}
-      {hasOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeOverStyle(c, st, it, out), italic))}</div>}
+      {hasHollowOutline && <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => strokeOverStyle(c, st, it, out), italic))}</div>}
       {shade && <div style={{...over, WebkitMaskImage: shade, maskImage: shade}}>{gs.map((x, i) => wordSpan(x, i, (_c, it) => base(st, '#000', it), italic))}</div>}
     </div>
   );
