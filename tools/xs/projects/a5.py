@@ -93,7 +93,7 @@ SEGS = [
             # --- S0b (2.05-4.49s, Speed): "I bought my mom a house. Then I bought my dad a car." ---
             dict(kind='vipfx_shake2', at=2.05, dur=0.65, intensity=0.52),
             dict(kind='flash', at=2.05, dur=0.34, color=G, intensity=0.62),
-            dict(kind='vipfx_circle', at=2.08, dur=1.22, x=885, y=475, size=220, color='#ff7200', opacity=0.72),
+            dict(kind='vipfx_circle', at=2.08, dur=1.22, x=170, y=560, size=190, color='#ff7200', opacity=0.68),
             dict(kind='action', at=2.08, dur=1.28, text='*MOM A HOUSE*', color='green', preset='vipfx_text_money', anim='vipfx', size=68, y=AY),
             dict(kind='action', at=3.48, dur=0.96, text='*DAD A CAR*', preset='vipfx_text_popup', anim='vipfx', size=66, y=AY),
 
