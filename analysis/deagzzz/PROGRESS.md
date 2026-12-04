@@ -13,5 +13,5 @@
 ## Part B — Aspire with Emma Grede (IShowSpeed Episode)
 - [x] **B1 (Transcribe + Energy/Laughter Spikes):** Transcribed entire 59:46 episode (`medium.en`, 1,280 segments -> `footage/aspire/ep.words.json`) + 0.5 s RMS/peak/ZCR spike curve (`footage/aspire/ep_energy.json`).
 - [x] **B2 & B3 (Top 5 Ranked Clips):** Wrote `analysis/aspire/PICKS.md` with timestamps, full transcripts, casual true hooks, hook/buildup/payoff, deagzzz kit FX, and virality rationale.
-- [x] **B4 (Pick #1 Project `tools/xs/projects/a1.py`):** Written, built with `build_xsf.py` (`src/xs/a1.json`, 708 frames = 29.53 s), wired into `src/xs/XSF.tsx`, verified with `npx tsc --noEmit` and 5 visual stills (`out/deagzzz_verify2/a1_f*.png`). Final B-roll pan polish (`cx=304` for unclipped `975,891`) + `BREAK_BEFORE` rebuilding now.
-- [ ] **Finish:** Verify updated `a1_f135_broll.png`, git commit (no push, no media/secrets), and write `analysis/deagzzz/HANDOFF2.md`.
+- [x] **B4 (Pick #1 Project `tools/xs/projects/a1.py`):** Written, built with `build_xsf.py` (`src/xs/a1.json`, 708 frames = 29.53 s), wired into `src/xs/XSF.tsx`, verified with `npx tsc --noEmit` and 5 visual stills (`out/deagzzz_verify2/a1_f*.png`) including unclipped `975,891` B-roll pan (`cx=304`) and clean caption breaks.
+- [x] **Finish:** Wrote `analysis/deagzzz/HANDOFF2.md` and committed all clean code/fonts/docs to current branch (no push, no media/secrets).
