@@ -109,10 +109,7 @@ SEGS = [
 
             # --- Shot 5 (17.74-20.62s, Speed): "Yeah. You need, you need a little bit more subs." ---
             dict(kind='flash', at=17.74, dur=0.42, color=G, intensity=0.90),
-            dict(kind='particles', at=17.74, dur=2.88, count=30, color='#98ffbb', opacity=0.88),
-            dict(kind='emoji', at=17.76, dur=2.76, src='xs/emoji/exploding-head_1f92f.png', size=168, x=540, y=1215, glowColor='rgba(40,255,110,0.95)', echo=True),
             dict(kind='action', at=17.76, dur=2.76, text='*HE GOT THE CALL*', color=G, font='rubik', anim='pop', hueShift=75, y=AY),
-            dict(kind='flare', at=19.55, dur=0.75, color='#9ceeff', y=410, opacity=0.85),
         ],
     ),
 ]
@@ -143,7 +140,6 @@ SFX = [
     dict(src=D + 'bubble_pop.mp3',     seg=0, off=16.80, len=0.45, vol=0.30),
     dict(src=D + 'sub_drop.mp3',       seg=0, off=17.68, len=0.85, vol=0.44),
     dict(src=D + 'chime_bright.mp3',   seg=0, off=17.74, len=0.70, vol=0.38),
-    dict(src=D + 'sparkle_chime.mp3',  seg=0, off=19.50, len=0.70, vol=0.30),
 ]
 AUTO_FX = False
 AUTO_SFX = 'deagzzz'
