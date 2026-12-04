@@ -13,7 +13,6 @@ WORDS = [('footage/aspire/ep.words.json', 0.0)]
 CENSOR = {}
 FIX = {
     '300 ,000': '300,000',
-    'LITERALLY ONE': 'IN LITERALLY ONE',
 }
 COLORS = {
     'MILLION': 'green:italic',
