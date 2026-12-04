@@ -39,6 +39,7 @@ Placement and animation:
 - **Loop:** A fire burst at the start and end, so the Short loops.
 
 ## Sound
+- **SFX: myinstants.com only, never generated.** Every SFX must be a real file downloaded from `https://www.myinstants.com/media/sounds/<file>.mp3` into `public/xs/sfx/mi/` (enforced by a runtime guard in `tools/xs/build_xsf.py`). Never synthesize, generate, or recreate SFX with ffmpeg, numpy, or any synth.
 - Voices come from the demucs vocal stems. Every cut snaps to a gap between words, so no word is cut off.
 - Music is a slowed song, about 15 dB under the voice.
 - Automatic SFX:

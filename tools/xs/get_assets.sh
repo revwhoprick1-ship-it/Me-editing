@@ -4,7 +4,7 @@
 # Already in git: fonts (public/fonts), Apple emoji PNGs (public/xs/emoji), models (models/*.onnx).
 set -e; cd "$(dirname "$0")/../.."
 UA="Mozilla/5.0"
-mkdir -p public/xs/sfx public/xs/meme footage/xstariix/songs
+mkdir -p public/xs/sfx public/xs/sfx/mi public/xs/meme footage/xstariix/songs
 get() { [ -s "$2" ] || curl -sSfL -m 120 -A "$UA" -o "$2" "$1" || echo "  ! failed: $1"; }
 
 # 1) EDITING RESOURCES Google Drive folder (songs, SFX, meme images, overlays) -> public/resources/
@@ -29,8 +29,27 @@ get https://assets.mixkit.co/active_storage/sfx/1341/1341-preview.mp3 public/xs/
 get https://assets.mixkit.co/active_storage/sfx/1714/1714-preview.mp3 public/xs/sfx/whoosh.mp3
 get https://assets.mixkit.co/active_storage/sfx/271/271-preview.mp3   public/xs/sfx/ding.mp3
 get https://assets.mixkit.co/active_storage/sfx/833/833-preview.mp3   public/xs/sfx/impact.mp3
-#    from Myinstants (meme sounds)
+#    from Myinstants (canonical public/xs/sfx/mi/ kit — SFX: myinstants.com only, never generated)
 MI=https://www.myinstants.com/media/sounds
+get $MI/sub-drop-808.mp3                   public/xs/sfx/mi/sub_drop.mp3
+get $MI/whoosh-clean.mp3                   public/xs/sfx/mi/whoosh_fast.mp3
+get $MI/whoosh-1.mp3                       public/xs/sfx/mi/whoosh_deep.mp3
+get $MI/swoosh-sound-effects.mp3           public/xs/sfx/mi/swoosh.mp3
+get $MI/camera-flash-sound-effect.mp3      public/xs/sfx/mi/camera_flash.mp3
+get $MI/ding-sound-effect_2.mp3            public/xs/sfx/mi/ding.mp3
+get $MI/service-bell-scr.mp3               public/xs/sfx/mi/bell.mp3
+get $MI/sparkle-sound-effect.mp3           public/xs/sfx/mi/chime_sparkle.mp3
+get $MI/pop-sound-effect_AsEdnw2.mp3       public/xs/sfx/mi/pop_bubble.mp3
+get $MI/boing_lmke36X.mp3                  public/xs/sfx/mi/boing.mp3
+get $MI/wii-keyboard-click-3.mp3           public/xs/sfx/mi/typing_tick.mp3
+get $MI/glitch-gameboy-xc.mp3              public/xs/sfx/mi/glitch_static.mp3
+get $MI/flamewhoosh.mp3                    public/xs/sfx/mi/film_burn.mp3
+get $MI/thud-sfx.mp3                       public/xs/sfx/mi/impact_thud.mp3
+get $MI/vine-boom.mp3                      public/xs/sfx/mi/vine_boom.mp3
+get $MI/riser-suspense.mp3                 public/xs/sfx/mi/riser.mp3
+get $MI/vine-shock.mp3                     public/xs/sfx/mi/shock.mp3
+
+#    from Myinstants (legacy VVER2 meme sounds)
 get $MI/bass-drop-vine-boom.mp3               public/xs/sfx/vineboom.mp3
 get $MI/cash-register-cha-ching_6aNWTGV.mp3   public/xs/sfx/cash.mp3
 get $MI/bruh-sound-effect_WstdzdM.mp3         public/xs/sfx/bruh.mp3
@@ -64,4 +83,4 @@ s "Impostor Syndrome.mp3"                                           impostor.mp3
 s "Paul Russell - Lil Boo Thang (Official Video).mp3"               lilboo.mp3
 s "OMI - Cheerleader (Felix Jaehn Remix) (Official Video) [Ultra Records].mp3" cheer.mp3
 
-echo "done. sfx: $(ls public/xs/sfx | wc -l), meme: $(ls public/xs/meme | wc -l), songs: $(ls footage/xstariix/songs | wc -l)"
+echo "done. sfx: $(ls public/xs/sfx | wc -l), mi_sfx: $(ls public/xs/sfx/mi | wc -l), meme: $(ls public/xs/meme | wc -l), songs: $(ls footage/xstariix/songs | wc -l)"
