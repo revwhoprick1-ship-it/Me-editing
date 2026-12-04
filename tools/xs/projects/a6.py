@@ -76,8 +76,8 @@ SEGS = [
         v=[
             ('sync', 870, 420, 1.04, 1.610),   # 0.000-3.555s (S01, Emma): clean 0-1s open
             ('sync', 'face', 420, 1.20, 1.945, 850),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
-            ('sync', 'face', 440, 1.04, 1.795, 1010),   # 3.555-7.392s (S02, Speed stadium MEX vs KOR, 55.4M subs)
-            ('sync', 'face', 440, 1.20, 2.042, 1010),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
+            ('sync', 'face', 1080, 1.09, 1.795, 1010),   # 3.555-7.392s (S02, Speed stadium MEX vs KOR, 55.4M subs)
+            ('sync', 'face', 560, 1.15, 2.042, 1010),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
             ('sync', 'face', 440, 1.04, 1.058, 1020),          # 7.392-9.900s (S03, Speed Spain jersey stadium, 58.7M subs)
             ('sync', 'face', 440, 1.20, None, 1020),   # zoom-cut punch-in at word gap (Team task 8 QA: deagzzz shot rhythm)
         ],
