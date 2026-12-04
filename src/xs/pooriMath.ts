@@ -25,7 +25,14 @@ export type VipfxTextPresetId =
   | 'vipfx_text_texture'
   | 'vipfx_text_stroke';
 
-export type TextPresetId = PooriTextPresetId | VipfxTextPresetId;
+export type SeTextPresetId =
+  | 'se_text1'
+  | 'se_text2'
+  | 'se_text3'
+  | 'se_text4'
+  | 'se_text5';
+
+export type TextPresetId = PooriTextPresetId | VipfxTextPresetId | SeTextPresetId;
 
 export const clamp01 = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
 
@@ -379,4 +386,127 @@ export const evalVipfxShake2 = (
   const shutterTune = Math.max(0.15, (1 - pDisp) * 1.2) * intensity;
 
   return {x: dx + nx, y: dy + ny, rot, scale, exposureEv, blurPx, shutterTune};
+};
+
+// =============================================================================
+// Speed Edits Pack (footage/packs/speededits/{cc,shakes,text_anim}.xml)
+// Exact flicker2 (black flashing), 6-layer deepglow2, and Shakes 1/2/3
+// =============================================================================
+export const EASE_SE_SHAKE1_SWING = cubicBezier(0.0, 1.0, 0.008571404, 1.0);
+export const EASE_SE_SHAKE1_OSC = cubicBezier(0.0, 1.0, 0.0042016828, 1.0);
+export const EASE_SE_SHAKE2_EXP = cubicBezier(0.0, 1.0, 0.58, 1.0);
+export const EASE_SE_SHAKE2_DBLUR = cubicBezier(0.0, 1.0, 0.28475708, 1.0);
+export const EASE_SE_SHAKE3_DISP = cubicBezier(0.0, 0.86151624, 0.10406609, 1.0);
+export const EASE_SE_SHAKE3_EXP = cubicBezier(0.0, 0.51459885, 0.61901027, 1.0);
+export const EASE_SE_SHAKE3_MB = cubicBezier(0.0, 0.7292172, 0.13057351, 1.0);
+
+// Alight Motion `flicker2` (cc.xml CC1 Rectangle 5: #000000, freq=4.37 Hz, mag=0.75, basis=0):
+// Returns [0..1] instantaneous black-flash dip envelope matching Limes's ~4.4-5 Hz 2-3 frame dark pulses.
+export const evalSeFlicker = (
+  tSec: number,
+  freq = 4.37,
+  mag = 0.75,
+  seed = 0,
+): number => {
+  const w = 2 * Math.PI * freq * tSec + seed * 3.17;
+  // Asymmetric pulse-like smooth noise (basis=0) so frame stays bright most of the cycle then dips briskly for 2-3 frames
+  const raw =
+    0.58 * Math.sin(w) +
+    0.27 * Math.sin(w * 1.63 + 1.1 + seed) +
+    0.15 * Math.cos(w * 2.41 + 2.3);
+  const norm = clamp01(0.5 - 0.5 * raw); // 0 = bright, 1 = dark dip
+  // Sharpen dips slightly so troughs match measured Limes 2-3 frame dark flashes
+  const shaped = Math.pow(norm, 1.75);
+  return clamp01(shaped * mag);
+};
+
+// Exact 6-layer deepglow2 stack from text_anim.xml (strength: 0.06, 0.425, 0.53, 1.00, 1.49, 1.55)
+export const buildSeDeepGlowShadows = (
+  rgb: [number, number, number],
+  opts: {boost?: number; isWhite?: boolean} = {},
+): string[] => {
+  const [r, g, b] = rgb;
+  const sc = opts.isWhite ? 0.52 : 1.0;
+  const boost = opts.boost ?? 1.0;
+  const layers: ReadonlyArray<[number, number]> = [
+    [3, 0.36],
+    [10, 0.40],
+    [16, 0.44],
+    [28, 0.48],
+    [44, 0.24],
+    [60, 0.32],
+  ];
+  return layers.map(([rad, a]) => {
+    const rr = Math.max(2, Math.round(rad * (0.85 + 0.15 * boost)));
+    const aa = Math.min(0.95, a * sc * boost);
+    return `0 0 ${rr}px rgba(${r},${g},${b},${aa.toFixed(3)})`;
+  });
+};
+
+// Speed Edits Shake 1 (shakes.xml L0, heavy slam impact: swing2 ±17°, oscillate3 0°/90°, exposure +0.90, pinchbulge2 zoom)
+export const evalSeShake1 = (
+  tSec: number,
+  durSec = 0.65,
+  intensity = 1.0,
+  seed = 0,
+): {x: number; y: number; rot: number; scale: number; exposureEv: number; blurPx: number; shutterTune: number; flicker: number} => {
+  const p = clamp01(tSec / Math.max(0.25, durSec));
+  const decSwing = 1 - EASE_SE_SHAKE1_SWING(clamp01(p * 1.15));
+  const decOsc = 1 - EASE_SE_SHAKE1_OSC(clamp01(p * 1.35));
+  const rotFreq = lerp(8.88, 1.8, p);
+  const rot = 17.0 * decSwing * 0.42 * intensity * Math.sin(2 * Math.PI * rotFreq * tSec + seed);
+  const x = (400 * decOsc * 0.18 * Math.sin(2 * Math.PI * lerp(8.0, 2.0, p) * tSec)
+    + 50 * (1 - p) * 0.35 * Math.sin(tSec * 29 + seed * 1.7)) * intensity;
+  const y = (230 * decOsc * 0.18 * Math.sin(2 * Math.PI * lerp(6.0, 2.0, p) * tSec + 0.8)
+    + 100 * (1 - p) * 0.22 * Math.cos(tSec * 24 + seed)) * intensity;
+  // pinchbulge2 (1.0 -> 0) + exposure (+0.90 EV -> 0)
+  const scale = 1 + 0.16 * (1 - EASE_SE_SHAKE1_SWING(p)) * intensity;
+  const exposureEv = 0.90 * (1 - EASE_SE_SHAKE1_SWING(p)) * intensity;
+  const blurPx = 10.0 * (1 - EASE_SE_SHAKE1_OSC(p)) * intensity;
+  const shutterTune = (0.30 + 1.0 * (1 - p)) * intensity;
+  return {x, y, rot, scale, exposureEv, blurPx, shutterTune, flicker: 0};
+};
+
+// Speed Edits Shake 2 (shakes.xml L2, high-energy vertical bounce + 2x dblur 90° + exposure +2.0 EV + flicker2 7Hz)
+export const evalSeShake2 = (
+  tSec: number,
+  durSec = 0.55,
+  intensity = 1.0,
+  seed = 0,
+): {x: number; y: number; rot: number; scale: number; exposureEv: number; blurPx: number; shutterTune: number; flicker: number} => {
+  const p = clamp01(tSec / Math.max(0.22, durSec));
+  const decFast = 1 - EASE_SNAP_OUT(clamp01(p * 1.55));
+  const decBlur = 1 - EASE_SE_SHAKE2_DBLUR(p);
+  const y = (505 * decFast * 0.16 * Math.sin(2 * Math.PI * 2.67 * tSec + Math.PI)
+    + 250 * (1 - p) * 0.14 * Math.sin(2 * Math.PI * 3.79 * tSec)) * intensity;
+  const x = (499 * decFast * 0.10 * Math.sin(2 * Math.PI * 10.0 * tSec + seed)
+    + 85 * (1 - p) * 0.20 * Math.cos(tSec * 31 + seed)) * intensity;
+  const rot = 0.40 * intensity * Math.sin(2 * Math.PI * 1.0 * tSec);
+  const scale = 1 + 0.12 * decFast * intensity;
+  const exposureEv = 1.45 * (1 - EASE_SE_SHAKE2_EXP(clamp01(p * 1.35))) * intensity;
+  const blurPx = 15.0 * decBlur * intensity;
+  const shutterTune = 0.60 * (1 - p * 0.6) * intensity;
+  const flicker = evalSeFlicker(tSec, 7.0, 0.15, seed) * intensity;
+  return {x, y, rot, scale, exposureEv, blurPx, shutterTune, flicker};
+};
+
+// Speed Edits Shake 3 (shakes.xml L4, fast clean cut-in impact: 2x randomdisplace 350->0, shake2 90° 200->0, exposure +0.65)
+export const evalSeShake3 = (
+  tSec: number,
+  durSec = 0.44,
+  intensity = 1.0,
+  seed = 0,
+): {x: number; y: number; rot: number; scale: number; exposureEv: number; blurPx: number; shutterTune: number; flicker: number} => {
+  const p = clamp01(tSec / Math.max(0.18, durSec));
+  const decDisp = 1 - EASE_SE_SHAKE3_DISP(p);
+  const evo = 10.0 * decDisp;
+  const x = (350 * decDisp * 0.12 * Math.sin(evo * 2.7 + seed * 1.3)) * intensity;
+  const y = (350 * decDisp * 0.14 * Math.cos(evo * 2.3 + seed)
+    + 200 * decDisp * 0.14 * Math.sin(2 * Math.PI * lerp(10.0, 2.0, p) * tSec)) * intensity;
+  const rot = 0.35 * decDisp * intensity * Math.sin(tSec * 22 + seed);
+  const scale = 1 + 0.10 * decDisp * intensity;
+  const exposureEv = 0.65 * (1 - EASE_SE_SHAKE3_EXP(p)) * intensity;
+  const blurPx = 7.5 * (1 - EASE_SNAP_OUT(p)) * intensity;
+  const shutterTune = 2.8 * (1 - EASE_SE_SHAKE3_MB(p)) * intensity;
+  return {x, y, rot, scale, exposureEv, blurPx, shutterTune, flicker: 0};
 };
