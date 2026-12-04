@@ -15,7 +15,7 @@ VH = getattr(P, 'VH', 975)          # never show source rows below this (the Mar
 ENTER = getattr(P, 'ENTER', ['bw', 'white', 'bw', 'yellow'])
 # Pass 2 calibrated against 7 @deagzzzshorts histograms (black p01~4, std~68, sat~0.36, Laplacian~2764) + tutorial AE stack
 # (Topaz Proteus cleanup -> Fast Blur 1.0 -> BCC Unsharp Mask Radius 10 -> S_Sharpen micro-detail)
-DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.08/0.04 0.50/0.52 0.85/0.92 1/1',eq=contrast=1.08:saturation=1.16:gamma=1.02,gblur=sigma=0.35,unsharp=11:11:0.55:5:5:0.0,cas=strength=0.58"
+DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.06/0.03 0.50/0.52 0.86/0.92 1/1',eq=contrast=1.07:saturation=1.10:gamma=1.01,gblur=sigma=0.35,unsharp=11:11:0.52:5:5:0.0,cas=strength=0.55"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)

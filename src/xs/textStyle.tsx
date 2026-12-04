@@ -27,9 +27,9 @@ export const XS_DEFAULT: XSStyle = {
   edge: 0, edgeDark: 0.2, dx: 5, dy: 5, blur: 8, shadowAlpha: 0.95,
   ambientBlur: 32, ambientAlpha: 0.84,
   glow: 11, glowAlpha: 0.92, glow2: 26, glow2Alpha: 0.66, shade: 0.0,
-  bevel: 0.44,
+  bevel: 0.24,
   // Pass 2 verified (60fps short1/short5/short7): glossy slanted white glints moving strictly inside colored letters
-  shine: 0.62, shinePeriod: 280, shineWidth: 0.28, shineSpeed: 115, shineAngle: 105,
+  shine: 0.86, shinePeriod: 320, shineWidth: 0.24, shineSpeed: 120, shineAngle: 105,
   letterLight: 0.26, letterAngle: 180,
   strokeWidth: 3.6,
   colors: {
@@ -47,7 +47,7 @@ export const XS_DEFAULT: XSStyle = {
 
 export const resolveFont = (preset?: string, baseStyle: XSStyle = XS_DEFAULT): XSStyle => {
   if (!preset || preset === 'lemonmilk') return baseStyle;
-  if (preset === 'rubik') return {...baseStyle, family: 'Rubik', weight: 800, tracking: 0.04};
+  if (preset === 'rubik') return {...baseStyle, family: 'Rubik', weight: 700, tracking: 0.06};
   if (preset === 'rubik_black') return {...baseStyle, family: 'Rubik', weight: 900, tracking: 0.03};
   if (preset === 'luckiest') return {...baseStyle, family: 'LuckiestGuy', weight: 400, tracking: 0.05};
   return {...baseStyle, family: preset};
@@ -180,7 +180,7 @@ export const shineMask = (t: number, st: XSStyle = XS_DEFAULT, seed = 0, seconda
   const speed = secondary ? -st.shineSpeed * 0.42 : st.shineSpeed;
   const alpha = secondary ? st.shine * 0.48 : st.shine;
   const w = Math.min(44, st.shineWidth * 50 * (secondary ? 1.15 : 1.0));
-  const m = `linear-gradient(${ang}deg, transparent ${50 - w}%, rgba(0,0,0,${(alpha * 0.28).toFixed(3)}) ${50 - w * 0.55}%, rgba(0,0,0,${alpha.toFixed(3)}) 50%, rgba(0,0,0,${(alpha * 0.28).toFixed(3)}) ${50 + w * 0.55}%, transparent ${50 + w}%)`;
+  const m = `linear-gradient(${ang}deg, transparent ${50 - w}%, rgba(0,0,0,${(alpha * 0.22).toFixed(3)}) ${50 - w * 0.58}%, rgba(0,0,0,${alpha.toFixed(3)}) 50%, rgba(0,0,0,${(alpha * 0.22).toFixed(3)}) ${50 + w * 0.58}%, transparent ${50 + w}%)`;
   const x = ((t * speed + seed * (secondary ? 89 : 137)) % period + period) % period;
   const sz = `${period}px 100%`;
   return {
@@ -238,10 +238,10 @@ export const XSLine: React.FC<{
       <div style={over}>{gs.map((x, i) => wordSpan(x, i, (c, it, out) => fillStyle(c, st, it, out), italic))}</div>
       {st.shine > 0 && hasColored && (
         <>
-          <div style={{...over, mixBlendMode: 'screen', ...shineMask(t, st, seed, false)}}>
+          <div style={{...over, ...shineMask(t, st, seed, false)}}>
             {gs.map((x, i) => wordSpan(x, i, (c, it, out) => shineW(c, it, out), italic))}
           </div>
-          <div style={{...over, mixBlendMode: 'screen', ...shineMask(t, st, seed, true)}}>
+          <div style={{...over, ...shineMask(t, st, seed, true)}}>
             {gs.map((x, i) => wordSpan(x, i, (c, it, out) => shineW(c, it, out), italic))}
           </div>
         </>
