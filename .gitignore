@@ -31,3 +31,7 @@ public/xs/sfx/**
 public/xs/vipfx/
 public/xs/aspire_logo*.png
 build/
+
+# third-party emoji images (not committed)
+public/xs/emoji/dog-face_1f436.png
+public/xs/emoji/man-dancing_1f57a.png
