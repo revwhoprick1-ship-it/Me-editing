@@ -15,6 +15,7 @@ import b1 from './b1.json';
 import b2 from './b2.json';
 import e1 from './e1.json';
 import c1 from './c1.json';
+import c2 from './c2.json';
 import b3 from './b3.json';
 import b4 from './b4.json';
 import b5 from './b5.json';
@@ -51,7 +52,7 @@ export type FData = {
 export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
-  c1: c1 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
+  c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
   m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData,
 };
 
