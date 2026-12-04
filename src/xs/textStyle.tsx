@@ -106,7 +106,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // L40 (15.950-17.965s): LEMONMILK-Medium + gradient(#ffffff->#b60064) + smoothbevel(r=2,125°) + 2x edgeglow(0.19,0.81) + dropshadow(5,2) + wavewarp2 + fractalwarp4
   poori_text_wave_pink: {
-    id: 'poori_text_wave_pink', family: 'LemonMilk', weight: 500, italic: false,
+    id: 'poori_text_wave_pink', family: 'LemonMilkBold', weight: 700, italic: false,
     tracking0: 0.01, tracking1: 0.08, defaultColor: '#b60064',
     grad: ['#ffffff', '#b60064', 180],
     bevelColor: '#ffffff', bevelStrength: 0.42, bevelAngle: 125,
@@ -116,7 +116,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // L42 (20.200-22.416s): LEMONMILK-Medium + skew -10° + 14-stop solidcolor rainbow + smoothbevel(r=6,#ffe400) + 2x edgeglow(0.19,0.81) + dropshadow(5,2) + layerShadow(43, off=9.6,12)
   poori_text_rainbow: {
-    id: 'poori_text_rainbow', family: 'LemonMilk', weight: 500, italic: false, skewDeg: -10,
+    id: 'poori_text_rainbow', family: 'LemonMilkBold', weight: 700, italic: false, skewDeg: -10,
     tracking0: 0.00, tracking1: 0.08, defaultColor: '#ff8f00',
     bevelColor: '#ffe400', bevelStrength: 0.50, bevelAngle: 125,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
@@ -125,7 +125,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // L43 (22.600-24.615s): LEMONMILK-Bold + gradient(#ecb0d4->#ff3ce0) + smoothbevelnew(r=4,45°) + dropshadow(2,1) + deepglow2(0.26,1.32)
   poori_text_pink: {
-    id: 'poori_text_pink', family: 'LemonMilk', weight: 700, italic: false,
+    id: 'poori_text_pink', family: 'LemonMilkBold', weight: 700, italic: false,
     tracking0: 0.00, tracking1: 0.09, defaultColor: '#ff3ce0',
     grad: ['#ecb0d4', '#ff3ce0', 180],
     bevelColor: '#ffffff', bevelStrength: 0.44, bevelAngle: 145,
@@ -135,7 +135,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // L44 (24.683-26.849s): LEMONMILK-Medium + skew -10° + turbulence2(#ea1900<->#ffffff, sc=2.42, evo 1.17->4.49) + 2x edgeglow(0.19,0.81) + dropshadow(5,2,a=0.72) + layerShadow(39)
   poori_text_fire: {
-    id: 'poori_text_fire', family: 'LemonMilk', weight: 500, italic: false, skewDeg: -10,
+    id: 'poori_text_fire', family: 'LemonMilkBold', weight: 700, italic: false, skewDeg: -10,
     tracking0: 0.01, tracking1: 0.10, defaultColor: '#ea1900',
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
     dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 39, layerShadowOff: [9.6, 12],
@@ -151,7 +151,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // L46 (29.200-31.215s): LEMONMILK-Bold + #ff0000 + 3px white stroke + dropshadow(2,1) + deepglow2(0.26,1.32) + expanding tracking(-0.01->0.10)
   poori_text_red_stroke: {
-    id: 'poori_text_red_stroke', family: 'LemonMilk', weight: 700, italic: false,
+    id: 'poori_text_red_stroke', family: 'LemonMilkBold', weight: 700, italic: false,
     tracking0: -0.01, tracking1: 0.10, defaultColor: '#ff0000',
     strokePx: 3.4, strokeColor: '#ffffff',
     glowMode: 'deepglow2', dgStrength: 0.26, dgOAlpha: 1.32,
@@ -165,7 +165,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   // Texts L1 ("Scale Up/Down Text") & CC+SHAKE #1 L19 ("AURA"):
   // LEMONMILK-MediumItalic + skew -6° + 2x smoothbevel(r=4,6) + 135° stripes moving shine + 2x edgeglow(0.19,0.81) + dropshadow(5,2) + layerShadow(61)
   vipfx_text: {
-    id: 'vipfx_text', family: 'LemonMilk', weight: 500, italic: true, skewDeg: -6,
+    id: 'vipfx_text', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: -6,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#fdf418',
     bevelColor: '#ffffff', bevelStrength: 0.54, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
@@ -173,7 +173,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
     stripes: true,
   },
   vipfx_text_scale: {
-    id: 'vipfx_text_scale', family: 'LemonMilk', weight: 500, italic: true, skewDeg: -6,
+    id: 'vipfx_text_scale', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: -6,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#fdf418',
     bevelColor: '#ffff00', bevelStrength: 0.58, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
@@ -182,7 +182,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L0 ("Pop Up Text Effect"): LEMONMILK-Medium + #0092c7 cyan-blue + smoothbevel(r=6, white) + 2x edgeglow(0.19,0.81) + elastic(0.358, 1, 0, 0.564)
   vipfx_text_popup: {
-    id: 'vipfx_text_popup', family: 'LemonMilk', weight: 500, italic: false,
+    id: 'vipfx_text_popup', family: 'LemonMilkBold', weight: 700, italic: false,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#0092c7',
     bevelColor: '#ffffff', bevelStrength: 0.52, bevelAngle: 135,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
@@ -191,7 +191,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L2 ("FADE IN/OUT TEXT"): LEMONMILK-MediumItalic + #cd2d00 + smoothbevel(r=4,#ff9400) + 2x edgeglow(0.19,0.81) + tracking 0.01->0.06
   vipfx_text_fade: {
-    id: 'vipfx_text_fade', family: 'LemonMilk', weight: 500, italic: true,
+    id: 'vipfx_text_fade', family: 'LemonMilkBold', weight: 700, italic: true,
     tracking0: 0.01, tracking1: 0.06, defaultColor: '#cd2d00',
     bevelColor: '#ff9400', bevelStrength: 0.52, bevelAngle: 125,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
@@ -200,7 +200,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L3 ("COLOR CHANGE TEXT"): LEMONMILK-LightItalic + skew -10° + 9-stop solidcolor cycle + smoothbevel(r=6,#ffe400) + 2x edgeglow(0.19,0.81)
   vipfx_text_colorchange: {
-    id: 'vipfx_text_colorchange', family: 'LemonMilk', weight: 300, italic: true, skewDeg: -10,
+    id: 'vipfx_text_colorchange', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: -10,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#ff8f00',
     bevelColor: '#ffe400', bevelStrength: 0.50, bevelAngle: 125,
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
@@ -209,7 +209,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L4 ("MONEY POP-UP TEXT"): LEMONMILK-MediumItalic + #ff00ff (overrideable e.g. green) + double smoothbevel(white/#ffe400) + edgeglow(0.41,0.81) + dropshadow(7,2,a=0.84)
   vipfx_text_money: {
-    id: 'vipfx_text_money', family: 'LemonMilk', weight: 500, italic: true,
+    id: 'vipfx_text_money', family: 'LemonMilkBold', weight: 700, italic: true,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#ff00ff',
     bevelColor: '#ffffff', bevelStrength: 0.56, bevelAngle: 130,
     glowMode: 'edgeglow2', eg1: 0.41, eg2: 0.81,
@@ -218,7 +218,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L5 ("*MOMENT OF RELEASTION*"): LEMONMILK-Medium + skew -10° + gradient(#ffffff->#3d4cf5) + smoothbevel(r=2) + 2x edgeglow + wavewarp2 + fractalwarp4
   vipfx_text_realization: {
-    id: 'vipfx_text_realization', family: 'LemonMilk', weight: 500, italic: false, skewDeg: -10,
+    id: 'vipfx_text_realization', family: 'LemonMilkBold', weight: 700, italic: false, skewDeg: -10,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#3d4cf5',
     grad: ['#ffffff', '#3d4cf5', 180],
     bevelColor: '#ffffff', bevelStrength: 0.44, bevelAngle: 125,
@@ -228,7 +228,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L6 ("TEXTURE TEXT"): LEMONMILK-RegularItalic + skew -10° + turbulence2(#ea1900<->#fff, evo 1.17->3.01) + 2x edgeglow(0.19,0.81) + dropshadow(5,2,a=0.72)
   vipfx_text_texture: {
-    id: 'vipfx_text_texture', family: 'LemonMilk', weight: 400, italic: true, skewDeg: -10,
+    id: 'vipfx_text_texture', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: -10,
     tracking0: 0.05, tracking1: 0.05, defaultColor: '#ea1900',
     glowMode: 'edgeglow2', eg1: 0.19, eg2: 0.81,
     dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.72, layerShadowSize: 39, layerShadowOff: [9.6, 12],
@@ -236,7 +236,7 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
   },
   // Texts L7 Group 1 ("STROKE TEXT"): LEMONMILK-Medium + skew -10° + #ff0000 fill + 2.5px centered white stroke + edgeglow(0.42,0.81) + dropshadow(5,2)
   vipfx_text_stroke: {
-    id: 'vipfx_text_stroke', family: 'LemonMilk', weight: 500, italic: false, skewDeg: -10,
+    id: 'vipfx_text_stroke', family: 'LemonMilkBold', weight: 700, italic: false, skewDeg: -10,
     tracking0: 0.04, tracking1: 0.04, defaultColor: '#ff0000',
     strokePx: 2.9, strokeColor: '#ffffff',
     glowMode: 'edgeglow2', eg1: 0.42, eg2: 0.81,
@@ -287,9 +287,8 @@ export const XS_DEFAULT: XSStyle = {
 
 export const resolveFont = (preset?: string, baseStyle: XSStyle = XS_DEFAULT): XSStyle => {
   if (!preset || preset === 'lemonmilk') return baseStyle;
-  if (preset === 'lemonmilk_medium') return {...baseStyle, family: 'LemonMilk', weight: 500, tracking: 0.05};
-  if (preset === 'lemonmilk_regular') return {...baseStyle, family: 'LemonMilk', weight: 400, tracking: 0.05};
-  if (preset === 'lemonmilk_light') return {...baseStyle, family: 'LemonMilk', weight: 300, tracking: 0.05};
+  // Task 8: deagzzz text is LEMON MILK Bold / BoldItalic only. The thin weights are aliased to Bold so a preset can never go skinny again.
+  if (preset === 'lemonmilk_medium' || preset === 'lemonmilk_regular' || preset === 'lemonmilk_light') return baseStyle;
   if (preset === 'rubik') return {...baseStyle, family: 'Rubik', weight: 700, tracking: 0.06};
   if (preset === 'rubik_black') return {...baseStyle, family: 'Rubik', weight: 900, tracking: 0.03};
   if (preset === 'luckiest') return {...baseStyle, family: 'LuckiestGuy', weight: 400, tracking: 0.05};
