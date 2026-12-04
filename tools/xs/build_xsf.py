@@ -12,7 +12,8 @@ spec = importlib.util.spec_from_file_location('p', sys.argv[1]); P = importlib.u
 FPS = 24000 / 1001
 W, H = 1080, 1920
 VH = getattr(P, 'VH', 975)          # never show source rows below this (the Marlon vlog burns subtitles there)
-ENTER = getattr(P, 'ENTER', ['bw', 'yellow', 'bw', 'white'])
+ENTER = getattr(P, 'ENTER', ['bw', 'white', 'bw', 'yellow'])
+DEAGZZZ_GRADE = "hqdn3d=1.5:1.5:3:3,eq=contrast=1.06:saturation=1.10:brightness=0.01,unsharp=7:7:0.35:5:5:0.0,cas=strength=0.45"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)
@@ -138,9 +139,16 @@ def main():
                 elif isinstance(cx, list): xs = [float(np.interp(i / FPS, [q[0] for q in cx], [q[1] for q in cx])) for i in range(n)]
                 else: xs = [float(cx)] * n
                 pl = [place(x, cy, z) for x in xs]
-                ent = None if (a0 == 0 or S.get('noenter') or is_tail) else ENTER[len(clips) % len(ENTER)]
-                clips.append(dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, srcfile=S.get('src', P.SRC), sw=SW, sh=SH, file=S['raw']['video'] if 'raw' in S else None,
-                                  s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw'))))
+                early_block = (a0 < fr(1.0)) and not getattr(P, 'ALLOW_EARLY_FX', False)
+                ent = None if (a0 == 0 or early_block or S.get('noenter') or is_tail) else ENTER[len(clips) % len(ENTER)]
+                clip_d = dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, srcfile=S.get('src', P.SRC), sw=SW, sh=SH,
+                              file=S['raw']['video'] if 'raw' in S else None,
+                              s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw')))
+                if S.get('float'): clip_d['float'] = True
+                if S.get('zoom') is not None: clip_d['zoom'] = float(S['zoom'])
+                if S.get('freeze'): clip_d['_freeze'] = S['freeze']
+                if S.get('slowmo'): clip_d['_slowmo'] = float(S['slowmo'])
+                clips.append(clip_d)
                 used += pln
         ws, tc = [], t_out
         for a, b in S.get('aud', []):
@@ -172,7 +180,7 @@ def main():
             if len(' '.join(toks)) <= LC or len(cur) < 3: lines = [cur]
             else:
                 b = min(range(1, len(cur)), key=lambda k: max(len(' '.join(toks[:k])), len(' '.join(toks[k:])))); lines = [cur[:b], cur[b:]]
-            caps.append(dict(f0=fr(cur[0][0]), f1=fr(end), lines=[[dict(t=w[2].strip(','), f=fr(w[0]), c=col.get(w[2].strip(',.?!'), 'white')) for w in l] for l in lines]))
+            caps.append(dict(f0=fr(cur[0][0]), f1=fr(end), lines=[[dict(t=w[2].strip(','), f=fr(w[0]), c=col.get(w[2].strip(','), col.get(w[2].strip(',.?!'), 'white'))) for w in l] for l in lines]))
         for i, w in enumerate(ws):
             nxt = ws[i + 1][0] if i + 1 < len(ws) else sg['t0'] + sg['dur']; up = [x[2].strip(',.?!') for x in ws[i + 1:i + 4]]
             cur.append(w)
@@ -187,15 +195,45 @@ def main():
         for e in sg['S'].get('fx', []):
             e = dict(e); a = e.pop('at', 0.0); d = e.pop('dur', None)
             f0 = fr(sg['t0'] + a); f1 = sg['f0'] + sg['n'] if d is None else fr(sg['t0'] + a + d)
-            if e['kind'] == 'circle':  # source keyframes -> output px per frame through the clip's (moving) crop
+            if 'keys' in e:  # source keyframes -> output px per frame through the clip's (moving) crop (circle/spotlight/arrow/label/action)
                 pts = []
-                for f in range(f0, f1):
+                for f in range(f0, max(f0 + 1, f1)):
                     c = [x for x in clips if x['f0'] <= f < x['f0'] + x['n']][0]; t = (f - f0) / FPS
                     kx = float(np.interp(t, [k[0] for k in e['keys']], [k[1] for k in e['keys']]))
                     ky = float(np.interp(t, [k[0] for k in e['keys']], [k[2] for k in e['keys']]))
                     cxf = c['cx'][f - c['f0']]; pts.append([round(W / 2 + (kx - cxf) * c['s'], 1), round(c['top'] + ky * c['s'], 1)])
                 e['pts'] = pts; c0 = [x for x in clips if x['f0'] <= f0 < x['f0'] + x['n']][0]
-                e['rx'] = round(e['rx'] * c0['s'], 1); e['ry'] = round(e['ry'] * c0['s'], 1); del e['keys']
+                if 'rx' in e: e['rx'] = round(e['rx'] * c0['s'], 1)
+                if 'ry' in e: e['ry'] = round(e['ry'] * c0['s'], 1)
+                del e['keys']
+            elif e.get('track') == 'face':  # auto face-track (x, y) in output space (e.g. deagzzz label/spotlight/action)
+                c0 = [x for x in clips if x['f0'] <= f0 < x['f0'] + x['n']][0]
+                n_ev = max(1, f1 - f0)
+                ox, oy = e.pop('offset', [0, 0])
+                cap_v = cv2.VideoCapture(c0.get('srcfile', P.SRC))
+                cap_v.set(cv2.CAP_PROP_POS_MSEC, (c0['src'] + (f0 - c0['f0']) / FPS) * 1000)
+                fxs, fys = [], []
+                k_sc = SW / 960; DET.setInputSize((960, int(round(SH / k_sc))))
+                for _ in range(n_ev):
+                    ok, fr_img = cap_v.read()
+                    if not ok: fxs.append(None); fys.append(None); continue
+                    _, dets = DET.detect(cv2.resize(fr_img, (960, int(round(SH / k_sc)))))
+                    if dets is None: fxs.append(None); fys.append(None); continue
+                    b = max(dets, key=lambda r: r[2] * r[3])
+                    fxs.append(float((b[0] + b[2] / 2) * k_sc)); fys.append(float((b[1] + b[3] / 2) * k_sc))
+                cap_v.release()
+                idx = np.arange(n_ev); ok_m = np.array([v is not None for v in fxs])
+                if ok_m.sum() >= 2:
+                    tx = gs(np.interp(idx, idx[ok_m], np.array([v for v in fxs if v is not None])), 5)
+                    ty = gs(np.interp(idx, idx[ok_m], np.array([v for v in fys if v is not None])), 5)
+                else:
+                    tx = np.full(n_ev, SW / 2); ty = np.full(n_ev, SH * 0.4)
+                pts = []
+                for j_i, f in enumerate(range(f0, f0 + n_ev)):
+                    c = [x for x in clips if x['f0'] <= f < x['f0'] + x['n']][0]
+                    cxf = c['cx'][f - c['f0']]
+                    pts.append([round(W / 2 + (float(tx[j_i]) - cxf) * c['s'] + ox, 1), round(c['top'] + float(ty[j_i]) * c['s'] + oy, 1)])
+                e['pts'] = pts; del e['track']
             ev.append(dict(e, f0=f0, f1=max(f0 + 1, f1)))
     for e in getattr(P, 'GLOBAL_FX', []):
         e = dict(e)
@@ -221,6 +259,7 @@ def main():
                 if col.startswith('#ffe'): add.append(dict(src=X + 'shock.mp3', at=t - 0.1, len=1.0, vol=0.45))
                 if col.startswith('#ff3'): add.append(dict(src=X + 'boom.mp3', at=t, len=1.0, vol=0.5))
                 add.append(dict(src=X + 'camflash.mp3', at=t - 0.2, len=0.6, vol=0.35))
+            if e['kind'] == 'whiteflash': add.append(dict(src=X + 'camflash.mp3', at=max(0.0, t - 0.10), len=0.6, vol=0.45))
             if e['kind'] == 'circle': add.append(dict(src=X + 'swoosh.mp3', at=t - 0.05, len=0.4, vol=0.35))
             if e['kind'] == 'emoji': add += [dict(src=X + 'boom.mp3', at=t, len=1.2, vol=0.45), dict(src=X + 'ding.mp3', at=t, len=0.55, vol=0.45)]
         P.SFX = list(getattr(P, 'SFX', [])) + add
@@ -258,19 +297,38 @@ def main():
     fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[o]")
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
 
-    # ---- AE-style quality-fix grade, only on the pieces the edit uses (denoise, S-curve, vibrance, CAS + unsharp)
+    # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
     G = getattr(P, 'GRADE', None)
-    if G:
+    if G == 'deagzzz': G = DEAGZZZ_GRADE
+    need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
+    if need_pre:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)
         for k, c in enumerate(clips):
+            frz = c.pop('_freeze', None); slw = c.pop('_slowmo', None)
             if c['file'] and not c['file'].startswith('xs/' + P.NAME + '_g'): continue
+            if not (frz or slw or G): continue
             out = f'{gd}/{k:02d}.mp4'; d = c['n'] / FPS + 0.25
-            run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G,
-                 '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
+            vf = [G] if G else []
+            if frz:
+                ss_frz = c['src'] + (max(0.0, c['n'] / FPS - 0.05) if frz == 'last' else 0.0)
+                vf_str = ','.join(vf + [f'tpad=stop_mode=clone:stop_duration={d:.3f}'])
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{ss_frz:.3f}', '-i', c.get('srcfile', P.SRC), '-frames:v', '1',
+                     '-an', '-vf', vf_str, '-r', f'{FPS:.4f}', '-t', f'{d:.3f}',
+                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
+            elif slw and slw > 1.0:
+                src_d = d / slw + 0.15
+                vf_str = ','.join(vf + [f'setpts={slw:.4f}*PTS', f'fps={FPS:.4f}', 'tblend=all_mode=average'])
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{src_d:.3f}',
+                     '-an', '-vf', vf_str, '-t', f'{d:.3f}',
+                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
+            else:
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G,
+                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             c['file'] = out[len('public/'):]; c['src'] = 0.0
         print('graded', sum(1 for c in clips if c['file'] and c['file'].startswith(f'xs/{P.NAME}_g')), 'clips')
     data = dict(name=P.NAME, fps=FPS, frames=total, src=P.SRC_STATIC, audio=f'xs/{P.NAME}.wav', clips=clips, caps=caps, ev=ev,
                 capY=getattr(P, 'CAP_Y', 1180))
+    if getattr(P, 'CAP_STYLE', None): data['capStyle'] = P.CAP_STYLE
     os.makedirs('src/xs', exist_ok=True); json.dump(data, open(f'src/xs/{P.NAME}.json', 'w'))
     print(P.NAME, 'frames', total, f'({dur:.2f}s)', 'caps', len(caps), 'events', len(ev), 'clips', len(clips))
     for s in segs: print(f"  seg {s['i']}: {s['t0']:6.2f}s +{s['dur']:.2f} {s['S'].get('aud')}  " + ' '.join(w[2] for w in s['words']))

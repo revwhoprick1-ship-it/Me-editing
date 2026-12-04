@@ -1,8 +1,11 @@
-// xstariix-style edit, full vertical frame: captions / action text / colour flashes / red circles / emoji / B&W time skip / fire loop.
+// deagzzzshorts-aligned VVER2 renderer: full vertical 9:16 frame with deagzzz typography (vertical S_Gradient,
+// 2-tier black shadow + Deep Glow, red+4px white stroke emphasis, Bold Italic actions), pop-bounce / S_Shake / Hue-Shift,
+// exponential white & color flashes with blur, smooth B&W+blur entrances, circular spotlight dim, curved sticker arrows,
+// tracked person labels, glitch bursts, red circles, emoji, B&W rewind, and fire loop.
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {XSLine, xsFontFaces, XS_DEFAULT, fillStyle, lineFit} from './textStyle';
+import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, parseToken} from './textStyle';
 import m1 from './m1.json';
 import m2 from './m2.json';
 import m3 from './m3.json';
@@ -20,7 +23,6 @@ import m2b from './m2b.json';
 import m6 from './m6.json';
 
 export const W = 1080, H = 1920;
-const FONT = 'Montserrat';
 const fontsReady = Promise.all(xsFontFaces.map(([family, url, weight, style]) => loadFont({family, url: staticFile(url), weight, style})));
 const useFonts = () => {
   const [ok, setOk] = useState(false); const [h] = useState(() => delayRender('fonts'));
@@ -28,130 +30,432 @@ const useFonts = () => {
   return ok;
 };
 
-type Clip = {f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; bw: boolean; sw?: number; sh?: number; enter: string | null};
+type Clip = {
+  f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[];
+  bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
+};
 type Word = {t: string; f: number; c: string};
 type Cap = {f0: number; f1: number; lines: Word[][]};
-type Ev = {kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
-  src?: string; size?: number; from_?: number; mode?: string; y?: number};
-export type FData = {name: string; fps: number; frames: number; src: string; audio: string; clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number};
-export const FPROJECTS: Record<string, FData> = {m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData, r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData, c1: c1 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData, m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData};
+type Ev = {
+  kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
+  src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
+  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade'; shake?: boolean | number;
+  hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
+  glowColor?: string; noCamFx?: boolean;
+};
+export type FData = {
+  name: string; fps: number; frames: number; src: string; audio: string;
+  clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number;
+  capStyle?: {italic?: boolean; size?: number};
+};
+export const FPROJECTS: Record<string, FData> = {
+  m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
+  r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
+  c1: c1 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData,
+};
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
+const smoothstep = (x: number) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
 
-// camera FX on every hit (flash / punch / emoji): zoom punch-in that eases back, a short shake, RGB split on red hits
-const hitsOf = (d: FData) => d.ev.filter((e) => e.kind === 'flash' || e.kind === 'punch' || e.kind === 'emoji').map((e) => ({f: e.f0, red: (e.color ?? '').toLowerCase().startsWith('#ff2')}));
+// Subtle organic handheld/text float (matches tutorial BCC+Camera Shake: Translation 2.0, Rotation 2.0, Speed 70)
+const floatXYR = (t: number, seed = 0, ampPx = 2.0, ampDeg = 0.28) => ({
+  x: ampPx * (0.65 * Math.sin(t * 2.3 + seed * 1.7) + 0.35 * Math.cos(t * 4.1 + seed)),
+  y: ampPx * (0.65 * Math.cos(t * 1.9 + seed * 2.3) + 0.35 * Math.sin(t * 3.7 + seed)),
+  r: ampDeg * Math.sin(t * 1.7 + seed * 3.1),
+});
+
+// Exact tutorial 4-keyframe elastic Pop-Bounce (08:42-09:05, Easy Ease stretched to 0.25 s):
+// 0 ms: 40% -> 83 ms: 150% -> 183 ms: 90% -> 250 ms: 100% (peak clamped when maxPeak < 1.5 so wide lines stay inside frame)
+const popScale = (t: number, maxPeak = 1.5) => {
+  const peak = Math.min(1.5, maxPeak);
+  if (t <= 0) return 0.40;
+  if (t < 0.083) return 0.40 + (peak - 0.40) * smoothstep(t / 0.083);
+  if (t < 0.183) return peak + (0.90 - peak) * smoothstep((t - 0.083) / 0.100);
+  if (t < 0.250) return 0.90 + (1.00 - 0.90) * smoothstep((t - 0.183) / 0.067);
+  return 1.00;
+};
+
+// Camera FX on hits (flash / whiteflash / punch / emoji): zoom punch-in, damped shake, flash impact blur, RGB split on red
+const hitsOf = (d: FData) =>
+  d.ev
+    .filter((e) => !e.noCamFx && (e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'punch' || e.kind === 'emoji'))
+    .map((e) => ({
+      f: e.f0,
+      isFlash: e.kind === 'flash' || e.kind === 'whiteflash',
+      red: (e.color ?? '').toLowerCase().startsWith('#ff2') || (e.color ?? '').toLowerCase() === 'red',
+    }));
+
 const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
-  const f = useCurrentFrame(); let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0;
+  const f = useCurrentFrame();
+  let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0;
   for (const h of hitsOf(d)) {
-    const k = f - h.f; if (k < 0 || k > 14) continue;
-    z = Math.max(z, 1 + 0.14 * Math.exp(-k / 3.5));
-    if (k < 8) { const a = 22 * (1 - k / 8); dx += a * Math.sin(k * 2.7 + h.f); dy += a * Math.cos(k * 3.3 + h.f); blur = Math.max(blur, 4 * (1 - k / 8)); }
-    if (h.red && k < 5) rgb = Math.max(rgb, 14 * (1 - k / 5));
+    const k = f - h.f;
+    if (k < 0 || k > 15) continue;
+    const t = k / d.fps;
+    z = Math.max(z, 1 + 0.13 * Math.exp(-t / 0.13));
+    if (t < 0.30) {
+      const a = 20 * (1 - t / 0.30);
+      dx += a * Math.sin(k * 2.7 + h.f);
+      dy += a * Math.cos(k * 3.3 + h.f);
+      // deagzzz flashes hit with strong initial blur that rapidly clears (~0.25s)
+      const peakBlur = h.isFlash ? 7.5 : 3.5;
+      blur = Math.max(blur, peakBlur * Math.exp(-t / 0.09));
+    }
+    if (h.red && t < 0.20) rgb = Math.max(rgb, 12 * (1 - t / 0.20));
   }
   const tr = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(4)})`;
   return (
-    <AbsoluteFill style={{transform: tr, filter: blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : undefined}}>
+    <AbsoluteFill style={{transform: tr, filter: blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : undefined}}>
       {children}
-      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.55, transform: `translateX(${rgb}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
-      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.55, transform: `translateX(${-rgb}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
+      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.50, transform: `translateX(${rgb.toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
+      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.50, transform: `translateX(${(-rgb).toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
     </AbsoluteFill>
   );
 };
-// subtle dark vignette (refs: edges a touch darker)
-const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.38) 100%)'}} />;
 
-// shot entrance (refs, every cut): starts ~25% zoomed in, heavily blurred and B&W / yellow-tinted / blown-out white,
-// settles in ~7 frames (ease-out)
-const ENTER_N = 7;
+// Subtle dark vignette around frame edges
+const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(0,0,0,0.36) 100%)'}} />;
+
+// Shot entrance: smooth ~0.46 s B&W+blur or white-flash settle + front-loaded exponential zoom-in (tutorial 06:26) + optional subtle float
 const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
-  const f = useCurrentFrame(); const cx = c.cx[Math.min(c.cx.length - 1, f)];
-  const k = c.enter ? 1 - Math.pow(1 - Math.min(1, f / ENTER_N), 3) : 1;   // 0 -> 1
-  const z = 1 + 0.26 * (1 - k), blur = 14 * (1 - k);
-  const base = c.bw ? 'grayscale(1) contrast(1.3) brightness(1.05)' : '';
-  const fx = k < 1 ? (c.enter === 'bw' ? ` grayscale(${1 - k})` : c.enter === 'white' ? ` brightness(${1 + 1.8 * (1 - k)})` : '') + ` blur(${blur}px)` : '';
+  const f = useCurrentFrame();
+  const absF = c.f0 + f;
+  const cx = c.cx[Math.min(c.cx.length - 1, f)];
+  const enterN = Math.max(6, Math.round(0.46 * d.fps));
+  const k = c.enter ? 1 - Math.pow(1 - Math.min(1, f / enterN), 3) : 1; // 0 -> 1 cubic ease-out
+  const zEnter = c.enter ? 1 + 0.22 * (1 - k) : 1;
+  const blur = c.enter ? 13 * (1 - k) : 0;
+  // Front-loaded exponential ease-out push-in (matches AE Speed Graph 102% -> 110%): starts at 1.000 at f=0
+  const zoomAmt = c.zoom ?? 0.06;
+  const progress = Math.min(1, f / Math.max(1, c.n));
+  const zPush = 1 + zoomAmt * (1 - Math.exp(-3.0 * progress));
+  // Optional subtle BCC+Camera Shake handheld drift (disabled in first 1.0 s per standing preference)
+  const useFloat = Boolean(c.float) && absF >= d.fps;
+  const fl = useFloat ? floatXYR(f / d.fps, c.f0, 3.0, 0.35) : {x: 0, y: 0, r: 0};
+  const floatScale = useFloat ? 1.018 : 1;
+
+  const base = c.bw ? 'grayscale(1) contrast(1.28) brightness(1.04)' : '';
+  const fx = k < 1
+    ? (c.enter === 'bw' ? ` grayscale(${(1 - k).toFixed(3)})` : c.enter === 'white' ? ` brightness(${(1 + 1.35 * (1 - k)).toFixed(3)})` : '')
+      + ` blur(${blur.toFixed(1)}px)`
+    : '';
+  // Tutorial white-solid exponential flash on white entrance
+  const tSec = f / d.fps;
+  const whiteSolidA = c.enter === 'white' && tSec < 0.30 ? Math.pow(1 - tSec / 0.30, 3.4) * 0.92 : 0;
+
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <AbsoluteFill style={{filter: (base + fx).trim() || undefined, transform: `scale(${z * (1 + 0.05 * Math.min(1, f / Math.max(1, c.n)))})`}}>
-        <OffthreadVideo src={staticFile(c.file ?? d.src)} startFrom={c.file ? 0 : Math.round(c.src * d.fps)} muted
-          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: (c.sw ?? 1920) * c.s, height: (c.sh ?? 1080) * c.s, maxWidth: 'none'}} />
+      <AbsoluteFill
+        style={{
+          filter: (base + fx).trim() || undefined,
+          transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(zEnter * zPush * floatScale).toFixed(4)})`,
+        }}>
+        <OffthreadVideo
+          src={staticFile(c.file ?? d.src)}
+          startFrom={c.file ? 0 : Math.round(c.src * d.fps)}
+          muted
+          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.top, width: (c.sw ?? 1920) * c.s, height: (c.sh ?? 1080) * c.s, maxWidth: 'none'}}
+        />
       </AbsoluteFill>
-      {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#ffe600', mixBlendMode: 'color', opacity: 0.85 * (1 - k)}} />}
+      {whiteSolidA > 0.01 && <AbsoluteFill style={{background: '#ffffff', opacity: whiteSolidA}} />}
+      {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#f9e504', mixBlendMode: 'color', opacity: 0.85 * (1 - k)}} />}
       {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#fff3a0', mixBlendMode: 'screen', opacity: 0.35 * (1 - k)}} />}
     </AbsoluteFill>
   );
 };
 
-// refs: captions grow slowly while on screen (~8 %/s)
-const grow = (t: number) => `scale(${Math.min(1.06, 1 + 0.05 * t)})`;
+// Speech captions: soft per-word fade-in (~0.10 s), smooth Easy Ease scale-in (93% -> 100%), subtle organic float, clean exit fade-out
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && e.y === undefined && f >= e.f0 && f < e.f1)) return null;
+  const st: XSStyle = d.capStyle?.size ? {...XS_DEFAULT, size: d.capStyle.size} : XS_DEFAULT;
+  const lineItalic = Boolean(d.capStyle?.italic);
   const t = (f - c.f0) / d.fps;
+  const rem = (c.f1 - f) / d.fps;
+  const dur = (c.f1 - c.f0) / d.fps;
+  // Scale-in: 0.93 -> 1.00 over 0.26s, then very slight gentle push up to 1.03 (no motion at f=0 if caption starts in first 1s)
+  const scIn = c.f0 < d.fps ? 1.0 : 0.93 + 0.07 * smoothstep(t / 0.26);
+  const scDrift = 1 + Math.min(0.03, 0.02 * t);
+  // Soft exit fade over final 0.12 s for phrases longer than 0.40 s
+  const exitO = dur > 0.40 ? Math.min(1, rem / 0.12) : 1;
+  // Subtle BCC+Camera Shake organic float (suppressed in first 1.0 s)
+  const fl = f >= d.fps ? floatXYR(t, c.f0, 1.8, 0.22) : {x: 0, y: 0, r: 0};
+  const wordFadeFrames = Math.max(2, Math.round(0.10 * d.fps));
+  const fit = Math.min(...c.lines.map((x) => lineFit(x.map((w) => w.t), st)));
+
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: d.capY, transform: grow(t), transformOrigin: '50% 30%'}}>
-      {c.lines.map((l, i) => <XSLine key={i} t={t} seed={c.f0 + i} fitOverride={Math.min(...c.lines.map((x) => lineFit(x.map((w) => w.t))))} gs={l.map((w) => ({t: w.t, c: w.c, o: f >= w.f ? 1 : 0}))} />)}
+    <div
+      style={{
+        position: 'absolute', left: 0, width: W, top: d.capY, opacity: exitO,
+        transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
+        transformOrigin: '50% 45%',
+      }}>
+      {c.lines.map((l, i) => (
+        <XSLine
+          key={i} t={t} st={st} seed={c.f0 + i} fitOverride={fit} italic={lineItalic}
+          gs={l.map((w) => {
+            const wp = f < w.f ? 0 : Math.min(1, (f - w.f + 1) / wordFadeFrames);
+            return {t: w.t, c: w.c, o: wp, b: wp > 0 && wp < 1 ? 2.2 * (1 - wp) : 0};
+          })}
+        />
+      ))}
     </div>
   );
 };
 
-// typed action caption (~1 letter / frame, each letter fades in over 2 frames); asterisks stay white
+// Action / emphasis caption: defaults to Bold Italic, supports anim: 'type' (Fade Up Characters) | 'pop' (40->150->90->100%) | 'fade',
+// S_Shake impact shake (e.shake), continuous Hue/Saturation color-shift (e.hueShift), red+white outline (e.outline), and face-tracking (e.pts)
 const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
-  const f = useCurrentFrame(); const t = f / d.fps; const rate = 30 / d.fps;
-  const gs = e.text!.split('').map((ch, i) => ({t: ch, c: ch === '*' ? 'white' : e.color!, o: Math.max(0, Math.min(1, (f * rate - i + 1) / 2))}));
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const dur = n / d.fps;
+  const rem = (n - f) / d.fps;
+  const anim = e.anim ?? 'type';
+  const italic = e.italic ?? true;
+  const outline = Boolean(e.outline);
+  const st: XSStyle = e.size ? {...XS_DEFAULT, size: e.size} : XS_DEFAULT;
+  const text = e.text ?? '';
+  const color = e.color ?? 'yellow';
+
+  // Fit inside frame even during 1.5x pop overshoot
+  const baseFit = lineFit(anim === 'type' ? text.split('') : text.split(' '), st, anim === 'type' ? 0 : st.gap, 1.07);
+  const maxPopPeak = Math.min(1.5, (1080 - 96) / Math.max(1, (1080 - 128) * baseFit) * 1.05);
+
+  let sc = 1;
+  let op = 1;
+  if (anim === 'pop') {
+    sc = popScale(t, maxPopPeak);
+    op = Math.min(1, f / 1.5 + 0.35);
+  } else if (anim === 'fade') {
+    sc = 0.90 + 0.10 * smoothstep(t / 0.28);
+    op = smoothstep(t / 0.18);
+  } else {
+    sc = 1 + Math.min(0.04, 0.03 * t);
+  }
+  if (dur > 0.45) op *= Math.min(1, rem / 0.14);
+
+  // Tutorial S_Shake on exclamation text (Amplitude 0.30 -> 0.00, Frequency 20 Hz, Motion Blur)
+  let sx = 0, sy = 0, sBlur = 0;
+  if (e.shake) {
+    const amp = (typeof e.shake === 'number' ? e.shake : 1.0) * 18 * Math.max(0, 1 - t / Math.max(0.25, dur));
+    sx = amp * Math.sin(t * 20 * Math.PI * 2 * 0.37 + e.f0);
+    sy = amp * Math.cos(t * 20 * Math.PI * 2 * 0.53 + e.f0 * 1.7);
+    sBlur = Math.min(4.5, amp * 0.22);
+  }
+
+  // Subtle organic float
+  const fl = (e.f0 + f) >= d.fps ? floatXYR(t, e.f0 + 19, 2.0, 0.30) : {x: 0, y: 0, r: 0};
+  const hueDeg = e.hueShift ? e.hueShift * Math.min(1, t / Math.max(0.2, dur)) : 0;
+
+  // Position: tracked pts (face-tracked Null) or static (x, y)
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : null;
+  const posX = pt ? pt[0] - W / 2 : (e.x !== undefined ? e.x - W / 2 : 0);
+  const posY = pt ? pt[1] : (e.y ?? d.capY);
+
+  // Build glyphs (Fade Up Characters for 'type', full words for 'pop'/'fade')
+  const rate = 30 / d.fps;
+  const gs = anim === 'type'
+    ? text.split('').map((ch, i) => ({
+        t: ch,
+        c: ch === '*' ? (outline ? color : color) : color,
+        o: Math.max(0, Math.min(1, (f * rate - i + 1) / 2.2)),
+        outline,
+      }))
+    : text.split(' ').map((w) => ({t: w, c: color, o: 1, outline}));
+
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? d.capY, transform: grow(t), transformOrigin: '50% 30%'}}>
-      <XSLine t={t} gs={gs} gap={0} seed={e.f0} />
+    <div
+      style={{
+        position: 'absolute', left: 0, width: W, top: posY, opacity: op,
+        transform: `translate(${(posX + sx + fl.x).toFixed(1)}px, ${(sy + fl.y).toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${sc.toFixed(4)})`,
+        transformOrigin: '50% 45%',
+        filter: sBlur > 0.25 ? `blur(${sBlur.toFixed(1)}px)` : undefined,
+      }}>
+      <XSLine t={t} st={st} gs={gs} gap={anim === 'type' ? 0 : st.gap} seed={e.f0} fitOverride={baseFit} italic={italic} hueDeg={hueDeg} />
     </div>
   );
 };
 
-// colour flash, measured on the refs: full tint on the hit frame, then exponential fade (~0.5 s; red ~0.7 s)
+// Colour flash (measured on deagzzz shorts: peak on hit frame, smooth ~0.45 s exponential fade)
 const Flash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const t = f / d.fps;
-  const k = e.color && e.color.toLowerCase().startsWith('#ff2') ? 2.4 : 4.8;
+  const col = parseToken(e.color ?? '#ff2e16').col;
+  const k = col.toLowerCase().startsWith('#ff2') ? 3.8 : 5.2;
   const a = 0.92 * Math.exp(-k * t);
-  return (<>
-    <AbsoluteFill style={{background: e.color, mixBlendMode: 'color', opacity: a}} />
-    <AbsoluteFill style={{background: e.color, mixBlendMode: 'screen', opacity: a * 0.38}} />
-  </>);
+  return (
+    <>
+      <AbsoluteFill style={{background: col, mixBlendMode: 'color', opacity: a}} />
+      <AbsoluteFill style={{background: col, mixBlendMode: 'screen', opacity: a * 0.40}} />
+    </>
+  );
 };
 
-// hard-cut punch (ref v6): one posterised B&W frame, then one white frame
+// Tutorial White Solid flash transition (06:42-07:08): pure #FFFFFF opacity 100% -> 0% with steep exponential ease-out (~0.28 s)
+const WhiteFlash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const dur = Math.max(0.15, (e.f1 - e.f0) / d.fps);
+  const t = f / d.fps;
+  const a = Math.pow(Math.max(0, 1 - t / dur), 3.4);
+  const tint = e.color ?? '#ffffff';
+  return <AbsoluteFill style={{background: tint, opacity: a}} />;
+};
+
+// Hard-cut punch (one posterised B&W frame, then one white frame)
 const Punch: React.FC = () => {
   const f = useCurrentFrame();
   return f === 0 ? <AbsoluteFill style={{backdropFilter: 'grayscale(1) contrast(9) brightness(1.1)'}} /> : <AbsoluteFill style={{background: '#fff'}} />;
 };
 
-// thin red ellipse with a dark-red glow (the refs' CapCut shape), pops in, follows the tracked object
+// Tutorial Circular Spotlight Dim (04:27-04:53): dims everything outside an ellipse around the subject to ~50% brightness
+const Spotlight: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const fadeF = Math.min(4, Math.floor(n / 3));
+  const o = fadeF > 0 ? interpolate(f, [0, fadeF, n - fadeF, n], [0, 1, 1, 0], clamp) : 1;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? H * 0.42];
+  const rx = e.rx ?? 290;
+  const ry = e.ry ?? rx;
+  const dim = e.dim ?? 0.52;
+  const feather = e.feather ?? 12;
+  const maskId = `spot-${e.f0}-${Math.round(rx)}`;
+  const blurId = `spotb-${e.f0}-${Math.round(rx)}`;
+  return (
+    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: o, pointerEvents: 'none'}}>
+      <defs>
+        <filter id={blurId} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation={feather} />
+        </filter>
+        <mask id={maskId}>
+          <rect x={0} y={0} width={W} height={H} fill="#ffffff" />
+          <ellipse cx={pt[0]} cy={pt[1]} rx={rx} ry={ry} fill="#000000" filter={feather > 0 ? `url(#${blurId})` : undefined} />
+        </mask>
+      </defs>
+      <rect x={0} y={0} width={W} height={H} fill={`rgba(0,0,0,${dim})`} mask={`url(#${maskId})`} />
+    </svg>
+  );
+};
+
+// Tutorial Curved Red Sticker Arrow (04:53-05:04, red-sticker-arrow-6.png + short1 10.5s): bold curved arrow with crisp white outline + glow
+const Arrow: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W * 0.5, e.y ?? H * 0.45];
+  const s = e.size ?? 230;
+  const rot = e.rot ?? 0;
+  const flipX = e.flip ? -1 : 1;
+  const col = parseToken(e.color ?? '#ee1b24').col;
+  const sc = interpolate(f, [0, 3, 6], [0.25, 1.14, 1.0], clamp);
+  const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
+  const wob = Math.sin(t * 5.0 + e.f0) * 2.5;
+  return (
+    <svg
+      width={s} height={s} viewBox="0 0 200 200"
+      style={{
+        position: 'absolute', left: pt[0] - s / 2, top: pt[1] - s / 2, opacity: op, overflow: 'visible',
+        transform: `rotate(${(rot + wob).toFixed(2)}deg) scale(${(sc * flipX).toFixed(4)}, ${sc.toFixed(4)})`,
+        filter: `drop-shadow(0 0 12px ${col}aa) drop-shadow(0 6px 10px rgba(0,0,0,0.65))`,
+      }}>
+      {/* Bold curved sticker arrow pointing right-up by default; rotate with e.rot to aim anywhere */}
+      <path
+        d="M 24 168 C 28 100, 68 62, 126 62 L 122 30 L 184 78 L 122 128 L 126 96 C 84 96, 52 122, 34 174 Z"
+        fill={col} stroke="#ffffff" strokeWidth={11} strokeLinejoin="round" paintOrder="stroke fill"
+      />
+    </svg>
+  );
+};
+
+// Person / Subject Label with matching glowing down-triangle (short1 29s LA KNIGHT, 30s ISHOWSPEED; short2 0.5s ISHOWSPEED)
+const Label: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? 300];
+  const col = parseToken(e.color ?? 'cyan').col;
+  const st: XSStyle = {...XS_DEFAULT, size: e.size ?? 44};
+  const sc = interpolate(f, [0, 3, 6], [0.5, 1.10, 1.0], clamp);
+  const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
+  const fl = (e.f0 + f) >= d.fps ? floatXYR(t, e.f0 + 7, 1.5, 0.20) : {x: 0, y: 0, r: 0};
+  const words = (e.text ?? '').split(' ').map((w) => ({t: w, c: e.color ?? 'cyan', o: 1}));
+  return (
+    <div
+      style={{
+        position: 'absolute', left: pt[0] - W / 2, top: pt[1] - 68, width: W, opacity: op,
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) scale(${sc.toFixed(4)})`,
+        transformOrigin: '50% 80%',
+      }}>
+      <div style={{width: '100%'}}>
+        <XSLine t={t} st={st} gs={words} seed={e.f0} italic={e.italic ?? true} />
+      </div>
+      <svg width={44} height={26} viewBox="0 0 44 26" style={{marginTop: 4, overflow: 'visible', filter: `drop-shadow(0 0 10px ${col}) drop-shadow(0 3px 5px rgba(0,0,0,0.85))`}}>
+        <polygon points="4,2 40,2 22,23" fill={col} stroke="#ffffff" strokeWidth={1.8} strokeLinejoin="round" />
+      </svg>
+    </div>
+  );
+};
+
+// Brief VHS / horizontal scanline glitch burst (short3 10.0 s)
+const Glitch: React.FC<{e: Ev}> = ({e}) => {
+  const f = useCurrentFrame();
+  const seed = (e.f0 + f * 37) % 97;
+  const bars = [
+    {y: (seed * 19) % 1600, h: 10 + (seed % 18), c: 'rgba(255,255,255,0.75)'},
+    {y: ((seed * 31 + 420) % 1650), h: 6 + (seed % 12), c: 'rgba(44,242,255,0.55)'},
+    {y: ((seed * 43 + 880) % 1700), h: 14 + (seed % 20), c: 'rgba(255,46,22,0.45)'},
+    {y: ((seed * 23 + 1220) % 1750), h: 5 + (seed % 10), c: 'rgba(255,255,255,0.65)'},
+  ];
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <AbsoluteFill style={{backdropFilter: 'saturate(0.35) contrast(1.25)'}} />
+      {bars.map((b, i) => (
+        <div key={i} style={{position: 'absolute', left: 0, width: W, top: b.y, height: b.h, background: b.c, mixBlendMode: 'screen'}} />
+      ))}
+    </AbsoluteFill>
+  );
+};
+
+// Thin red ellipse with dark-red glow, pops in, follows the tracked object
 const Circle: React.FC<{e: Ev}> = ({e}) => {
   const f = useCurrentFrame(); const [x, y] = e.pts![Math.min(e.pts!.length - 1, f)];
   const p = interpolate(f, [0, 4], [1.3, 1], clamp); const o = interpolate(f, [0, 2], [0, 1], clamp);
   return (
-    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: o, filter: 'drop-shadow(0 0 4px #b00000) drop-shadow(0 0 2px #500)'}}>
+    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: o, filter: 'drop-shadow(0 0 6px #ff1f1f) drop-shadow(0 0 2px #500)'}}>
       <ellipse cx={x} cy={y} rx={e.rx! * p} ry={e.ry! * p} fill="none" stroke="#ff1f1f" strokeWidth={7} transform={`rotate(-6 ${x} ${y})`} />
     </svg>
   );
 };
 
 const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
-  const f = useCurrentFrame(); const s = e.size ?? 180;
-  const p = interpolate(f, [0, 3, 6], [0.2, 1.15, 1], clamp); const wob = Math.sin(f / 3) * 3;
-  return <Img src={staticFile(e.src!)} style={{position: 'absolute', left: ((e as {x?: number}).x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 6, width: s, height: s,
-    transform: `scale(${p}) rotate(${wob}deg)`, filter: 'drop-shadow(0 0 14px rgba(255,230,140,0.85)) drop-shadow(0 6px 8px rgba(0,0,0,0.6))'}} />;
+  const f = useCurrentFrame(); const s = e.size ?? 190;
+  const p = interpolate(f, [0, 3, 6], [0.2, 1.16, 1], clamp); const wob = Math.sin(f / 3) * 3;
+  const glow = e.glowColor ?? 'rgba(255,230,140,0.90)';
+  return (
+    <Img
+      src={staticFile(e.src!)}
+      style={{
+        position: 'absolute', left: (e.x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 8, width: s, height: s,
+        transform: `scale(${p}) rotate(${wob}deg)`,
+        filter: `drop-shadow(0 0 22px ${glow}) drop-shadow(0 0 44px ${glow}) drop-shadow(0 8px 12px rgba(0,0,0,0.65))`,
+      }}
+    />
+  );
 };
 
-// small white context tag above the caption (ref v6: "(MISSION)")
+// Small white context tag above the caption
 const Tag: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: d.capY - 44}}>
-      <XSLine t={f / d.fps} st={{...XS_DEFAULT, size: Math.round(XS_DEFAULT.size * 0.6)}} gs={e.text!.split(' ').map((w) => ({t: w, c: 'white', o: 1}))} />
+    <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? d.capY - 50}}>
+      <XSLine t={f / d.fps} st={{...XS_DEFAULT, size: Math.round(XS_DEFAULT.size * 0.58)}} gs={e.text!.split(' ').map((w) => ({t: w, c: e.color ?? 'white', o: 1}))} />
     </div>
   );
 };
 
-// big white rewind glyph for the B&W time skip (ref: white fast-forward arrows on the B&W shot)
+// Big white rewind glyph for B&W time skip
 const Rewind: React.FC = () => {
   const f = useCurrentFrame(); const o = 0.8 + 0.2 * Math.sin(f / 2);
   const tri = (x: number) => `M ${x} 0 L ${x} 150 L ${x - 125} 75 Z`;
@@ -162,30 +466,51 @@ const Rewind: React.FC = () => {
   );
 };
 
-// meme video overlay on a black background (money rain etc.), screen-blended over the shot
+// Meme video overlay (keyed .webm or black-bg screen-blended)
 const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
   const o = interpolate(f, [0, 3, n - 4, n], [0, 1, 1, 0], clamp);
-  const alpha = e.src!.endsWith('.webm');  // keyed overlay with real transparency; otherwise black-bg overlay, screen-blended
-  return <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o}}><OffthreadVideo src={staticFile(e.src!)} transparent={alpha} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} /></AbsoluteFill>;
+  const alpha = e.src!.endsWith('.webm');
+  return (
+    <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o}}>
+      <OffthreadVideo src={staticFile(e.src!)} transparent={alpha} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted style={{width: W, height: H, objectFit: 'cover'}} />
+    </AbsoluteFill>
+  );
 };
 
-// fixed title hook at the top (same text look as the captions, no animation so frame 1 is clean)
+// Fixed title hook at the top (clean on frame 1; ~word uses accent color, ^word uses signature red+4px white stroke!)
 const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
-  const lines = (e.text ?? '').split('|').map((l) => l.trim().split(' ').map((w) => (w.startsWith('~') ? {t: w.slice(1), c: e.color ?? 'yellow', o: 1} : {t: w, c: 'white', o: 1})));
-  return <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 210}}>{lines.map((l, i) => <XSLine key={i} t={f / d.fps} seed={i + 7} gs={l} />)}</div>;
+  const st: XSStyle = e.size ? {...XS_DEFAULT, size: e.size} : XS_DEFAULT;
+  const accent = e.color ?? 'yellow';
+  const lines = (e.text ?? '').split('|').map((l) =>
+    l.trim().split(' ').map((w) => {
+      if (w.startsWith('^')) return {t: w.slice(1), c: 'red_outline', o: 1};
+      if (w.startsWith('~')) return {t: w.slice(1), c: accent, o: 1};
+      return {t: w, c: 'white', o: 1};
+    }),
+  );
+  const fit = Math.min(...lines.map((l) => lineFit(l.map((w) => w.t), st)));
+  return (
+    <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 200}}>
+      {lines.map((l, i) => <XSLine key={i} t={f / d.fps} st={st} seed={i + 7} fitOverride={fit} italic={Boolean(e.italic)} gs={l} />)}
+    </div>
+  );
 };
 
-// fire burst: opens as it fades, ends as it starts -> the Short loops
+// Fire burst loop overlay
 const Fire: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
   const o = e.mode === 'out' ? interpolate(f, [0, n], [1, 0], clamp) : interpolate(f, [0, n - 1], [0.35, 1], clamp);
   const s = 1920 / 720 * 1.15;
   return (
     <AbsoluteFill style={{mixBlendMode: 'screen', opacity: o}}>
-      <OffthreadVideo src={staticFile('xs/fire.mp4')} startFrom={Math.round((e.from_ ?? 0) * d.fps)} muted
-        style={{position: 'absolute', width: 1280 * s, height: 720 * s, left: W / 2 - 640 * s, top: H / 2 - 360 * s, maxWidth: 'none'}} />
+      <OffthreadVideo
+        src={staticFile('xs/fire.mp4')}
+        startFrom={Math.round((e.from_ ?? 0) * d.fps)}
+        muted
+        style={{position: 'absolute', width: 1280 * s, height: 720 * s, left: W / 2 - 640 * s, top: H / 2 - 360 * s, maxWidth: 'none'}}
+      />
     </AbsoluteFill>
   );
 };
@@ -195,17 +520,39 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   if (!ok) return null;
   const layer = (k: string) => d.ev.filter((e) => e.kind === k).map((e, i) => (
     <Sequence key={k + i} from={e.f0} durationInFrames={Math.max(1, e.f1 - e.f0)} layout="none">
-      {k === 'flash' ? <Flash e={e} d={d} /> : k === 'circle' ? <Circle e={e} /> : k === 'action' ? <Action e={e} d={d} />
-        : k === 'emoji' ? <Emoji e={e} d={d} /> : k === 'rewind' ? <Rewind /> : k === 'tag' ? <Tag e={e} d={d} /> : k === 'punch' ? <Punch /> : k === 'overlay' ? <Overlay e={e} d={d} /> : k === 'title' ? <Title e={e} d={d} /> : k === 'fire' ? <Fire e={e} d={d} /> : null}
+      {k === 'flash' ? <Flash e={e} d={d} />
+        : k === 'whiteflash' ? <WhiteFlash e={e} d={d} />
+        : k === 'spotlight' ? <Spotlight e={e} d={d} />
+        : k === 'arrow' ? <Arrow e={e} d={d} />
+        : k === 'label' ? <Label e={e} d={d} />
+        : k === 'glitch' ? <Glitch e={e} />
+        : k === 'circle' ? <Circle e={e} />
+        : k === 'action' ? <Action e={e} d={d} />
+        : k === 'emoji' ? <Emoji e={e} d={d} />
+        : k === 'rewind' ? <Rewind />
+        : k === 'tag' ? <Tag e={e} d={d} />
+        : k === 'punch' ? <Punch />
+        : k === 'overlay' ? <Overlay e={e} d={d} />
+        : k === 'title' ? <Title e={e} d={d} />
+        : k === 'fire' ? <Fire e={e} d={d} />
+        : null}
     </Sequence>
   ));
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <CamFX d={d}>{d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}{layer('circle')}</CamFX>
+      <CamFX d={d}>
+        {d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}
+        {layer('spotlight')}
+        {layer('circle')}
+        {layer('arrow')}
+      </CamFX>
       <Vignette />
       {layer('overlay')}
+      {layer('glitch')}
       {layer('flash')}
+      {layer('whiteflash')}
       {layer('rewind')}
+      {layer('label')}
       <Captions d={d} />
       {layer('emoji')}
       {layer('title')}
