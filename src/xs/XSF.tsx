@@ -22,6 +22,10 @@ import {
   elasticEase,
   evalPooriShake,
   evalPooriSlideBlur,
+  evalSeFlicker,
+  evalSeShake1,
+  evalSeShake2,
+  evalSeShake3,
   evalVipfxShake1,
   evalVipfxShake2,
   lerp,
@@ -64,11 +68,11 @@ type Clip = {
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
 };
 type Word = {t: string; f: number; c: string};
-type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; font?: string};
+type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; font?: string; preset?: TextPresetId};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
-  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade' | 'poori' | 'vipfx'; shake?: boolean | number;
+  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade' | 'poori' | 'vipfx' | 'se'; shake?: boolean | number;
   hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
   glowColor?: string; noCamFx?: boolean; minY?: number;
   font?: string; shine?: number; width?: number; opacity?: number; count?: number; drain?: boolean; boost?: boolean;
@@ -76,6 +80,7 @@ type Ev = {
   preset?: TextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
   fromScale?: number; toScale?: number; angle?: number;
   pack?: 'bluegreen' | 'purplegold'; n?: number;
+  freq?: number; mag?: number; flicker?: number;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -149,11 +154,13 @@ const hitsOf = (d: FData) =>
       || e.kind === 'poori_slide_blur' || e.kind === 'poori_shake' || e.kind === 'poori_zoom'
       || e.kind === 'poori_wave' || e.kind === 'poori_displace'
       || e.kind === 'vipfx_shake1' || e.kind === 'vipfx_shake2'
+      || e.kind === 'se_shake'
     ))
     .map((e) => ({
       f: e.f0,
       dur: Math.max(1, e.f1 - e.f0),
       kind: e.kind,
+      n: e.n ?? 1,
       dir: e.dir ?? 'down',
       mode: e.mode ?? 'smooth74',
       fromScale: e.fromScale ?? 0.88,
@@ -177,6 +184,23 @@ const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): C
     if (k < 0) continue;
     const t = k / d.fps;
     const durS = h.dur / d.fps;
+    if (h.kind === 'se_shake') {
+      if (k >= h.dur) continue;
+      const sh = h.n === 2
+        ? evalSeShake2(t, durS, h.intensity, h.f)
+        : h.n === 3
+          ? evalSeShake3(t, durS, h.intensity, h.f)
+          : evalSeShake1(t, durS, h.intensity, h.f);
+      dx += sh.x;
+      dy += sh.y;
+      rot += sh.rot;
+      z *= sh.scale;
+      bright *= Math.pow(2, sh.exposureEv * 0.45) * (1 - sh.flicker * 0.35);
+      blur = Math.max(blur, sh.blurPx);
+      shutterTune = Math.max(shutterTune, sh.shutterTune);
+      mirror = true;
+      continue;
+    }
     if (h.kind === 'vipfx_shake1') {
       if (k >= h.dur) continue;
       const sh = evalVipfxShake1(t, durS, h.intensity, h.f);
@@ -466,7 +490,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && e.y === undefined && f >= e.f0 && f < e.f1)) return null;
-  const preset = d.capStyle?.preset;
+  const preset = c.preset ?? d.capStyle?.preset;
   const baseSt = resolveFont(c.font ?? d.capStyle?.font, XS_DEFAULT);
   const st0: XSStyle = {
     ...baseSt,
@@ -478,19 +502,22 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const dur = (c.f1 - c.f0) / d.fps;
   const st = preset ? resolvePooriStyle(preset, st0, t, dur) : st0;
   const lineItalic = Boolean(d.capStyle?.italic);
-  // Scale-in: if poori preset & after 1.0s, uses exact XML cubicBezier(0,0,0.74,1) subtle push (0.91->1.00); otherwise 0.93->1.00
-  const scIn = c.f0 < d.fps
+  const isSePreset = Boolean(preset && preset.startsWith('se_text'));
+  // Scale-in: Speed Edits text_anim.xml uses clean steady scale (1.0) with soft 0.175s per-word opacity fade-in;
+  // legacy poori/vipfx presets keep subtle 0.91->1.00 push.
+  const scIn = (c.f0 < d.fps || isSePreset)
     ? 1.0
     : preset
       ? lerp(0.91, 1.0, EASE_TEXT_ZOOM_74(clamp01(t / Math.min(0.42, Math.max(0.18, dur * 0.46)))))
       : 0.93 + 0.07 * smoothstep(t / 0.26);
-  const scDrift = 1 + Math.min(0.03, 0.02 * t);
-  // Soft exit fade + phantom blur dissolve over final 0.12 s (ref_fx f=48-52)
-  const exitO = dur > 0.40 ? Math.min(1, rem / 0.12) : 1;
-  const exitBlur = exitO < 0.99 ? (1 - exitO) * 3.5 : 0;
-  // Subtle BCC+Camera Shake organic float (suppressed in first 1.0 s)
-  const fl = f >= d.fps ? floatXYR(t, c.f0, 1.8, 0.22) : {x: 0, y: 0, r: 0};
-  const wordFadeFrames = Math.max(2, Math.round(0.10 * d.fps));
+  const scDrift = isSePreset ? 1.0 : 1 + Math.min(0.03, 0.02 * t);
+  // Exit fade-out: text_anim.xml fades out cleanly over final ~0.17s (no blur smear for se_text)
+  const exitDur = isSePreset ? 0.15 : 0.12;
+  const exitO = dur > 0.36 ? Math.min(1, rem / exitDur) : 1;
+  const exitBlur = !isSePreset && exitO < 0.99 ? (1 - exitO) * 3.5 : 0;
+  // Subtle organic float (Limes captions track head cleanly with minimal jitter)
+  const fl = f >= d.fps ? floatXYR(t, c.f0, isSePreset ? 0.9 : 1.8, isSePreset ? 0.10 : 0.22) : {x: 0, y: 0, r: 0};
+  const wordFadeFrames = Math.max(2, Math.round((isSePreset ? 0.14 : 0.10) * d.fps));
   const fit = Math.min(...c.lines.map((x) => lineFit(x.map((w) => w.t), st)));
 
   return (
@@ -523,7 +550,7 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const rem = (n - f) / d.fps;
   const preset = e.preset;
   const sp = preset ? POORI_TEXT_PRESETS[preset] : undefined;
-  const anim = e.anim ?? (preset ? (preset.startsWith('vipfx_') ? 'vipfx' : 'poori') : 'type');
+  const anim = e.anim ?? (preset ? (preset.startsWith('se_text') ? 'se' : preset.startsWith('vipfx_') ? 'vipfx' : 'poori') : 'type');
   const italic = e.italic ?? (sp ? sp.italic : true);
   const outline = Boolean(e.outline) || Boolean(sp?.strokePx);
   const baseSt = resolveFont(e.font, XS_DEFAULT);
@@ -540,7 +567,11 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 
   let sc = 1;
   let op = 1;
-  if ((anim === 'vipfx' || anim === 'poori') && preset) {
+  if (anim === 'se' && preset) {
+    // Speed Edits text_anim.xml: crisp steady scale (subtle slide/blur on se_text4/outro), clean opacity fade-out over final 0.17s
+    sc = preset === 'se_text4' ? lerp(0.88, 1.0, EASE_SNAP_OUT(clamp01(t / 0.20))) : 1.0;
+    op = preset === 'se_text5' ? 1.0 : clamp01(t / 0.12);
+  } else if ((anim === 'vipfx' || anim === 'poori') && preset) {
     // Exact vipfx XML & preset_poori.xml scale & opacity curves per text layer!
     if (preset === 'vipfx_text_popup') {
       // Texts L0: scale 1.055->1.391 (0.76->1.0) over 0.325s via elastic(0.3580729, 1.0, 0.0, 0.56369483)
@@ -638,6 +669,7 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     || preset === 'vipfx_text_texture' || preset === 'vipfx_text_stroke'
   );
   const wordsArr = text.split(' ');
+  const isSeWordFade = anim === 'se' && preset && preset !== 'se_text5';
   const gs = anim === 'type'
     ? text.split('').map((ch, i) => ({
         t: ch,
@@ -645,7 +677,13 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
         o: Math.max(0, Math.min(1, (f * rate - i + 1) / 2.2)),
         outline,
       }))
-    : useTextTransform
+    : isSeWordFade
+      ? wordsArr.map((w, i) => {
+          const wStart = i * 0.16;
+          const wo = clamp01((t - wStart) / 0.175);
+          return {t: w, c: color, o: wo, outline};
+        })
+      : useTextTransform
       ? wordsArr.map((w, i) => {
           const pRev = clamp01(t / Math.max(0.22, dur * 0.45));
           const revEnd = clamp01(lerp(0.18, 1.0, preset === 'vipfx_text_fade' ? EASE_VIPFX_FADE_TT(pRev) : pRev));
@@ -663,7 +701,7 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
         transformOrigin: '50% 45%',
         filter: sBlur > 0.25 ? `blur(${sBlur.toFixed(1)}px)` : undefined,
       }}>
-      <XSLine t={t} dur={dur} st={st0} gs={gs} gap={anim === 'type' ? 0 : st.gap} seed={e.f0} fitOverride={baseFit} italic={italic} hueDeg={hueDeg} preset={preset} />
+      <XSLine t={t} dur={dur} st={st0} gs={gs} gap={anim === 'type' ? 0 : st.gap} seed={e.f0} fitOverride={baseFit} italic={italic} hueDeg={hueDeg} preset={preset} glowColor={e.glowColor} />
     </div>
   );
 };
@@ -1431,6 +1469,79 @@ const VipfxCircle: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+// Speed Edits CC Real-Time Overlay Stack (`kind='se_cc'`, mode='cc1'|'cc2'|'cc3', decoded from footage/packs/speededits/cc.xml):
+//   L1 gradientoverlay2(#fff/#00b9ff -> #000, a=0.25)
+//   L3 Circle 1 radial center +0.50 EV spotlight + natural vignette
+//   L4-L5 dual linear-dodge feathered edge bloom
+//   L6 CC1 ONLY: Rectangle 5 pure black #000000 with flicker2(freq=4.37 Hz, mag=0.75) -> exact Limes black flashing!
+const SeCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const absT = (e.f0 + f) / d.fps;
+  const mode = (e.mode ?? 'cc1').toLowerCase();
+  const strength = e.intensity ?? 1.0;
+  const isCC1 = mode === 'cc1';
+  const isCC2 = mode === 'cc2';
+  const isCC3 = mode === 'cc3';
+  const flickerScale = e.flicker ?? (isCC1 ? 1.0 : 0.0);
+  const blackPeak = (e.opacity ?? 0.28) * flickerScale;
+  const blackAlpha = blackPeak > 0.005
+    ? evalSeFlicker(absT, e.freq ?? 4.37, e.mag ?? 0.75, 0) * (blackPeak / 0.75)
+    : 0;
+
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      {/* L1 gradientoverlay2 (#fff or #00b9ff -> #000, alpha=0.25) */}
+      <AbsoluteFill
+        style={{
+          opacity: strength,
+          background: isCC2
+            ? 'linear-gradient(180deg, rgba(0,185,255,0.16) 0%, rgba(0,185,255,0.04) 48%, rgba(0,0,0,0.24) 100%)'
+            : 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 45%, rgba(0,0,0,0.22) 100%)',
+          mixBlendMode: 'overlay',
+        }}
+      />
+      {/* L3 Circle 1 center .circle (+0.50 EV radial spotlight + subtle edge vignette) */}
+      <AbsoluteFill
+        style={{
+          opacity: strength,
+          background: 'radial-gradient(ellipse 54% 46% at 50% 46%, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 55%, rgba(0,0,0,0.14) 100%)',
+          mixBlendMode: 'soft-light',
+        }}
+      />
+      {/* L4-L5 Rectangle 3 & 4 linear-dodge feathered edge highlight bloom */}
+      <AbsoluteFill
+        style={{
+          opacity: strength * (isCC1 ? 0.72 : 1.0),
+          background: isCC2
+            ? 'linear-gradient(90deg, rgba(58,248,252,0.10) 0%, transparent 26%, transparent 72%, rgba(120,143,228,0.13) 100%)'
+            : 'linear-gradient(90deg, rgba(215,248,255,0.07) 0%, transparent 26%, transparent 74%, rgba(185,205,255,0.09) 100%)',
+          mixBlendMode: 'screen',
+        }}
+      />
+      {/* L6 CC3 moody desaturated glaze */}
+      {isCC3 && (
+        <AbsoluteFill style={{opacity: strength, backdropFilter: 'saturate(0.72) contrast(1.04)'}} />
+      )}
+      {/* L6 CC1 Black Flashing (Rectangle 5 #000000 + flicker2 freq=4.37 Hz, mag=0.75) */}
+      {blackAlpha > 0.005 && (
+        <AbsoluteFill style={{background: '#000000', opacity: Math.min(0.62, blackAlpha)}} />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// Standalone Speed Edits Black Flashing effect (`kind='blackflash'`, cc.xml CC1 Rectangle 5 flicker2)
+const BlackFlash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const absT = (e.f0 + f) / d.fps;
+  const freq = e.freq ?? 4.37;
+  const mag = e.mag ?? 0.75;
+  const peak = e.opacity ?? 0.28;
+  const a = evalSeFlicker(absT, freq, mag, e.f0 * 0.01) * (peak / Math.max(0.1, mag)) * (e.intensity ?? 1.0);
+  if (a < 0.005) return null;
+  return <AbsoluteFill style={{background: '#000000', opacity: Math.min(0.65, a), pointerEvents: 'none'}} />;
+};
+
 // deagzzz "Limes" full-frame colour wash (red '???' / green '*BOUGHT IT*'): strong tint held ~30% then eased out
 const Wash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const p = f / n;
@@ -1464,15 +1575,20 @@ const SpeedLines: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
-// deagzzz outro: background blurs, dims and desaturates under the closing '*TEXT*' card, then fades to black
+// deagzzz outro: background blurs, dims and desaturates under the closing '*TEXT*' card (with CC1 black flicker), then fades to pure black
 const Outro: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const p = f / n;
+  const absT = (e.f0 + f) / d.fps;
   const k = Math.min(1, p / 0.18);
-  const blk = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+  const blk = p > 0.80 ? (p - 0.80) / 0.20 : 0;
+  const flk = (e.flicker ?? 1.0) > 0 && p < 0.84
+    ? evalSeFlicker(absT, e.freq ?? 4.37, e.mag ?? 0.75, 0) * ((e.opacity ?? 0.24) / 0.75) * (e.flicker ?? 1.0) * (1 - blk)
+    : 0;
   return (
     <>
-      <AbsoluteFill style={{backdropFilter: `blur(${(10 * k).toFixed(1)}px) saturate(${(1 - 0.45 * k).toFixed(2)}) brightness(${(1 - 0.22 * k).toFixed(2)})`}} />
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55) 100%)', opacity: k}} />
+      <AbsoluteFill style={{backdropFilter: `blur(${(10 * k).toFixed(1)}px) saturate(${(1 - 0.35 * k).toFixed(2)}) brightness(${(1 - 0.16 * k).toFixed(2)})`}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.52) 100%)', opacity: k}} />
+      {flk > 0.005 && <AbsoluteFill style={{background: '#000', opacity: Math.min(0.45, flk)}} />}
       <AbsoluteFill style={{background: '#000', opacity: blk}} />
     </>
   );
@@ -1509,6 +1625,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'fire' ? <Fire e={e} d={d} />
         : k === 'poori_cc' ? <PooriCC e={e} d={d} />
         : k === 'vipfx_cc' ? <VipfxCC e={e} d={d} />
+        : k === 'se_cc' ? <SeCC e={e} d={d} />
+        : k === 'blackflash' ? <BlackFlash e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
         : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
         : k === 'wash' ? <Wash e={e} d={d} />
@@ -1528,6 +1646,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       </CamFX>
       {layer('poori_cc')}
       {layer('vipfx_cc')}
+      {layer('se_cc')}
+      {layer('blackflash')}
       {layer('poori_flicker')}
       <Vignette />
       {layer('overlay')}

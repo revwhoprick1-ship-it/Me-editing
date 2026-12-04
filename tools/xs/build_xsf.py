@@ -24,6 +24,13 @@ POORI_CC2_GRADE = "hqdn3d=1.5:1.5:3.0:3.0,curves=m='0/0 0.12/0.09 0.50/0.515 0.8
 VIPFX_CC1_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0 0.10/0.075 0.48/0.51 0.84/0.91 1/1':r='0/0 0.5/0.485 1/0.98':g='0/0 0.5/0.505 1/1':b='0/0 0.5/0.535 1/1',eq=contrast=1.14:saturation=1.22:gamma=1.05,unsharp=13:13:0.55:5:5:0.0,cas=strength=0.52"
 # vipfx CC #2 (CC + SHAKE #2 L3-L9): warm colortemperature(6.30) + crisp sharpen(1.0, r=1.5) + highlights lift + cool shadow contrast
 VIPFX_CC2_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0 0.10/0.08 0.50/0.53 0.80/0.92 1/1':r='0/0 0.5/0.52 1/1':g='0/0 0.5/0.505 1/1':b='0/0 0.5/0.48 1/0.97',eq=contrast=1.13:saturation=1.12:gamma=1.04,unsharp=9:9:0.75:5:5:0.0,cas=strength=0.60"
+# Speed Edits CC 1 (footage/packs/speededits/cc.xml + limes.mp4 proof in out/neon9/cc/):
+# L1 highlightshadow(1.19, 0.88) + L2 grayscale soft-light S-curve + neutral daylight trim + crisp clarity + 1px RGB fringe + vignette
+SE_CC1_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0.018 0.08/0.052 0.25/0.225 0.50/0.525 0.78/0.835 0.92/0.945 1/1':r='0/0 0.50/0.490 1/0.992':b='0/0 0.50/0.510 1/1.000',eq=contrast=1.08:saturation=0.92:gamma=1.02,unsharp=9:9:0.85:5:5:0.0,cas=strength=0.65,rgbashift=rh=-1:bh=1,vignette=angle=0.38:mode=forward"
+# Speed Edits CC 2: cool cyan-blue L1 (#00b9ff) + cool teal L2 colorize(-123.2 deg) soft-light + satvib(+0.155) + crisp clarity
+SE_CC2_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0.018 0.08/0.055 0.25/0.230 0.50/0.515 0.78/0.820 0.92/0.935 1/1':r='0/0 0.50/0.468 1/0.965':g='0/0 0.50/0.506 1/1.000':b='0/0 0.50/0.548 1/1.000',eq=contrast=1.09:saturation=1.10:gamma=1.02,unsharp=9:9:0.82:5:5:0.0,cas=strength=0.62,rgbashift=rh=-1:bh=1,vignette=angle=0.38:mode=forward"
+# Speed Edits CC 3: grayscale soft-light + L6 satvib(-0.33) moody desaturated storytelling grade
+SE_CC3_GRADE = "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0.018 0.08/0.052 0.25/0.225 0.50/0.515 0.78/0.815 0.92/0.935 1/1',eq=contrast=1.08:saturation=0.63:gamma=1.01,unsharp=9:9:0.78:5:5:0.0,cas=strength=0.60,vignette=angle=0.42:mode=forward"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def auto_expose(c, d):
@@ -48,11 +55,11 @@ def auto_expose(c, d):
     lo_t = max(0.0, min(lo, 0.05)) * 0.5
     def m(v, g): return np.clip((v - lo_t) / (hi_t - lo_t), 0, 1) ** (1 / g)
     g = 1.0
-    for _ in range(40):  # solve gamma so the mean lands on ~0.37 (DEAGZZZ_GRADE then adds ~+0.02)
-        mu = m(y, g).mean(); g *= 1 + 1.2 * (0.37 - mu)
-        g = float(np.clip(g, 0.8, 1.8))
+    for _ in range(40):  # solve gamma so the mean lands cleanly on ~0.36 without cheek blowout
+        mu = m(y, g).mean(); g *= 1 + 1.2 * (0.36 - mu)
+        g = float(np.clip(g, 0.8, 1.65))
     pts = [0.0, 0.1, 0.25, 0.5, 0.75, 1.0]
-    lift = 0.03
+    lift = 0.025
     cur = ' '.join(f'{x:.3f}/{lift + (1 - lift) * float(m(np.array(x), g)):.3f}' for x in pts)
     return f"curves=m='{cur}'"
 
@@ -354,7 +361,7 @@ def main():
         # 1. Cut transitions (brightcut / dipblur alternating on cuts >= 1.0 s that don't already have a transition)
         cut_kinds = ('flash', 'whiteflash', 'filmburn', 'lightleak', 'whipblur', 'dipblur', 'brightcut', 'blockglitch', 'glitch',
                      'poori_slide_blur', 'poori_wipe', 'poori_shake', 'poori_displace', 'poori_zoom',
-                     'vipfx_trans', 'vipfx_shake1', 'vipfx_shake2')
+                     'vipfx_trans', 'vipfx_shake1', 'vipfx_shake2', 'se_shake')
         cut_idx = 0
         for ci, c in enumerate(clips):
             ct = c['f0'] / FPS
@@ -406,7 +413,43 @@ def main():
             manual_ts.append(mt)
         def has_sfx_near(t_s, win=0.26):
             return any(abs(t_s - x) < win for x in manual_ts) or any(abs(t_s - x['at']) < win for x in add)
-        if auto_sfx == 'deagzzz':
+        if auto_sfx == 'speededits':
+            # Native Speed Edits SFX library (public/xs/sfx/se/) calibrated to limes.mp4
+            SE = 'public/xs/sfx/se/'
+            lead = 0.06
+            for ci, c in enumerate(clips):
+                ct = c['f0'] / FPS
+                if ci == 0 or ct < min_t or has_sfx_near(ct - lead, 0.22): continue
+                if c['enter'] == 'bw':
+                    add.append(dict(src=SE + 'camera_shutter.mp3', at=max(min_t, ct - lead), len=0.46, vol=0.40, norm=True))
+                elif c['enter'] == 'punch':
+                    add.append(dict(src=SE + 'camera_flash.mp3', at=max(min_t, ct - lead), len=0.31, vol=0.34, norm=True))
+            for e in sorted(ev, key=lambda e: e['f0']):
+                t = e['f0'] / FPS
+                if t < min_t: continue
+                knd = e['kind']
+                if knd == 'whipblur' and not has_sfx_near(t - lead, 0.20):
+                    add.append(dict(src=SE + 'whoosh.mp3', at=max(min_t, t - lead), len=0.17, vol=0.38, norm=True))
+                elif knd == 'wash' and not has_sfx_near(t - lead, 0.22):
+                    col = (e.get('color') or '').lower()
+                    if col.startswith('#16f') or col == 'green':
+                        add.append(dict(src=SE + 'pop.mp3', at=max(min_t, t - 0.03), len=0.21, vol=0.36, norm=True))
+                    else:
+                        add.append(dict(src=SE + 'boom.mp3', at=max(min_t, t - 0.04), len=1.20, vol=0.38, norm=True))
+                elif knd == 'se_shake' and not has_sfx_near(t - lead, 0.22):
+                    add.append(dict(src=SE + ('boom.mp3' if e.get('n', 1) == 1 else 'punch.mp3'), at=max(min_t, t - 0.04), len=0.45, vol=0.35, norm=True))
+                elif knd == 'outro' and not has_sfx_near(t, 0.25):
+                    add.append(dict(src=SE + 'boom.mp3', at=t + 0.08, len=1.40, vol=0.38, norm=True))
+                elif knd == 'emoji' and not has_sfx_near(t - 0.03, 0.22):
+                    add.append(dict(src=SE + 'pop.mp3', at=max(min_t, t - 0.03), len=0.21, vol=0.32, norm=True))
+                elif knd == 'action' and (e.get('preset') == 'se_text5' or e.get('anim') == 'type') and not has_sfx_near(t, 0.20):
+                    add.append(dict(src=SE + 'typing.mp3', at=t, len=min(0.65, (e['f1'] - e['f0']) / FPS), vol=0.24, norm=True))
+            # Subtle mouse_click ticks as caption groups appear (matches Limes)
+            for cap in caps:
+                ct = cap['f0'] / FPS
+                if ct >= min_t and not has_sfx_near(ct, float(getattr(P, 'SFX_T2_GAP', 0.75))):
+                    add.append(dict(src=SE + 'mouse_click.mp3', at=ct, len=0.21, vol=0.26, norm=True))
+        elif auto_sfx == 'deagzzz':
             # Calibrated to ref_fx.mp4: median -60ms lead-in, Tier 1 (0.36-0.44) on cuts/hits, Tier 2 (0.20-0.26) on mid-speech pops/dings/ticks
             # Prefers vipfx pack SFX first (with measured acoustic-onset ss trims), falling back to myinstants where needed.
             lead = 0.06
@@ -599,13 +642,19 @@ def main():
             if yk:
                 cap['yk'] = [[f, round(y, 1)] for f, y in yk]
         print('tracked caps', sum(1 for c in caps if 'yk' in c), '/', len(caps))
-    for o in getattr(P, 'CAP_OVERRIDES', []):   # per-speaker look: font / whole-line colour / quotes, by timeline seconds
+    for o in getattr(P, 'CAP_OVERRIDES', []):   # per-speaker look: font / whole-line colour / quotes / preset, by timeline seconds
         for cap in caps:
             if o['t0'] - 0.05 <= cap['f0'] / FPS < o['t1']:
                 if o.get('font'): cap['font'] = o['font']
+                if o.get('preset'): cap['preset'] = o['preset']
                 if o.get('color'):
                     for l in cap['lines']:
                         for w in l: w['c'] = o['color']
+                if o.get('quote') and cap['lines'] and cap['lines'][0] and cap['lines'][-1]:
+                    if not cap['lines'][0][0]['t'].startswith('"'):
+                        cap['lines'][0][0]['t'] = '"' + cap['lines'][0][0]['t']
+                    if not cap['lines'][-1][-1]['t'].endswith('"'):
+                        cap['lines'][-1][-1]['t'] = cap['lines'][-1][-1]['t'] + '"'
                 if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
@@ -615,6 +664,9 @@ def main():
     elif G == 'poori_cc2': G = POORI_CC2_GRADE
     elif G == 'vipfx_cc1': G = VIPFX_CC1_GRADE
     elif G == 'vipfx_cc2': G = VIPFX_CC2_GRADE
+    elif G == 'se_cc1': G = SE_CC1_GRADE
+    elif G == 'se_cc2': G = SE_CC2_GRADE
+    elif G == 'se_cc3': G = SE_CC3_GRADE
     if G and getattr(P, 'GRADE_EXTRA', None): G = G + ',' + P.GRADE_EXTRA  # per-project colour trim (e.g. grey studio walls -> lift saturation)
     need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
     if need_pre:

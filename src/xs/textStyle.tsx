@@ -8,17 +8,19 @@ import {measureText} from '@remotion/layout-utils';
 import {
   buildDeepGlowShadows,
   buildEdgeGlowShadows,
+  buildSeDeepGlowShadows,
   EASE_DISPLACE,
   EASE_STRIPES,
   lerp,
   PooriTextPresetId,
   samplePooriRainbow,
   sampleVipfxRainbow,
+  SeTextPresetId,
   TextPresetId,
   VipfxTextPresetId,
 } from './pooriMath';
 
-export type {PooriTextPresetId, VipfxTextPresetId, TextPresetId};
+export type {PooriTextPresetId, VipfxTextPresetId, SeTextPresetId, TextPresetId};
 export type XSFontPreset = 'lemonmilk' | 'lemonmilk_medium' | 'lemonmilk_regular' | 'lemonmilk_light' | 'rubik' | 'rubik_black' | 'luckiest';
 
 export type PooriSpec = {
@@ -36,12 +38,13 @@ export type PooriSpec = {
   bevelColor?: string;
   bevelStrength?: number;
   bevelAngle?: number;
-  glowMode: 'deepglow2' | 'edgeglow2';
+  glowMode: 'deepglow2' | 'edgeglow2' | 'se_deepglow';
   dgStrength?: number;
   dgOAlpha?: number;
   dg2?: {strength: number; rrr: number};
   eg1?: number;
   eg2?: number;
+  seGlowBoost?: number;
   dsX: number;
   dsY: number;
   dsBlur: number;
@@ -52,7 +55,9 @@ export type PooriSpec = {
   rainbow14?: boolean;   // poori L42 exact 14-stop solidcolor cycle
   rainbow9?: boolean;    // vipfx L3 exact 9-stop solidcolor cycle
   fireTurb?: boolean;    // poori L44 / vipfx L6 turbulence2 #ea1900 <-> #ffffff magma
-  waveWarp?: boolean;    // poori L40 / vipfx L5 wavewarp2 + fractalwarp4
+  ridges?: [string, string]; // speededits text_anim.xml Group 2 ridges2 metallic shimmer
+  wipeReveal?: boolean;  // speededits text_anim.xml L6 wipe2 feathered L->R reveal
+  waveWarp?: boolean;    // poori L40 / vipfx L5 / se_text2 wavewarp2
   displace?: boolean;    // poori L39 randomdisplace + motionblur4
 };
 
@@ -246,6 +251,55 @@ export const POORI_TEXT_PRESETS: Record<TextPresetId, PooriSpec> = {
     dsX: 5, dsY: 2, dsBlur: 4, dsAlpha: 0.70, layerShadowSize: 36, layerShadowOff: [9.6, 12],
     stripes: true,
   },
+
+  // =========================================================================
+  // Speed Edits Pack Text Presets (footage/packs/speededits/text_anim.xml)
+  // SmoothBevel(r=6) + 6x deepglow2 (NO diagonal stripes) + soft dropshadow
+  // =========================================================================
+  // se_text1 (Group 1 0.00-2.42s): default Limes/Speed Edits captions, crisp 0.03em tracking, 6x deepglow2
+  se_text1: {
+    id: 'se_text1', family: 'LemonMilkBold', weight: 700, italic: false, skewDeg: 0,
+    tracking0: 0.03, tracking1: 0.03, defaultColor: '#ffffff',
+    bevelColor: '#ffffff', bevelStrength: 0.44, bevelAngle: 180,
+    glowMode: 'se_deepglow', seGlowBoost: 1.0,
+    dsX: 3, dsY: 4, dsBlur: 7, dsAlpha: 0.72, layerShadowSize: 28,
+  },
+  // se_text2 (Group & Mask 1 2.38-5.48s): intense crimson #be000a + wavewarp2(m1=20, m2=0.6) + 6x deepglow2
+  se_text2: {
+    id: 'se_text2', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: 0,
+    tracking0: 0.03, tracking1: 0.03, defaultColor: '#be000a',
+    bevelColor: '#ffffff', bevelStrength: 0.42, bevelAngle: 180,
+    glowMode: 'se_deepglow', seGlowBoost: 1.15,
+    dsX: 3, dsY: 4, dsBlur: 8, dsAlpha: 0.76, layerShadowSize: 32,
+    waveWarp: true,
+  },
+  // se_text3 (Group 2 5.48-10.55s): ridges2 metallic gold (#fff <-> #ffd300) / cyan (#fff <-> #00a5e3) shimmer + 6x deepglow2
+  se_text3: {
+    id: 'se_text3', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: 0,
+    tracking0: 0.03, tracking1: 0.03, defaultColor: '#ffd300',
+    bevelColor: '#df9041', bevelStrength: 0.50, bevelAngle: 180,
+    glowMode: 'se_deepglow', seGlowBoost: 1.10,
+    dsX: 3, dsY: 4, dsBlur: 7, dsAlpha: 0.74, layerShadowSize: 30,
+    ridges: ['#ffffff', '#ffd300'],
+  },
+  // se_text4 (Group 1 10.55-12.97s): vivid crimson #be000a + 3.5px white stroke + boosted deepglow2(strength=2.0)
+  se_text4: {
+    id: 'se_text4', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: 0,
+    tracking0: 0.03, tracking1: 0.03, defaultColor: '#be000a',
+    strokePx: 3.5, strokeColor: '#ffffff',
+    bevelColor: '#ffffff', bevelStrength: 0.46, bevelAngle: 180,
+    glowMode: 'se_deepglow', seGlowBoost: 1.32,
+    dsX: 3, dsY: 4, dsBlur: 8, dsAlpha: 0.80, layerShadowSize: 34,
+  },
+  // se_text5 (Layer 6 12.97-15.68s): *ASTERISK ACTION* left-to-right feathered wipe2(feather=9.1) + smoothbevel + 6x deepglow2
+  se_text5: {
+    id: 'se_text5', family: 'LemonMilkBold', weight: 700, italic: true, skewDeg: 0,
+    tracking0: 0.03, tracking1: 0.03, defaultColor: '#fdf418',
+    bevelColor: '#ffffff', bevelStrength: 0.48, bevelAngle: 180,
+    glowMode: 'se_deepglow', seGlowBoost: 1.08,
+    dsX: 3, dsY: 4, dsBlur: 7, dsAlpha: 0.74, layerShadowSize: 30,
+    wipeReveal: true,
+  },
 };
 
 export const isPooriTextPreset = (p?: string): p is TextPresetId =>
@@ -301,15 +355,16 @@ export const resolveFont = (preset?: string, baseStyle: XSStyle = XS_DEFAULT): X
   return {...baseStyle, family: preset};
 };
 
-// Resolve XSStyle overrides for any Poori or Vipfx text preset (for layout/measurement and rendering)
+// Resolve XSStyle overrides for any Poori, Vipfx, or Speed Edits text preset (preserves explicit custom font like Montserrat/Fredoka)
 export const resolvePooriStyle = (presetId: TextPresetId, baseStyle: XSStyle = XS_DEFAULT, t = 0, dur = 2.015): XSStyle => {
   const sp = POORI_TEXT_PRESETS[presetId];
   const p = Math.max(0, Math.min(1, t / Math.max(0.2, dur)));
   const tracking = lerp(sp.tracking0, sp.tracking1, p);
+  const customFont = baseStyle.family !== XS_DEFAULT.family;
   return {
     ...baseStyle,
-    family: sp.family,
-    weight: sp.weight,
+    family: customFont ? baseStyle.family : sp.family,
+    weight: customFont ? baseStyle.weight : sp.weight,
     tracking,
     dx: sp.dsX,
     dy: sp.dsY,
@@ -358,12 +413,12 @@ const pooriColorHex = (raw: string, st: XSStyle, sp: PooriSpec): {hex: string; t
   const tok = parseToken(raw, st);
   const base0 = raw.split(':')[0];
   if (base0 === 'yellow') return {hex: '#fdf418', tok: {...tok, col: '#fdf418'}};
-  const keepWhite = sp.id === 'poori_text' || sp.id === 'vipfx_text';
+  const keepWhite = sp.id === 'poori_text' || sp.id === 'vipfx_text' || sp.id === 'se_text1' || sp.id === 'se_text5';
   const hex = isWhite(tok.col) && !keepWhite ? sp.defaultColor : tok.col;
   return {hex, tok};
 };
 
-// Back layer for Poori & Vipfx presets: exact dropshadow + layerShadow + Deep Glow (stacked blurs) OR Double Edge Glow
+// Back layer for Poori, Vipfx & Speed Edits presets: exact dropshadow + layerShadow + Deep Glow / SE 6x Deep Glow / Double Edge Glow
 const pooriBackStyle = (
   c: string,
   sp: PooriSpec,
@@ -371,6 +426,7 @@ const pooriBackStyle = (
   t: number,
   forceItalic: boolean,
   forceOutline: boolean,
+  glowOverride?: string,
 ): React.CSSProperties => {
   const {hex: resolvedHex, tok} = pooriColorHex(c, st, sp);
   const effectiveHex = sp.rainbow14
@@ -385,34 +441,45 @@ const pooriBackStyle = (
   const italic = forceItalic || tok.italic || sp.italic;
   const outline = forceOutline || tok.outline || Boolean(sp.strokePx);
   const hollow = tok.hollow;
-  const glowRgb: [number, number, number] = (white || hollow) ? [255, 255, 255] : rgbc;
+  const glowRgb: [number, number, number] = glowOverride
+    ? rgb(parseToken(glowOverride, st).col)
+    : (white || hollow)
+      ? [255, 255, 255]
+      : rgbc;
 
   const offX = sp.layerShadowOff ? sp.layerShadowOff[0] : 0;
   const offY = sp.layerShadowOff ? sp.layerShadowOff[1] : 2;
   const shadows: string[] = [
     `${sp.dsX}px ${sp.dsY}px ${sp.dsBlur}px rgba(0,0,0,${Math.min(1, sp.dsAlpha).toFixed(2)})`,
-    `${offX}px ${offY}px ${sp.layerShadowSize}px rgba(0,0,0,0.88)`,
+    `${offX}px ${offY}px ${sp.layerShadowSize}px rgba(0,0,0,0.85)`,
   ];
 
-  if (sp.glowMode === 'deepglow2') {
-    const sc = (white || hollow) ? 0.55 : 1.0;
+  if (sp.glowMode === 'se_deepglow') {
+    shadows.push(
+      ...buildSeDeepGlowShadows(glowRgb, {
+        boost: sp.seGlowBoost ?? 1.0,
+        isWhite: !glowOverride && (white || hollow),
+      }),
+    );
+  } else if (sp.glowMode === 'deepglow2') {
+    const sc = !glowOverride && (white || hollow) ? 0.55 : 1.0;
     shadows.push(
       ...buildDeepGlowShadows(glowRgb, {
         strength: (sp.dgStrength ?? 0.26) * sc,
-        oalpha: (white || hollow) ? 0.55 : (sp.dgOAlpha ?? 1.32),
-        deepglow2nd: (white || hollow) ? undefined : sp.dg2,
+        oalpha: !glowOverride && (white || hollow) ? 0.55 : (sp.dgOAlpha ?? 1.32),
+        deepglow2nd: !glowOverride && (white || hollow) ? undefined : sp.dg2,
       }),
     );
   } else {
     const cleanOutline = tok.outline && !hollow && !sp.strokePx; // deagzzz red_outline: clean white border, no colored halo
-    const mult = (white || hollow) ? 0.42 : cleanOutline ? 0.18 : 1.0;
+    const mult = !glowOverride && (white || hollow) ? 0.42 : cleanOutline ? 0.18 : 1.0;
     shadows.push(...buildEdgeGlowShadows(glowRgb, (sp.eg1 ?? 0.19) * mult, (sp.eg2 ?? 0.81) * mult, 1.5));
   }
 
   const sw = sp.strokePx ?? st.strokeWidth;
-  // red_outline / white_outline tokens: deagzzz draws a crisp WHITE outer border around the solid fill (ref 12_s2_misson_red_outline)
+  // red_outline / white_outline / se_text4: crisp WHITE outer border around solid fill
   const stroke = outline
-    ? `${hollow ? sw : sw * 2}px ${hollow || (tok.outline && !sp.strokePx) ? 'rgba(255,255,255,0.95)' : css(glowRgb, 0.92)}`
+    ? `${hollow ? sw : sw * 2}px ${hollow || sp.strokeColor || (tok.outline && !sp.strokePx) ? (sp.strokeColor ?? 'rgba(255,255,255,0.95)') : css(glowRgb, 0.92)}`
     : undefined;
 
   return {
@@ -421,11 +488,11 @@ const pooriBackStyle = (
     WebkitTextStroke: stroke,
     paintOrder: 'stroke fill',
     textShadow: shadows.join(', '),
-    filter: (white || hollow)
+    filter: !glowOverride && (white || hollow)
       ? 'drop-shadow(0 0 10px rgba(255,255,255,0.34))'
-      : (tok.outline && !sp.strokePx)
+      : (tok.outline && !sp.strokePx && !glowOverride)
       ? 'drop-shadow(0 4px 8px rgba(0,0,0,0.6))'
-      : `drop-shadow(0 0 ${sp.glowMode === 'deepglow2' ? Math.round(24 * (sp.dgStrength ?? 0.3) + 10) : 16}px ${css(glowRgb, 0.56)})`,
+      : `drop-shadow(0 0 ${sp.glowMode === 'se_deepglow' ? 18 : sp.glowMode === 'deepglow2' ? Math.round(24 * (sp.dgStrength ?? 0.3) + 10) : 16}px ${css(glowRgb, 0.62)})`,
   };
 };
 
@@ -472,6 +539,24 @@ const pooriFillStyle = (
       WebkitBackgroundClip: 'text',
       backgroundClip: 'text',
       backgroundImage: `linear-gradient(${sp.bevelAngle ?? 125}deg, ${css(rim)} 0%, ${css(rgbc)} 26%, ${css(rgbc)} 72%, ${css(deep)} 100%)`,
+    };
+  }
+  if (sp.ridges) {
+    // Speed Edits text_anim.xml Group 2 ridges2: metallic specular shimmer between white & gold/cyan (or word's color)
+    const {hex: wHex} = pooriColorHex(c, st, sp);
+    const c2 = isWhite(wHex) ? sp.ridges[1] : wHex;
+    const c2rgb = rgb(c2);
+    const c1rgb = rgb(sp.ridges[0]);
+    const mid = mix(c2rgb, c1rgb, 0.45);
+    const shift = (t * 28) % 100;
+    return {
+      ...base(st, c2, italic),
+      color: 'transparent',
+      WebkitBackgroundClip: 'text',
+      backgroundClip: 'text',
+      backgroundImage: `linear-gradient(125deg, ${css(c2rgb)} 0%, ${css(c1rgb)} 24%, ${css(mid)} 42%, ${css(c2rgb)} 60%, ${css(c1rgb)} 82%, ${css(c2rgb)} 100%)`,
+      backgroundSize: '190% 190%',
+      backgroundPosition: `${shift.toFixed(1)}% 50%`,
     };
   }
   // If the preset has a signature 2-stop gradientoverlay2 and the word isn't overridden to white/another color
@@ -548,17 +633,17 @@ const base = (st: XSStyle, col: string, italic: boolean): React.CSSProperties =>
 });
 
 // Back layer: AE two-tier black drop shadow (tight down-right + wide ambient halo) + Deep Glow 3 own-colour bloom
-export const backStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = false, forceOutline = false): React.CSSProperties => {
+export const backStyle = (c: string, st: XSStyle = XS_DEFAULT, forceItalic = false, forceOutline = false, glowOverride?: string): React.CSSProperties => {
   const tok = parseToken(c, st);
   const col = tok.col; const rgbc = rgb(col); const white = isWhite(col);
   const italic = forceItalic || tok.italic;
   const outline = forceOutline || tok.outline;
   const hollow = tok.hollow;
-  const glowRgb = (white || hollow) ? [255, 255, 255] : rgbc;
-  const glowBoost = col.toLowerCase() === st.colors.red.toLowerCase() || (outline && !hollow) ? 1.25 : 1.0;
-  const g1 = (white || hollow) ? 0.50 : st.glowAlpha;
-  const g2 = (white || hollow) ? 0.25 : st.glow2Alpha;
-  const g3 = (white || hollow) ? 0.12 : 0.36;
+  const glowRgb = glowOverride ? rgb(parseToken(glowOverride, st).col) : (white || hollow) ? [255, 255, 255] : rgbc;
+  const glowBoost = glowOverride || col.toLowerCase() === st.colors.red.toLowerCase() || (outline && !hollow) ? 1.25 : 1.0;
+  const g1 = !glowOverride && (white || hollow) ? 0.50 : st.glowAlpha;
+  const g2 = !glowOverride && (white || hollow) ? 0.25 : st.glow2Alpha;
+  const g3 = !glowOverride && (white || hollow) ? 0.12 : 0.36;
 
   const shadows = [
     `${st.dx}px ${st.dy}px ${st.blur}px rgba(0,0,0,${st.shadowAlpha})`,
@@ -698,8 +783,8 @@ export const lineFit = (words: string[], st: XSStyle = XS_DEFAULT, g: number = s
 export const XSLine: React.FC<{
   gs: Glyph[]; t: number; st?: XSStyle; gap?: number; seed?: number;
   fitOverride?: number; italic?: boolean; hueDeg?: number;
-  preset?: TextPresetId; dur?: number;
-}> = ({gs, t, st = XS_DEFAULT, gap, seed = 0, fitOverride, italic = false, hueDeg = 0, preset, dur = 2.015}) => {
+  preset?: TextPresetId; dur?: number; glowColor?: string;
+}> = ({gs, t, st = XS_DEFAULT, gap, seed = 0, fitOverride, italic = false, hueDeg = 0, preset, dur = 2.015, glowColor}) => {
   const sp = preset ? POORI_TEXT_PRESETS[preset] : undefined;
   const effSt = sp ? resolvePooriStyle(preset!, st, t, dur) : st;
   const effItalic = sp ? (italic || sp.italic) : italic;
@@ -777,8 +862,8 @@ export const XSLine: React.FC<{
   const waveScale = sp?.waveWarp ? 7.5 : 0;
 
   const backFn = sp
-    ? (c: string, it: boolean, out: boolean) => pooriBackStyle(c, sp, effSt, t, it, out)
-    : (c: string, it: boolean, out: boolean) => backStyle(c, effSt, it, out);
+    ? (c: string, it: boolean, out: boolean) => pooriBackStyle(c, sp, effSt, t, it, out, glowColor)
+    : (c: string, it: boolean, out: boolean) => backStyle(c, effSt, it, out, glowColor);
   const fillFn = sp
     ? (c: string, it: boolean, out: boolean) => pooriFillStyle(c, sp, effSt, t, it, out)
     : (c: string, it: boolean, out: boolean) => fillStyle(c, effSt, it, out);
@@ -787,6 +872,12 @@ export const XSLine: React.FC<{
     Math.abs(hueDeg) > 0.5 ? `hue-rotate(${hueDeg.toFixed(1)}deg)` : '',
     waveId ? `url(#${waveId})` : '',
   ].filter(Boolean).join(' ') || undefined;
+
+  // se_text5 wipe2 feathered left-to-right reveal (end: 0.004 -> 1.000 over first 55% of dur, feather=9.1%)
+  const wipePct = sp?.wipeReveal ? Math.min(115, (t / Math.max(0.28, dur * 0.55)) * 115) : 115;
+  const wipeMask = sp?.wipeReveal && wipePct < 112
+    ? `linear-gradient(90deg, #000 0%, #000 ${Math.max(0, wipePct - 9.1).toFixed(1)}%, transparent ${Math.min(100, wipePct).toFixed(1)}%, transparent 100%)`
+    : undefined;
 
   const usePooriStripes = Boolean(sp?.stripes);
   const useDefaultShine = !sp && effSt.shine > 0 && hasColored;
@@ -797,6 +888,8 @@ export const XSLine: React.FC<{
         position: 'relative',
         filter: outerFilters,
         transform: sp?.skewDeg ? `skewX(${sp.skewDeg}deg)` : undefined,
+        WebkitMaskImage: wipeMask,
+        maskImage: wipeMask,
       }}>
       {waveId && (
         <svg width={0} height={0} style={{position: 'absolute', pointerEvents: 'none'}}>
