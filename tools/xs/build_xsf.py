@@ -16,6 +16,10 @@ ENTER = getattr(P, 'ENTER', ['bw', 'white', 'bw', 'yellow'])
 # Pass 3 replica-calibrated against 7 @deagzzzshorts histograms + a1_d1 side-by-side audit:
 # preserves studio shadow texture (no black_p05=2 crush), lifts upper mids/highlights, prevents sat_p90=1.0 clipping, sharper large-radius clarity
 DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.06/0.045 0.48/0.52 0.80/0.89 1/1',eq=contrast=1.10:saturation=1.04:gamma=1.05,gblur=sigma=0.35,unsharp=13:13:0.65:5:5:0.0,cas=strength=0.58"
+# Poori CC1 (preset_poori.xml L3-L9): highlightshadow(highlights=1.10, shadows=0.88) + satvib(sat=+0.155) + soft-light contrast + clean clarity
+POORI_CC1_GRADE = "hqdn3d=1.5:1.5:3.0:3.0,curves=m='0/0 0.12/0.095 0.50/0.525 0.82/0.915 1/1',eq=contrast=1.12:saturation=1.155:gamma=1.04,unsharp=13:13:0.55:5:5:0.0,cas=strength=0.52"
+# Poori CC2 (preset_poori.xml L31-L38): CC1 + cool cyan-teal multiply (-177.5°) & soft-light (-123.2°) balance + satvib(+0.155)
+POORI_CC2_GRADE = "hqdn3d=1.5:1.5:3.0:3.0,curves=m='0/0 0.12/0.09 0.50/0.515 0.82/0.91 1/1':r='0/0 0.5/0.47 1/0.97':g='0/0 0.5/0.51 1/1':b='0/0 0.5/0.54 1/1',eq=contrast=1.13:saturation=1.155:gamma=1.03,unsharp=13:13:0.55:5:5:0.0,cas=strength=0.54"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)
@@ -286,7 +290,8 @@ def main():
             return any(e['kind'] in kinds and abs(e['f0'] / FPS - t_s) < win for e in ev)
         add_fx = []
         # 1. Cut transitions (brightcut / dipblur alternating on cuts >= 1.0 s that don't already have a transition)
-        cut_kinds = ('flash', 'whiteflash', 'filmburn', 'lightleak', 'whipblur', 'dipblur', 'brightcut', 'blockglitch', 'glitch')
+        cut_kinds = ('flash', 'whiteflash', 'filmburn', 'lightleak', 'whipblur', 'dipblur', 'brightcut', 'blockglitch', 'glitch',
+                     'poori_slide_blur', 'poori_wipe', 'poori_shake', 'poori_displace', 'poori_zoom')
         cut_idx = 0
         for ci, c in enumerate(clips):
             ct = c['f0'] / FPS
@@ -370,6 +375,16 @@ def main():
                     add.append(dict(src=MI + ('sub_drop.mp3' if knd == 'dipblur' else 'swoosh.mp3'), at=max(min_t, t - lead), len=0.60, vol=0.36, norm=True))
                 elif knd == 'whipblur' and not has_sfx_near(t - lead, 0.24):
                     add.append(dict(src=MI + 'whoosh_fast.mp3', at=max(min_t, t - lead), len=0.50, vol=0.38, norm=True))
+                elif knd == 'poori_slide_blur' and not has_sfx_near(t - lead, 0.24):
+                    add.append(dict(src=MI + 'whoosh_fast.mp3', at=max(min_t, t - lead), len=0.52, vol=0.40, norm=True))
+                elif knd == 'poori_shake' and not has_sfx_near(t - lead, 0.24):
+                    add.append(dict(src=MI + 'sub_drop.mp3', at=max(min_t, t - lead), len=0.75, vol=0.42, norm=True))
+                elif knd in ('poori_wipe', 'poori_zoom') and not has_sfx_near(t - lead, 0.24):
+                    add.append(dict(src=MI + 'swoosh.mp3', at=max(min_t, t - lead), len=0.45, vol=0.34, norm=True))
+                elif knd == 'poori_displace' and not has_sfx_near(t, 0.24):
+                    add.append(dict(src=MI + 'glitch_static.mp3', at=t, len=0.36, vol=0.34, norm=True))
+                elif knd == 'poori_wave' and not has_sfx_near(t - lead, 0.24):
+                    add.append(dict(src=MI + 'chime_sparkle.mp3', at=max(min_t, t - lead), len=0.60, vol=0.30, norm=True))
                 elif knd in ('glitch', 'blockglitch') and not has_sfx_near(t, 0.24):
                     add.append(dict(src=MI + 'glitch_static.mp3', at=t, len=0.36, vol=0.34, norm=True))
                 elif knd == 'alert' and not has_sfx_near(t - 0.04, 0.22):
@@ -477,6 +492,8 @@ def main():
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
     G = getattr(P, 'GRADE', None)
     if G == 'deagzzz': G = DEAGZZZ_GRADE
+    elif G == 'poori_cc1': G = POORI_CC1_GRADE
+    elif G == 'poori_cc2': G = POORI_CC2_GRADE
     need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
     if need_pre:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)

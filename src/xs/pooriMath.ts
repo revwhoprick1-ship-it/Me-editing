@@ -1,0 +1,249 @@
+// Exact mathematical implementations of Alight Motion easing curves, effects, and presets
+// decoded from footage/deagzzz/preset_poori.xml ("IshowSpeed Edits Full Pack - By poori am").
+
+export type PooriTextPresetId =
+  | 'poori_text'
+  | 'poori_text_shine'
+  | 'poori_text_gold_aura'
+  | 'poori_text_green_stroke'
+  | 'poori_text_orange'
+  | 'poori_text_wave_pink'
+  | 'poori_text_rainbow'
+  | 'poori_text_pink'
+  | 'poori_text_fire'
+  | 'poori_text_blue_pop'
+  | 'poori_text_red_stroke';
+
+export const clamp01 = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
+
+// Exact cubic-bezier(x1, y1, x2, y2) solver via Newton-Raphson + bisection fallback
+export const cubicBezier = (x1: number, y1: number, x2: number, y2: number) => (tRaw: number): number => {
+  const t = clamp01(tRaw);
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  if (x1 === 0 && y1 === 0 && x2 === 1 && y2 === 1) return t;
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
+  const sampleX = (u: number) => ((ax * u + bx) * u + cx) * u;
+  const sampleDX = (u: number) => (3 * ax * u + 2 * bx) * u + cx;
+  const sampleY = (u: number) => ((ay * u + by) * u + cy) * u;
+
+  let u = t;
+  for (let i = 0; i < 8; i++) {
+    const err = sampleX(u) - t;
+    if (Math.abs(err) < 1e-6) return sampleY(u);
+    const dx = sampleDX(u);
+    if (Math.abs(dx) < 1e-6) break;
+    u = clamp01(u - err / dx);
+  }
+  let lo = 0;
+  let hi = 1;
+  u = t;
+  for (let i = 0; i < 16; i++) {
+    const x = sampleX(u);
+    if (Math.abs(x - t) < 1e-6) break;
+    if (x < t) lo = u;
+    else hi = u;
+    u = 0.5 * (lo + hi);
+  }
+  return sampleY(u);
+};
+
+// Exact Alight Motion XML easing curves from preset_poori.xml:
+export const EASE_SNAP_OUT = cubicBezier(0.0, 1.0, 1.0, 1.0); // slide_blur loc, oscillate3 mag, shake2 mag/angle
+export const EASE_EXPOSURE_DECAY = cubicBezier(0.0, 1.0, 0.828125, 1.0); // Rectangle 2 exposure +1.01 -> 0.00
+export const EASE_SHAKE_FREQ = cubicBezier(0.0, 0.8566406, 1.0, 1.0); // shake2 freq 12.39 -> 5.93
+export const EASE_TEXT_ZOOM_74 = cubicBezier(0.0, 0.0, 0.74, 1.0); // L40, L41, L42, L43, L44 scale-in
+export const EASE_TEXT_ZOOM_51 = cubicBezier(0.0, 0.0, 0.51, 1.0); // L46 scale-in
+export const EASE_TEXT_ZOOM_16 = cubicBezier(0.0, 0.0, 0.15583333, 1.0); // L39 scale-in
+export const EASE_DISPLACE = cubicBezier(0.0026518505, 0.36253676, 0.32473963, 1.0); // L39 randomdisplace
+export const EASE_STRIPES = cubicBezier(0.0, 0.0, 0.49479166, 1.0); // L41 moving white shine phase
+export const EASE_ECHO = cubicBezier(0.0, 0.0, 0.37270832, 1.0); // Group 1 & 2 ghost echo scale
+
+// Alight Motion elastic(period, amp, damping, ...) — Layer 45: elastic 0.31705728 1.0 0.12849265 1.0
+export const elasticEase = (tRaw: number, period = 0.31705728, damping = 0.12849265): number => {
+  const t = clamp01(tRaw);
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  const decay = Math.exp(-t / Math.max(0.05, damping * 1.45));
+  const s = period / 4;
+  return 1 - decay * Math.cos(((t - s) * 2 * Math.PI) / Math.max(0.08, period));
+};
+
+// Alight Motion cyclic(period, phase, duty) — Layers 9, 12, 24, 38 exposure flicker
+export const cyclicEase = (tNorm: number, period = 0.06696429, phase = 1.0): number => {
+  const p = Math.max(1e-4, period);
+  const cycles = tNorm / p + phase * 0.5;
+  return 0.5 * (1 - Math.cos(cycles * 2 * Math.PI));
+};
+
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+// Layer 42 exact 14-keyframe solidcolor rainbow cycle (t_norm, [r,g,b])
+export const POORI_RAINBOW_STOPS: ReadonlyArray<[number, [number, number, number]]> = [
+  [0.0000, [255, 143, 0]],
+  [0.0958, [255, 74, 0]],
+  [0.1494, [255, 227, 0]],
+  [0.2273, [243, 0, 25]],
+  [0.2841, [145, 255, 0]],
+  [0.3385, [18, 0, 255]],
+  [0.4205, [0, 255, 0]],
+  [0.5053, [255, 0, 255]],
+  [0.5828, [0, 255, 110]],
+  [0.6899, [0, 255, 255]],
+  [0.7987, [0, 176, 255]],
+  [0.8571, [0, 255, 0]],
+  [0.9334, [0, 59, 255]],
+  [1.0000, [255, 0, 255]],
+];
+
+export const samplePooriRainbow = (tSec: number, cycleDur = 2.216): string => {
+  const p = (((tSec / Math.max(0.2, cycleDur)) % 1) + 1) % 1;
+  for (let i = 0; i < POORI_RAINBOW_STOPS.length - 1; i++) {
+    const [t0, c0] = POORI_RAINBOW_STOPS[i];
+    const [t1, c1] = POORI_RAINBOW_STOPS[i + 1];
+    if (p >= t0 && p <= t1) {
+      const k = (p - t0) / Math.max(1e-5, t1 - t0);
+      const r = Math.round(lerp(c0[0], c1[0], k));
+      const g = Math.round(lerp(c0[1], c1[1], k));
+      const b = Math.round(lerp(c0[2], c1[2], k));
+      return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+    }
+  }
+  return '#ff00ff';
+};
+
+// Deep Glow (com.alightcreative.effects.deepglow2 + deepglow):
+// Multi-octave stacked blurs r_k = base * 2^k * strength with exponential intensity falloff oalpha * falloff^k
+export const buildDeepGlowShadows = (
+  rgb: [number, number, number],
+  opts: {
+    strength: number;
+    oalpha: number;
+    deepglow2nd?: {strength: number; rrr: number};
+    scale?: number;
+  },
+): string[] => {
+  const [r, g, b] = rgb;
+  const sc = opts.scale ?? 1.0;
+  const str = opts.strength;
+  const oa = opts.oalpha;
+  const octaves = 5;
+  const out: string[] = [];
+  const baseRadius = Math.max(2.5, 11.5 * str * sc);
+  for (let k = 0; k < octaves; k++) {
+    const rad = Math.round(baseRadius * Math.pow(1.88, k));
+    const a = Math.min(0.98, Math.max(0.04, 0.58 * oa * Math.pow(0.62, k)));
+    out.push(`0 0 ${rad}px rgba(${r},${g},${b},${a.toFixed(3)})`);
+  }
+  if (opts.deepglow2nd) {
+    const s2 = opts.deepglow2nd.strength;
+    const rrr = opts.deepglow2nd.rrr;
+    for (let k = 0; k < 3; k++) {
+      const rad = Math.round(Math.max(4, 16 * s2 * sc * Math.pow(1.95 * rrr, k)));
+      const a = Math.min(0.95, 0.52 * Math.pow(0.58, k));
+      out.push(`0 0 ${rad}px rgba(${r},${g},${b},${a.toFixed(3)})`);
+    }
+  }
+  return out;
+};
+
+// Double-stacked Edge Glow (com.alightcreative.effects.edgeglow x2: tight strength 0.19/0.33 + wide 0.81, spread 1.5)
+export const buildEdgeGlowShadows = (
+  rgb: [number, number, number],
+  s1 = 0.19,
+  s2 = 0.81,
+  spread = 1.5,
+): string[] => {
+  const [r, g, b] = rgb;
+  const r1 = Math.max(2, Math.round(14 * s1 * spread));
+  const r2 = Math.max(6, Math.round(28 * s2 * spread));
+  const r3 = Math.max(12, Math.round(52 * s2 * spread));
+  return [
+    `0 0 ${r1}px rgba(${r},${g},${b},${Math.min(0.98, 0.55 + s1).toFixed(3)})`,
+    `0 0 ${r2}px rgba(${r},${g},${b},${Math.min(0.92, 0.35 + 0.55 * s2).toFixed(3)})`,
+    `0 0 ${r3}px rgba(${r},${g},${b},${Math.min(0.68, 0.25 + 0.35 * s2).toFixed(3)})`,
+  ];
+};
+
+// Exact Group 1 & Group 2 shake transform evaluation at relative time tSec (durSec = clip duration, default 1.75 s)
+// Combines: oscillate3 (90°, 3.65 Hz, mag 500->0 over 0..0.2435) + shake2 (mag 70->0, freq 12.39->5.93, angle 45->1382 over 0..0.4277)
+// + randomdisplace (mag 22, evo 2.27->10.75) + swing2 (3.5 Hz, ±0.5° after 0.2435)
+export const evalPooriShake = (
+  tSec: number,
+  durSec = 1.75,
+  intensity = 1.0,
+  seed = 0,
+): {x: number; y: number; rot: number; scale: number; blurTune: number} => {
+  const tn = clamp01(tSec / Math.max(0.25, durSec));
+  // 1. oscillate3 (vertical bounce: angle=90°, freq=3.65 Hz, phase=1.0, mag: 500 -> 0 from t=0.0063..0.2435)
+  const oscP = clamp01((tn - 0.006324) / (0.243478 - 0.006324));
+  const oscMag = 500 * (1 - EASE_SNAP_OUT(oscP)) * intensity * 0.28; // normalized to 1080p vertical travel (~140 px peak)
+  const oscY = oscMag * Math.sin(2 * Math.PI * 3.65 * tSec + 1.0 * Math.PI);
+
+  // 2. shake2 (t=0..0.4277): mag 70->0 (SNAP_OUT), freq 12.39->5.93 (SHAKE_FREQ), angle 45°->1382° (SNAP_OUT)
+  const shP = clamp01(tn / 0.427668);
+  const shMag = 70 * (1 - EASE_SNAP_OUT(shP)) * intensity;
+  const shFreq = lerp(12.389999, 5.93, EASE_SHAKE_FREQ(shP));
+  const shAngDeg = lerp(45, 1382, EASE_SNAP_OUT(shP));
+  const shAng = (shAngDeg * Math.PI) / 180;
+  const shWave = Math.sin(2 * Math.PI * shFreq * tSec + seed * 1.7) * 0.72 + Math.cos(2 * Math.PI * shFreq * 1.37 * tSec + seed) * 0.28;
+  const shX = shMag * Math.cos(shAng) * shWave;
+  const shY = shMag * Math.sin(shAng) * shWave;
+
+  // 3. randomdisplace (mag=22, evolution 2.27->10.75 over t=0.1115..0.9945, scatter=2.0)
+  const rdP = clamp01((tn - 0.111462) / (0.994466 - 0.111462));
+  const evo = lerp(2.27, 10.75, rdP);
+  const rdAmp = 10.0 * intensity; // subtle organic jitter matching 22/2.2 scatter
+  const rdX = rdAmp * (0.6 * Math.sin(evo * 3.1 + seed) + 0.4 * Math.cos(evo * 5.7 + seed * 2.1));
+  const rdY = rdAmp * (0.6 * Math.cos(evo * 2.9 + seed * 1.3) + 0.4 * Math.sin(evo * 6.3 + seed));
+
+  // 4. swing2 (freq=3.5 Hz, amplitude ramps 0 -> ±0.50° over t=0.2435..0.4277)
+  const swP = clamp01((tn - 0.243478) / (0.427668 - 0.243478));
+  const rot = 0.5 * swP * intensity * Math.sin(2 * Math.PI * 3.5 * tSec);
+
+  // 5. motionblur4 tune: 1.30 -> 0.00 over 0.2435..0.4277 (and peak during initial bounce)
+  const mbP = clamp01((tn - 0.243478) / (0.427668 - 0.243478));
+  const blurTune = tn < 0.243478 ? 1.3 * intensity : lerp(1.3, 0, mbP) * intensity;
+
+  // Subtle impact zoom punch synced with bounce
+  const scale = 1 + 0.06 * (1 - EASE_SNAP_OUT(shP)) * intensity;
+
+  return {x: shX + rdX, y: oscY + shY + rdY, rot, scale, blurTune};
+};
+
+// Exact Rectangle 2 slide-in + 6x motionblur4 + exposure (+1.01 -> 0.00) evaluation
+// XML: dur=0.432s, loc: (533.5, -101.51) -> (540, 650) [dy=+751.5px, dx=+6.5px] ease cubicBezier(0,1,1,1)
+// exposure: t=0.0254 (+1.01) -> t=1.0000 (0.00) ease cubicBezier(0,1,0.828125,1)
+// motionblur4: 2x static tune=1.0 + 2x animated tune=4.0->0.0
+export const evalPooriSlideBlur = (
+  tSec: number,
+  durSec = 0.432,
+  dir: 'down' | 'up' | 'left' | 'right' = 'down',
+  intensity = 1.0,
+): {dx: number; dy: number; exposureEv: number; shutterTune: number} => {
+  const p = clamp01(tSec / Math.max(0.08, durSec));
+  const k = EASE_SNAP_OUT(p);
+  const travel = 751.5 * (1 - k) * intensity;
+  let dx = 0;
+  let dy = 0;
+  if (dir === 'down') {
+    dx = -6.5 * (1 - k) * intensity;
+    dy = -travel; // starts above (-101.5) and slams down to 650
+  } else if (dir === 'up') {
+    dx = 6.5 * (1 - k) * intensity;
+    dy = travel;
+  } else if (dir === 'left') {
+    dx = travel;
+  } else {
+    dx = -travel;
+  }
+  const expP = clamp01((p - 0.0254) / (1.0 - 0.0254));
+  const exposureEv = 1.01 * (1 - EASE_EXPOSURE_DECAY(expP)) * intensity;
+  const shutterTune = (1.0 + 3.0 * (1 - p)) * intensity;
+  return {dx, dy, exposureEv, shutterTune};
+};

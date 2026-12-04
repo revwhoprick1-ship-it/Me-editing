@@ -5,7 +5,20 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, measureLineWidth, parseToken, resolveFont} from './textStyle';
+import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, measureLineWidth, parseToken, resolveFont, resolvePooriStyle, PooriTextPresetId, POORI_TEXT_PRESETS} from './textStyle';
+import {
+  clamp01,
+  cyclicEase,
+  EASE_DISPLACE,
+  EASE_SNAP_OUT,
+  EASE_TEXT_ZOOM_16,
+  EASE_TEXT_ZOOM_51,
+  EASE_TEXT_ZOOM_74,
+  elasticEase,
+  evalPooriShake,
+  evalPooriSlideBlur,
+  lerp,
+} from './pooriMath';
 import m1 from './m1.json';
 import m2 from './m2.json';
 import m3 from './m3.json';
@@ -43,16 +56,18 @@ type Cap = {f0: number; f1: number; lines: Word[][]};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
-  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade'; shake?: boolean | number;
+  rot?: number; flip?: boolean; anim?: 'type' | 'pop' | 'fade' | 'poori'; shake?: boolean | number;
   hueShift?: number; italic?: boolean; outline?: boolean; dim?: number; feather?: number;
   glowColor?: string; noCamFx?: boolean; minY?: number;
   font?: string; shine?: number; width?: number; opacity?: number; count?: number; drain?: boolean; boost?: boolean;
   echo?: boolean; intensity?: number;
+  preset?: PooriTextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
+  fromScale?: number; toScale?: number; angle?: number;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
   clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number;
-  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number};
+  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number; preset?: PooriTextPresetId};
 };
 export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
@@ -82,18 +97,53 @@ const popScale = (t: number, maxPeak = 1.5) => {
   return 1.00;
 };
 
-// Camera FX on hits (flash / whiteflash / filmburn / punch / emoji / whipblur / dipblur / brightcut / blockglitch):
-// zoom punch-in, damped shake, impact blur, exposure dips/lifts, RGB split, and real horizontal slice displacement glitch (ref_fx f=188-196)
+// Alight Motion `tile` (mirror=true): renders 3x3 mirrored edge tiles when frame is displaced so no black edges appear
+const TileMirror: React.FC<{active: boolean; children: React.ReactNode}> = ({active, children}) => {
+  if (!active) return <>{children}</>;
+  const neighbors: ReadonlyArray<[number, number, number, number]> = [
+    [0, -H, 1, -1],
+    [0, H, 1, -1],
+    [-W, 0, -1, 1],
+    [W, 0, -1, 1],
+    [-W, -H, -1, -1],
+    [W, -H, -1, -1],
+    [-W, H, -1, -1],
+    [W, H, -1, -1],
+  ];
+  return (
+    <AbsoluteFill style={{overflow: 'visible'}}>
+      {neighbors.map(([ox, oy, sx, sy], idx) => (
+        <AbsoluteFill
+          key={idx}
+          style={{
+            transform: `translate(${ox}px, ${oy}px) scale(${sx}, ${sy})`,
+            pointerEvents: 'none',
+          }}>
+          {children}
+        </AbsoluteFill>
+      ))}
+      <AbsoluteFill>{children}</AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// Camera FX on hits (including exact poori Alight Motion presets: poori_slide_blur, poori_shake, poori_zoom, poori_wave, poori_displace)
 const hitsOf = (d: FData) =>
   d.ev
     .filter((e) => !e.noCamFx && (
       e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'filmburn' || e.kind === 'punch'
       || e.kind === 'emoji' || e.kind === 'whipblur' || e.kind === 'dipblur' || e.kind === 'brightcut' || e.kind === 'blockglitch'
+      || e.kind === 'poori_slide_blur' || e.kind === 'poori_shake' || e.kind === 'poori_zoom'
+      || e.kind === 'poori_wave' || e.kind === 'poori_displace'
     ))
     .map((e) => ({
       f: e.f0,
       dur: Math.max(1, e.f1 - e.f0),
       kind: e.kind,
+      dir: e.dir ?? 'down',
+      mode: e.mode ?? 'smooth74',
+      fromScale: e.fromScale ?? 0.88,
+      toScale: e.toScale ?? 1.06,
       isFlash: e.kind === 'flash' || e.kind === 'whiteflash' || e.kind === 'filmburn',
       isWhip: e.kind === 'whipblur',
       isDip: e.kind === 'dipblur',
@@ -103,13 +153,69 @@ const hitsOf = (d: FData) =>
       red: (e.color ?? '').toLowerCase().startsWith('#ff1') || (e.color ?? '').toLowerCase().startsWith('#ff2') || (e.color ?? '').toLowerCase() === 'red',
     }));
 
-const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
-  const f = useCurrentFrame();
-  let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0, bright = 1, glitchStrength = 0, glitchSeed = 0;
-  for (const h of hitsOf(d)) {
-    const k = f - h.f;
+type CamSample = {z: number; dx: number; dy: number; rot: number; bright: number; blur: number; rgb: number; glitchStrength: number; glitchSeed: number; mirror: boolean; shutterTune: number; waveAmt: number};
+
+const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): CamSample => {
+  let z = 1, dx = 0, dy = 0, rot = 0, rgb = 0, blur = 0, bright = 1, glitchStrength = 0, glitchSeed = 0;
+  let mirror = false, shutterTune = 0, waveAmt = 0;
+  for (const h of hits) {
+    const k = fExact - h.f;
     if (k < 0) continue;
     const t = k / d.fps;
+    const durS = h.dur / d.fps;
+    if (h.kind === 'poori_slide_blur') {
+      if (k >= h.dur) continue;
+      const sb = evalPooriSlideBlur(t, durS, h.dir, h.intensity);
+      dx += sb.dx;
+      dy += sb.dy;
+      bright *= Math.pow(2, sb.exposureEv * 0.65);
+      shutterTune = Math.max(shutterTune, sb.shutterTune);
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'poori_shake') {
+      if (k >= h.dur) continue;
+      const sh = evalPooriShake(t, durS, h.intensity, h.f);
+      dx += sh.x;
+      dy += sh.y;
+      rot += sh.rot;
+      z *= sh.scale;
+      shutterTune = Math.max(shutterTune, sh.blurTune);
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'poori_zoom') {
+      if (k >= h.dur) continue;
+      const p = clamp01(k / Math.max(1, h.dur - 1));
+      const easeK = h.mode === 'elastic'
+        ? elasticEase(p, 0.31705728, 0.12849265)
+        : h.mode === 'snap'
+          ? EASE_SNAP_OUT(p)
+          : h.mode === 'smooth51'
+            ? EASE_TEXT_ZOOM_51(p)
+            : EASE_TEXT_ZOOM_74(p);
+      z *= lerp(h.fromScale, h.toScale, easeK);
+      shutterTune = Math.max(shutterTune, (1 - p) * 1.4 * h.intensity);
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'poori_wave') {
+      if (k >= h.dur) continue;
+      const p = clamp01(k / Math.max(1, h.dur - 1));
+      waveAmt = Math.max(waveAmt, Math.sin(p * Math.PI) * h.intensity);
+      continue;
+    }
+    if (h.kind === 'poori_displace') {
+      if (k >= h.dur) continue;
+      const p = clamp01(k / Math.max(1, h.dur - 1));
+      const mag = 50 * (1 - EASE_DISPLACE(p)) * h.intensity;
+      const evo = 22.41 * (1 - EASE_DISPLACE(p));
+      dx += mag * Math.sin(evo * 2.1 + h.f);
+      dy += mag * Math.cos(evo * 1.7 + h.f * 1.3);
+      shutterTune = Math.max(shutterTune, 1.9 * (1 - p) * h.intensity);
+      mirror = true;
+      continue;
+    }
     if (h.isWhip) {
       if (k >= h.dur) continue;
       const p = k / Math.max(1, h.dur - 1);
@@ -120,7 +226,6 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
       continue;
     }
     if (h.isDip) {
-      // ref_fx f=113-118 & f=215-220: dark exposure dip + motion blur + slight zoom-in bell across cut
       if (k >= h.dur) continue;
       const p = k / Math.max(1, h.dur - 1);
       const bell = Math.sin(p * Math.PI);
@@ -130,7 +235,6 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
       continue;
     }
     if (h.isBright) {
-      // ref_fx f=64-68 & f=280-285: soft luminous white-exposure cut + blur + zoom punch
       if (k >= h.dur) continue;
       const p = k / Math.max(1, h.dur - 1);
       const bell = Math.sin(p * Math.PI);
@@ -140,12 +244,11 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
       continue;
     }
     if (h.isBlockGlitch) {
-      // ref_fx f=188-196: real horizontal slice displacement + RGB split + jitter
       if (k >= h.dur) continue;
       const p = k / Math.max(1, h.dur - 1);
       const env = Math.sin(p * Math.PI);
       glitchStrength = Math.max(glitchStrength, env * h.intensity);
-      glitchSeed = h.f + k * 19;
+      glitchSeed = h.f + Math.round(k) * 19;
       rgb = Math.max(rgb, 18 * env * h.intensity);
       z = Math.max(z, 1 + 0.08 * env * h.intensity);
       dx += 14 * env * Math.sin(k * 7.3 + h.f);
@@ -157,41 +260,104 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
       const a = 24 * h.intensity * (1 - t / 0.30);
       dx += a * Math.sin(t * 28.0 + h.f);
       dy += a * Math.cos(t * 34.0 + h.f * 1.3);
-      // deagzzz flashes hit with heavy initial blur that rapidly clears (~0.25s)
       const peakBlur = (h.isFlash ? 16.0 : 5.0) * h.intensity;
       blur = Math.max(blur, peakBlur * Math.exp(-t / 0.10));
     }
     if (h.red && t < 0.22) rgb = Math.max(rgb, 14 * h.intensity * (1 - t / 0.22));
   }
-  const tr = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(4)})`;
+  return {z, dx, dy, rot, bright, blur, rgb, glitchStrength, glitchSeed, mirror, shutterTune, waveAmt};
+};
+
+const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
+  const f = useCurrentFrame();
+  const hits = hitsOf(d);
+  const s = evalCamAt(f, d, hits);
+
+  // Multi-sample Motion Blur shutter (com.alightcreative.effects.motionblur4):
+  // Samples transform at 5 temporal offsets across [f - shutterSpan/2, f + shutterSpan/2]
+  const shutterSamples: CamSample[] = [];
+  if (s.shutterTune > 0.12) {
+    const span = Math.min(1.6, 0.36 * s.shutterTune);
+    const prevS = evalCamAt(Math.max(0, f - span), d, hits);
+    const nextS = evalCamAt(f + span, d, hits);
+    const vel = Math.hypot(nextS.dx - prevS.dx, nextS.dy - prevS.dy) + Math.abs(nextS.z - prevS.z) * 600 + Math.abs(nextS.rot - prevS.rot) * 16;
+    if (vel > 5) {
+      const nSub = 5;
+      for (let i = 0; i < nSub; i++) {
+        const u = (i / (nSub - 1)) - 0.5;
+        shutterSamples.push(evalCamAt(Math.max(0, f + u * span * 2), d, hits));
+      }
+    }
+  }
+  // Directional softness proportional to shutter velocity so ultra-fast 750px slides look seamless
+  let motionSoftBlur = 0;
+  if (shutterSamples.length >= 2) {
+    const first = shutterSamples[0];
+    const last = shutterSamples[shutterSamples.length - 1];
+    const travel = Math.hypot(last.dx - first.dx, last.dy - first.dy);
+    motionSoftBlur = Math.min(18, travel * 0.032 * Math.min(2.5, s.shutterTune));
+  }
+
+  const totalBlur = Math.max(s.blur, motionSoftBlur);
+  const tr = `translate(${s.dx.toFixed(1)}px, ${s.dy.toFixed(1)}px) rotate(${s.rot.toFixed(2)}deg) scale(${s.z.toFixed(4)})`;
+  const waveId = s.waveAmt > 0.02 ? `camwave-${f}` : undefined;
   const fltParts = [
-    blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : '',
-    Math.abs(bright - 1) > 0.02 ? `brightness(${bright.toFixed(3)})` : '',
+    totalBlur > 0.25 ? `blur(${totalBlur.toFixed(1)}px)` : '',
+    Math.abs(s.bright - 1) > 0.02 ? `brightness(${s.bright.toFixed(3)})` : '',
+    waveId ? `url(#${waveId})` : '',
   ].filter(Boolean);
-  const slices = glitchStrength > 0.08
+  const slices = s.glitchStrength > 0.08
     ? Array.from({length: 6}, (_, i) => {
-        const y0 = ((glitchSeed * (i + 3) * 17) % 82);
-        const hPct = 5 + ((glitchSeed + i * 11) % 12);
-        const dir = ((glitchSeed + i) % 2 === 0 ? 1 : -1);
-        const shift = dir * (22 + ((glitchSeed * (i + 1) * 13) % 58)) * glitchStrength;
+        const y0 = ((s.glitchSeed * (i + 3) * 17) % 82);
+        const hPct = 5 + ((s.glitchSeed + i * 11) % 12);
+        const dir = ((s.glitchSeed + i) % 2 === 0 ? 1 : -1);
+        const shift = dir * (22 + ((s.glitchSeed * (i + 1) * 13) % 58)) * s.glitchStrength;
         return {y0, y1: Math.max(0, 100 - y0 - hPct), shift};
       })
     : [];
+
+  const needMirror = s.mirror && (Math.abs(s.dx) > 4 || Math.abs(s.dy) > 4 || s.z < 0.99 || Math.abs(s.rot) > 0.2);
+
   return (
-    <AbsoluteFill style={{transform: tr, filter: fltParts.join(' ') || undefined}}>
-      {children}
-      {slices.map((s, i) => (
+    <AbsoluteFill style={{filter: fltParts.join(' ') || undefined}}>
+      {waveId && (
+        <svg width={0} height={0} style={{position: 'absolute', pointerEvents: 'none'}}>
+          <defs>
+            <filter id={waveId} x="-10%" y="-10%" width="120%" height="120%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.008 0.022" numOctaves={2} seed={f % 97} result="t" />
+              <feDisplacementMap in="SourceGraphic" in2="t" scale={18 * s.waveAmt} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+      )}
+      {shutterSamples.length >= 2 ? (
+        shutterSamples.map((sm, idx) => (
+          <AbsoluteFill
+            key={'mb' + idx}
+            style={{
+              opacity: idx === 0 ? 1 : 1 / (idx + 1),
+              transform: `translate(${sm.dx.toFixed(1)}px, ${sm.dy.toFixed(1)}px) rotate(${sm.rot.toFixed(2)}deg) scale(${sm.z.toFixed(4)})`,
+            }}>
+            <TileMirror active={needMirror}>{children}</TileMirror>
+          </AbsoluteFill>
+        ))
+      ) : (
+        <AbsoluteFill style={{transform: tr}}>
+          <TileMirror active={needMirror}>{children}</TileMirror>
+        </AbsoluteFill>
+      )}
+      {slices.map((sl, i) => (
         <AbsoluteFill
           key={'gl' + i}
           style={{
-            clipPath: `inset(${s.y0}% 0% ${s.y1}% 0%)`,
-            transform: `translateX(${s.shift.toFixed(1)}px)`,
+            clipPath: `inset(${sl.y0}% 0% ${sl.y1}% 0%)`,
+            transform: `translateX(${sl.shift.toFixed(1)}px)`,
           }}>
           {children}
         </AbsoluteFill>
       ))}
-      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${rgb.toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
-      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${(-rgb).toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
+      {s.rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${s.rgb.toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
+      {s.rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${(-s.rgb).toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
     </AbsoluteFill>
   );
 };
@@ -253,18 +419,24 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && e.y === undefined && f >= e.f0 && f < e.f1)) return null;
+  const preset = d.capStyle?.preset;
   const baseSt = resolveFont(d.capStyle?.font, XS_DEFAULT);
-  const st: XSStyle = {
+  const st0: XSStyle = {
     ...baseSt,
     size: d.capStyle?.size ?? baseSt.size,
     shine: d.capStyle?.shine ?? baseSt.shine,
   };
-  const lineItalic = Boolean(d.capStyle?.italic);
   const t = (f - c.f0) / d.fps;
   const rem = (c.f1 - f) / d.fps;
   const dur = (c.f1 - c.f0) / d.fps;
-  // Scale-in: 0.93 -> 1.00 over 0.26s, then very slight gentle push up to 1.03 (no motion at f=0 if caption starts in first 1s)
-  const scIn = c.f0 < d.fps ? 1.0 : 0.93 + 0.07 * smoothstep(t / 0.26);
+  const st = preset ? resolvePooriStyle(preset, st0, t, dur) : st0;
+  const lineItalic = Boolean(d.capStyle?.italic);
+  // Scale-in: if poori preset & after 1.0s, uses exact XML cubicBezier(0,0,0.74,1) subtle push (0.91->1.00); otherwise 0.93->1.00
+  const scIn = c.f0 < d.fps
+    ? 1.0
+    : preset
+      ? lerp(0.91, 1.0, EASE_TEXT_ZOOM_74(clamp01(t / Math.min(0.42, Math.max(0.18, dur * 0.46)))))
+      : 0.93 + 0.07 * smoothstep(t / 0.26);
   const scDrift = 1 + Math.min(0.03, 0.02 * t);
   // Soft exit fade + phantom blur dissolve over final 0.12 s (ref_fx f=48-52)
   const exitO = dur > 0.40 ? Math.min(1, rem / 0.12) : 1;
@@ -284,7 +456,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
       }}>
       {c.lines.map((l, i) => (
         <XSLine
-          key={i} t={t} st={st} seed={c.f0 + i} fitOverride={fit} italic={lineItalic}
+          key={i} t={t} dur={dur} st={st0} seed={c.f0 + i} fitOverride={fit} italic={lineItalic} preset={preset}
           gs={l.map((w) => {
             const wp = f < w.f ? 0 : Math.min(1, (f - w.f + 1) / wordFadeFrames);
             return {t: w.t, c: w.c, o: wp, b: wp > 0 && wp < 1 ? 2.2 * (1 - wp) : 0};
@@ -295,23 +467,24 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   );
 };
 
-// Action / emphasis caption: defaults to Bold Italic, supports anim: 'type' (Fade Up Characters) | 'pop' (40->150->90->100%) | 'fade',
-// S_Shake impact shake (e.shake), continuous Hue/Saturation color-shift (e.hueShift), red+white outline (e.outline), and face-tracking (e.pts)
+// Action / emphasis caption: supports anim: 'type' | 'pop' | 'fade' | 'poori' and exact poori text presets (`e.preset`)
 const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
   const t = f / d.fps;
   const dur = n / d.fps;
   const rem = (n - f) / d.fps;
-  const anim = e.anim ?? 'type';
-  const italic = e.italic ?? true;
-  const outline = Boolean(e.outline);
+  const preset = e.preset;
+  const sp = preset ? POORI_TEXT_PRESETS[preset] : undefined;
+  const anim = e.anim ?? (preset ? 'poori' : 'type');
+  const italic = e.italic ?? (sp ? sp.italic : true);
+  const outline = Boolean(e.outline) || Boolean(sp?.strokePx);
   const baseSt = resolveFont(e.font, XS_DEFAULT);
-  const st: XSStyle = {...baseSt, size: e.size ?? Math.round(baseSt.size * 1.10), shine: e.shine ?? baseSt.shine};
+  const st0: XSStyle = {...baseSt, size: e.size ?? Math.round(baseSt.size * 1.10), shine: e.shine ?? baseSt.shine};
+  const st = preset ? resolvePooriStyle(preset, st0, t, dur) : st0;
   const text = e.text ?? '';
-  const color = e.color ?? 'yellow';
+  const color = e.color ?? (sp ? sp.defaultColor : 'yellow');
 
-  // Fit inside frame while preserving real 1.35x-1.50x elastic pop overshoot based on actual measured text width
   const toks = anim === 'type' ? text.split('') : text.split(' ');
   const gapEm = anim === 'type' ? 0 : st.gap;
   const baseFit = lineFit(toks, st, gapEm, 1.07);
@@ -320,7 +493,39 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 
   let sc = 1;
   let op = 1;
-  if (anim === 'pop') {
+  if (anim === 'poori' && preset) {
+    // Exact preset_poori.xml scale & opacity curves per text layer!
+    if (preset === 'poori_text_blue_pop') {
+      // L45: scale 0.379->0.923 (0.41->1.0) over 0.492s via elastic(0.31705728, 1.0, 0.12849265, 1.0)
+      const p = clamp01(t / Math.min(0.492, Math.max(0.24, dur * 0.35)));
+      sc = lerp(0.41, 1.0, elasticEase(p, 0.31705728, 0.12849265));
+      op = Math.min(1, t / 0.05 + 0.5);
+    } else if (preset === 'poori_text_orange') {
+      // L39: scale 0.643->0.999 over 0.492*dur via cubicBezier(0,0,0.15583333,1)
+      const p = clamp01(t / Math.max(0.22, dur * 0.4923));
+      sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_16(p));
+      op = 1;
+    } else if (preset === 'poori_text_red_stroke') {
+      // L46: scale 0.643->0.999 over 0.459*dur via cubicBezier(0,0,0.51,1), fade-in 0.12*dur
+      const p = clamp01(t / Math.max(0.22, dur * 0.4591));
+      sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_51(p));
+      op = clamp01(t / Math.max(0.10, dur * 0.12));
+    } else if (preset === 'poori_text_pink') {
+      // L43: scale 0.529->1.000 over 0.417*dur via cubicBezier(0,0,0.74,1), fade-in 0.10*dur
+      const p = clamp01(t / Math.max(0.22, dur * 0.4174));
+      sc = lerp(0.529, 1.0, EASE_TEXT_ZOOM_74(p));
+      op = clamp01(t / Math.max(0.09, dur * 0.10));
+    } else if (preset === 'poori_text_gold_aura' || preset === 'poori_text_green_stroke') {
+      // Group 1/2 callout titles: snappy pop-settle
+      sc = popScale(t, Math.min(1.22, maxPopPeak));
+      op = Math.min(1, t / 0.06 + 0.45);
+    } else {
+      // L40, L41, L42, L44: scale 0.643->0.999 over 0.459*dur via cubicBezier(0,0,0.74,1)
+      const p = clamp01(t / Math.max(0.24, dur * 0.4591));
+      sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_74(p));
+      op = clamp01(t / Math.max(0.10, dur * 0.12));
+    }
+  } else if (anim === 'pop') {
     sc = popScale(t, maxPopPeak);
     op = Math.min(1, t / 0.05 + 0.40);
   } else if (anim === 'fade') {
@@ -349,16 +554,26 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const posX = pt ? pt[0] - W / 2 : (e.x !== undefined ? e.x - W / 2 : 0);
   const posY = pt ? pt[1] : (e.y ?? d.capY);
 
-  // Build glyphs (Fade Up Characters for 'type', full words for 'pop'/'fade')
+  // Build glyphs (Fade Up Characters for 'type', full words for 'pop'/'fade'/'poori')
+  // For L40/L42/L44 texttransform presets, reveal words progressively via XML end curve
   const rate = 30 / d.fps;
+  const useTextTransform = anim === 'poori' && (preset === 'poori_text_wave_pink' || preset === 'poori_text_rainbow' || preset === 'poori_text_fire');
+  const wordsArr = text.split(' ');
   const gs = anim === 'type'
     ? text.split('').map((ch, i) => ({
         t: ch,
-        c: ch === '*' ? (outline ? color : color) : color,
+        c: color,
         o: Math.max(0, Math.min(1, (f * rate - i + 1) / 2.2)),
         outline,
       }))
-    : text.split(' ').map((w) => ({t: w, c: color, o: 1, outline}));
+    : useTextTransform
+      ? wordsArr.map((w, i) => {
+          const revEnd = clamp01(lerp(0.15, 1.0, t / Math.max(0.25, dur * 0.45)));
+          const wPos = (i + 0.5) / Math.max(1, wordsArr.length);
+          const wo = clamp01((revEnd - wPos + 0.22) / 0.22);
+          return {t: w, c: color, o: wo, outline};
+        })
+      : wordsArr.map((w) => ({t: w, c: color, o: 1, outline}));
 
   return (
     <div
@@ -368,7 +583,7 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
         transformOrigin: '50% 45%',
         filter: sBlur > 0.25 ? `blur(${sBlur.toFixed(1)}px)` : undefined,
       }}>
-      <XSLine t={t} st={st} gs={gs} gap={anim === 'type' ? 0 : st.gap} seed={e.f0} fitOverride={baseFit} italic={italic} hueDeg={hueDeg} />
+      <XSLine t={t} dur={dur} st={st0} gs={gs} gap={anim === 'type' ? 0 : st.gap} seed={e.f0} fitOverride={baseFit} italic={italic} hueDeg={hueDeg} preset={preset} />
     </div>
   );
 };
@@ -608,8 +823,10 @@ const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const t = f / d.fps;
+  const preset = e.preset;
   const baseSt = resolveFont(e.font, XS_DEFAULT);
-  const st: XSStyle = {...baseSt, size: e.size ?? 64, shine: e.shine ?? baseSt.shine};
+  const st0: XSStyle = {...baseSt, size: e.size ?? 64, shine: e.shine ?? baseSt.shine};
+  const st = preset ? resolvePooriStyle(preset, st0, 0, 2.0) : st0;
   const accent = e.color ?? 'yellow';
   const lines = (e.text ?? '').split('|').map((l) =>
     l.trim().split(' ').map((w) => {
@@ -624,6 +841,8 @@ const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const flRamp = smoothstep((t - 1.0) / 0.4);
   const rawFl = floatXYR(t, 13, 1.8, 0.18);
   const fl = {x: rawFl.x * flRamp, y: rawFl.y * flRamp, r: rawFl.r * flRamp};
+  // Static shine phase in first 1.0 s so frame 0..24 stays clean & motionless
+  const tShine = t < 1.0 ? 0.5 : t;
   return (
     <div
       style={{
@@ -632,7 +851,7 @@ const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
         transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg)`,
         transformOrigin: '50% 50%',
       }}>
-      {lines.map((l, i) => <XSLine key={i} t={t} st={st} seed={i + 7} fitOverride={fit} italic={Boolean(e.italic)} gs={l} />)}
+      {lines.map((l, i) => <XSLine key={i} t={tShine} st={st0} seed={i + 7} fitOverride={fit} italic={Boolean(e.italic)} gs={l} preset={preset} />)}
     </div>
   );
 };
@@ -887,6 +1106,140 @@ const Fire: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+// Poori Alight Motion Color Correction / Lift Stack (preset_poori.xml):
+//   cc1: L3-L9 (gradientoverlay2 #fff->#000 a=0.25 + center circle +0.50 EV spotlight + dual linear-dodge edge streaks + soft-light satvib +0.155)
+//   cc2: L31-L38 (cc1 + multiply cyan-teal colorize -177.5° @ 0.35 + soft-light cool teal colorize -123.2°)
+//   red: Group 1 L1-L5 (channelmap R=R, G=0, B=0 crimson aura freeze-frame grade)
+//   gold: Group 2 L1-L8 (warm color-dodge #ffa900 @ 0.496 + screen golden halation bloom #884f00 @ 0.498)
+const PooriCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const mode = (e.mode ?? 'cc1').toLowerCase();
+  const strength = e.intensity ?? 1.0;
+  // Smooth fade-in/out for short CC bursts (red/gold aura shots), full hold for continuous cc1/cc2
+  const isBurst = mode === 'red' || mode === 'gold';
+  const fadeF = isBurst ? Math.min(4, Math.floor(n / 4)) : 0;
+  const env = fadeF > 0 ? interpolate(f, [0, fadeF, n - fadeF, n], [0, 1, 1, 0], clamp) * strength : strength;
+
+  if (mode === 'red') {
+    // Group 1 L5 channelmap(red=0, green=4, blue=4, alpha=3) + L3 center exposure(+0.17, gamma=0.81)
+    return (
+      <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+        <AbsoluteFill style={{backdropFilter: 'contrast(1.16) brightness(1.06)', background: 'rgba(255,0,0,0.92)', mixBlendMode: 'multiply'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255,65,45,0.28) 0%, transparent 72%)', mixBlendMode: 'screen'}} />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(0,0,0,0.34) 100%)', mixBlendMode: 'overlay'}} />
+      </AbsoluteFill>
+    );
+  }
+
+  if (mode === 'gold') {
+    // Group 2 L7 color-dodge #ffa900 (0.496) + L8 screen golden threshold halation (#884f00, 0.498) + soft-light warm olive tint
+    return (
+      <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+        <AbsoluteFill style={{background: 'rgba(255,169,0,0.28)', mixBlendMode: 'color-dodge'}} />
+        <AbsoluteFill
+          style={{
+            background: 'radial-gradient(ellipse 74% 64% at 50% 46%, rgba(255,220,120,0.34) 0%, rgba(136,79,0,0.32) 52%, rgba(0,0,0,0.22) 100%)',
+            mixBlendMode: 'screen',
+          }}
+        />
+        <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,245,200,0.16) 0%, rgba(0,0,0,0.26) 100%)', mixBlendMode: 'soft-light'}} />
+      </AbsoluteFill>
+    );
+  }
+
+  const isCC2 = mode === 'cc2';
+  return (
+    <AbsoluteFill style={{opacity: env, pointerEvents: 'none'}}>
+      {/* L3/L37 gradientoverlay2 (#fff -> #000, alpha=0.25, blendMode=1) */}
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(0,0,0,0.22) 100%)', mixBlendMode: 'overlay'}} />
+      {/* L4/L35 center .circle gaussianblur(2.0) + exposure(+0.50 EV) luminous subject spotlight */}
+      <AbsoluteFill
+        style={{
+          background: 'radial-gradient(ellipse 56% 48% at 50% 47%, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.06) 56%, transparent 100%)',
+          mixBlendMode: 'soft-light',
+        }}
+      />
+      {/* L5-L7 / L31-L34 dual linear-dodge feathered edge bloom (stretchsegment 900 + wipe2 feather 100) */}
+      <AbsoluteFill
+        style={{
+          background: 'linear-gradient(90deg, rgba(58,248,252,0.08) 0%, transparent 24%, transparent 74%, rgba(120,143,228,0.11) 100%)',
+          mixBlendMode: 'screen',
+        }}
+      />
+      {/* L33 multiply cyan-teal (-177.5°, sat=0.70, op=0.35) + L36 soft-light cool teal (-123.2°) */}
+      {isCC2 && (
+        <>
+          <AbsoluteFill style={{background: 'rgba(18,168,185,0.16)', mixBlendMode: 'multiply'}} />
+          <AbsoluteFill style={{background: 'rgba(65,155,215,0.18)', mixBlendMode: 'soft-light'}} />
+        </>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+// Poori Stretch-Segment + Wipe2 + GaussianBlur directional light-streak / transition (L5-L7, L31-L34)
+// mode='transition': sweeps a luminous stretched feathered wipe across the cut; mode='bloom': feathered edge glow
+const PooriWipe: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const p = f / Math.max(1, n - 1);
+  const mode = e.mode ?? 'transition';
+  const col = parseToken(e.color ?? '#3af8fc').col;
+  const ang = e.angle ?? 0;
+  const intensity = e.intensity ?? 1.0;
+
+  if (mode === 'bloom') {
+    const env = interpolate(p, [0, 0.15, 0.85, 1], [0, 1, 1, 0], clamp) * (e.opacity ?? 0.55) * intensity;
+    return (
+      <AbsoluteFill
+        style={{
+          opacity: env, mixBlendMode: 'screen', pointerEvents: 'none',
+          background: `linear-gradient(${90 + ang}deg, transparent 52%, ${col}66 84%, ${col}cc 100%)`,
+          filter: 'blur(18px)',
+        }}
+      />
+    );
+  }
+
+  // Animated stretchsegment(900) + wipe2(start: 0->1, end: 0->1, feather=100) + gaussianblur(0.19) in linear-dodge
+  const sweep = EASE_SNAP_OUT(p);
+  const env = Math.sin(p * Math.PI) * intensity;
+  const bandX = lerp(-20, 120, sweep);
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none', mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.92)}}>
+      <AbsoluteFill
+        style={{
+          background: `linear-gradient(${90 + ang}deg, transparent ${Math.max(0, bandX - 38)}%, ${col}88 ${Math.max(0, bandX - 14)}%, rgba(255,255,255,0.96) ${bandX}%, ${col}88 ${Math.min(100, bandX + 14)}%, transparent ${Math.min(100, bandX + 38)}%)`,
+          filter: 'blur(22px)',
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+// Poori Cyclic Exposure Flicker (L9/L38: -0.13 <-> +0.14 EV, period 0.06696; L12/L24: +0.14 <-> -0.18 EV, period 0.05004)
+const PooriFlicker: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const tn = f / Math.max(1, n);
+  const heavy = e.mode === 'beat';
+  const k = cyclicEase(tn, heavy ? 0.050037216 : 0.06696429, heavy ? 0.0 : 1.0);
+  const evVal = lerp(heavy ? 0.14 : -0.13, heavy ? -0.18 : 0.14, k) * (e.intensity ?? 1.0);
+  if (Math.abs(evVal) < 0.005) return null;
+  const isPos = evVal > 0;
+  return (
+    <AbsoluteFill
+      style={{
+        pointerEvents: 'none',
+        background: isPos ? '#ffffff' : '#000000',
+        mixBlendMode: isPos ? 'screen' : 'multiply',
+        opacity: Math.min(0.32, Math.abs(evVal) * 0.95),
+      }}
+    />
+  );
+};
+
 export const XSF: React.FC<{project: string}> = ({project}) => {
   const ok = useFonts(); const d = FPROJECTS[project];
   if (!ok) return null;
@@ -914,6 +1267,9 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'watermark' ? <Watermark e={e} />
         : k === 'title' ? <Title e={e} d={d} />
         : k === 'fire' ? <Fire e={e} d={d} />
+        : k === 'poori_cc' ? <PooriCC e={e} d={d} />
+        : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
+        : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
         : null}
     </Sequence>
   ));
@@ -925,11 +1281,14 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         {layer('circle')}
         {layer('arrow')}
       </CamFX>
+      {layer('poori_cc')}
+      {layer('poori_flicker')}
       <Vignette />
       {layer('overlay')}
       {layer('particles')}
       {layer('lightleak')}
       {layer('filmburn')}
+      {layer('poori_wipe')}
       {layer('flare')}
       {layer('glitch')}
       {layer('flash')}
