@@ -17,9 +17,9 @@ All 3 active caption/title/callout fonts (`LemonMilkBold`/`LemonMilk`, `Rubik`, 
 
 ---
 
-## 2. Sound Effects (SFX) — `myinstants.com` Only (`public/xs/sfx/mi/`)
+## 2. Sound Effects (SFX) — `vipfx` Pack (`public/xs/sfx/vipfx/`, Preferred) & `myinstants.com` (`public/xs/sfx/mi/`)
 
-> **Standing Rule:** **SFX: myinstants.com only, never generated.** Every SFX used by `tools/xs/build_xsf.py` and projects (`a3.py`, etc.) MUST be a real audio file downloaded directly from `https://www.myinstants.com/media/sounds/<file>.mp3` into `public/xs/sfx/mi/`. `build_xsf.py` enforces this with a runtime guard that raises `ValueError` if any SFX path is outside `public/xs/sfx/mi/`. All 15 prior Mixkit files in `public/xs/sfx/deagzzz/` were deleted.
+> **Standing Rule (Updated Task 7):** **SFX: `public/xs/sfx/vipfx/` (preferred) and `public/xs/sfx/mi/` only, never generated.** Every SFX used by `tools/xs/build_xsf.py` and projects MUST come from either the `@vipfxofficial` IshowSpeed Editing Pack (`120` converted `.mp3` files in `public/xs/sfx/vipfx/`, cataloged with durations, roles, and acoustic onset trims in [`analysis/deagzzz/vipfx/VIPFX_PACK.md`](vipfx/VIPFX_PACK.md)) or `https://www.myinstants.com/media/sounds/<file>.mp3` (`public/xs/sfx/mi/`). `build_xsf.py` enforces this with a runtime guard that raises `ValueError` if any SFX path is outside those two directories. `AUTO_SFX = 'deagzzz'` uses `vipfx` sounds first. The two full-length pack songs (`LOS VOLTAJE (Slowed) - Sayfalse.mp3`, `SEMPERO (Ultra Slowed) - QMIIR.mp3`) live in `BGSONGS/`, not SFX.
 
 Verified against `htdemucs` `no_vocals.wav` stems from `short1.mp4`–`short7.mp4` + `ref_fx.mp4` using both **baseline-subtracted delta-spectrogram cross-correlation (`delta_r`)** and **raw log-spectrogram cross-correlation (`spec_r`)** over 40 log-frequency bands (50–7600 Hz, ±200 ms alignment search). All 17 files are fetched automatically by `bash tools/xs/get_assets.sh`.
 
@@ -72,6 +72,9 @@ All overlays below were verified at 60 fps across `tutorial.mp4` and `short1`–
 | `emoji` (`echo: true`) | `ref_fx.mp4` `24.83–25.33 s` (`vfx_E_shockwave.jpg`) | `0.48 s` expanding `1.0×→3.4×` translucent shockwave ghost behind emoji | `Emoji` in `src/xs/XSF.tsx` |
 | `alert` (`text: '???'`) | `ref_fx.mp4` `13.53–14.27 s` (`05_callout_ref_vs_a2.png`) | Pop-bounce glowing custom reaction text (`???`, `?!`) above subject | `Alert` in `src/xs/XSF.tsx` |
 | `:rainbow` modifier | `ref_fx.mp4` `9.53–10.47 s` (`CAAANNDDYYY!!!`) | Continuous `260°/s` per-word `hue-rotate` inside `XSLine` | `parseToken` / `XSLine` in `src/xs/textStyle.tsx` |
+| `vipfx_trans` (`bluegreen` / `purplegold`) | `@vipfxofficial` pack (`44` optical prism clips: `bluegreen 01–11,13–22` + `purplegold 01–23`) | Trimmed `0.31–2.26 s`, `screen` blend auto-centered on cut via `peak_s` | `public/xs/vipfx/trans/` + `XSF.tsx` (`VIPFX_PACK.md`) |
+| `overlay` (`snow.mp4`) | `@vipfxofficial` pack (`Falling Snow Realistic Overlay .mp4`) | Realistic falling snow on pure black (`screen` blend; allowed where it fits) | `public/xs/vipfx/snow.mp4` + `Overlay` in `src/xs/XSF.tsx` |
+| `vipfx_cc` / `vipfx_shake1` / `vipfx_shake2` / `vipfx_circle` | `@vipfxofficial` XMLs (`Texts`, `CC + SHAKE #1`, `CC + SHAKE #2`) | House kit text presets (`vipfx_text*`), grades (`vipfx_cc1`/`cc2`), shakes, 23-ray sunburst | `src/xs/pooriMath.ts`, `src/xs/textStyle.tsx`, `src/xs/XSF.tsx` |
 
 ---
 

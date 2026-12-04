@@ -86,8 +86,8 @@ Full Effect Controls list verified on `and we're gonna see` & `oh my gosh!`:
   ```
   Verified side-by-side on Aspire studio footage in `out/deagzzz_verify2/v4_grade_compare.png`: boosts raw `std 42.6 -> 54.0`, anchors blacks `p05 22 -> 3`, lifts highlights `p95 163 -> 183`, raises micro-clarity `lap 375 -> 1161` (matching `short3`'s `1198`) while keeping skin tones clean and natural!
 
-### 5. SFX & Background Music (All 7 Shorts Verified)
-- **SFX: myinstants.com only, never generated.** Every SFX must be a real file downloaded directly from `https://www.myinstants.com/media/sounds/<file>.mp3` into `public/xs/sfx/mi/` (never synthesized/generated with ffmpeg, numpy, or any synth; enforced by a runtime guard in `tools/xs/build_xsf.py`). All 17 myinstants SFX in `public/xs/sfx/mi/` are verified via baseline-subtracted delta-spectrogram cross-correlation (`delta_r` / `spec_r`) against `short1`–`short7` + `ref_fx.mp4` (`whoosh_deep.mp3` `delta_r=0.719 / spec_r=0.801`, `whoosh_fast.mp3` `0.679 / 0.709`, `film_burn.mp3` `0.629 / 0.756`, `impact_thud.mp3` `0.601 / 0.838`, `camera_flash.mp3` `0.582 / 0.760`, `sub_drop.mp3` `0.500 / 0.939`, `vine_boom.mp3` `0.752 / 0.889`, `ding.mp3` `0.626`, `bell.mp3` `0.631`, `pop_bubble.mp3` `0.600`, `boing.mp3` `0.626`, `glitch_static.mp3` `0.613`, `swoosh.mp3` `0.660`, `typing_tick.mp3` `0.487`, `chime_sparkle.mp3` `0.498`, plus `riser.mp3` & `shock.mp3`). See [`analysis/deagzzz/ASSETS.md`](deagzzz/ASSETS.md#2-sound-effects-sfx--myinstantscom-only-publicxssfxmi).
+### 5. SFX & Background Music (All 7 Shorts Verified + `vipfx` House Pack)
+- **SFX: `public/xs/sfx/vipfx/` (preferred) and `public/xs/sfx/mi/` only, never generated.** Every SFX must come from the `@vipfxofficial` IshowSpeed Editing Pack (`120` files in `public/xs/sfx/vipfx/`, preferred; full catalog in [`analysis/deagzzz/vipfx/VIPFX_PACK.md`](deagzzz/vipfx/VIPFX_PACK.md)) or `myinstants.com` (`17` files in `public/xs/sfx/mi/`). Never synthesize/generate SFX with ffmpeg, numpy, or any synth (enforced by a runtime guard in `tools/xs/build_xsf.py`). `AUTO_SFX = 'deagzzz'` uses `vipfx` pack sounds first. See [`analysis/deagzzz/ASSETS.md`](deagzzz/ASSETS.md#2-sound-effects-sfx--vipfx-pack-publicxssfxvipfx-preferred--myinstantscom-publicxssfxmi).
 - **Music (7-for-7 Shazam ID):**
   - **Heartfelt / wholesome shorts (4 of 7):** `yung kai — blue (slowed down)` (`short2`, `short3`, `short4`) and `Ravyn Lenae — Love Me Not` (`short5`). **Both tracks are already in `BGSONGS/`!** Mixed at **`-4.5` to `-9.7 dB` below voice** (except `short3` `-1.7 dB`).
   - **Hype / action / aura shorts (3 of 7 + tutorial):** `Hwungii & DJ VGK1 — VOCE NA MIRA (Slowed)` (`short1`), `ATLXS — PASSO BEM SOLTO (Mega Slowed)` (`short6`), and `TOKYOPHILE — Montagem Lunar Celestia 1.0 (Slowed)` (`short7` + `tutorial.mp4`). Mixed hot at **`-1.0` to `-4.2 dB` below voice** (`-7.5` to `-11.8 LUFS` integrated). Listed in `analysis/deagzzz/NEED_FILES.md` (not downloaded from YouTube).
@@ -143,9 +143,11 @@ Measured frame-by-frame at 60 fps (`footage/deagzzz/deep2/overlay_timings.json`)
 
 ---
 
-## Part 3: Standing Preferences & Campaign Rules (Preserved)
-1. **No effect in the first 1.0 s:** `clips[0].enter = None`, clean fixed top `title` at frame 0, all flashes/shakes/spotlights/float start at `t >= 1.0 s`.
-2. **Layout:** Top title hook (`y ≈ 180–220`), bottom captions (`CAP_Y ≈ 1400–1460`), `*ACTION*` callouts cleanly separated (`y ≈ 1260–1320`), `lineFit` keeping all text `>= 64 px` inside edges.
-3. **Audio & Music:** **SFX: myinstants.com only, never generated** (`public/xs/sfx/mi/` only, enforced by `build_xsf.py`), `loudnorm=I=-14`, non-funk music (`Love Me Not` / `blue`) at `rel_db = -13` to `-15` so voice is ALWAYS crystal clear.
-4. **Looping:** No fade-to-black end card so Shorts loop cleanly.
-5. **Aspire Campaign Watermark:** Always include `kind='watermark', src='xs/aspire_logo.png'` clearly visible across the entire clip (`f0=0`, `f1=total`) in an unobstructed top corner.
+## Part 3: Standing Preferences, House Kit & Campaign Rules (Updated Task 7)
+1. **House Kit (`@vipfxofficial` Pack):** The `vipfx` pack (`analysis/deagzzz/vipfx/VIPFX_PACK.md`) replaces the `poori` pack as the active house kit (`vipfx_text*` with bright `#fdf418` yellow shine default, `GRADE='vipfx_cc1'`/`'vipfx_cc2'`, `vipfx_cc`, `vipfx_shake1`/`vipfx_shake2`, `vipfx_trans` `bluegreen`/`purplegold`, `vipfx_circle`, `xs/vipfx/snow.mp4`, and `public/xs/sfx/vipfx/`).
+2. **No effect in the first 1.0 s:** `clips[0].enter = None`, clean fixed top `title` at frame 0, all flashes/shakes/transitions/spotlights/float start at `t >= 1.0 s`.
+3. **Layout:** Top title hook (`y ≈ 180–220`), bottom captions (`CAP_Y ≈ 1400–1460`), `*ACTION*` callouts cleanly separated (`y ≈ 1260–1320`), `lineFit` keeping all text `>= 64 px` inside edges.
+4. **Overlays / Particles / Flares:** General ban on particles/stars/flares is lifted; pack overlays (including `xs/vipfx/snow.mp4`, optical transitions, flares, particles) are allowed wherever they fit. Keep ONLY the specific `a3` ending combo out (exploding-head emoji over face + particles + flare stacked on the last beat).
+5. **Audio & Music:** **SFX: `public/xs/sfx/vipfx/` (preferred) and `public/xs/sfx/mi/` only, never generated** (enforced by `build_xsf.py`), `loudnorm=I=-14`, non-funk music (`Love Me Not` / `blue`) at `rel_db = -13` to `-15` so voice is ALWAYS crystal clear.
+6. **Looping:** No fade-to-black end card so Shorts loop cleanly.
+7. **Aspire Campaign Watermark:** Always include `kind='watermark', src='xs/aspire_logo.png'` clearly visible across the entire clip (`f0=0`, `f1=total`) in an unobstructed top corner.

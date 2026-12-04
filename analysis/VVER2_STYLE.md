@@ -31,15 +31,15 @@ Placement and animation:
 - **Hits:** Every flash, punch or emoji triggers a zoom punch, camera shake and RGB split (on red), and a riser that peaks on the hit.
 - **Shot motion:** A slow push-in on every shot, plus a vignette.
 - **Overlays and memes:**
-  - Hand-drawn red circles that track the subject.
+  - Hand-drawn red circles or `vipfx_circle` sunburst rings that track the subject.
   - Emojis and memes placed beside faces, never on them.
-  - Keyed overlays such as money rain.
+  - Keyed / screen-blended pack overlays (`vipfx_trans` optical light-leaks, `xs/vipfx/snow.mp4`, particles/flares where they fit — only avoid stacking exploding-head emoji over face + particles + flare on the final beat).
   - The "A Few Moments Later" card.
   - A black-and-white rewind for "earlier that day".
 - **Loop:** A fire burst at the start and end, so the Short loops.
 
 ## Sound
-- **SFX: myinstants.com only, never generated.** Every SFX must be a real file downloaded from `https://www.myinstants.com/media/sounds/<file>.mp3` into `public/xs/sfx/mi/` (enforced by a runtime guard in `tools/xs/build_xsf.py`). Never synthesize, generate, or recreate SFX with ffmpeg, numpy, or any synth.
+- **SFX: `vipfx` pack (`public/xs/sfx/vipfx/`, preferred) and `myinstants.com` (`public/xs/sfx/mi/`) only, never generated.** Every SFX must come from `public/xs/sfx/vipfx/` (preferred house pack; see `analysis/deagzzz/vipfx/VIPFX_PACK.md`) or `public/xs/sfx/mi/` (enforced by a runtime guard in `tools/xs/build_xsf.py`). Never synthesize, generate, or recreate SFX with ffmpeg, numpy, or any synth.
 - Voices come from the demucs vocal stems. Every cut snaps to a gap between words, so no word is cut off.
 - Music is a slowed song, about 15 dB under the voice.
 - Automatic SFX:
