@@ -24,25 +24,28 @@ CENSOR = {}
 FIX = {}
 
 COLORS = {
-    'BARKING': 'red',
+    'BARKING': 'red_outline',
     'SINCE I WAS A KID': 'green',
     'VIDEOS': 'yellow',
-    '11, 12 YEARS OLD': 'yellow',
-    '12 YEARS OLD': 'yellow',
+    '11 12 YEARS OLD': 'yellow',
+    '11': 'yellow',
+    '12': 'yellow',
+    'YEARS OLD': 'yellow',
     'WHO I WAS': 'green',
     'EXPRESSIVE KID': 'green',
+    'EXPRESSIVE': 'green',
     'DANCING': 'yellow',
     'LAUGHING': 'yellow',
     'SPEED': 'yellow',
-    'PERSONALITY': 'red',
+    'PERSONALITY': 'red_outline',
     "IT'S JUST ME": 'green',
 }
 LINE_CHARS = 18
 MAX_WORDS = 5
 BREAK_BEFORE = [
-    "I'VE BEEN BARKING", 'I HAVE VIDEOS', 'WHEN I WAS', 'ARE YOU',
-    'DID YOUR', 'WHAT ARE', 'NO, IT', "IT'S JUST LIKE",
-    'I WAS JUST', 'ALWAYS', "IT'S JUST ME",
+    "I'VE BEEN BARKING", 'SINCE I WAS', 'I HAVE VIDEOS', 'WHEN I WAS', '11',
+    'ARE YOU KIDDING', 'DID YOUR', 'WHAT ARE', 'NO, IT', "IT'S JUST LIKE",
+    'WHO I WAS', 'I WAS JUST', 'AN EXPRESSIVE', 'ALWAYS', "IT'S JUST ME",
 ]
 CAP_Y = 1020
 CAP_STYLE = dict(preset='se_text1', size=54)
@@ -98,7 +101,7 @@ SEGS = [
             dict(kind='glitch', at=4.41, dur=0.26),
             dict(kind='whiteflash', at=4.41, dur=0.16),
             dict(kind='se_shake', at=4.41, dur=0.42, n=3, intensity=0.42),
-            dict(kind='action', at=4.55, dur=1.45, text='*11 YEARS OLD*', color='yellow', preset='se_text5', size=54, y=420, italic=True),
+            dict(kind='action', at=4.55, dur=1.05, text='*11 YEARS OLD*', color='yellow', preset='se_text5', size=54, y=420, italic=True),
 
             # +5.63s cut to Emma -> +6.35s "Are you kidding me?": whipblur + red wash + Fredoka '???' + crying emoji
             dict(kind='whipblur', at=5.60, dur=0.20),

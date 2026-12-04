@@ -426,8 +426,10 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
   );
 };
 
-// Subtle dark vignette around frame edges
-const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(0,0,0,0.36) 100%)'}} />;
+// Subtle dark vignette around frame edges (softened when se_cc + SE_CC grade already apply vignette)
+const Vignette: React.FC<{soft?: boolean}> = ({soft}) => (
+  <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(0,0,0,${soft ? 0.14 : 0.36}) 100%)`}} />
+);
 
 // Shot entrance: smooth ~0.46 s B&W+blur / white-flash / crisp punch-zoom settle + front-loaded exponential zoom-in (tutorial 06:26) + optional subtle float
 const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
@@ -1649,7 +1651,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('se_cc')}
       {layer('blackflash')}
       {layer('poori_flicker')}
-      <Vignette />
+      <Vignette soft={d.ev.some((e) => e.kind === 'se_cc')} />
       {layer('overlay')}
       {layer('vipfx_trans')}
       {layer('particles')}

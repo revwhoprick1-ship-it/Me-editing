@@ -490,7 +490,7 @@ const pooriBackStyle = (
     textShadow: shadows.join(', '),
     filter: !glowOverride && (white || hollow)
       ? 'drop-shadow(0 0 10px rgba(255,255,255,0.34))'
-      : (tok.outline && !sp.strokePx && !glowOverride)
+      : (tok.outline && !sp.strokePx && !glowOverride && sp.glowMode !== 'se_deepglow')
       ? 'drop-shadow(0 4px 8px rgba(0,0,0,0.6))'
       : `drop-shadow(0 0 ${sp.glowMode === 'se_deepglow' ? 18 : sp.glowMode === 'deepglow2' ? Math.round(24 * (sp.dgStrength ?? 0.3) + 10) : 16}px ${css(glowRgb, 0.62)})`,
   };
