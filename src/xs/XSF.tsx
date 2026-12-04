@@ -5,7 +5,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
-import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, parseToken, resolveFont} from './textStyle';
+import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, measureLineWidth, parseToken, resolveFont} from './textStyle';
 import m1 from './m1.json';
 import m2 from './m2.json';
 import m3 from './m3.json';
@@ -93,36 +93,42 @@ const hitsOf = (d: FData) =>
 
 const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
   const f = useCurrentFrame();
-  let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0;
+  let z = 1, dx = 0, dy = 0, rgb = 0, blur = 0, bright = 1;
   for (const h of hitsOf(d)) {
     const k = f - h.f;
+    if (k < 0) continue;
+    const t = k / d.fps;
     if (h.isWhip) {
-      if (k < 0 || k >= h.dur) continue;
+      if (k >= h.dur) continue;
       const p = k / Math.max(1, h.dur - 1);
       const bell = Math.sin(p * Math.PI);
-      z = Math.max(z, 1 + 0.16 * bell);
-      blur = Math.max(blur, 14 * bell);
+      z = Math.max(z, 1 + 0.28 * bell);
+      blur = Math.max(blur, 28 * bell);
+      bright = Math.max(bright, 1 + 0.72 * bell);
       continue;
     }
-    if (k < 0 || k > 15) continue;
-    const t = k / d.fps;
-    z = Math.max(z, 1 + 0.13 * Math.exp(-t / 0.13));
+    if (t > 0.65) continue;
+    z = Math.max(z, 1 + 0.16 * Math.exp(-t / 0.11));
     if (t < 0.30) {
-      const a = 20 * (1 - t / 0.30);
-      dx += a * Math.sin(k * 2.7 + h.f);
-      dy += a * Math.cos(k * 3.3 + h.f);
-      // deagzzz flashes hit with strong initial blur that rapidly clears (~0.25s)
-      const peakBlur = h.isFlash ? 7.5 : 3.5;
-      blur = Math.max(blur, peakBlur * Math.exp(-t / 0.09));
+      const a = 24 * (1 - t / 0.30);
+      dx += a * Math.sin(t * 28.0 + h.f);
+      dy += a * Math.cos(t * 34.0 + h.f * 1.3);
+      // deagzzz flashes hit with heavy initial blur that rapidly clears (~0.25s)
+      const peakBlur = h.isFlash ? 16.0 : 5.0;
+      blur = Math.max(blur, peakBlur * Math.exp(-t / 0.10));
     }
-    if (h.red && t < 0.20) rgb = Math.max(rgb, 12 * (1 - t / 0.20));
+    if (h.red && t < 0.22) rgb = Math.max(rgb, 14 * (1 - t / 0.22));
   }
   const tr = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${z.toFixed(4)})`;
+  const fltParts = [
+    blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : '',
+    bright > 1.02 ? `brightness(${bright.toFixed(3)})` : '',
+  ].filter(Boolean);
   return (
-    <AbsoluteFill style={{transform: tr, filter: blur > 0.25 ? `blur(${blur.toFixed(1)}px)` : undefined}}>
+    <AbsoluteFill style={{transform: tr, filter: fltParts.join(' ') || undefined}}>
       {children}
-      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.50, transform: `translateX(${rgb.toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
-      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.50, transform: `translateX(${(-rgb).toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
+      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${rgb.toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(-50deg)'}}>{children}</AbsoluteFill>}
+      {rgb > 0.5 && <AbsoluteFill style={{mixBlendMode: 'screen', opacity: 0.52, transform: `translateX(${(-rgb).toFixed(1)}px)`, filter: 'sepia(1) saturate(9) hue-rotate(150deg)'}}>{children}</AbsoluteFill>}
     </AbsoluteFill>
   );
 };
@@ -130,32 +136,33 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
 // Subtle dark vignette around frame edges
 const Vignette: React.FC = () => <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 56%, rgba(0,0,0,0.36) 100%)'}} />;
 
-// Shot entrance: smooth ~0.46 s B&W+blur or white-flash settle + front-loaded exponential zoom-in (tutorial 06:26) + optional subtle float
+// Shot entrance: smooth ~0.46 s B&W+blur / white-flash / crisp punch-zoom settle + front-loaded exponential zoom-in (tutorial 06:26) + optional subtle float
 const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   const f = useCurrentFrame();
   const absF = c.f0 + f;
   const cx = c.cx[Math.min(c.cx.length - 1, f)];
-  const enterN = Math.max(6, Math.round(0.46 * d.fps));
+  const isPunch = c.enter === 'punch';
+  const enterN = Math.max(4, Math.round((isPunch ? 0.24 : 0.46) * d.fps));
   const k = c.enter ? 1 - Math.pow(1 - Math.min(1, f / enterN), 3) : 1; // 0 -> 1 cubic ease-out
-  const zEnter = c.enter ? 1 + 0.22 * (1 - k) : 1;
-  const blur = c.enter ? 13 * (1 - k) : 0;
+  const zEnter = c.enter ? 1 + (isPunch ? 0.11 : 0.22) * (1 - k) : 1;
+  const blur = c.enter && !isPunch ? 14 * (1 - k) : 0;
   // Front-loaded exponential ease-out push-in (matches AE Speed Graph 102% -> 110%): starts at 1.000 at f=0
-  const zoomAmt = c.zoom ?? 0.06;
+  const zoomAmt = c.zoom ?? 0.085;
   const progress = Math.min(1, f / Math.max(1, c.n));
-  const zPush = 1 + zoomAmt * (1 - Math.exp(-3.0 * progress));
+  const zPush = 1 + zoomAmt * (1 - Math.exp(-4.0 * progress));
   // Optional subtle BCC+Camera Shake handheld drift (disabled in first 1.0 s per standing preference)
   const useFloat = Boolean(c.float) && absF >= d.fps;
-  const fl = useFloat ? floatXYR(f / d.fps, c.f0, 3.0, 0.35) : {x: 0, y: 0, r: 0};
-  const floatScale = useFloat ? 1.018 : 1;
+  const fl = useFloat ? floatXYR(f / d.fps, c.f0, 4.0, 0.40) : {x: 0, y: 0, r: 0};
+  const floatScale = useFloat ? 1.024 : 1;
 
   const base = c.bw ? 'grayscale(1) contrast(1.28) brightness(1.04)' : '';
-  const fx = k < 1
+  const fx = k < 1 && !isPunch
     ? (c.enter === 'bw' ? ` grayscale(${(1 - k).toFixed(3)})` : c.enter === 'white' ? ` brightness(${(1 + 1.35 * (1 - k)).toFixed(3)})` : '')
       + ` blur(${blur.toFixed(1)}px)`
     : '';
   // Tutorial white-solid exponential flash on white entrance
   const tSec = f / d.fps;
-  const whiteSolidA = c.enter === 'white' && tSec < 0.30 ? Math.pow(1 - tSec / 0.30, 3.4) * 0.92 : 0;
+  const whiteSolidA = c.enter === 'white' && tSec < 0.30 ? Math.pow(1 - tSec / 0.30, 2.4) * 0.96 : 0;
 
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
@@ -235,19 +242,22 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const italic = e.italic ?? true;
   const outline = Boolean(e.outline);
   const baseSt = resolveFont(e.font, XS_DEFAULT);
-  const st: XSStyle = {...baseSt, size: e.size ?? baseSt.size, shine: e.shine ?? baseSt.shine};
+  const st: XSStyle = {...baseSt, size: e.size ?? Math.round(baseSt.size * 1.10), shine: e.shine ?? baseSt.shine};
   const text = e.text ?? '';
   const color = e.color ?? 'yellow';
 
-  // Fit inside frame even during 1.5x pop overshoot
-  const baseFit = lineFit(anim === 'type' ? text.split('') : text.split(' '), st, anim === 'type' ? 0 : st.gap, 1.07);
-  const maxPopPeak = Math.min(1.5, (1080 - 96) / Math.max(1, (1080 - 128) * baseFit) * 1.05);
+  // Fit inside frame while preserving real 1.35x-1.50x elastic pop overshoot based on actual measured text width
+  const toks = anim === 'type' ? text.split('') : text.split(' ');
+  const gapEm = anim === 'type' ? 0 : st.gap;
+  const baseFit = lineFit(toks, st, gapEm, 1.07);
+  const renderedW = measureLineWidth(toks, st, gapEm) * baseFit;
+  const maxPopPeak = Math.min(1.5, Math.max(1.16, (1080 - 72) / Math.max(1, renderedW)));
 
   let sc = 1;
   let op = 1;
   if (anim === 'pop') {
     sc = popScale(t, maxPopPeak);
-    op = Math.min(1, f / 1.5 + 0.35);
+    op = Math.min(1, t / 0.05 + 0.40);
   } else if (anim === 'fade') {
     sc = 0.90 + 0.10 * smoothstep(t / 0.28);
     op = smoothstep(t / 0.18);
@@ -298,26 +308,31 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
-// Colour flash (measured on deagzzz shorts: peak on hit frame, smooth ~0.45 s exponential fade)
+// Colour flash (Pass 3 calibrated against short1 1.48s R=255/G=23 & short3 8.68s G=242: explosive solid + color + screen impact!)
 const Flash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const t = f / d.fps;
-  const col = parseToken(e.color ?? '#ff2e16').col;
-  const k = col.toLowerCase().startsWith('#ff2') ? 3.8 : 5.2;
-  const a = 0.92 * Math.exp(-k * t);
+  const col = parseToken(e.color ?? '#ff1f14').col;
+  const isRed = col.toLowerCase().startsWith('#ff1') || col.toLowerCase().startsWith('#ff2');
+  const k = isRed ? 4.2 : 4.8;
+  const aSolid = 0.78 * Math.exp(-k * 1.45 * t);
+  const aCol = 0.95 * Math.exp(-k * t);
+  const aScr = 0.62 * Math.exp(-k * 1.15 * t);
   return (
     <>
-      <AbsoluteFill style={{background: col, mixBlendMode: 'color', opacity: a}} />
-      <AbsoluteFill style={{background: col, mixBlendMode: 'screen', opacity: a * 0.40}} />
+      <AbsoluteFill style={{background: col, opacity: aSolid}} />
+      <AbsoluteFill style={{background: col, mixBlendMode: 'color', opacity: aCol}} />
+      <AbsoluteFill style={{background: col, mixBlendMode: 'screen', opacity: aScr}} />
     </>
   );
 };
 
-// Tutorial White Solid flash transition (06:42-07:08): pure #FFFFFF opacity 100% -> 0% with steep exponential ease-out (~0.28 s)
+// Tutorial White Solid flash transition (06:42-07:08 + short5 8.65s): full-white peak hold (~40ms) then steep exponential ease-out
 const WhiteFlash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
-  const dur = Math.max(0.15, (e.f1 - e.f0) / d.fps);
+  const dur = Math.max(0.16, (e.f1 - e.f0) / d.fps);
   const t = f / d.fps;
-  const a = Math.pow(Math.max(0, 1 - t / dur), 3.4);
+  const hold = 0.038;
+  const a = t <= hold ? 1.0 : Math.pow(Math.max(0, 1 - (t - hold) / Math.max(0.10, dur - hold)), 2.3);
   const tint = e.color ?? '#ffffff';
   return <AbsoluteFill style={{background: tint, opacity: a}} />;
 };
@@ -362,13 +377,14 @@ const Arrow: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
   const t = f / d.fps;
+  const dur = n / d.fps;
   const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W * 0.5, e.y ?? H * 0.45];
   const s = e.size ?? 230;
   const rot = e.rot ?? 0;
   const flipX = e.flip ? -1 : 1;
   const col = parseToken(e.color ?? '#ee1b24').col;
-  const sc = interpolate(f, [0, 3, 6], [0.25, 1.14, 1.0], clamp);
-  const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
+  const sc = interpolate(t, [0, 0.10, 0.20], [0.25, 1.14, 1.0], clamp);
+  const op = interpolate(t, [0, 0.07, Math.max(0.10, dur - 0.10), dur], [0, 1, 1, 0], clamp);
   const wob = Math.sin(t * 5.0 + e.f0) * 2.5;
   return (
     <svg
@@ -401,8 +417,9 @@ const Label: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     Math.max(60 + halfW, Math.min(W - 60 - halfW, raw[0])),
     Math.max(e.minY ?? 420, Math.min(H - 560, raw[1])),
   ];
-  const sc = interpolate(f, [0, 3, 6], [0.5, 1.10, 1.0], clamp);
-  const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
+  const sc = interpolate(t, [0, 0.10, 0.20], [0.5, 1.10, 1.0], clamp);
+  const dur = n / d.fps;
+  const op = interpolate(t, [0, 0.07, Math.max(0.10, dur - 0.10), dur], [0, 1, 1, 0], clamp);
   const fl = (e.f0 + f) >= d.fps ? floatXYR(t, e.f0 + 7, 1.5, 0.20) : {x: 0, y: 0, r: 0};
   const words = (e.text ?? '').split(' ').map((w) => ({t: w, c: e.color ?? 'cyan', o: 1}));
   return (
@@ -444,9 +461,9 @@ const Glitch: React.FC<{e: Ev}> = ({e}) => {
 };
 
 // Thin red ellipse with dark-red glow, pops in, follows the tracked object
-const Circle: React.FC<{e: Ev}> = ({e}) => {
-  const f = useCurrentFrame(); const [x, y] = e.pts![Math.min(e.pts!.length - 1, f)];
-  const p = interpolate(f, [0, 4], [1.3, 1], clamp); const o = interpolate(f, [0, 2], [0, 1], clamp);
+const Circle: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps; const [x, y] = e.pts![Math.min(e.pts!.length - 1, f)];
+  const p = interpolate(t, [0, 0.14], [1.3, 1], clamp); const o = interpolate(t, [0, 0.07], [0, 1], clamp);
   return (
     <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: o, filter: 'drop-shadow(0 0 6px #ff1f1f) drop-shadow(0 0 2px #500)'}}>
       <ellipse cx={x} cy={y} rx={e.rx! * p} ry={e.ry! * p} fill="none" stroke="#ff1f1f" strokeWidth={7} transform={`rotate(-6 ${x} ${y})`} />
@@ -455,18 +472,24 @@ const Circle: React.FC<{e: Ev}> = ({e}) => {
 };
 
 const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
-  const f = useCurrentFrame(); const s = e.size ?? 190;
-  const p = interpolate(f, [0, 3, 6], [0.2, 1.16, 1], clamp); const wob = Math.sin(f / 3) * 3;
-  const glow = e.glowColor ?? 'rgba(255,230,140,0.90)';
+  const f = useCurrentFrame(); const t = f / d.fps; const n = Math.max(1, e.f1 - e.f0); const dur = n / d.fps;
+  const s = e.size ?? 190;
+  const p = interpolate(t, [0, 0.10, 0.20], [0.2, 1.18, 1], clamp);
+  const op = interpolate(t, [0, 0.06, Math.max(0.10, dur - 0.12), dur], [0, 1, 1, 0], clamp);
+  const wob = Math.sin(t * 8.0) * 3;
+  const glow = e.glowColor ?? 'rgba(255,230,140,0.92)';
+  const commonStyle: React.CSSProperties = {
+    position: 'absolute', left: (e.x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 8, width: s, height: s, opacity: op,
+    transform: `scale(${p.toFixed(4)}) rotate(${wob.toFixed(2)}deg)`,
+    filter: `drop-shadow(0 0 22px ${glow}) drop-shadow(0 0 46px ${glow}) drop-shadow(0 8px 12px rgba(0,0,0,0.68))`,
+  };
+  if (e.src) {
+    return <Img src={staticFile(e.src)} style={commonStyle} />;
+  }
   return (
-    <Img
-      src={staticFile(e.src!)}
-      style={{
-        position: 'absolute', left: (e.x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 8, width: s, height: s,
-        transform: `scale(${p}) rotate(${wob}deg)`,
-        filter: `drop-shadow(0 0 22px ${glow}) drop-shadow(0 0 44px ${glow}) drop-shadow(0 8px 12px rgba(0,0,0,0.65))`,
-      }}
-    />
+    <div style={{...commonStyle, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(s * 0.82), lineHeight: 1}}>
+      {e.text ?? '🔥'}
+    </div>
   );
 };
 
@@ -503,47 +526,70 @@ const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
-// Fixed title hook at the top (clean on frame 1; ~word uses accent color, ^word uses signature red+4px white stroke!)
+// Fixed title hook at the top (clean & motionless in first 1.0s; ~word=accent, ^word=red_outline, _word=hollow white_outline)
 const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
+  const t = f / d.fps;
   const baseSt = resolveFont(e.font, XS_DEFAULT);
-  const st: XSStyle = {...baseSt, size: e.size ?? baseSt.size, shine: e.shine ?? baseSt.shine};
+  const st: XSStyle = {...baseSt, size: e.size ?? 64, shine: e.shine ?? baseSt.shine};
   const accent = e.color ?? 'yellow';
   const lines = (e.text ?? '').split('|').map((l) =>
     l.trim().split(' ').map((w) => {
       if (w.startsWith('^')) return {t: w.slice(1), c: 'red_outline', o: 1};
+      if (w.startsWith('_')) return {t: w.slice(1), c: 'hollow', o: 1};
       if (w.startsWith('~')) return {t: w.slice(1), c: accent, o: 1};
       return {t: w, c: 'white', o: 1};
     }),
   );
   const fit = Math.min(...lines.map((l) => lineFit(l.map((w) => w.t), st)));
+  // Subtle living hover starting cleanly after 1.0 s (zero motion during first 1.0 s per standing preference)
+  const flRamp = smoothstep((t - 1.0) / 0.4);
+  const rawFl = floatXYR(t, 13, 1.8, 0.18);
+  const fl = {x: rawFl.x * flRamp, y: rawFl.y * flRamp, r: rawFl.r * flRamp};
   return (
-    <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 200}}>
-      {lines.map((l, i) => <XSLine key={i} t={f / d.fps} st={st} seed={i + 7} fitOverride={fit} italic={Boolean(e.italic)} gs={l} />)}
+    <div
+      style={{
+        position: 'absolute', left: 0, width: W, top: e.y ?? 200,
+        display: 'flex', flexDirection: 'column', gap: 6,
+        transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg)`,
+        transformOrigin: '50% 50%',
+      }}>
+      {lines.map((l, i) => <XSLine key={i} t={t} st={st} seed={i + 7} fitOverride={fit} italic={Boolean(e.italic)} gs={l} />)}
     </div>
   );
 };
 
-// Warm gold film burn (short2 5.1s, short5 29.0s, short6 8.5s/40.5s) or pink/magenta light leak (short1 14.4s, short5 1.0s)
+// Blazing warm gold film burn (short2 5.1s, short5 28.95s peak_lum=243.6, short6 8.67s/40.5s) or pink/cyan light leak
 const LightLeak: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
   const p = f / Math.max(1, n - 1);
   // Fast front-loaded flash peak (~20% into duration), smooth warm exponential tail
-  const env = p < 0.22 ? smoothstep(p / 0.22) : Math.pow(Math.max(0, 1 - (p - 0.22) / 0.78), 2.1);
+  const env = p < 0.22 ? smoothstep(p / 0.22) : Math.pow(Math.max(0, 1 - (p - 0.22) / 0.78), 1.9);
   const mode = (e.color ?? 'gold').toLowerCase();
-  const c1 = mode === 'pink' ? 'rgba(255,60,210,0.92)' : mode === 'cyan' ? 'rgba(60,235,255,0.88)' : 'rgba(255,195,55,0.95)';
-  const c2 = mode === 'pink' ? 'rgba(255,130,245,0.65)' : mode === 'cyan' ? 'rgba(180,250,255,0.60)' : 'rgba(255,95,25,0.72)';
-  const cx1 = 22 + p * 38;
-  const cx2 = 82 - p * 34;
+  const cHot = mode === 'pink' ? 'rgba(255,220,250,0.98)' : mode === 'cyan' ? 'rgba(220,252,255,0.98)' : 'rgba(255,252,210,0.98)';
+  const c1 = mode === 'pink' ? 'rgba(255,60,210,0.95)' : mode === 'cyan' ? 'rgba(60,235,255,0.92)' : 'rgba(255,205,55,0.98)';
+  const c2 = mode === 'pink' ? 'rgba(255,115,240,0.78)' : mode === 'cyan' ? 'rgba(150,245,255,0.75)' : 'rgba(255,110,20,0.82)';
+  const cx1 = 22 + p * 42;
+  const cx2 = 80 - p * 38;
+  const peakWash = env * env * 0.62 * (e.opacity ?? 0.96);
   return (
-    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.92), pointerEvents: 'none'}}>
+    <>
+      {/* Peak film-burn exposure wash so dark studio shots genuinely blaze golden-white like short5 28.95s */}
       <AbsoluteFill
         style={{
-          background: `radial-gradient(ellipse 75% 60% at ${cx1.toFixed(1)}% 28%, ${c1} 0%, ${c2} 42%, transparent 78%), radial-gradient(ellipse 65% 55% at ${cx2.toFixed(1)}% 72%, rgba(255,255,220,0.75) 0%, ${c1} 36%, transparent 74%)`,
+          opacity: peakWash, pointerEvents: 'none',
+          background: `radial-gradient(ellipse 95% 85% at ${cx1.toFixed(1)}% 35%, ${cHot} 0%, ${c1} 45%, ${c2} 85%, transparent 100%)`,
         }}
       />
-    </AbsoluteFill>
+      <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.96), pointerEvents: 'none'}}>
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(ellipse 85% 75% at ${cx1.toFixed(1)}% 28%, ${cHot} 0%, ${c1} 36%, ${c2} 66%, transparent 92%), radial-gradient(ellipse 80% 70% at ${cx2.toFixed(1)}% 72%, ${cHot} 0%, ${c1} 38%, transparent 82%)`,
+          }}
+        />
+      </AbsoluteFill>
+    </>
   );
 };
 
@@ -553,25 +599,32 @@ const Flare: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const n = Math.max(1, e.f1 - e.f0);
   const t = f / d.fps;
   const p = f / Math.max(1, n - 1);
-  const env = interpolate(p, [0, 0.15, 0.75, 1], [0, 1, 0.85, 0], clamp);
+  const env = interpolate(p, [0, 0.14, 0.72, 1], [0, 1, 0.88, 0], clamp);
   const tint = e.color ?? '#9ceeff';
   const y = e.y ?? 340;
-  const dots = Array.from({length: 18}, (_, i) => {
+  const dots = Array.from({length: 24}, (_, i) => {
     const sx = ((i * 197 + e.f0 * 31) % 980) + 50;
-    const sy = ((i * 313 + e.f0 * 53) % 1480) + 200;
-    const sz = 4 + (i % 4) * 3;
-    const dx = Math.sin(t * 2.1 + i * 1.3) * 18;
-    const dy = -t * (35 + (i % 5) * 14);
-    return {x: sx + dx, y: sy + dy, sz, o: 0.45 + 0.5 * Math.abs(Math.sin(t * 5 + i))};
+    const sy = ((i * 313 + e.f0 * 53) % 1520) + 180;
+    const sz = 4 + (i % 5) * 3;
+    const dx = Math.sin(t * 2.1 + i * 1.3) * 20;
+    const dy = -t * (38 + (i % 5) * 16);
+    return {x: sx + dx, y: sy + dy, sz, o: 0.48 + 0.50 * Math.abs(Math.sin(t * 5 + i))};
   });
   return (
-    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.90), pointerEvents: 'none'}}>
-      {/* Horizontal anamorphic streak */}
+    <AbsoluteFill style={{mixBlendMode: 'screen', opacity: env * (e.opacity ?? 0.95), pointerEvents: 'none'}}>
+      {/* Horizontal anamorphic streak + bright center core */}
       <div
         style={{
-          position: 'absolute', left: -80, width: W + 160, top: y - 55, height: 110,
-          background: `radial-gradient(ellipse 52% 45% at 50% 50%, rgba(255,255,255,0.95) 0%, ${tint}aa 32%, transparent 74%)`,
-          filter: 'blur(8px)',
+          position: 'absolute', left: -120, width: W + 240, top: y - 75, height: 150,
+          background: `radial-gradient(ellipse 58% 48% at 50% 50%, rgba(255,255,255,0.98) 0%, ${tint}cc 30%, transparent 74%)`,
+          filter: 'blur(9px)',
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute', left: -120, width: W + 240, top: y - 10, height: 20,
+          background: `linear-gradient(90deg, transparent 0%, ${tint}aa 25%, rgba(255,255,255,0.98) 50%, ${tint}aa 75%, transparent 100%)`,
+          filter: 'blur(3px)',
         }}
       />
       {/* Drifting bokeh dust particles */}
@@ -580,7 +633,7 @@ const Flare: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
           key={i}
           style={{
             position: 'absolute', left: pt.x, top: pt.y, width: pt.sz, height: pt.sz, borderRadius: '50%',
-            background: '#ffffff', opacity: pt.o, boxShadow: `0 0 ${pt.sz * 2}px ${tint}`,
+            background: '#ffffff', opacity: pt.o, boxShadow: `0 0 ${pt.sz * 2.5}px ${tint}`,
           }}
         />
       ))}
@@ -593,10 +646,11 @@ const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
   const t = f / d.fps;
+  const dur = n / d.fps;
   const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W * 0.56, e.y ?? 420];
   const s = e.size ?? 170;
   const sc = popScale(t, 1.35);
-  const op = interpolate(f, [0, 2, Math.max(3, n - 3), n], [0, 1, 1, 0], clamp);
+  const op = interpolate(t, [0, 0.06, Math.max(0.10, dur - 0.10), dur], [0, 1, 1, 0], clamp);
   const col = parseToken(e.color ?? '#ff1e1e').col;
   return (
     <svg
@@ -616,12 +670,14 @@ const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 const Hearts: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const dur = n / d.fps;
   const p = f / Math.max(1, n - 1);
   const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? 340];
   const count = e.count ?? 4;
   const s = e.size ?? 68;
-  const op = interpolate(f, [0, 3, Math.max(4, n - 4), n], [0, 1, 1, 0], clamp);
-  const sc = interpolate(f, [0, 3, 6], [0.4, 1.12, 1.0], clamp);
+  const op = interpolate(t, [0, 0.10, Math.max(0.14, dur - 0.14), dur], [0, 1, 1, 0], clamp);
+  const sc = interpolate(t, [0, 0.10, 0.20], [0.4, 1.12, 1.0], clamp);
   const filled = e.drain ? Math.max(0, Math.round(count * (1 - p))) : count;
   const totalW = count * (s + 8) - 8;
   return (
@@ -692,7 +748,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'arrow' ? <Arrow e={e} d={d} />
         : k === 'label' ? <Label e={e} d={d} />
         : k === 'glitch' ? <Glitch e={e} />
-        : k === 'circle' ? <Circle e={e} />
+        : k === 'circle' ? <Circle e={e} d={d} />
         : k === 'action' ? <Action e={e} d={d} />
         : k === 'emoji' ? <Emoji e={e} d={d} />
         : k === 'rewind' ? <Rewind />

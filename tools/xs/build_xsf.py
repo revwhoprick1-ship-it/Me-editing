@@ -13,9 +13,9 @@ FPS = 24000 / 1001
 W, H = 1080, 1920
 VH = getattr(P, 'VH', 975)          # never show source rows below this (the Marlon vlog burns subtitles there)
 ENTER = getattr(P, 'ENTER', ['bw', 'white', 'bw', 'yellow'])
-# Pass 2 calibrated against 7 @deagzzzshorts histograms (black p01~4, std~68, sat~0.36, Laplacian~2764) + tutorial AE stack
-# (Topaz Proteus cleanup -> Fast Blur 1.0 -> BCC Unsharp Mask Radius 10 -> S_Sharpen micro-detail)
-DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.06/0.03 0.50/0.52 0.86/0.92 1/1',eq=contrast=1.07:saturation=1.10:gamma=1.01,gblur=sigma=0.35,unsharp=11:11:0.52:5:5:0.0,cas=strength=0.55"
+# Pass 3 replica-calibrated against 7 @deagzzzshorts histograms + a1_d1 side-by-side audit:
+# preserves studio shadow texture (no black_p05=2 crush), lifts upper mids/highlights, prevents sat_p90=1.0 clipping, sharper large-radius clarity
+DEAGZZZ_GRADE = "hqdn3d=1.6:1.6:3.5:3.5,curves=m='0/0 0.06/0.045 0.48/0.52 0.80/0.89 1/1',eq=contrast=1.10:saturation=1.04:gamma=1.05,gblur=sigma=0.35,unsharp=13:13:0.65:5:5:0.0,cas=strength=0.58"
 TMP = f'footage/xs_{P.NAME}'; os.makedirs(TMP, exist_ok=True)
 fr = lambda s: int(round(s * FPS))
 def run(c): subprocess.run(c, check=True)
@@ -142,7 +142,15 @@ def main():
                 else: xs = [float(cx)] * n
                 pl = [place(x, cy, z) for x in xs]
                 early_block = (a0 < fr(1.0)) and not getattr(P, 'ALLOW_EARLY_FX', False)
-                ent = None if (a0 == 0 or early_block or S.get('noenter') or is_tail) else ENTER[len(clips) % len(ENTER)]
+                seg_ent = S.get('enter')
+                if a0 == 0 or early_block or is_tail:
+                    ent = None
+                elif seg_ent is not None:
+                    ent = seg_ent[k % len(seg_ent)] if isinstance(seg_ent, list) else (seg_ent if k == 0 else None)
+                elif S.get('noenter'):
+                    ent = None
+                else:
+                    ent = ENTER[len(clips) % len(ENTER)]
                 clip_d = dict(f0=a0, n=n, src=round(psrc, 3), enter=ent, srcfile=S.get('src', P.SRC), sw=SW, sh=SH,
                               file=S['raw']['video'] if 'raw' in S else None,
                               s=round(pl[0][0], 5), top=round(pl[0][2], 1), cx=[round(p[1], 1) for p in pl], bw=bool(S.get('bw')))
@@ -160,12 +168,35 @@ def main():
         t_out += dur
     total = fr(t_out)
 
-    # ---- captions (word by word, max 2 balanced lines, clear at phrase ends)
+    # ---- captions (word by word, max 2 balanced lines, clear at phrase ends, multi-word + single-word COLORS)
     def clean(t):
         t = t.upper()
         for k, v in getattr(P, 'CENSOR', {}).items(): t = re.sub(rf'\b{k}\b', v, t)
         return re.sub(r"[^A-Z0-9'?!*,.\-$]", '', t)
     caps = []; brk = [x.split() for x in getattr(P, 'BREAK_BEFORE', [])]; col = getattr(P, 'COLORS', {})
+    # Split COLORS into multi-word phrases (longest-match-first) and single-word fallbacks
+    phrase_cols = sorted(
+        [([p.strip(',.?!') for p in k.upper().split()], v) for k, v in col.items() if ' ' in k.strip()],
+        key=lambda x: -len(x[0])
+    )
+    single_cols = {k.upper(): v for k, v in col.items() if ' ' not in k.strip()}
+    def color_words(word_list):
+        """Return list of color tokens for word_list [(a,b,text), ...], matching multi-word phrases first."""
+        toks_raw = [w[2].strip(',') for w in word_list]
+        toks_norm = [t.strip(',.?!') for t in toks_raw]
+        res = [None] * len(word_list)
+        i = 0
+        while i < len(word_list):
+            matched = False
+            for ptoks, pcol in phrase_cols:
+                L = len(ptoks)
+                if i + L <= len(word_list) and toks_norm[i:i + L] == ptoks:
+                    for j in range(L): res[i + j] = pcol
+                    i += L; matched = True; break
+            if not matched:
+                res[i] = single_cols.get(toks_raw[i], single_cols.get(toks_norm[i], 'white'))
+                i += 1
+        return res
     for sg in segs:
         if sg['S'].get('nocaps'): continue
         ws = [(a, b, clean(t)) for a, b, t in sg['words']]
@@ -176,17 +207,21 @@ def main():
                     a0, b0 = ws[i][0], ws[i + len(ks) - 1][1]; st = (b0 - a0) / len(vv)
                     ws = ws[:i] + [(a0 + j * st, a0 + (j + 1) * st, x) for j, x in enumerate(vv)] + ws[i + len(ks):]; break
         cur = []
+        LC = getattr(P, 'LINE_CHARS', 18)
+        MW = getattr(P, 'MAX_WORDS', 6)
         def flush(end):
             if not cur: return
-            toks = [w[2].strip(',') for w in cur]; LC = getattr(P, 'LINE_CHARS', 20)
-            if len(' '.join(toks)) <= LC or len(cur) < 3: lines = [cur]
+            toks = [w[2].strip(',') for w in cur]
+            wcols = color_words(cur)
+            tagged = [(w[0], w[1], w[2].strip(','), c) for w, c in zip(cur, wcols)]
+            if len(' '.join(toks)) <= LC or len(cur) < 3: lines = [tagged]
             else:
-                b = min(range(1, len(cur)), key=lambda k: max(len(' '.join(toks[:k])), len(' '.join(toks[k:])))); lines = [cur[:b], cur[b:]]
-            caps.append(dict(f0=fr(cur[0][0]), f1=fr(end), lines=[[dict(t=w[2].strip(','), f=fr(w[0]), c=col.get(w[2].strip(','), col.get(w[2].strip(',.?!'), 'white'))) for w in l] for l in lines]))
+                b = min(range(1, len(cur)), key=lambda k: max(len(' '.join(toks[:k])), len(' '.join(toks[k:])))); lines = [tagged[:b], tagged[b:]]
+            caps.append(dict(f0=fr(cur[0][0]), f1=fr(end), lines=[[dict(t=w[2], f=fr(w[0]), c=w[3]) for w in l] for l in lines]))
         for i, w in enumerate(ws):
             nxt = ws[i + 1][0] if i + 1 < len(ws) else sg['t0'] + sg['dur']; up = [x[2].strip(',.?!') for x in ws[i + 1:i + 4]]
             cur.append(w)
-            if re.search(r'[.?!]$', w[2]) or len(cur) >= 8 or len(' '.join(x[2] for x in cur)) >= 2 * getattr(P, 'LINE_CHARS', 20) - 6 or nxt - w[1] > 0.3 or i + 1 == len(ws) or any(up[:len(k)] == k for k in brk):
+            if re.search(r'[.?!]$', w[2]) or len(cur) >= MW or len(' '.join(x[2] for x in cur)) >= 2 * LC - 4 or nxt - w[1] > 0.3 or i + 1 == len(ws) or any(up[:len(k)] == k for k in brk):
                 flush(min(nxt, sg['t0'] + sg['dur'])); cur = []
     for i in range(len(caps) - 1): caps[i]['f1'] = min(caps[i]['f1'], caps[i + 1]['f0'])
     caps = [c for c in caps if c['f1'] > c['f0']]
@@ -280,25 +315,43 @@ def main():
         lv = lufs(['-i', f'{TMP}/voice.wav']); lm = lufs(['-ss', f"{M['start']:.3f}", '-t', f'{dur:.3f}', '-i', M['src']])
         M['vol'] = round(10 ** ((lv + M['rel_db'] - lm) / 20), 4); print(f'music auto level: voice {lv} LUFS, song {lm} LUFS -> gain {M["vol"]}')
     inputs = ['-i', f'{TMP}/voice.wav', '-ss', f"{M['start']:.3f}", '-i', M['src']]
+    fade_out = float(M.get('fade_out', 0.04))
     fl = [f"[0]aresample=48000,apad,atrim=0:{dur:.3f}[v]",
-          f"[1]asetrate={int(44100 * M.get('rate', 1.0))},aresample=48000,atrim=0:{dur:.3f},afade=t=out:st={dur - 0.25:.3f}:d=0.25,volume={M['vol']}[m0]"]
+          f"[1]asetrate={int(44100 * M.get('rate', 1.0))},aresample=48000,atrim=0:{dur:.3f},afade=t=in:d=0.02,afade=t=out:st={max(0, dur - fade_out):.3f}:d={fade_out:.3f},volume={M['vol']}[m0]"]
     # music muffle (refs: low-passed under long dialogue, opens on the punchline)
     mf = [(segs[a]['t0'] + oa, segs[b]['t0'] + ob) for (a, oa), (b, ob) in getattr(P, 'MUFFLE', [])]
     if mf:
         cond = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in mf)
-        fl.append(f"[m0]asplit=2[mA][mB];[mA]volume='1-({cond})':eval=frame[mOpen];[mB]lowpass=f=420,lowpass=f=420,volume='1.25*({cond})':eval=frame[mLow];[mOpen][mLow]amix=inputs=2:normalize=0[m]")
-    else: fl.append('[m0]anull[m]')
-    mix = ['[v]', '[m]']; nin = 2
+        fl.append(f"[m0]asplit=2[mA][mB];[mA]volume='1-({cond})':eval=frame[mOpen];[mB]lowpass=f=420,lowpass=f=420,volume='1.25*({cond})':eval=frame[mLow];[mOpen][mLow]amix=inputs=2:normalize=0[m1]")
+    else: fl.append('[m0]anull[m1]')
+    # Optional gentle voice-reactive music ducking so music breathes in gaps while staying strictly under speech
+    if getattr(P, 'DUCK', False):
+        fl.append("[v]asplit=2[vMix][vSc];[m1][vSc]sidechaincompress=threshold=0.03:ratio=3.2:attack=25:release=220:makeup=1[m]")
+        mix = ['[vMix]', '[m]']
+    else:
+        fl.append('[m1]anull[m]')
+        mix = ['[v]', '[m]']
+    nin = 2
     def tseg(x): return segs[x['seg']]['t0'] + x.get('off', 0.0) if 'seg' in x else (dur - x['fromEnd'] if 'fromEnd' in x else x['at'])
+    def sfx_norm_gain(src_path, ss, ln):
+        raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{ss:.3f}', '-t', f'{ln:.3f}', '-i', src_path,
+                              '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
+        arr = np.frombuffer(raw, np.int16).astype(float) / 32768.0
+        pk = float(np.max(np.abs(arr))) if len(arr) else 1.0
+        return min(3.5, 0.79 / max(0.05, pk))  # normalize peak to -2 dBFS before applying vol
+    sfx_norm_default = bool(getattr(P, 'SFX_NORM', False))
     for k, s in enumerate(getattr(P, 'SFX', [])):
-        t = max(0.0, tseg(s)); inputs += ['-ss', f"{s.get('ss', 0):.3f}", '-t', f"{s.get('len', 1.5):.3f}", '-i', s['src']]
-        fl.append(f"[{nin}]aresample=48000,afade=t=out:st={max(0, s.get('len', 1.5) - 0.15):.3f}:d=0.15,volume={s.get('vol', 0.5)},adelay={int(t * 1000)}:all=1[s{k}]")
+        t = max(0.0, tseg(s)); ss = s.get('ss', 0); ln = s.get('len', 1.5)
+        inputs += ['-ss', f"{ss:.3f}", '-t', f"{ln:.3f}", '-i', s['src']]
+        g = s.get('vol', 0.5) * (sfx_norm_gain(s['src'], ss, ln) if s.get('norm', sfx_norm_default) else 1.0)
+        fl.append(f"[{nin}]aresample=48000,highpass=f=35,afade=t=out:st={max(0, ln - 0.12):.3f}:d=0.12,volume={g:.4f},adelay={int(t * 1000)}:all=1[s{k}]")
         mix.append(f'[s{k}]'); nin += 1
     for k, a in enumerate(getattr(P, 'AMBI', [])):
         sg = segs[a['seg']]; inputs += ['-ss', f"{a['src'] - a['off']:.3f}", '-t', f"{sg['dur']:.3f}", '-i', a['stem']]
         fl.append(f"[{nin}]aresample=48000,lowpass=f={a.get('lp', 160)},volume={a.get('vol', 0.5)},afade=t=in:d=0.1,afade=t=out:st={sg['dur'] - 0.1:.3f}:d=0.1,adelay={int(sg['t0'] * 1000)}:all=1[b{k}]")
         mix.append(f'[b{k}]'); nin += 1
-    fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[o]")
+    tgt_lufs = float(getattr(P, 'TARGET_LUFS', -14.0))
+    fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I={tgt_lufs:.1f}:TP=-1.5:LRA=11[o]")
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
