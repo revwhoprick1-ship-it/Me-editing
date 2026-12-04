@@ -504,7 +504,11 @@ def main():
     # ---- audio: voice + music + sfx (+ low helicopter bed)
     open(f'{TMP}/list.txt', 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in pieces))
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{TMP}/list.txt', '-c', 'pcm_s16le', '-ar', '48000', '-ac', '2', f'{TMP}/voice.wav'])
-    M = dict(P.MUSIC); dur = total / FPS
+    dur = total / FPS
+    if getattr(P, 'MUSIC', None) is None:  # no added song (e.g. campaigns that forbid uncleared music): silent bed
+        run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', f'{dur + 1:.3f}', f'{TMP}/silence.wav'])
+        M = dict(src=f'{TMP}/silence.wav', start=0.0, vol=0.0)
+    else: M = dict(P.MUSIC)
     if 'rel_db' in M:  # auto level: music sits rel_db below the voice (integrated loudness), whatever the song's mastering
         def lufs(args):
             out = subprocess.run(['ffmpeg', '-nostdin'] + args + ['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
@@ -569,6 +573,7 @@ def main():
     elif G == 'poori_cc2': G = POORI_CC2_GRADE
     elif G == 'vipfx_cc1': G = VIPFX_CC1_GRADE
     elif G == 'vipfx_cc2': G = VIPFX_CC2_GRADE
+    if G and getattr(P, 'GRADE_EXTRA', None): G = G + ',' + P.GRADE_EXTRA  # per-project colour trim (e.g. grey studio walls -> lift saturation)
     need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
     if need_pre:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)
