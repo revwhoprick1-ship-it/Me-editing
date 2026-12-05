@@ -90,7 +90,7 @@ SEGS = [
 
 GLOBAL_FX = [
     # Speed Edits CC1 black flashing (Rectangle 5 #000 flicker2 4.37 Hz) over the whole talk part; the ending has its own (se_cc)
-    dict(kind='blackflash', f0=0, f1=1987, opacity=0.37, freq=4.37, mag=0.75),
+    dict(kind='blackflash', f0=0, f1=2024, opacity=0.37, freq=4.37, mag=0.75),
     dict(kind='watermark', f0=0, src='xs/aspire_logo.png', x=400, y=1400, width=280, opacity=0.95, boost=True),
 ]
 
