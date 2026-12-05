@@ -22,7 +22,7 @@ FPS = 60
 CROP_PAD = 240                 # 1920 - 2*240 = 1440 -> 3:4 after the final crop
 HEAD_FOLLOW = True
 HEAD_Y = 700                   # face centre row in the 1920 canvas = 32% of the visible 3:4 frame
-GRADE = 'se_cc1'
+GRADE = 'poori_cc1'              # main CC: poori CC1; ending: SE CC 1 (seg grade + se_cc black flash 61.5%)
 GRADE_AUTO = True
 ALLOW_EARLY_FX = True
 STEMS = [('footage/aspire/a7_stem.wav', 800.0, 40.0)]
@@ -31,17 +31,17 @@ CENSOR = {}
 FIX = {}
 
 # per-word fonts like the refs: white words Montserrat ExtraBold, accent words Poppins ExtraBold Italic /
-# LEMON MILK / Baloo (rounded), shout words LEMON MILK red outline
+# LEMON MILK / Montserrat Black, shout words LEMON MILK red outline
 COLORS = {
     'BARKING': 'red_outline:lemon',
     'SINCE I WAS A KID': 'green:italic:poppins',
     'THE SAME': 'yellow:italic:poppins',
-    'VIDEOS': 'yellow:baloo',
+    'VIDEOS': 'yellow:montblack',
     '11 12 YEARS OLD': 'yellow:italic:poppins',
     'WHO I WAS': 'green:italic:poppins',
     'EXPRESSIVE KID': 'green:lemon',
     'DANCING': 'yellow:italic:poppins',
-    'LAUGHING': 'yellow:baloo',
+    'LAUGHING': 'yellow:lemon',
     'SPEED': 'yellow:italic:poppinsblack',
     'PERSONALITY': 'red_outline:lemon',
     "IT'S JUST ME": 'green:italic:poppins',
@@ -56,6 +56,13 @@ BREAK_BEFORE = [
 CAP_Y = 850                    # caption band centre ~ 240 + 0.47*1440
 CAP_STYLE = dict(preset='vipfx_text', size=76, font='montserrat')
 CAP_TRACK = False
+# a different pack text preset on every caption (vipfx Texts L0-L7, Speed Edits text_anim groups, poori), each with its own XML entrance anim
+CAP_PRESETS = [
+    'vipfx_text', 'vipfx_text_popup', 'se_text4', 'vipfx_text_scale', 'poori_text_shine', 'vipfx_text_money',
+    'se_text1', 'vipfx_text_colorchange', 'se_text3', 'vipfx_text_fade', 'poori_text', 'se_text3',
+    'vipfx_text_popup', 'se_text1', 'vipfx_text_fade', 'poori_text_green_stroke', 'vipfx_text',
+    'vipfx_text_realization', 'vipfx_text_scale', 'vipfx_text_texture', 'poori_text_blue_pop', 'vipfx_text_stroke', 'se_text2',
+]
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/lil peep - nuts Slowed to perfection [most wanted vibe].mp3',
@@ -93,7 +100,6 @@ SEGS = [
         enter=[None, 'punch', None, 'bw', None, None, None, 'punch', None, None, 'punch', None, None],
         float=True,
         fx=[
-            dict(kind='se_cc', at=0.0, dur=18.35, mode='cc1', intensity=0.92, opacity=0.22, freq=4.37, mag=0.75),
             # "BARKING": red wash + anime speed lines + shake (short4 "WAKE THE F UP")
             dict(kind='wash', at=2.30, dur=0.48, color=R, intensity=0.95),
             dict(kind='speedlines', at=2.30, dur=0.45, intensity=1.0),
@@ -124,7 +130,6 @@ SEGS = [
         float=True,
         fx=[
             dict(kind='whipblur', at=0.0, dur=0.20),
-            dict(kind='se_cc', at=0.0, dur=5.25, mode='cc1', intensity=0.92, opacity=0.22, freq=4.37, mag=0.75),
             dict(kind='se_shake', at=2.55, dur=0.42, n=2, intensity=0.40),
             dict(kind='wash', at=3.61, dur=0.52, color=G, intensity=0.88),
         ],
@@ -133,13 +138,14 @@ SEGS = [
     # pack snow particles, ONE emoji pops big in the middle (overshoot + ghost echo, settles see-through, floats),
     # *TEXT* typed under it, fade to black. Text is true: "I've been the same ever since I was a kid".
     dict(
-        aud=[], tail=3.20,
+        aud=[], tail=3.20, grade='se_cc1',
         v=[(833.10, 919, 655, 1.10, None)],   # camera locked on the frozen frame
         freeze='first',
         nocaps=True,
         fx=[
             dict(kind='whipblur', at=0.0, dur=0.24),
-            dict(kind='outro', at=0.0, dur=3.20, mode='cc3', flicker=0.0),
+            dict(kind='se_cc', at=0.0, dur=3.20, mode='cc1', intensity=1.0, opacity=0.615, freq=4.37, mag=0.75),  # cc.xml CC 1 flicker2 61.5%
+            dict(kind='outro', at=0.0, dur=3.20, mode='fade', flicker=0.0),
             dict(kind='overlay', at=0.10, dur=3.05, src='xs/overlays/snow.mp4', opacity=0.55),
             dict(kind='emoji', at=0.24, dur=2.70, src='xs/emoji/mending-heart_2764-fe0f-200d-1fa79.png', size=230, x=540, y=830, mode='end', opacity=0.86, echo=True),
             dict(kind='action', at=0.42, dur=2.55, text='*NEVER CHANGED*', color='green', preset='vipfx_text', font='poppins', anim='type', size=70, y=860, italic=True),

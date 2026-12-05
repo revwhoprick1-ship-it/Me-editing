@@ -487,6 +487,71 @@ const capTop = (c: Cap, f: number, dflt: number): number => {
   return interpolate(f, c.yk.map((k) => k[0]), c.yk.map((k) => k[1]), {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 };
 
+// vipfx / poori preset entrance (scale + opacity) from the pack XML keyframes; shared by Action and Captions
+const presetEnter = (preset: TextPresetId, t: number, dur: number, maxPopPeak: number): {sc: number; op: number} => {
+  let sc = 1; let op = 1;
+  // Exact vipfx XML & preset_poori.xml scale & opacity curves per text layer!
+  if (preset === 'vipfx_text_popup') {
+    // Texts L0: scale 1.055->1.391 (0.76->1.0) over 0.325s via elastic(0.3580729, 1.0, 0.0, 0.56369483)
+    const p = clamp01(t / Math.min(0.325, Math.max(0.18, dur * 0.30)));
+    sc = lerp(0.76, 1.0, elasticEase(p, 0.3580729, 0.135));
+    op = clamp01(t / 0.11);
+  } else if (preset === 'vipfx_text_scale' || preset === 'vipfx_text') {
+    // Texts L1: scale 0.65->1.00 over 37% (EASE_VIPFX_SCALE_UP), hold to 75%, then 1.00->0.68 (EASE_VIPFX_SCALE_DOWN)
+    const pUp = clamp01(t / Math.max(0.20, dur * 0.3708));
+    const pDn = clamp01((t - dur * 0.7546) / Math.max(0.14, dur * 0.2454));
+    sc = t < dur * 0.7546 ? lerp(0.65, 1.0, EASE_VIPFX_SCALE_UP(pUp)) : lerp(1.0, 0.68, EASE_VIPFX_SCALE_DOWN(pDn));
+    op = clamp01(t / Math.max(0.08, dur * 0.11));
+  } else if (preset === 'vipfx_text_money') {
+    // Texts L4: giant slam-down elastic 2.224->1.404 (1.55->1.00) over 0.458s via elastic(0.35416666, 1.0, 0.0, 1.0)
+    const p = clamp01(t / Math.min(0.458, Math.max(0.22, dur * 0.28)));
+    const peakStart = Math.min(1.52, maxPopPeak);
+    sc = lerp(peakStart, 1.0, elasticEase(p, 0.35416666, 0.14));
+    op = Math.min(1, t / 0.04 + 0.6);
+  } else if (preset === 'vipfx_text_colorchange') {
+    // Texts L3: scale 0.87->1.00 over 58% via cubicBezier(0, 0, 0.44641986, 1)
+    sc = lerp(0.87, 1.0, EASE_VIPFX_COLOR_SCALE(clamp01(t / Math.max(0.22, dur * 0.5828))));
+    op = 1;
+  } else if (preset === 'vipfx_text_texture') {
+    // Texts L6: scale 0.87->1.00 over 75% via cubicBezier(0, 0, 0.7448, 1)
+    sc = lerp(0.87, 1.0, EASE_TEXT_ZOOM_74(clamp01(t / Math.max(0.22, dur * 0.7475))));
+    op = 1;
+  } else if (preset === 'vipfx_text_fade' || preset === 'vipfx_text_realization' || preset === 'vipfx_text_stroke') {
+    sc = 1.0;
+    op = 1;
+  } else if (preset === 'poori_text_blue_pop') {
+    // L45: scale 0.379->0.923 (0.41->1.0) over 0.492s via elastic(0.31705728, 1.0, 0.12849265, 1.0)
+    const p = clamp01(t / Math.min(0.492, Math.max(0.24, dur * 0.35)));
+    sc = lerp(0.41, 1.0, elasticEase(p, 0.31705728, 0.12849265));
+    op = Math.min(1, t / 0.05 + 0.5);
+  } else if (preset === 'poori_text_orange') {
+    // L39: scale 0.643->0.999 over 0.492*dur via cubicBezier(0,0,0.15583333,1)
+    const p = clamp01(t / Math.max(0.22, dur * 0.4923));
+    sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_16(p));
+    op = 1;
+  } else if (preset === 'poori_text_red_stroke') {
+    // L46: scale 0.643->0.999 over 0.459*dur via cubicBezier(0,0,0.51,1), fade-in 0.12*dur
+    const p = clamp01(t / Math.max(0.22, dur * 0.4591));
+    sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_51(p));
+    op = clamp01(t / Math.max(0.10, dur * 0.12));
+  } else if (preset === 'poori_text_pink') {
+    // L43: scale 0.529->1.000 over 0.417*dur via cubicBezier(0,0,0.74,1), fade-in 0.10*dur
+    const p = clamp01(t / Math.max(0.22, dur * 0.4174));
+    sc = lerp(0.529, 1.0, EASE_TEXT_ZOOM_74(p));
+    op = clamp01(t / Math.max(0.09, dur * 0.10));
+  } else if (preset === 'poori_text_gold_aura' || preset === 'poori_text_green_stroke') {
+    // Group 1/2 callout titles: snappy pop-settle
+    sc = popScale(t, Math.min(1.22, maxPopPeak));
+    op = Math.min(1, t / 0.06 + 0.45);
+  } else {
+    // L40, L41, L42, L44: scale 0.643->0.999 over 0.459*dur via cubicBezier(0,0,0.74,1)
+    const p = clamp01(t / Math.max(0.24, dur * 0.4591));
+    sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_74(p));
+    op = clamp01(t / Math.max(0.10, dur * 0.12));
+  }
+  return {sc, op};
+};
+
 // Speech captions: soft per-word fade-in (~0.10 s), smooth Easy Ease scale-in (93% -> 100%), subtle organic float, clean exit fade-out
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
@@ -507,10 +572,12 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const isSePreset = Boolean(preset && preset.startsWith('se_text'));
   // Scale-in: Speed Edits text_anim.xml uses clean steady scale (1.0) with soft 0.175s per-word opacity fade-in;
   // legacy poori/vipfx presets keep subtle 0.91->1.00 push.
+  // vipfx / poori presets: each caption plays its preset's own pack-XML entrance (pop-up elastic, scale up/down, money slam, ...)
+  const pe = preset && !isSePreset && c.f0 >= d.fps ? presetEnter(preset, t, dur, 1.4) : {sc: 1, op: 1};
   const scIn = (c.f0 < d.fps || isSePreset)
     ? 1.0
     : preset
-      ? lerp(0.91, 1.0, EASE_TEXT_ZOOM_74(clamp01(t / Math.min(0.42, Math.max(0.18, dur * 0.46)))))
+      ? pe.sc
       : 0.93 + 0.07 * smoothstep(t / 0.26);
   const scDrift = isSePreset ? 1.0 : 1 + Math.min(0.03, 0.02 * t);
   // Exit fade-out: text_anim.xml fades out cleanly over final ~0.17s (no blur smear for se_text)
@@ -525,7 +592,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   return (
     <div
       style={{
-        position: 'absolute', left: 0, width: W, top: capTop(c, f, d.capY), opacity: exitO,
+        position: 'absolute', left: 0, width: W, top: capTop(c, f, d.capY), opacity: exitO * pe.op,
         filter: exitBlur > 0.15 ? `blur(${exitBlur.toFixed(1)}px)` : undefined,
         transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
         transformOrigin: '50% 45%',
@@ -574,65 +641,7 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     sc = preset === 'se_text4' ? lerp(0.88, 1.0, EASE_SNAP_OUT(clamp01(t / 0.20))) : 1.0;
     op = preset === 'se_text5' ? 1.0 : clamp01(t / 0.12);
   } else if ((anim === 'vipfx' || anim === 'poori') && preset) {
-    // Exact vipfx XML & preset_poori.xml scale & opacity curves per text layer!
-    if (preset === 'vipfx_text_popup') {
-      // Texts L0: scale 1.055->1.391 (0.76->1.0) over 0.325s via elastic(0.3580729, 1.0, 0.0, 0.56369483)
-      const p = clamp01(t / Math.min(0.325, Math.max(0.18, dur * 0.30)));
-      sc = lerp(0.76, 1.0, elasticEase(p, 0.3580729, 0.135));
-      op = clamp01(t / 0.11);
-    } else if (preset === 'vipfx_text_scale' || preset === 'vipfx_text') {
-      // Texts L1: scale 0.65->1.00 over 37% (EASE_VIPFX_SCALE_UP), hold to 75%, then 1.00->0.68 (EASE_VIPFX_SCALE_DOWN)
-      const pUp = clamp01(t / Math.max(0.20, dur * 0.3708));
-      const pDn = clamp01((t - dur * 0.7546) / Math.max(0.14, dur * 0.2454));
-      sc = t < dur * 0.7546 ? lerp(0.65, 1.0, EASE_VIPFX_SCALE_UP(pUp)) : lerp(1.0, 0.68, EASE_VIPFX_SCALE_DOWN(pDn));
-      op = clamp01(t / Math.max(0.08, dur * 0.11));
-    } else if (preset === 'vipfx_text_money') {
-      // Texts L4: giant slam-down elastic 2.224->1.404 (1.55->1.00) over 0.458s via elastic(0.35416666, 1.0, 0.0, 1.0)
-      const p = clamp01(t / Math.min(0.458, Math.max(0.22, dur * 0.28)));
-      const peakStart = Math.min(1.52, maxPopPeak);
-      sc = lerp(peakStart, 1.0, elasticEase(p, 0.35416666, 0.14));
-      op = Math.min(1, t / 0.04 + 0.6);
-    } else if (preset === 'vipfx_text_colorchange') {
-      // Texts L3: scale 0.87->1.00 over 58% via cubicBezier(0, 0, 0.44641986, 1)
-      sc = lerp(0.87, 1.0, EASE_VIPFX_COLOR_SCALE(clamp01(t / Math.max(0.22, dur * 0.5828))));
-      op = 1;
-    } else if (preset === 'vipfx_text_texture') {
-      // Texts L6: scale 0.87->1.00 over 75% via cubicBezier(0, 0, 0.7448, 1)
-      sc = lerp(0.87, 1.0, EASE_TEXT_ZOOM_74(clamp01(t / Math.max(0.22, dur * 0.7475))));
-      op = 1;
-    } else if (preset === 'vipfx_text_fade' || preset === 'vipfx_text_realization' || preset === 'vipfx_text_stroke') {
-      sc = 1.0;
-      op = 1;
-    } else if (preset === 'poori_text_blue_pop') {
-      // L45: scale 0.379->0.923 (0.41->1.0) over 0.492s via elastic(0.31705728, 1.0, 0.12849265, 1.0)
-      const p = clamp01(t / Math.min(0.492, Math.max(0.24, dur * 0.35)));
-      sc = lerp(0.41, 1.0, elasticEase(p, 0.31705728, 0.12849265));
-      op = Math.min(1, t / 0.05 + 0.5);
-    } else if (preset === 'poori_text_orange') {
-      // L39: scale 0.643->0.999 over 0.492*dur via cubicBezier(0,0,0.15583333,1)
-      const p = clamp01(t / Math.max(0.22, dur * 0.4923));
-      sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_16(p));
-      op = 1;
-    } else if (preset === 'poori_text_red_stroke') {
-      // L46: scale 0.643->0.999 over 0.459*dur via cubicBezier(0,0,0.51,1), fade-in 0.12*dur
-      const p = clamp01(t / Math.max(0.22, dur * 0.4591));
-      sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_51(p));
-      op = clamp01(t / Math.max(0.10, dur * 0.12));
-    } else if (preset === 'poori_text_pink') {
-      // L43: scale 0.529->1.000 over 0.417*dur via cubicBezier(0,0,0.74,1), fade-in 0.10*dur
-      const p = clamp01(t / Math.max(0.22, dur * 0.4174));
-      sc = lerp(0.529, 1.0, EASE_TEXT_ZOOM_74(p));
-      op = clamp01(t / Math.max(0.09, dur * 0.10));
-    } else if (preset === 'poori_text_gold_aura' || preset === 'poori_text_green_stroke') {
-      // Group 1/2 callout titles: snappy pop-settle
-      sc = popScale(t, Math.min(1.22, maxPopPeak));
-      op = Math.min(1, t / 0.06 + 0.45);
-    } else {
-      // L40, L41, L42, L44: scale 0.643->0.999 over 0.459*dur via cubicBezier(0,0,0.74,1)
-      const p = clamp01(t / Math.max(0.24, dur * 0.4591));
-      sc = lerp(0.643, 1.0, EASE_TEXT_ZOOM_74(p));
-      op = clamp01(t / Math.max(0.10, dur * 0.12));
-    }
+    ({sc, op} = presetEnter(preset, t, dur, maxPopPeak));
   } else if (anim === 'pop') {
     sc = popScale(t, maxPopPeak);
     op = Math.min(1, t / 0.05 + 0.40);
@@ -1590,6 +1599,7 @@ const Outro: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const flk = (e.flicker ?? 1.0) > 0 && p < 0.84
     ? evalSeFlicker(absT, e.freq ?? 4.37, e.mag ?? 0.75, 0) * ((e.opacity ?? 0.24) / 0.75) * (e.flicker ?? 1.0) * (1 - blk)
     : 0;
+  if (e.mode === 'fade') return <AbsoluteFill style={{background: '#000', opacity: blk}} />;  // plain fade to black (CC comes from se_cc)
   return (
     <>
       <AbsoluteFill style={{backdropFilter: e.mode === 'cc3'

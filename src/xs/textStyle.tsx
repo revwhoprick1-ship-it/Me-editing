@@ -415,7 +415,8 @@ const pooriColorHex = (raw: string, st: XSStyle, sp: PooriSpec): {hex: string; t
   const tok = parseToken(raw, st);
   const base0 = raw.split(':')[0];
   if (base0 === 'yellow') return {hex: '#fdf418', tok: {...tok, col: '#fdf418'}};
-  const keepWhite = sp.id === 'poori_text' || sp.id === 'vipfx_text' || sp.id === 'se_text1' || sp.id === 'se_text5';
+  // explicit 'white' words (speech captions) stay white under every preset, like the refs; untagged words take the preset colour
+  const keepWhite = base0 === 'white' || sp.id === 'poori_text' || sp.id === 'vipfx_text' || sp.id === 'se_text1' || sp.id === 'se_text5';
   const hex = isWhite(tok.col) && !keepWhite ? sp.defaultColor : tok.col;
   return {hex, tok};
 };

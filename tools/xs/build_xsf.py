@@ -226,6 +226,7 @@ def main():
                 if S.get('zoom') is not None: clip_d['zoom'] = float(S['zoom'])
                 if S.get('freeze'): clip_d['_freeze'] = S['freeze']
                 if S.get('slowmo'): clip_d['_slowmo'] = float(S['slowmo'])
+                if S.get('grade'): clip_d['_grade'] = S['grade']
                 clips.append(clip_d)
                 used += pln
         ws, tc = [], t_out
@@ -670,6 +671,9 @@ def main():
             if yk:
                 cap['yk'] = [[f, round(y, 1)] for f, y in yk]
         print('tracked caps', sum(1 for c in caps if 'yk' in c), '/', len(caps))
+    cp = getattr(P, 'CAP_PRESETS', None)   # a different text preset per caption (list, cycled by caption index)
+    if cp:
+        for i, cap in enumerate(caps): cap['preset'] = cp[i % len(cp)]
     for o in getattr(P, 'CAP_OVERRIDES', []):   # per-speaker look: font / whole-line colour / quotes / preset, by timeline seconds
         for cap in caps:
             if o['t0'] - 0.05 <= cap['f0'] / FPS < o['t1']:
@@ -686,21 +690,20 @@ def main():
                 if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
-    G = getattr(P, 'GRADE', None)
-    if G == 'deagzzz': G = DEAGZZZ_GRADE
-    elif G == 'poori_cc1': G = POORI_CC1_GRADE
-    elif G == 'poori_cc2': G = POORI_CC2_GRADE
-    elif G == 'vipfx_cc1': G = VIPFX_CC1_GRADE
-    elif G == 'vipfx_cc2': G = VIPFX_CC2_GRADE
-    elif G == 'se_cc1': G = SE_CC1_GRADE
-    elif G == 'se_cc2': G = SE_CC2_GRADE
-    elif G == 'se_cc3': G = SE_CC3_GRADE
-    if G and getattr(P, 'GRADE_EXTRA', None): G = G + ',' + P.GRADE_EXTRA  # per-project colour trim (e.g. grey studio walls -> lift saturation)
+    GRADES = dict(deagzzz=DEAGZZZ_GRADE, poori_cc1=POORI_CC1_GRADE, poori_cc2=POORI_CC2_GRADE, vipfx_cc1=VIPFX_CC1_GRADE,
+                  vipfx_cc2=VIPFX_CC2_GRADE, se_cc1=SE_CC1_GRADE, se_cc2=SE_CC2_GRADE, se_cc3=SE_CC3_GRADE)
+    def resolve_grade(g):
+        g = GRADES.get(g, g)
+        if g and getattr(P, 'GRADE_EXTRA', None): g = g + ',' + P.GRADE_EXTRA  # per-project colour trim
+        return g
+    G0 = resolve_grade(getattr(P, 'GRADE', None))
+    G = G0
     need_pre = bool(G) or any(c.get('_freeze') or c.get('_slowmo') for c in clips)
     if need_pre:
         gd = f'public/xs/{P.NAME}_g'; os.makedirs(gd, exist_ok=True)
         def _grade(k, c):  # one shot; all shots run in parallel on every CPU core (faster builds)
             frz = c.pop('_freeze', None); slw = c.pop('_slowmo', None)
+            sg = c.pop('_grade', None); G = resolve_grade(sg) if sg else G0   # per-segment CC (SEGS[i]['grade'])
             if c['file'] and not c['file'].startswith('xs/' + P.NAME + '_g'): return
             if not (frz or slw or G): return
             out = f'{gd}/{k:02d}.mp4'; d = c['n'] / FPS + 0.25
