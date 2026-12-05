@@ -24,30 +24,26 @@ CENSOR = {}
 FIX = {}
 
 
-COLORS = {
-    'SECRET': 'red_outline:lemon',
-    '15': 'yellow:lemon',
-    'MOM': 'green:italic:poppins',
-    'SHOCKED AND SCARED': 'red_outline:lemon',
-    '$20': 'green:lemon',
-    'PAYCHECK': 'yellow:montblack',
-    'LOVE MY MOM': 'green:italic:poppins',
-    "DOESN'T UNDERSTAND": 'red_outline:lemon',
-    'I LEFT': 'red_outline:lemon',
-    'MY DAD': 'yellow:italic:poppins',
-    'I GOT HERE': 'green:lemon',
+COLORS = {   # colour only, the vipfx preset keeps its own font
+    'SECRET': 'red',
+    '15': 'yellow',
+    'MOM': 'green',
+    '$20': 'green',
+    'PAYCHECK': 'yellow',
+    "DOESN'T UNDERSTAND": 'red',
+    'I LEFT': 'red',
+    'MY DAD': 'yellow',
+    'I GOT HERE': 'green',
 }
 LINE_CHARS = 18
 MAX_WORDS = 5
 BREAK_BEFORE = ['I WAS DOING', 'BECAUSE LIKE', 'IT WASN', 'BUT LONG', 'MY MOM DID', 'AND SHE', 'SHE WAS', 'WHAT IS', "WHAT'S", 'AND WAS', 'LIKE, LOOK', 'LIKE, LOOK, LOOK', 'BUT IT', 'AND I LOVE', 'MY MOM IS', 'BUT SHE', 'AND I LEFT', 'BECAUSE SHE', 'AND I WAS', "I'M GOING", 'SO AT THE', 'I MOVED', 'CONTINUED', 'AND I GOT']
 CAP_Y = 1180                   # inside the square picture (420..1500), chest level
-CAP_STYLE = dict(preset='vipfx_text', size=76, font='montserrat')
+CAP_STYLE = dict(preset='vipfx_text', size=76)   # preset's own font (as on the vipfx sheet)
 CAP_TRACK = False
-CAP_PRESETS = [
-    'vipfx_text', 'vipfx_text_popup', 'se_text4', 'vipfx_text_scale', 'poori_text_shine', 'vipfx_text_money',
-    'se_text1', 'vipfx_text_colorchange', 'se_text3', 'vipfx_text_fade', 'poori_text', 'se_text3',
-    'vipfx_text_popup', 'se_text1', 'vipfx_text_fade', 'poori_text_green_stroke', 'vipfx_text',
-    'vipfx_text_realization', 'vipfx_text_scale', 'vipfx_text_texture', 'poori_text_blue_pop', 'vipfx_text_stroke', 'se_text2',
+CAP_PRESETS = [   # vipfx text presets only (sheet: house caption + L0-L7); Money Pop-Up lands on the "$20 ... PAYCHECK" line
+    'vipfx_text', 'vipfx_text_popup', 'vipfx_text_scale', 'vipfx_text_fade', 'vipfx_text_colorchange',
+    'vipfx_text_realization', 'vipfx_text_texture', 'vipfx_text_stroke', 'vipfx_text_popup', 'vipfx_text_money',
 ]
 
 MUSIC = dict(
