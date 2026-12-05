@@ -146,6 +146,7 @@ def mb_tool(x, name, v, H, W):
     if name == 'cmix':                                   # channel mixer to mono at 50%
         w = np.array(v[7:10]); w = w / w.sum(); m = (x * w).sum(-1, keepdims=True); return x + (m - x) * (v[3] / 100) * 0.4
     if name == 'shad':                                   # shadows
+        if v[1] <= 0: return x                          # 0 = tool left at neutral (Premium Glow)
         g = 1 / max(0.3, v[1]); return x ** np.where(x < 0.5, g, 1.0)
     if name == 'mjo2':                                   # Mojo: teal shadows / warm skin
         a = v[10] / 100 * 0.25; l = luma(x)
@@ -179,6 +180,18 @@ def apply(x, stack, H, W):
             x = x + (sl - x) * a
         elif fx == 'ADBE Solid Composite':
             c = np.array(p['0002'][1:4]) / 255; a = p['0003'][0] * 0.30; x = 1 - (1 - x) * (1 - c * a)
+        elif fx == 'ADBE Lumetri':   # Basic Correction tone + saturation (curves/wheels/creative left at defaults in the packs)
+            g = lambda k, d=0.0: (p.get(k) or [d])[0]
+            ex, ct, hi, sh, wh, bl, sa = g('0011'), g('0012'), g('0013'), g('0014'), g('0015'), g('0016'), g('0020', 100.0)
+            x = x * 2 ** (ex * 0.5)
+            l = luma(x); l2 = np.clip(l, 0, 1)
+            sc = l2 + (l2 * l2 * (3 - 2 * l2) - l2) * (ct / 100) * 0.9                        # contrast S around 0.5
+            sc = sc + (sh / 100) * 0.22 * sstep(0.0, 0.25, l2) * (1 - sstep(0.15, 0.6, l2))   # shadows lift
+            sc = sc + (hi / 100) * 0.18 * sstep(0.4, 0.75, l2) * (1 - sstep(0.85, 1.0, l2))    # highlights
+            sc = sc + (wh / 100) * 0.15 * sstep(0.5, 1.0, l2)                                   # whites
+            sc = sc + (bl / 100) * 0.10 * (1 - sstep(0.0, 0.3, l2))                              # blacks
+            x = x * (np.clip(sc, 0, 1.2) / np.maximum(l2, 1e-4))
+            x = sat(np.clip(x, 0, 1), sa / 100)
         elif fx == 'BCC Fast Film Glow':
             thr = p.get('7995588', [50])[0] / 100; inten = p.get('7995647', [5])[0] / 100; rad = p.get('7995540', [25])[0]
             g = blur(sat(np.clip(x - thr, 0, 1) / (1 - thr), 0), rad * 1.4); x = 1 - (1 - x) * (1 - g * inten * 7)
@@ -223,7 +236,7 @@ def grade_clip_numpy(src, ss, dur, out, stack_name, pre_vf=None):
 
 # ---------------- fast path: compile a CC stack into one ffmpeg filter graph ----------------
 POINT_TOOLS = {'expo', 'cont', 'husa', '2stp', 'fltr', 'haze', 'csta', 'cmix', 'shad', 'mjo2', 'crv2', 'lut', 'flex', 'lgg2'}
-POINT_FX = {'ADBE Exposure2', 'ADBE Brightness & Contrast 2', 'ADBE HUE SATURATION', 'BCC3Brightness-Contrast', 'ADBE Solid Composite'}
+POINT_FX = {'ADBE Exposure2', 'ADBE Brightness & Contrast 2', 'ADBE HUE SATURATION', 'BCC3Brightness-Contrast', 'ADBE Solid Composite', 'ADBE Lumetri'}
 
 def flatten(stack):
     """Stack -> flat op list. Looks are unrolled; the Look's overall strength is folded into each tool's strength."""
