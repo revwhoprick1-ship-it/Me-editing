@@ -62,14 +62,16 @@ TOPY = 330
 SP, EM = 1020, 900
 
 HOOK = [
-    dict(kind='action', at=0.0, dur=29.4, text='WHY DID SPEED LEAVE', color='white', font='montserrat', anim='fade', size=76, y=215, italic=False),
-    dict(kind='action', at=0.0, dur=29.4, text="HIS MOM'S HOUSE AT 15?", color='yellow', font='montserrat', anim='fade', size=76, y=305, italic=False),
+    dict(kind='action', at=0.0, dur=28.4, text='WHY DID SPEED LEAVE', color='white', font='montserrat', anim='fade', size=76, y=215, italic=False),
+    dict(kind='action', at=0.0, dur=28.4, text="HIS MOM'S HOUSE AT 15?", color='yellow', font='montserrat', anim='fade', size=76, y=305, italic=False),
 ]
 
 SEGS = [
-    dict(aud=[(870.10, 873.64, 'pin_in', 'pin_out'), (876.24, 877.20, 'pin_in', 'pin_out')],   # "Well, when I first started, I, well, I didn't tell them." + "I was just 15"
-         v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None], float=False, fx=HOOK),
-    dict(aud=[(882.06, 885.72, 'pin_in', 'pin_out'), (894.60, 895.86, 'pin_in', 'pin_out')],   # "But long story short, my mom did find out I was doing YouTube" + "And was just shocked and scared."
+    dict(aud=[(872.84, 877.22, 'pin_in', 'pin_out')],   # "I didn't tell them. I was doing it as secret at first because like I was just 15" (one continuous take)
+         # source cuts to Emma 873.58-876.04 -> keep Speed on screen (his next talking shot) so the open is all Speed
+         v=[('sync', 'face', 420, 1.10, 0.74, SP), (877.30, 'face', 420, 1.10, 2.46), ('sync', 'face', 420, 1.10, None, SP)],
+         enter=[None, None, None], float=False, fx=HOOK),
+    dict(aud=[(882.06, 885.72, 'pin_in', 'pin_out')],   # "But long story short, my mom did find out I was doing YouTube"
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None], float=False, fx=[]),
     dict(aud=[(908.22, 911.72, 'pin_in', 'pin_out')],   # "like, look, mom, this is my $20 Google AdSense paycheck."
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None], float=False, fx=[]),
