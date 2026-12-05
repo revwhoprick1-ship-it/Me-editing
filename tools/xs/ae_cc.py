@@ -287,11 +287,18 @@ def compile_ffmpeg(stack_name, W, H, wd):
     def sharpen(sig, amt):
         nonlocal cur
         a, b, bb, o = lab(), lab(), lab(), lab()
-        # A + amt*(A-B): unsharp on every plane (gbrp: luma=G, chroma=B,R); expr blend is ~4x slower
-        m = max(3, min(13, 2 * int(round(sig * 1.5)) + 1)); o = lab()
+        # A + amt*(A-gauss(A)) exactly as the numpy model, in float (16-bit blends wrap/clip)
+        d = lab()
+        fl.append(f"{cur}format=gbrpf32le,split{a}{b};{b}gblur=sigma={sig:.2f}{bb};{a}{bb}blend=all_mode=grainextract{d}")
+        a2 = lab(); fl[-1] = fl[-1].replace(f"split{a}{b}", f"split=3{a}{b}{a2}")
+        x = a2
         while amt > 1e-4:
-            st = min(5.0, amt); amt -= st; o = lab()
-            fl.append(f"{cur}unsharp={m}:{m}:{st:.4f}:{m}:{m}:{st:.4f}{o}"); cur = o
+            st = min(1.0, amt); amt -= st; o = lab()
+            if amt > 1e-4:
+                d1, d2 = lab(), lab(); fl.append(f"{d}split{d1}{d2}"); dd, d = d1, d2
+            else: dd = d
+            fl.append(f"{x}{dd}blend=all_mode=grainmerge:all_opacity={st:.4f}{o}"); x = o
+        o = lab(); fl.append(f"{x}format=gbrp16le{o}"); cur = o
     def screen_glow(thr, sig, amt, desat=False, sc=None):
         nonlocal cur
         a, b, c, o = lab(), lab(), lab(), lab()
