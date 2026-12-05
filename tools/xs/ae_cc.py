@@ -1,0 +1,150 @@
+"""Approximate the 8 After Effects CC presets (.ffx: Magic Bullet Looks + BCC/AE effects) on a still.
+Reads footage/packs/aepack/*.ffx, decodes every MB Looks tool + AE/BCC effect value, applies a numpy model of each, in stack order.
+Usage: python3 tools/xs/ae_cc.py in.png out_dir"""
+import struct, sys, re, os, json
+import numpy as np, cv2
+sys.path.insert(0, os.path.dirname(__file__))
+
+def chunks(b):
+    out = []
+    def walk(o, end):
+        while o + 8 <= end:
+            t = b[o:o+4]; n = struct.unpack('>I', b[o+4:o+8])[0]; s = o + 8
+            if t in (b'LIST', b'RIFX'): walk(s + 4, s + n)
+            else: out.append((t, b[s:s+n]))
+            o = s + n + (n & 1)
+    walk(0, len(b)); return out
+
+def mbl_tools(m):
+    o = 8; tools = []; ts = {}; strn = 1.0
+    while o + 8 <= len(m):
+        t = m[o:o+4]; n = struct.unpack('>I', m[o+4:o+8])[0]; d = m[o+8:o+8+n]; o += 8 + n
+        if t == b'tool':
+            k = struct.unpack('>I', d[8:12])[0]; tools.append([d[:4].decode(), list(struct.unpack('>%dd' % k, d[12:12+8*k]))])
+        elif t == b'Tstr': i, v = struct.unpack('>Id', d); ts[i] = v / 100
+        elif t == b'strn': strn = struct.unpack('>d', d)[0]
+    for i, tl in enumerate(tools): tl.append(ts.get(i, 1.0))
+    return tools, strn
+
+def parse(path):
+    b = open(path, 'rb').read(); stack = []; mn = None; cur = None
+    for t, d in chunks(b):
+        if t == b'tdmn':
+            mn = d.split(b'\0')[0].decode('latin1')
+            m = re.match(r'(.+)-(\d+)$', mn)
+            if m and (cur is None or cur['fx'] != m.group(1)) and not mn.startswith('ADBE Effect'):
+                cur = dict(fx=m.group(1), p={}); stack.append(cur)
+        elif t == b'cdat' and mn and cur and mn.startswith(cur['fx'] + '-'):
+            k = len(d) // 8; cur['p'][mn.rsplit('-', 1)[1]] = list(struct.unpack('>%dd' % k, d[:k*8]))
+        elif t == b'aRbp' and d[:4] == b'MBL2' and cur:
+            if 'look' in cur: cur = dict(fx=cur['fx'], p={}); stack.append(cur)   # back-to-back Looks instances
+            cur['look'] = mbl_tools(d)
+    return [s for s in stack if s['p'] or 'look' in s]
+
+# ---------- image ops (float RGB 0..1, sRGB) ----------
+LUM = np.array([0.2126, 0.7152, 0.0722])
+def lin(x): return np.clip(x, 0, None) ** 2.2
+def srgb(x): return np.clip(x, 0, None) ** (1 / 2.2)
+def luma(x): return (x * LUM).sum(-1, keepdims=True)
+def sat(x, s): l = luma(x); return l + (x - l) * s
+def blur(x, r): r = max(1, int(r)) | 1; return cv2.GaussianBlur(x, (0, 0), r / 2.0)
+def radial(h, w, cx=0.5, cy=0.5, aspect=True):
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx = (xx / w - cx) * (w / h if aspect else 1); dy = yy / h - cy
+    return np.sqrt(dx * dx + dy * dy)[..., None]
+def sstep(a, b, x): t = np.clip((x - a) / (b - a + 1e-9), 0, 1); return t * t * (3 - 2 * t)
+def hue_rot(x, deg):
+    if abs(deg) < 1e-3: return x
+    hsv = cv2.cvtColor(np.clip(x, 0, 1).astype(np.float32), cv2.COLOR_RGB2HSV)
+    hsv[..., 0] = (hsv[..., 0] + deg) % 360; return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+def unsharp(x, radius, amount):
+    return x + (x - blur(x, radius)) * amount
+
+def mb_tool(x, name, v, H, W):
+    if name == 'expo': return srgb(lin(x) * 2 ** v[0])
+    if name == 'cont':                                   # contrast amount, pivot
+        a, p = v[0], v[1] if v[1] > 0 else 0.5
+        return p + (x - p) * (1 + a)
+    if name == 'husa': return sat(hue_rot(x, v[0]), v[1] / 100)
+    if name == '2stp':                                   # two-strip process (red / cyan records)
+        a = v[0] / 100; gb = (x[..., 1:2] + x[..., 2:3]) / 2
+        t = np.concatenate([x[..., :1], gb, gb], -1); return x + (t - x) * a
+    if name == 'fltr':                                   # photo filter: colour multiply, exposure kept
+        c = np.array(v[:3]); y = x * c; return y * np.clip(luma(x) / np.maximum(luma(y), 1e-3), 0.8, 1.25)
+    if name == 'haze':                                   # haze: lifted, softened blacks
+        a = min(1.0, v[0] / 100) * 0.10; return x + (1 - x) * a * (1 - luma(x))
+    if name == 'vign':                                   # vignette: size, amount, softness
+        size, amt, soft = v[2], v[4], v[5] / 100
+        r = radial(H, W) / (0.5 * size + 1e-6); m = sstep(1 - soft, 1 + soft * 0.3, r)
+        return x * (1 - amt * m)
+    if name == 'spex':                                   # spot exposure (centre lift)
+        ex = v[0]; r = radial(H, W, 0.5, 0.45); m = 1 - sstep(0.15, 0.75 * max(0.4, v[3]), r)
+        return srgb(lin(x) * 2 ** (ex * m))
+    if name == 'grex':                                   # gradient exposure (top/bottom ramp)
+        ex = v[1]; ang = np.deg2rad(v[4]); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        d = ((xx / W - .5) * np.sin(ang) + (yy / H - .5) * np.cos(ang))[..., None]
+        m = sstep(-0.1, 0.6, -d) * min(1, v[2] / 100); return srgb(lin(x) * 2 ** (ex * m))
+    if name == 'grad':                                   # gradient tint toward colour v[6:9] (black here)
+        a = v[1] / 100 * 0.35; yy = np.mgrid[0:H, 0:W][0].astype(np.float32)[..., None] / H
+        m = sstep(0.55, 0.0, yy) * a; return x * (1 - m)
+    if name == 'edgs':                                   # edge softness
+        r = radial(H, W); m = sstep(0.35, 0.75, r) * min(1, v[0] / 3); return x + (blur(x, 9) - x) * m
+    if name == 'chab':                                   # chromatic aberration (px at 1080p)
+        s = int(round(v[0] * 2)); y = x.copy()
+        if s: y[..., 0] = np.roll(x[..., 0], -s, 1); y[..., 2] = np.roll(x[..., 2], s, 1)
+        return y
+    if name in ('diff', 'odif'):                         # diffusion: screen-blended highlight bloom
+        a = min(1.0, v[0] / 100) * 0.45; g = blur(np.clip(x - 0.55, 0, 1) * 2, 25)
+        return 1 - (1 - x) * (1 - g * a)
+    if name == 'csta':                                   # Colorista: saturation + 3-way
+        return sat(x, v[12] / 100 if v[12] else 1.0)
+    if name == 'cmix':                                   # channel mixer to mono at 50%
+        w = np.array(v[7:10]); w = w / w.sum(); m = (x * w).sum(-1, keepdims=True); return x + (m - x) * (v[3] / 100)
+    if name == 'shad':                                   # shadows
+        g = 1 / max(0.3, v[1]); return x ** np.where(x < 0.5, g, 1.0)
+    if name == 'mjo2':                                   # Mojo: teal shadows / warm skin
+        a = v[10] / 100 * 0.25; l = luma(x)
+        teal = np.array([-0.05, 0.02, 0.06]); warm = np.array([0.06, 0.02, -0.04])
+        return x + a * (teal * (1 - l) + warm * l)
+    if name == 'crv2': return x * v[0] + (1 - v[0]) * 0.05
+    return x                                             # flex, lgg2 (neutral values)
+
+def apply(x, stack, H, W):
+    for s in stack:
+        x = np.clip(x, 0, 1)
+        fx, p = s['fx'], s['p']
+        if 'look' in s:
+            tools, strn = s['look']; y = x.copy()
+            for name, v, ts in tools: y = np.clip(y + (mb_tool(y, name, v, H, W) - y) * ts, 0, 1)
+            x = x + (y - x) * strn
+        elif fx == 'S_Sharpen': x = unsharp(x, 3, p.get('0050', [0.5])[0] * 0.9)
+        elif fx == 'BCC3Unsharp Mask': x = unsharp(x, p['0002'][0] / 8, p['0003'][0] / 40)
+        elif fx == 'ADBE Exposure2': x = srgb(lin(x) * 2 ** (p['0003'][0] * 0.35)) ** (1 / p['0005'][0])   # 0.35: AE exposure on 32bpc vs 8bpc preset ranges
+        elif fx == 'ADBE Brightness & Contrast 2': x = (x + p['0001'][0] / 400 - 0.5) * (1 + p['0002'][0] / 200) + 0.5
+        elif fx == 'BCC3Brightness-Contrast': x = x + p['0002'][0] / 400
+        elif fx == 'ADBE HUE SATURATION': x = sat(hue_rot(x, p['0004'][0]), 1 + p['0005'][0] / 100) + p['0006'][0] / 100
+        elif fx == 'ADBE 4ColorGradient':
+            cols = [np.array(p[k][1:4]) / 255 for k in ('0002', '0004', '0006', '0008')]
+            yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u = (xx / W)[..., None]; v = (yy / H)[..., None]
+            g = cols[0] * (1-u)*(1-v) + cols[1] * u*(1-v) + cols[2] * (1-u)*v + cols[3] * u*v
+            a = p['0013'][0] / 100; sl = np.where(g < .5, 2*x*g + x*x*(1-2*g), 2*x*(1-g) + np.sqrt(np.clip(x,0,1))*(2*g-1))
+            x = x + (sl - x) * a
+        elif fx == 'BCC Fast Film Glow':
+            thr = p.get('7995588', [50])[0] / 100; inten = p.get('7995647', [5])[0] / 100; rad = p.get('7995540', [25])[0]
+            g = blur(sat(np.clip(x - thr, 0, 1) / (1 - thr), 0), rad * 1.4); x = 1 - (1 - x) * (1 - g * inten * 4)
+        x = np.clip(x, 0, 1)
+    return x
+
+if __name__ == '__main__':
+    src, od = sys.argv[1], sys.argv[2]; os.makedirs(od, exist_ok=True)
+    im = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB).astype(np.float32) / 255; H, W = im.shape[:2]
+    rep = {}
+    for f in sorted(os.listdir('footage/packs/aepack')):
+        if not f.endswith('.ffx'): continue
+        st = parse('footage/packs/aepack/' + f); name = f[:-4]
+        out = apply(im.copy(), st, H, W)
+        cv2.imwrite(f'{od}/{name}.png', cv2.cvtColor((out * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR))
+        rep[name] = [dict(fx=s['fx'], look=[(n, [round(a, 4) for a in v[:14]], round(t, 2)) for n, v, t in s['look'][0]] if 'look' in s else None,
+                          look_strength=round(s['look'][1], 2) if 'look' in s else None) for s in st]
+        print(name, '>'.join(s['fx'] for s in st))
+    json.dump(rep, open(f'{od}/stacks.json', 'w'), indent=1)
