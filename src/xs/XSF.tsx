@@ -54,6 +54,9 @@ import a5 from './a5.json';
 import a6 from './a6.json';
 import a7 from './a7.json';
 import a8 from './a8.json';
+import a9 from './a9.json';
+import a10 from './a10.json';
+import a11 from './a11.json';
 import mb1 from './mb1.json';
 
 export const W = 1080, H = 1920;
@@ -81,7 +84,7 @@ type Ev = {
   preset?: TextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
   fromScale?: number; toScale?: number; angle?: number;
   pack?: 'bluegreen' | 'purplegold'; n?: number;
-  freq?: number; mag?: number; flicker?: number;
+  freq?: number; mag?: number; flicker?: number; objPos?: string;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -92,7 +95,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -1546,6 +1549,23 @@ const SeCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+
+// B-roll photo (`kind='photo'`): full-frame still, pop-in (scale 1.14 -> 1.0, blur out) then slow Ken Burns push; hard cut out
+const Photo: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const t = f / d.fps;
+  const pin = EASE_SNAP_OUT(clamp01(t / 0.2));
+  const sc = lerp(1.14, 1.0, pin) * (1 + 0.05 * t / Math.max(0.5, (e.f1 - e.f0) / d.fps));
+  const bl = (1 - pin) * 10;
+  const pos = e.objPos ?? '50% 30%';
+  return (
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+      <Img src={staticFile(e.src!)} style={{width: W, height: H, objectFit: 'cover', objectPosition: pos, transform: `scale(${sc.toFixed(4)})`,
+        filter: `contrast(1.06) saturate(1.05)${bl > 0.3 ? ` blur(${bl.toFixed(1)}px)` : ''}`}} />
+    </AbsoluteFill>
+  );
+};
+
 // Standalone Speed Edits Black Flashing effect (`kind='blackflash'`, cc.xml CC1 Rectangle 5 flicker2)
 const BlackFlash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
@@ -1647,6 +1667,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'vipfx_cc' ? <VipfxCC e={e} d={d} />
         : k === 'se_cc' ? <SeCC e={e} d={d} />
         : k === 'blackflash' ? <BlackFlash e={e} d={d} />
+        : k === 'photo' ? <Photo e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
         : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
         : k === 'wash' ? <Wash e={e} d={d} />
@@ -1664,6 +1685,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         {layer('vipfx_circle')}
         {layer('arrow')}
       </CamFX>
+      {layer('photo')}
       {layer('poori_cc')}
       {layer('vipfx_cc')}
       {layer('se_cc')}
