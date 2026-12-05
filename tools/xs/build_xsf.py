@@ -725,6 +725,9 @@ def main():
                 run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{src_d:.3f}',
                      '-an', '-vf', vf_str, '-t', f'{d:.3f}',
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
+            elif G.startswith('ae:'):   # After Effects CC preset model (tools/xs/ae_cc.py, footage/packs/aepack/<NAME>.ffx)
+                pre = ','.join(vf[:-1]) or None
+                run([sys.executable, 'tools/xs/ae_cc.py', 'clip', c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{d:.3f}', out, G[3:]] + ([pre] if pre else []))
             else:
                 run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G_clip,
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])

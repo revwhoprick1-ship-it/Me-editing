@@ -36,7 +36,26 @@ def mbl_tools(m):
         else: out.append([tl[0], tl[1], ts.get(i, 1.0)])
     return out, strn
 
+_LUT8 = {}
+LUT_CACHE = '/tmp/claude-0/lutcache'
 def apply_lut(x, cube):
+    """3D LUT: trilinear cube baked once (chunked, cached on disk) into a 256^3 8-bit table, then one gather per pixel."""
+    import hashlib
+    k = hashlib.md5(cube.tobytes()).hexdigest()
+    if k not in _LUT8:
+        fn = f'{LUT_CACHE}/{k}.npy'
+        if os.path.exists(fn): _LUT8[k] = np.load(fn)
+        else:
+            v = np.arange(256, dtype=np.float32) / 255; tab = np.empty((256 ** 3, 3), np.uint8)
+            G, B = np.meshgrid(v, v, indexing='ij'); gb = np.stack([G, B], -1).reshape(-1, 2)
+            for r in range(256):
+                grid = np.concatenate([np.full((gb.shape[0], 1), v[r], np.float32), gb], 1).reshape(-1, 1, 3)
+                tab[r * 65536:(r + 1) * 65536] = (np.clip(apply_lut_tri(grid, cube), 0, 1).reshape(-1, 3) * 255 + .5).astype(np.uint8)
+            os.makedirs(LUT_CACHE, exist_ok=True); np.save(fn + '.tmp.npy', tab); os.replace(fn + '.tmp.npy', fn); _LUT8[k] = tab
+    q = (np.clip(x, 0, 1) * 255 + .5).astype(np.int32)
+    return _LUT8[k][(q[..., 0] << 16) | (q[..., 1] << 8) | q[..., 2]].astype(np.float32) / 255
+
+def apply_lut_tri(x, cube):
     """Trilinear lookup in a [r][g][b] 32^3 cube (sRGB in / sRGB out)."""
     N = cube.shape[0] - 1; p = np.clip(x, 0, 1) * N; i0 = np.floor(p).astype(np.int32); i0 = np.minimum(i0, N - 1); f = p - i0
     r0, g0, b0 = i0[..., 0], i0[..., 1], i0[..., 2]; fr, fg, fb = f[..., 0:1], f[..., 1:2], f[..., 2:3]
@@ -67,8 +86,15 @@ def srgb(x): return np.clip(x, 0, None) ** (1 / 2.2)
 def luma(x): return (x * LUM).sum(-1, keepdims=True)
 def sat(x, s): l = luma(x); return l + (x - l) * s
 def blur(x, r): return cv2.GaussianBlur(x, (0, 0), max(0.5, r / 2.0))
+from functools import lru_cache
+@lru_cache(maxsize=8)
+def _grid(h, w):
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); return yy, xx
+@lru_cache(maxsize=32)
 def radial(h, w, cx=0.5, cy=0.5, aspect=True):
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    return _radial(h, w, cx, cy, aspect)
+def _radial(h, w, cx=0.5, cy=0.5, aspect=True):
+    yy, xx = _grid(h, w)
     dx = (xx / w - cx) * (w / h if aspect else 1); dy = yy / h - cy
     return np.sqrt(dx * dx + dy * dy)[..., None]
 def sstep(a, b, x): t = np.clip((x - a) / (b - a + 1e-9), 0, 1); return t * t * (3 - 2 * t)
@@ -100,11 +126,11 @@ def mb_tool(x, name, v, H, W):
         ex = v[0]; r = radial(H, W, 0.5, 0.45); m = 1 - sstep(0.15, 0.75 * max(0.4, v[3]), r)
         return srgb(lin(x) * 2 ** (ex * m))
     if name == 'grex':                                   # gradient exposure (top/bottom ramp)
-        ex = v[1]; ang = np.deg2rad(v[4]); yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        ex = v[1]; ang = np.deg2rad(v[4]); yy, xx = _grid(H, W)
         d = ((xx / W - .5) * np.sin(ang) + (yy / H - .5) * np.cos(ang))[..., None]
         m = sstep(-0.1, 0.6, -d) * min(1, v[2] / 100); return srgb(lin(x) * 2 ** (ex * m))
     if name == 'grad':                                   # gradient tint toward colour v[6:9] (black here)
-        a = v[1] / 100 * 0.35; yy = np.mgrid[0:H, 0:W][0].astype(np.float32)[..., None] / H
+        a = v[1] / 100 * 0.35; yy = _grid(H, W)[0][..., None] / H
         m = sstep(0.55, 0.0, yy) * a; return x * (1 - m)
     if name == 'edgs':                                   # edge softness
         r = radial(H, W); m = sstep(0.35, 0.75, r) * min(1, v[0] / 3); return x + (blur(x, 9) - x) * m
@@ -147,7 +173,7 @@ def apply(x, stack, H, W):
         elif fx == 'ADBE HUE SATURATION': x = sat(hue_rot(x, p['0004'][0]), 1 + p['0005'][0] / 100) + p['0006'][0] / 100
         elif fx == 'ADBE 4ColorGradient':
             cols = [np.array(p[k][1:4]) / 255 for k in ('0002', '0004', '0006', '0008')]
-            yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); u = (xx / W)[..., None]; v = (yy / H)[..., None]
+            yy, xx = _grid(H, W); u = (xx / W)[..., None]; v = (yy / H)[..., None]
             g = cols[0] * (1-u)*(1-v) + cols[1] * u*(1-v) + cols[2] * (1-u)*v + cols[3] * u*v
             a = p['0013'][0] / 100; sl = np.where(g < .5, 2*x*g + x*x*(1-2*g), 2*x*(1-g) + np.sqrt(np.clip(x,0,1))*(2*g-1))
             x = x + (sl - x) * a
@@ -159,7 +185,28 @@ def apply(x, stack, H, W):
         x = np.clip(x, 0, 1)
     return x
 
-if __name__ == '__main__':
+def grade_clip(src, ss, dur, out, stack_name, pre_vf=None):
+    """Decode a clip piece, run the AE CC model on every frame, encode (used by build_xsf GRADE='ae:NAME')."""
+    import subprocess, json as _j
+    cv2.setNumThreads(2)
+    pr = _j.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate', '-of', 'json', src]))['streams'][0]
+    W, H = pr['width'], pr['height']; fps = pr['r_frame_rate']
+    st = parse(os.path.join(os.path.dirname(__file__), '..', '..', 'footage', 'packs', 'aepack', stack_name + '.ffx'))
+    dec = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{ss:.3f}', '-i', src, '-t', f'{dur:.3f}', '-an'] + (['-vf', pre_vf] if pre_vf else []) +
+                           ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', fps, '-i', '-',
+                            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+    n = W * H * 3
+    while True:
+        buf = dec.stdout.read(n)
+        if len(buf) < n: break
+        x = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32) / 255
+        enc.stdin.write((apply(x, st, H, W) * 255 + .5).astype(np.uint8).tobytes())
+    enc.stdin.close(); enc.wait(); dec.wait()
+
+if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'clip':
+    grade_clip(sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7] if len(sys.argv) > 7 else None)
+elif __name__ == '__main__':
     src, od = sys.argv[1], sys.argv[2]; os.makedirs(od, exist_ok=True)
     im = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB).astype(np.float32) / 255; H, W = im.shape[:2]
     rep = {}

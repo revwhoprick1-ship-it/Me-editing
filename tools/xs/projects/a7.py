@@ -22,7 +22,8 @@ FPS = 60
 CROP_PAD = 240                 # 1920 - 2*240 = 1440 -> 3:4 after the final crop
 HEAD_FOLLOW = True
 HEAD_Y = 700                   # face centre row in the 1920 canvas = 32% of the visible 3:4 frame
-GRADE = 'poori_cc1'              # main CC: poori CC1; ending: SE CC 1 (seg grade + se_cc black flash 61.5%)
+import os
+GRADE = os.environ.get('A7_GRADE', 'poori_cc1')   # main CC (e.g. ae:GOLD_CC); ending: SE CC 1 (seg grade + se_cc black flash 61.5%)
 GRADE_AUTO = True
 ALLOW_EARLY_FX = True
 STEMS = [('footage/aspire/a7_stem.wav', 800.0, 40.0)]
