@@ -185,8 +185,20 @@ def apply(x, stack, H, W):
         x = np.clip(x, 0, 1)
     return x
 
+STILL_DUR = 60.0
+
 def grade_clip(src, ss, dur, out, stack_name, pre_vf=None):
-    """Decode a clip piece, run the AE CC model on every frame, encode (used by build_xsf GRADE='ae:NAME')."""
+    """Grade a clip piece with the compiled ffmpeg graph (fast path; used by build_xsf GRADE='ae:NAME')."""
+    import subprocess, json as _j
+    pr = _j.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', src]))['streams'][0]
+    global STILL_DUR; STILL_DUR = dur + 0.5
+    ins, fc = compile_ffmpeg(stack_name, pr['width'], pr['height'], '/tmp/claude-0/aeff')
+    if pre_vf: fc = fc.replace('[0:v]format=gbrp16le', f'[0:v]{pre_vf},format=gbrp16le', 1)
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{ss:.3f}', '-t', f'{dur:.3f}', '-i', src] + ins +
+                   ['-filter_complex', fc, '-map', '[out]', '-t', f'{dur:.3f}', '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', out], check=True)
+
+def grade_clip_numpy(src, ss, dur, out, stack_name, pre_vf=None):
+    """Reference path: decode, run the numpy AE CC model per frame, encode (slow)."""
     import subprocess, json as _j
     cv2.setNumThreads(2)
     pr = _j.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height,r_frame_rate', '-of', 'json', src]))['streams'][0]
@@ -203,6 +215,126 @@ def grade_clip(src, ss, dur, out, stack_name, pre_vf=None):
         x = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32) / 255
         enc.stdin.write((apply(x, st, H, W) * 255 + .5).astype(np.uint8).tobytes())
     enc.stdin.close(); enc.wait(); dec.wait()
+
+# ---------------- fast path: compile a CC stack into one ffmpeg filter graph ----------------
+POINT_TOOLS = {'expo', 'cont', 'husa', '2stp', 'fltr', 'haze', 'csta', 'cmix', 'shad', 'mjo2', 'crv2', 'lut', 'flex', 'lgg2'}
+POINT_FX = {'ADBE Exposure2', 'ADBE Brightness & Contrast 2', 'ADBE HUE SATURATION', 'BCC3Brightness-Contrast', 'ADBE Solid Composite'}
+
+def flatten(stack):
+    """Stack -> flat op list. Looks are unrolled; the Look's overall strength is folded into each tool's strength."""
+    ops = []
+    for s in stack:
+        if 'look' in s:
+            tools, strn = s['look']
+            for tl in tools:
+                if tl[0] == 'lnsd': continue
+                ops.append(dict(kind='tool', name=tl[0], v=tl[1], ts=tl[2] * strn, cube=tl[3] if tl[0] == 'lut' else None))
+        else:
+            ops.append(dict(kind='fx', name=s['fx'], p=s['p']))
+    return ops
+
+def is_point(op): return (op['kind'] == 'tool' and op['name'] in POINT_TOOLS) or (op['kind'] == 'fx' and op['name'] in POINT_FX)
+
+def run_point(x, ops):
+    for op in ops:
+        if op['kind'] == 'tool':
+            z = x + (apply_lut_tri(x, op['cube']) - x) * op['v'][0] if op['name'] == 'lut' else mb_tool(x, op['name'], op['v'], 1, 1)
+            x = np.clip(x + (z - x) * op['ts'], 0, 1)
+        else:
+            x = apply(x, [dict(fx=op['name'], p=op['p'])], 1, 1)
+    return x
+
+def bake_cube(ops, fn, N=65):
+    v = np.linspace(0, 1, N, dtype=np.float32); R, G, B = np.meshgrid(v, v, v, indexing='ij')
+    out = run_point(np.stack([R, G, B], -1).reshape(-1, 1, 3), ops).reshape(N, N, N, 3)
+    with open(fn, 'w') as o:
+        o.write(f'LUT_3D_SIZE {N}\n')
+        for b in range(N):
+            for g in range(N):
+                for r in range(N): o.write('%.5f %.5f %.5f\n' % tuple(out[r, g, b]))
+
+def save_mask(a, fn, scale=32768.0):
+    """Float mask/gain (H,W[,3]) -> 16-bit PNG (value*scale)."""
+    a = np.clip(a * scale, 0, 65535).astype(np.uint16)
+    if a.ndim == 2 or a.shape[-1] == 1: a = np.repeat(a.reshape(a.shape[0], a.shape[1], 1), 3, -1)
+    cv2.imwrite(fn, a[..., ::-1])
+
+def compile_ffmpeg(stack_name, W, H, wd):
+    """Returns (extra_inputs, filter_complex) mapping [0:v] -> [out]. Masks/LUTs are cached in wd."""
+    os.makedirs(wd, exist_ok=True)
+    st = parse(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'footage', 'packs', 'aepack', stack_name + '.ffx'))
+    ops = flatten(st); inputs = []; fl = []; cur = '[0:v]'; k = [0]
+    def lab():
+        k[0] += 1; return f'[t{k[0]}]'
+    def still(arr, name, scale=32768.0):
+        fn = f'{wd}/{stack_name}_{W}x{H}_{name}.png'
+        if not os.path.exists(fn): save_mask(arr, fn, scale)
+        inputs.extend(['-loop', '1', '-t', f'{STILL_DUR:.3f}', '-i', fn]); return f'[{len(inputs) // 6}:v]'
+    fl.append(f'{cur}format=gbrp16le[t0]'); cur = '[t0]'
+    i = 0; run = []
+    def flush_point():
+        nonlocal cur
+        if not run: return
+        fn = f'{wd}/{stack_name}_pt{len(fl)}.cube'
+        if not os.path.exists(fn): bake_cube(list(run), fn)
+        run.clear()
+        o = lab(); fl.append(f"{cur}lut3d=file='{fn}':interp=tetrahedral{o}"); cur = o
+    def gain(g, name):   # multiply by a static gain map (g up to 2.0)
+        nonlocal cur
+        m = still(g.astype(np.float32), name); o = lab(); fl.append(f"{cur}{m}blend=all_mode=multiply:shortest=1,lutrgb=r='clip(val*2,0,65535)':g='clip(val*2,0,65535)':b='clip(val*2,0,65535)'{o}"); cur = o
+    def sharpen(sig, amt):
+        nonlocal cur
+        a, b, bb, o = lab(), lab(), lab(), lab()
+        # A + amt*(A-B): unsharp on every plane (gbrp: luma=G, chroma=B,R); expr blend is ~4x slower
+        m = max(3, min(13, 2 * int(round(sig * 1.5)) + 1)); o = lab()
+        while amt > 1e-4:
+            st = min(5.0, amt); amt -= st; o = lab()
+            fl.append(f"{cur}unsharp={m}:{m}:{st:.4f}:{m}:{m}:{st:.4f}{o}"); cur = o
+    def screen_glow(thr, sig, amt, desat=False, sc=None):
+        nonlocal cur
+        a, b, c, o = lab(), lab(), lab(), lab()
+        pre = 'colorchannelmixer=.2126:.7152:.0722:0:.2126:.7152:.0722:0:.2126:.7152:.0722,' if desat else ''
+        t = int(thr * 65535); sc = (sc or 1.0 / max(1e-3, 1 - thr)) * min(1.0, amt); an = lab()
+        # screen at opacity amt == 1-(1-A)(1-amt*B); 16-bit blend=screen overflows, multiply is exact
+        fl.append(f"{cur}split{a}{b};{b}{pre}lutrgb=r='clip((val-{t})*{sc:.4f},0,65535)':g='clip((val-{t})*{sc:.4f},0,65535)':b='clip((val-{t})*{sc:.4f},0,65535)',gblur=sigma={sig:.1f},negate{c};"
+                  f"{a}negate{an};{an}{c}blend=all_mode=multiply,negate{o}"); cur = o
+    for op in ops:
+        if is_point(op): run.append(op); continue
+        flush_point()
+        n = op['name']; v = op.get('v'); ts = op.get('ts', 1.0)
+        if op['kind'] == 'fx':
+            p = op['p']
+            if n == 'S_Sharpen': sharpen(p.get('0051', [26.88])[0] / 4 / 2, p.get('0050', [0.5])[0] * 1.6)
+            elif n == 'BCC3Unsharp Mask': sharpen(p['0002'][0] / 2.5 / 2, p['0003'][0] / 14)
+            elif n == 'BCC Fast Film Glow':
+                thr = p.get('7995588', [50])[0] / 100; inten = p.get('7995647', [5])[0] / 100; rad = p.get('7995540', [25])[0]
+                screen_glow(thr, rad * 1.4 / 2, inten * 7, desat=True)
+            elif n == 'ADBE 4ColorGradient':
+                cols = [np.array(p[q][1:4]) / 255 for q in ('0002', '0004', '0006', '0008')]
+                yy, xx = _grid(H, W); u = (xx / W)[..., None]; vv = (yy / H)[..., None]
+                g = cols[0]*(1-u)*(1-vv) + cols[1]*u*(1-vv) + cols[2]*(1-u)*vv + cols[3]*u*vv
+                m = still(g.astype(np.float32), 'grad4', 65535); o = lab()
+                fl.append(f"{cur}{m}blend=all_mode=softlight:all_opacity={p['0013'][0] / 100:.3f}:shortest=1{o}"); cur = o
+            continue
+        # spatial Looks tools (masks from the same model code, at this resolution)
+        one = np.ones((H, W, 1), np.float32) * 0.5
+        if n in ('vign', 'grad'):
+            g = mb_tool(np.ones((H, W, 3), np.float32), n, v, H, W)[..., :1]; gain(1 + (g - 1) * ts, n + str(k[0]))
+        elif n in ('spex', 'grex'):
+            g = (mb_tool(one.repeat(3, -1), n, v, H, W) / 0.5)[..., :1]; gain(1 + (g - 1) * ts, n + str(k[0]))
+        elif n == 'edgs':
+            r = radial(H, W); m = (sstep(0.35, 0.75, r) * min(1, v[0] / 3) * ts)[..., 0]
+            mk = still(m, 'edgs' + str(k[0]), 65535); a, b, c, o = lab(), lab(), lab(), lab()
+            fl.append(f"{cur}split{a}{b};{b}gblur=sigma=4.5{c};{a}{c}{mk}maskedmerge{o}"); cur = o
+        elif n == 'chab':
+            s = int(round(v[0] * 2 * ts))
+            if s: o = lab(); fl.append(f"{cur}rgbashift=rh={-s}:bh={s}:edge=smear{o}"); cur = o
+        elif n in ('diff', 'odif'):
+            screen_glow(0.55, 12.5, min(1.0, v[0] / 100) * 0.45 * ts, sc=2.0)
+    flush_point()
+    o = lab(); fl.append(f'{cur}format=yuv420p[out]')
+    return inputs, ';'.join(fl)
+
 
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'clip':
     grade_clip(sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7] if len(sys.argv) > 7 else None)
