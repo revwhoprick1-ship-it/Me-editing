@@ -21,13 +21,14 @@ def sstep(a, b, v):
 
 def cc1(x, k):
     H, W = x.shape[:2]
-    x = np.clip(x - 0.5 * gb(x, 0.13 * 80 * k), 0, 1); x = np.where(x < 0.5, 2 * x, 1.0)
+    x = np.clip(x - 0.5 * gb(x, 0.13 * 80 * k), 0, 1); x = 2 * x   # LIGHT overlay, with a soft highlight roll-off instead of a hard clip (less blown-out white)
+    x = np.where(x < 0.82, x, 0.82 + 0.18 * np.tanh((x - 0.82) / 0.18))
     x = np.clip(x + 0.5 * (x - gb(x, 1.5 * k)), 0, 1)
     for s in (0.5, 1.0, 2.0):
         sm = cv2.resize(x, (W // 4, H // 4), interpolation=cv2.INTER_AREA); L = luma(sm)
         g = np.repeat((L * sstep(0.5, 0.9, L))[..., None], 3, -1)
         g = cv2.resize(np.clip(gb(g, s * 12 * k / 4), 0, 1), (W, H))
-        x = x + (1 - (1 - x) * (1 - g) - x) * 0.746094
+        x = x + (1 - (1 - x) * (1 - g) - x) * 0.50   # preset 0.746, lowered: glows made whites bloom too much
     x = x * 2 ** 0.05
     L = np.clip(luma(x)[..., None], 1e-4, None); wh = sstep(0.5, 1.3, L); ws = 1 - sstep(0, 0.55, L)
     x = x * ((L * (1 - 0.05 * wh * 0.6) * (1 - 0.01 * ws)) / L)

@@ -18,7 +18,7 @@ CROP_PAD = 240
 HEAD_FOLLOW = True
 HEAD_Y = 700
 GRADE = os.environ.get('A8_GRADE', 'py:whdr1')
-CC_MIX = 1.0
+CC_MIX = 0.9      # a bit less white
 ZOOM_MUL = 0.95
 GRADE_AUTO = True
 ALLOW_EARLY_FX = True
@@ -103,6 +103,8 @@ SEGS = [
 ]
 
 GLOBAL_FX = [
+    # Speed Edits CC1 black flashing (Rectangle 5 #000 flicker2 4.37 Hz) over the whole talk part; the ending has its own (se_cc)
+    dict(kind='blackflash', f0=0, f1=1691, opacity=0.55, freq=4.37, mag=0.75),
     dict(kind='watermark', f0=0, src='xs/aspire_logo.png', x=400, y=1400, width=280, opacity=0.95, boost=True),
 ]
 
