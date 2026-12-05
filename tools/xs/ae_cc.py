@@ -281,7 +281,9 @@ def compile_ffmpeg(stack_name, W, H, wd):
         o = lab(); fl.append(f"{cur}lut3d=file='{fn}':interp=tetrahedral{o}"); cur = o
     def gain(g, name):   # multiply by a static gain map (g up to 2.0)
         nonlocal cur
-        m = still(g.astype(np.float32), name); o = lab(); fl.append(f"{cur}{m}blend=all_mode=multiply:shortest=1,lutrgb=r='clip(val*2,0,65535)':g='clip(val*2,0,65535)':b='clip(val*2,0,65535)'{o}"); cur = o
+        m = still(g.astype(np.float32), name); o = lab(); mf = lab(); a = lab()
+        # gain = A * mask * 2 (mask stored at 0.5 scale). blend after unsharp mis-negotiates formats; multiply is safe
+        fl.append(f"{m}format=gbrp16le{mf}"); fl.append(f"{cur}format=gbrp16le{a}"); fl.append(f"{a}{mf}multiply=scale=2:offset=0{o}"); cur = o
     def sharpen(sig, amt):
         nonlocal cur
         a, b, bb, o = lab(), lab(), lab(), lab()
@@ -314,7 +316,7 @@ def compile_ffmpeg(stack_name, W, H, wd):
                 yy, xx = _grid(H, W); u = (xx / W)[..., None]; vv = (yy / H)[..., None]
                 g = cols[0]*(1-u)*(1-vv) + cols[1]*u*(1-vv) + cols[2]*(1-u)*vv + cols[3]*u*vv
                 m = still(g.astype(np.float32), 'grad4', 65535); o = lab()
-                fl.append(f"{cur}{m}blend=all_mode=softlight:all_opacity={p['0013'][0] / 100:.3f}:shortest=1{o}"); cur = o
+                fl.append(f"{cur}format=gbrp16le[sl0];{m}format=gbrp16le[sl1];[sl0][sl1]blend=all_mode=softlight:all_opacity={p['0013'][0] / 100:.3f}:shortest=1{o}"); cur = o
             continue
         # spatial Looks tools (masks from the same model code, at this resolution)
         one = np.ones((H, W, 1), np.float32) * 0.5
