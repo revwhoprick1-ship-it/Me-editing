@@ -16,15 +16,34 @@ def chunks(b):
     walk(0, len(b)); return out
 
 def mbl_tools(m):
+    """Ordered Looks tool chain. Items: [name, params, strength]; LUT tools carry the embedded 32^3 cube (exact data),
+    'cust' tools are saved custom presets (name[128] + tool payload). Tstr index = position in the chain (LUTs included)."""
     o = 8; tools = []; ts = {}; strn = 1.0
     while o + 8 <= len(m):
         t = m[o:o+4]; n = struct.unpack('>I', m[o+4:o+8])[0]; d = m[o+8:o+8+n]; o += 8 + n
-        if t == b'tool':
-            k = struct.unpack('>I', d[8:12])[0]; tools.append([d[:4].decode(), list(struct.unpack('>%dd' % k, d[12:12+8*k]))])
+        if t in (b'tool', b'cust'):
+            q = d if t == b'tool' else d[128:]
+            k = struct.unpack('>I', q[8:12])[0]; tools.append([q[:4].decode(), list(struct.unpack('>%dd' % k, q[12:12+8*k]))])
+        elif t == b'lutr':
+            k = d.find(b'lutc'); cube = np.frombuffer(d[k+40:k+40+32**3*12], '<f4').reshape(32, 32, 32, 3).astype(np.float32)
+            mix = struct.unpack('>d', d[k+20:k+28])[0] / 100
+            tools.append(['lut', [mix], cube, d.split(b'\0')[0].decode()])
         elif t == b'Tstr': i, v = struct.unpack('>Id', d); ts[i] = v / 100
         elif t == b'strn': strn = struct.unpack('>d', d)[0]
-    for i, tl in enumerate(tools): tl.append(ts.get(i, 1.0))
-    return tools, strn
+    out = []
+    for i, tl in enumerate(tools):
+        if tl[0] == 'lut': out.append(['lut', tl[1], ts.get(i, 1.0), tl[2], tl[3]])
+        else: out.append([tl[0], tl[1], ts.get(i, 1.0)])
+    return out, strn
+
+def apply_lut(x, cube):
+    """Trilinear lookup in a [r][g][b] 32^3 cube (sRGB in / sRGB out)."""
+    N = cube.shape[0] - 1; p = np.clip(x, 0, 1) * N; i0 = np.floor(p).astype(np.int32); i0 = np.minimum(i0, N - 1); f = p - i0
+    r0, g0, b0 = i0[..., 0], i0[..., 1], i0[..., 2]; fr, fg, fb = f[..., 0:1], f[..., 1:2], f[..., 2:3]
+    c = lambda a, b, c_: cube[r0 + a, g0 + b, b0 + c_]
+    c00 = c(0,0,0)*(1-fb) + c(0,0,1)*fb; c01 = c(0,1,0)*(1-fb) + c(0,1,1)*fb
+    c10 = c(1,0,0)*(1-fb) + c(1,0,1)*fb; c11 = c(1,1,0)*(1-fb) + c(1,1,1)*fb
+    return (c00*(1-fg) + c01*fg)*(1-fr) + (c10*(1-fg) + c11*fg)*fr
 
 def parse(path):
     b = open(path, 'rb').read(); stack = []; mn = None; cur = None
@@ -115,7 +134,10 @@ def apply(x, stack, H, W):
         fx, p = s['fx'], s['p']
         if 'look' in s:
             tools, strn = s['look']; y = x.copy()
-            for name, v, ts in tools: y = np.clip(y + (mb_tool(y, name, v, H, W) - y) * ts, 0, 1)
+            for tl in tools:
+                name, v, ts = tl[:3]
+                z = y + (apply_lut(y, tl[3]) - y) * v[0] if name == 'lut' else mb_tool(y, name, v, H, W)
+                y = np.clip(y + (z - y) * ts, 0, 1)
             x = x + (y - x) * strn
         elif fx == 'S_Sharpen': x = unsharp(x, p.get('0051', [26.88])[0] / 4, p.get('0050', [0.5])[0] * 1.6)   # Sapphire Sharpen: width ~27 px = clarity-scale
         elif fx == 'BCC3Unsharp Mask': x = unsharp(x, p['0002'][0] / 2.5, p['0003'][0] / 14)   # BCC Unsharp: radius 15-44 px, amount 5-22
@@ -146,7 +168,7 @@ if __name__ == '__main__':
         st = parse('footage/packs/aepack/' + f); name = f[:-4]
         out = apply(im.copy(), st, H, W)
         cv2.imwrite(f'{od}/{name}.png', cv2.cvtColor((out * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR))
-        rep[name] = [dict(fx=s['fx'], look=[(n, [round(a, 4) for a in v[:14]], round(t, 2)) for n, v, t in s['look'][0]] if 'look' in s else None,
+        rep[name] = [dict(fx=s['fx'], look=[(tl[0] if tl[0] != 'lut' else 'LUT ' + tl[4], [round(a, 4) for a in tl[1][:14]], round(tl[2], 2)) for tl in s['look'][0]] if 'look' in s else None,
                           look_strength=round(s['look'][1], 2) if 'look' in s else None) for s in st]
         print(name, '>'.join(s['fx'] for s in st))
     json.dump(rep, open(f'{od}/stacks.json', 'w'), indent=1)
