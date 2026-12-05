@@ -591,6 +591,11 @@ def main():
         cond = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in mf)
         fl.append(f"[m0]asplit=2[mA][mB];[mA]volume='1-({cond})':eval=frame[mOpen];[mB]lowpass=f=420,lowpass=f=420,volume='1.25*({cond})':eval=frame[mLow];[mOpen][mLow]amix=inputs=2:normalize=0[m1]")
     else: fl.append('[m0]anull[m1]')
+    # music boost (deagzzz endings: source muted, song jumps up on its beat drop)
+    if M.get('boost'):
+        bz = M['boost']; tb = segs[bz['seg']]['t0'] + bz.get('off', 0.0); gb = 10 ** (bz.get('db', 5.0) / 20)
+        fl[-1] = fl[-1][:-len('[m1]')] + '[m1pre]'
+        fl.append(f"[m1pre]volume='if(gte(t,{tb:.3f}),{gb:.4f},1)':eval=frame[m1]")
     # Optional gentle voice-reactive music ducking so music breathes in gaps while staying strictly under speech
     if getattr(P, 'DUCK', False):
         fl.append("[v]asplit=2[vMix][vSc];[m1][vSc]sidechaincompress=threshold=0.03:ratio=3.2:attack=25:release=220:makeup=1[m]")

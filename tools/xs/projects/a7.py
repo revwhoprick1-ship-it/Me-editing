@@ -30,19 +30,21 @@ WORDS = [('footage/aspire/ep.words.json', 0.0)]
 CENSOR = {}
 FIX = {}
 
+# per-word fonts like the refs: white words Montserrat ExtraBold, accent words Poppins ExtraBold Italic /
+# LEMON MILK / Baloo (rounded), shout words LEMON MILK red outline
 COLORS = {
-    'BARKING': 'red_outline',
-    'SINCE I WAS A KID': 'green:italic',
-    'THE SAME': 'yellow:italic',
-    'VIDEOS': 'yellow:italic',
-    '11 12 YEARS OLD': 'yellow:italic',
-    'WHO I WAS': 'green:italic',
-    'EXPRESSIVE KID': 'green:italic',
-    'DANCING': 'yellow:italic',
-    'LAUGHING': 'yellow:italic',
-    'SPEED': 'yellow:italic',
-    'PERSONALITY': 'red_outline',
-    "IT'S JUST ME": 'green:italic',
+    'BARKING': 'red_outline:lemon',
+    'SINCE I WAS A KID': 'green:italic:poppins',
+    'THE SAME': 'yellow:italic:poppins',
+    'VIDEOS': 'yellow:baloo',
+    '11 12 YEARS OLD': 'yellow:italic:poppins',
+    'WHO I WAS': 'green:italic:poppins',
+    'EXPRESSIVE KID': 'green:lemon',
+    'DANCING': 'yellow:italic:poppins',
+    'LAUGHING': 'yellow:baloo',
+    'SPEED': 'yellow:italic:poppinsblack',
+    'PERSONALITY': 'red_outline:lemon',
+    "IT'S JUST ME": 'green:italic:poppins',
 }
 LINE_CHARS = 18
 MAX_WORDS = 5
@@ -52,14 +54,17 @@ BREAK_BEFORE = [
     'WHO I WAS', 'I WAS JUST', 'AN EXPRESSIVE', 'ALWAYS', "IT'S JUST ME",
 ]
 CAP_Y = 850                    # caption band centre ~ 240 + 0.47*1440
-CAP_STYLE = dict(preset='vipfx_text', size=76)
+CAP_STYLE = dict(preset='vipfx_text', size=76, font='montserrat')
 CAP_TRACK = False
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/lil peep - nuts Slowed to perfection [most wanted vibe].mp3',
-    start=30.0, rate=1.0, rel_db=-14.5, fade_out=0.6,
+    start=44.65,            # song's beat drop (68.25 s) lands exactly on the ending cut (23.60 s)
+    rate=1.0, rel_db=-8.5,  # refs: song ~8 dB under the voice (Limes: voice -10.9 / song -19.1 LUFS)
+    fade_out=0.9,
+    boost=dict(seg=2, off=0.0, db=5.5),   # ending: source muted, song up (Limes closer: song -14 LUFS)
 )
-DUCK = True
+DUCK = False
 SFX_NORM = True
 G, R, Y, C = '#16f014', '#ff1f14', '#fdf418', '#24eeff'
 ENTER = [None]
@@ -97,10 +102,10 @@ SEGS = [
             dict(kind='glitch', at=4.41, dur=0.26),
             dict(kind='whiteflash', at=4.41, dur=0.16),
             dict(kind='se_shake', at=4.41, dur=0.42, n=3, intensity=0.42),
-            dict(kind='action', at=4.45, dur=1.15, text='*FLASHBACK*', color='white', preset='vipfx_text', anim='type', size=64, y=TOPY, italic=True),
+            dict(kind='action', at=4.45, dur=1.15, text='*FLASHBACK*', color='white', preset='vipfx_text', font='poppins', anim='type', size=64, y=TOPY, italic=True),
             # Emma laughing -> *EMMA LAUGHS* at the top
             dict(kind='whipblur', at=5.60, dur=0.20),
-            dict(kind='action', at=5.66, dur=0.72, text='*EMMA LAUGHS*', color='pink', preset='vipfx_text', anim='type', size=60, y=TOPY, italic=True),
+            dict(kind='action', at=5.66, dur=0.72, text='*EMMA LAUGHS*', color='pink', preset='vipfx_text', font='poppins', anim='type', size=60, y=TOPY, italic=True),
             # "what are you doing?" hit
             dict(kind='se_shake', at=10.05, dur=0.45, n=2, intensity=0.40),
             dict(kind='whipblur', at=11.50, dur=0.20),
@@ -124,16 +129,20 @@ SEGS = [
             dict(kind='wash', at=3.61, dur=0.52, color=G, intensity=0.88),
         ],
     ),
-    # ending: CC 3 + one emoji in the middle + *TEXT* (true: "I've been the same ever since I was a kid")
+    # ending (all refs): whip-blur cut -> FREEZE frame, source muted + song beat drop, Speed Edits CC 3,
+    # pack snow particles, ONE emoji pops big in the middle (overshoot + ghost echo, settles see-through, floats),
+    # *TEXT* typed under it, fade to black. Text is true: "I've been the same ever since I was a kid".
     dict(
-        aud=[(808.72, 811.45, 'pin_in', 'pin_out')],
+        aud=[], tail=3.20,
         v=[(833.10, 'face', 400, 1.10, None, CU)],
+        freeze='first',
         nocaps=True,
         fx=[
-            dict(kind='whipblur', at=0.0, dur=0.20),
-            dict(kind='outro', at=0.0, dur=2.73, mode='cc3', flicker=0.0),
-            dict(kind='emoji', at=0.20, dur=2.30, src='xs/emoji/mending-heart_2764-fe0f-200d-1fa79.png', size=210, x=540, y=830),
-            dict(kind='action', at=0.22, dur=2.28, text='*NEVER CHANGED*', color='green', preset='vipfx_text', anim='type', size=72, y=860, italic=True),
+            dict(kind='whipblur', at=0.0, dur=0.24),
+            dict(kind='outro', at=0.0, dur=3.20, mode='cc3', flicker=0.0),
+            dict(kind='overlay', at=0.10, dur=3.05, src='xs/overlays/snow.mp4', opacity=0.55),
+            dict(kind='emoji', at=0.24, dur=2.70, src='xs/emoji/mending-heart_2764-fe0f-200d-1fa79.png', size=230, x=540, y=830, mode='end', opacity=0.86, echo=True),
+            dict(kind='action', at=0.42, dur=2.55, text='*NEVER CHANGED*', color='green', preset='vipfx_text', font='poppins', anim='type', size=70, y=860, italic=True),
         ],
     ),
 ]
@@ -157,16 +166,17 @@ SFX = [
     dict(src=SE + 'whoosh.mp3',         seg=1, off=-0.05, len=0.17, vol=0.38),
     dict(src=SE + 'punch.mp3',          seg=1, off=2.53, len=0.41, vol=0.35),
     dict(src=SE + 'pop.mp3',            seg=1, off=3.60, len=0.21, vol=0.36),
-    dict(src=SE + 'whoosh.mp3',         seg=2, off=-0.04, len=0.17, vol=0.38),
-    dict(src=SE + 'typing.mp3',         seg=2, off=0.22, len=0.70, vol=0.34),
+    dict(src=SE + 'whoosh.mp3',         seg=2, off=-0.04, len=0.17, vol=0.40),
+    dict(src=SE + 'pop.mp3',            seg=2, off=0.24, len=0.21, vol=0.40),
+    dict(src=SE + 'typing.mp3',         seg=2, off=0.42, len=0.70, vol=0.34),
 ]
 AUTO_FX = False
 AUTO_SFX = False
 
 CAP_OVERRIDES = [
-    dict(t0=3.35, t1=4.40, font='montserrat'),                       # Montserrat line (refs mix fonts line to line)
+    dict(t0=3.35, t1=4.40, font='lemonmilk'),                        # LEMON MILK line (refs switch faces line to line)
     dict(t0=6.25, t1=7.05, color='pink', quote=True),             # Emma quoted, coloured
     dict(t0=8.10, t1=11.05, color='cyan', quote=True),
-    dict(t0=12.40, t1=13.05, font='montserrat'),
-    dict(t0=19.80, t1=22.00, font='montserrat'),
+    dict(t0=12.40, t1=13.05, font='lemonmilk'),
+    dict(t0=19.80, t1=22.00, font='lemonmilk'),
 ]

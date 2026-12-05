@@ -352,6 +352,8 @@ export const resolveFont = (preset?: string, baseStyle: XSStyle = XS_DEFAULT): X
   // deagzzz multi-font: Montserrat ExtraBold ('I NEED A GREEN APPLE', '*SCAMMED HIMSELF*'), Fredoka for reaction marks ('???')
   if (preset === 'montserrat') return {...baseStyle, family: 'Montserrat', weight: 800, tracking: 0.04};
   if (preset === 'fredoka') return {...baseStyle, family: 'Fredoka', weight: 700, tracking: 0.04};
+  if (preset === 'poppins') return {...baseStyle, family: 'Poppins', weight: 800, tracking: 0.02};
+  if (preset === 'baloo') return {...baseStyle, family: 'Baloo2', weight: 800, tracking: 0.03};
   return {...baseStyle, family: preset};
 };
 
@@ -839,7 +841,9 @@ export const XSLine: React.FC<{
     const blurFilter = extraBlur > 0.15 ? `blur(${extraBlur.toFixed(1)}px)` : undefined;
     const tok = parseToken(x.c, effSt);
     const rainbowFilter = tok.rainbow && !sp?.rainbow14 ? `hue-rotate(${((t * 260 + i * 35) % 360).toFixed(1)}deg)` : undefined;
-    const s = styleFn(x.c, effItalic || Boolean(x.italic), Boolean(x.outline) || Boolean(sp?.strokePx));
+    const wf = wordFontOf(x.c);
+    const s0 = styleFn(x.c, effItalic || Boolean(x.italic) || Boolean(wf?.italic), Boolean(x.outline) || Boolean(sp?.strokePx));
+    const s = wf ? {...s0, fontFamily: wf.family, fontWeight: wf.weight, letterSpacing: `${wf.tracking ?? 0.04}em`} : s0;
     const combinedFilter = [s.filter, rainbowFilter, blurFilter].filter(Boolean).join(' ') || undefined;
     return (
       <span
@@ -952,4 +956,22 @@ export const xsFontFaces = [
   ['LuckiestGuy', 'fonts/luckiestguy/LuckiestGuy-Regular.ttf', '400', 'normal'],
   ['Fredoka', 'fonts/fredoka-700-normal.woff2', '700', 'normal'],
   ['Montserrat', 'fonts/montserrat-var-normal.woff2', '100 900', 'normal'], ['Montserrat', 'fonts/montserrat-var-italic.woff2', '100 900', 'italic'],
+  ['Poppins', 'fonts/Poppins-ExtraBoldItalic.ttf', '800', 'italic'], ['Poppins', 'fonts/Poppins-BlackItalic.ttf', '900', 'italic'],
+  ['Baloo2', 'fonts/Baloo2.ttf', '400 800', 'normal'],
 ] as const;
+
+// deagzzz per-word font switch (refs mix 3-5 faces inside one caption): colour token part, e.g. 'green:italic:poppins'
+export const WORD_FONTS: Record<string, {family: string; weight: number; italic?: boolean; tracking?: number}> = {
+  poppins: {family: 'Poppins', weight: 800, italic: true, tracking: 0.02},
+  poppinsblack: {family: 'Poppins', weight: 900, italic: true, tracking: 0.01},
+  mont: {family: 'Montserrat', weight: 800, tracking: 0.04},
+  montblack: {family: 'Montserrat', weight: 900, tracking: 0.03},
+  lemon: {family: 'LemonMilkBold', weight: 700, tracking: 0.06},
+  baloo: {family: 'Baloo2', weight: 800, tracking: 0.03},
+  fredoka: {family: 'Fredoka', weight: 700, tracking: 0.04},
+  luckiest: {family: 'LuckiestGuy', weight: 400, tracking: 0.05},
+};
+export const wordFontOf = (c: string) => {
+  const k = c.split(':').find((x) => x in WORD_FONTS);
+  return k ? WORD_FONTS[k] : undefined;
+};

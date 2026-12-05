@@ -874,13 +874,17 @@ const Circle: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const t = f / d.fps; const n = Math.max(1, e.f1 - e.f0); const dur = n / d.fps;
   const s = e.size ?? 190;
-  const p = interpolate(t, [0, 0.10, 0.20], [0.2, 1.18, 1], clamp);
-  const op = interpolate(t, [0, 0.06, Math.max(0.10, dur - 0.12), dur], [0, 1, 1, 0], clamp);
-  const wob = Math.sin(t * 8.0) * 3;
+  // deagzzz ending emoji: big overshoot pop -> settles slightly see-through (~0.85) -> slow float bob (short3/5/7/Limes closers)
+  const endStyle = e.mode === 'end';
+  const p = endStyle ? interpolate(t, [0, 0.12, 0.26, 0.40], [0.15, 1.42, 0.94, 1], clamp) : interpolate(t, [0, 0.10, 0.20], [0.2, 1.18, 1], clamp);
+  const op = interpolate(t, [0, 0.06, Math.max(0.10, dur - 0.12), dur], [0, 1, 1, 0], clamp)
+    * (endStyle ? interpolate(t, [0.26, 0.55], [1, e.opacity ?? 0.85], clamp) : 1);
+  const wob = endStyle ? 0 : Math.sin(t * 8.0) * 3;
+  const bob = endStyle ? Math.sin(t * 2.4) * 7 : 0;
   const glow = e.glowColor ?? 'rgba(255,230,140,0.92)';
   const commonStyle: React.CSSProperties = {
     position: 'absolute', left: (e.x ?? W / 2) - s / 2, top: (e.y ?? d.capY) - s - 8, width: s, height: s, opacity: op,
-    transform: `scale(${p.toFixed(4)}) rotate(${wob.toFixed(2)}deg)`,
+    transform: `translateY(${bob.toFixed(1)}px) scale(${p.toFixed(4)}) rotate(${wob.toFixed(2)}deg)`,
     filter: `drop-shadow(0 0 22px ${glow}) drop-shadow(0 0 46px ${glow}) drop-shadow(0 8px 12px rgba(0,0,0,0.68))`,
   };
   // Shockwave ghost echo pulse (ref_fx f=745-760: expanding translucent emoji 1.0x -> 3.4x fading out over 0.48s)
