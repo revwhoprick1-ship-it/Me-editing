@@ -712,8 +712,8 @@ def main():
                 G_clip = G
             if frz:
                 ss_frz = c['src'] + (max(0.0, c['n'] / FPS - 0.05) if frz == 'last' else 0.0)
-                vf_str = ','.join(vf + [f'tpad=stop_mode=clone:stop_duration={d:.3f}'])
-                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{ss_frz:.3f}', '-i', c.get('srcfile', P.SRC), '-frames:v', '1',
+                vf_str = ','.join(['trim=end_frame=1', 'setpts=PTS-STARTPTS'] + vf + [f'tpad=stop_mode=clone:stop_duration={d:.3f}'])
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{ss_frz:.3f}', '-i', c.get('srcfile', P.SRC),
                      '-an', '-vf', vf_str, '-r', f'{FPS:.4f}', '-t', f'{d:.3f}',
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             elif slw and slw > 1.0:
