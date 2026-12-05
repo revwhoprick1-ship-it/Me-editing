@@ -67,8 +67,8 @@ SP, EM = 1020, 900
 
 # text hook: plain, big, no effects, readable; a question the clip answers at the end
 HOOK = [
-    dict(kind='action', at=0.0, dur=3.6, text='WHEN DOES SPEED WANT', color='white', font='montserrat', anim='fade', size=74, y=250, italic=False),
-    dict(kind='action', at=0.0, dur=3.6, text='TO START A FAMILY?', color='yellow', font='montserrat', anim='fade', size=74, y=340, italic=False),
+    dict(kind='action', at=0.0, dur=3.6, text='WHEN DOES SPEED WANT', color='white', font='montserrat', anim='fade', size=82, y=372, italic=False),
+    dict(kind='action', at=0.0, dur=3.6, text='TO START A FAMILY?', color='yellow', font='montserrat', anim='fade', size=82, y=468, italic=False),
 ]
 
 SEGS = [
@@ -93,7 +93,7 @@ SEGS = [
          fx=[dict(kind='whipblur', at=0.0, dur=0.18),
              dict(kind='se_shake', at=5.10, dur=0.38, n=2, intensity=0.36)]),
     dict(aud=[], tail=3.20, grade='se_cc1',
-         v=[(3343.10, 1000, 655, 1.10, None)], freeze='first', nocaps=True,
+         v=[(3343.10, 1450, 560, 1.55, None)], freeze='first', nocaps=True,
          fx=[dict(kind='whipblur', at=0.0, dur=0.24),
              dict(kind='se_cc', at=0.0, dur=3.20, mode='cc1', intensity=1.0, opacity=0.615, freq=4.37, mag=0.75),
              dict(kind='outro', at=0.0, dur=3.20, mode='fade', flicker=0.0),
@@ -125,5 +125,6 @@ AUTO_SFX = False
 
 CAP_OVERRIDES = [
     dict(t0=0.0, t1=4.20, color='pink', quote=True),     # Emma quoted, coloured
-    dict(t0=17.45, t1=19.30, color='cyan', quote=True),
+    dict(t0=17.45, t1=18.02, color='cyan', quote=True),     # Emma: "Really?"
+    dict(t0=18.40, t1=19.40, color='cyan', quote=True),     # Emma: "That's around the corner."
 ]

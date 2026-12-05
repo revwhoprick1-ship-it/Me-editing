@@ -726,6 +726,7 @@ def main():
                      '-an', '-vf', vf_str, '-t', f'{d:.3f}',
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             elif G.startswith('py:whdr'):   # WHITE HDR CC 1 (Alight Motion preset model, tools/xs/whdr_cc.py)
+                if os.environ.get('REUSE_GRADE') and os.path.exists(out): c['file'] = out[len('public/'):]; c['src'] = 0.0; return
                 pre = ','.join(vf[:-1]) or None
                 run([sys.executable, 'tools/xs/whdr_cc.py', c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{d:.3f}', out, '--mix', str(getattr(P, 'CC_MIX', 1.0))] + ([pre] if pre else []))
             elif G.startswith('ae:'):   # After Effects CC preset model (tools/xs/ae_cc.py, footage/packs/aepack/<NAME>.ffx)
