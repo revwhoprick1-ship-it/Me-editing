@@ -47,7 +47,7 @@ def lin(x): return np.clip(x, 0, None) ** 2.2
 def srgb(x): return np.clip(x, 0, None) ** (1 / 2.2)
 def luma(x): return (x * LUM).sum(-1, keepdims=True)
 def sat(x, s): l = luma(x); return l + (x - l) * s
-def blur(x, r): r = max(1, int(r)) | 1; return cv2.GaussianBlur(x, (0, 0), r / 2.0)
+def blur(x, r): return cv2.GaussianBlur(x, (0, 0), max(0.5, r / 2.0))
 def radial(h, w, cx=0.5, cy=0.5, aspect=True):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     dx = (xx / w - cx) * (w / h if aspect else 1); dy = yy / h - cy
@@ -65,12 +65,12 @@ def mb_tool(x, name, v, H, W):
     if name == 'cont':                                   # contrast amount, pivot
         a, p = v[0], v[1] if v[1] > 0 else 0.5
         return p + (x - p) * (1 + a)
-    if name == 'husa': return sat(hue_rot(x, v[0]), v[1] / 100)
+    if name == 'husa': return sat(hue_rot(x, -v[0]), v[1] / 100)   # MB hue sign is opposite to HSV
     if name == '2stp':                                   # two-strip process (red / cyan records)
         a = v[0] / 100; gb = (x[..., 1:2] + x[..., 2:3]) / 2
         t = np.concatenate([x[..., :1], gb, gb], -1); return x + (t - x) * a
     if name == 'fltr':                                   # photo filter: colour multiply, exposure kept
-        c = np.array(v[:3]); y = x * c; return y * np.clip(luma(x) / np.maximum(luma(y), 1e-3), 0.8, 1.25)
+        c = 1 - (1 - np.array(v[:3])) * 0.6; y = x * c; return y * np.clip(luma(x) / np.maximum(luma(y), 1e-3), 0.8, 1.25)
     if name == 'haze':                                   # haze: lifted, softened blacks
         a = min(1.0, v[0] / 100) * 0.10; return x + (1 - x) * a * (1 - luma(x))
     if name == 'vign':                                   # vignette: size, amount, softness
@@ -99,7 +99,7 @@ def mb_tool(x, name, v, H, W):
     if name == 'csta':                                   # Colorista: saturation + 3-way
         return sat(x, v[12] / 100 if v[12] else 1.0)
     if name == 'cmix':                                   # channel mixer to mono at 50%
-        w = np.array(v[7:10]); w = w / w.sum(); m = (x * w).sum(-1, keepdims=True); return x + (m - x) * (v[3] / 100)
+        w = np.array(v[7:10]); w = w / w.sum(); m = (x * w).sum(-1, keepdims=True); return x + (m - x) * (v[3] / 100) * 0.4
     if name == 'shad':                                   # shadows
         g = 1 / max(0.3, v[1]); return x ** np.where(x < 0.5, g, 1.0)
     if name == 'mjo2':                                   # Mojo: teal shadows / warm skin
@@ -117,8 +117,8 @@ def apply(x, stack, H, W):
             tools, strn = s['look']; y = x.copy()
             for name, v, ts in tools: y = np.clip(y + (mb_tool(y, name, v, H, W) - y) * ts, 0, 1)
             x = x + (y - x) * strn
-        elif fx == 'S_Sharpen': x = unsharp(x, 3, p.get('0050', [0.5])[0] * 0.9)
-        elif fx == 'BCC3Unsharp Mask': x = unsharp(x, p['0002'][0] / 8, p['0003'][0] / 40)
+        elif fx == 'S_Sharpen': x = unsharp(x, p.get('0051', [26.88])[0] / 4, p.get('0050', [0.5])[0] * 1.6)   # Sapphire Sharpen: width ~27 px = clarity-scale
+        elif fx == 'BCC3Unsharp Mask': x = unsharp(x, p['0002'][0] / 2.5, p['0003'][0] / 14)   # BCC Unsharp: radius 15-44 px, amount 5-22
         elif fx == 'ADBE Exposure2': x = srgb(lin(x) * 2 ** (p['0003'][0] * 0.35)) ** (1 / p['0005'][0])   # 0.35: AE exposure on 32bpc vs 8bpc preset ranges
         elif fx == 'ADBE Brightness & Contrast 2': x = (x + p['0001'][0] / 400 - 0.5) * (1 + p['0002'][0] / 200) + 0.5
         elif fx == 'BCC3Brightness-Contrast': x = x + p['0002'][0] / 400
@@ -129,9 +129,11 @@ def apply(x, stack, H, W):
             g = cols[0] * (1-u)*(1-v) + cols[1] * u*(1-v) + cols[2] * (1-u)*v + cols[3] * u*v
             a = p['0013'][0] / 100; sl = np.where(g < .5, 2*x*g + x*x*(1-2*g), 2*x*(1-g) + np.sqrt(np.clip(x,0,1))*(2*g-1))
             x = x + (sl - x) * a
+        elif fx == 'ADBE Solid Composite':
+            c = np.array(p['0002'][1:4]) / 255; a = p['0003'][0] * 0.30; x = 1 - (1 - x) * (1 - c * a)
         elif fx == 'BCC Fast Film Glow':
             thr = p.get('7995588', [50])[0] / 100; inten = p.get('7995647', [5])[0] / 100; rad = p.get('7995540', [25])[0]
-            g = blur(sat(np.clip(x - thr, 0, 1) / (1 - thr), 0), rad * 1.4); x = 1 - (1 - x) * (1 - g * inten * 4)
+            g = blur(sat(np.clip(x - thr, 0, 1) / (1 - thr), 0), rad * 1.4); x = 1 - (1 - x) * (1 - g * inten * 7)
         x = np.clip(x, 0, 1)
     return x
 
