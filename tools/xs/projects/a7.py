@@ -134,7 +134,7 @@ SEGS = [
     # *TEXT* typed under it, fade to black. Text is true: "I've been the same ever since I was a kid".
     dict(
         aud=[], tail=3.20,
-        v=[(833.10, 'face', 400, 1.10, None, CU)],
+        v=[(833.10, 919, 655, 1.10, None)],   # camera locked on the frozen frame
         freeze='first',
         nocaps=True,
         fx=[
