@@ -248,7 +248,7 @@ def flatten(stack):
                 if tl[0] == 'lnsd': continue
                 ops.append(dict(kind='tool', name=tl[0], v=tl[1], ts=tl[2] * strn, cube=tl[3] if tl[0] == 'lut' else None))
         else:
-            ops.append(dict(kind='fx', name=s['fx'], p=s['p']))
+            ops.append(dict(kind='fx', name=s['fx'], p=s['p'], file=s.get('file')))
     return ops
 
 def is_point(op): return (op['kind'] == 'tool' and op['name'] in POINT_TOOLS) or (op['kind'] == 'fx' and op['name'] in POINT_FX)
@@ -281,6 +281,15 @@ def compile_ffmpeg(stack_name, W, H, wd):
     """Returns (extra_inputs, filter_complex) mapping [0:v] -> [out]. Masks/LUTs are cached in wd."""
     os.makedirs(wd, exist_ok=True)
     st = parse(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'footage', 'packs', 'aepack', stack_name + '.ffx'))
+    fit_cube = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'footage', 'packs', 'aepack', stack_name + '.fit.cube')
+    if os.path.exists(fit_cube):   # colour fitted from the pack's own demo before/after pairs (tools/xs/fit_cc.py); keep only the sharpening from the .ffx
+        keep = []
+        for s in st:
+            if s['fx'] in ('S_Sharpen', 'BCC3Unsharp Mask', 'ADBE Sharpen', 'S_Vignette'): keep.append(s)
+            elif 'look' in s:   # spatial Look tools only (fringing, edge blur, lens vignette); colour is in the fit
+                tl = [t for t in s['look'][0] if t[0] in ('chab', 'lenv')]
+                if tl: keep.append(dict(fx=s['fx'], p={}, look=(tl, s['look'][1])))
+        st = keep + [dict(fx='__fitlut', p={}, file=os.path.abspath(fit_cube))]
     ops = flatten(st); inputs = []; fl = []; cur = '[0:v]'; k = [0]
     def lab():
         k[0] += 1; return f'[t{k[0]}]'
@@ -333,6 +342,11 @@ def compile_ffmpeg(stack_name, W, H, wd):
             p = op['p']
             if n == 'S_Sharpen': sharpen(p.get('0051', [26.88])[0] / 4 / 2, p.get('0050', [0.5])[0] * 1.6)
             elif n == 'BCC3Unsharp Mask': sharpen(p['0002'][0] / 2.5 / 2, p['0003'][0] / 14)
+            elif n == 'S_Vignette':   # Sapphire vignette: darken corners (amount ~0.4)
+                r = radial(H, W); gain(1 - p.get('0057', [0.4])[0] * 0.9 * sstep(0.3, 1.0, r)[..., 0][..., None].repeat(3, -1), f'svig{len(fl)}')
+            elif n == 'ADBE Sharpen': sharpen(0.8, p.get('0001', [10])[0] / 40)   # AE Sharpen: 3x3 kernel, amount 0-100
+            elif n == '__fitlut':
+                o = lab(); fl.append(f"{cur}lut3d=file='{op['file']}':interp=tetrahedral{o}"); cur = o
             elif n == 'BCC Fast Film Glow':
                 thr = p.get('7995588', [50])[0] / 100; inten = p.get('7995647', [5])[0] / 100; rad = p.get('7995540', [25])[0]
                 screen_glow(thr, rad * 1.4 / 2, inten * 7, desat=True)
@@ -353,8 +367,10 @@ def compile_ffmpeg(stack_name, W, H, wd):
             r = radial(H, W); m = (sstep(0.35, 0.75, r) * min(1, v[0] / 3) * ts)[..., 0]
             mk = still(m, 'edgs' + str(k[0]), 65535); a, b, c, o = lab(), lab(), lab(), lab()
             fl.append(f"{cur}split{a}{b};{b}gblur=sigma=4.5{c};{a}{c}{mk}maskedmerge{o}"); cur = o
+        elif n == 'lenv':   # MB lens vignette: amount %, size
+            r = radial(H, W); gain(1 - (v[0] / 100) * ts * 0.85 * sstep(0.35, 1.05, r)[..., 0][..., None].repeat(3, -1), f'lenv{len(fl)}')
         elif n == 'chab':
-            s = int(round(v[0] * 2 * ts))
+            s = max(1, int(round(v[0] * ts * 0.6 * H / 1080))) if v[0] * ts > 0.3 else 0   # MB chroma aberration: ~1-2 px at 1080p
             if s: o = lab(); fl.append(f"{cur}rgbashift=rh={-s}:bh={s}:edge=smear{o}"); cur = o
         elif n in ('diff', 'odif'):
             screen_glow(0.55, 12.5, min(1.0, v[0] / 100) * 0.45 * ts, sc=2.0)
