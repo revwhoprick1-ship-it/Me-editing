@@ -24,6 +24,8 @@ HEAD_FOLLOW = True
 HEAD_Y = 700                   # face centre row in the 1920 canvas = 32% of the visible 3:4 frame
 import os
 GRADE = os.environ.get('A7_GRADE', 'poori_cc1')   # main CC (e.g. ae:GOLD_CC); ending: SE CC 1 (seg grade + se_cc black flash 61.5%)
+CC_MIX = 0.85     # CC a tiny bit lighter (graded 85% over source)
+ZOOM_MUL = 0.95   # zoom out a tiny bit
 GRADE_AUTO = True
 ALLOW_EARLY_FX = True
 STEMS = [('footage/aspire/a7_stem.wav', 800.0, 40.0)]

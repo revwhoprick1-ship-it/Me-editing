@@ -190,7 +190,7 @@ def main():
                 last = S['aud'][-1]; out.append((last[1] + max(0.0, t0s - tc), t0s + ln - max(tc, t0s), 'tail'))
             return out
         for k, c in enumerate(vs):
-            src, cx, cy, z = c[:4]; ln = c[4] if len(c) > 4 and c[4] is not None and k < len(vs) - 1 else dur - used
+            src, cx, cy, z = c[:4]; z = z * getattr(P, 'ZOOM_MUL', 1.0); ln = c[4] if len(c) > 4 and c[4] is not None and k < len(vs) - 1 else dur - used
             parts = sync_parts(used, ln) if src == 'sync' else [(src, ln)]
             for j, part in enumerate(parts):
                 psrc, pln = part[0], part[1]; is_tail = len(part) > 2
@@ -727,7 +727,7 @@ def main():
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             elif G.startswith('ae:'):   # After Effects CC preset model (tools/xs/ae_cc.py, footage/packs/aepack/<NAME>.ffx)
                 pre = ','.join(vf[:-1]) or None
-                run([sys.executable, 'tools/xs/ae_cc.py', 'clip', c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{d:.3f}', out, G[3:]] + ([pre] if pre else []))
+                run([sys.executable, 'tools/xs/ae_cc.py', 'clip', '--mix', str(getattr(P, 'CC_MIX', 1.0)), c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{d:.3f}', out, G[3:]] + ([pre] if pre else []))
             else:
                 run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{d:.3f}', '-an', '-vf', G_clip,
                      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
