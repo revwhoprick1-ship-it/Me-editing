@@ -55,17 +55,17 @@ SP, EM = 1020, 900
 Z = 0.92                       # still wider than a13-a19 (1.10), but enough frame height left to centre faces
 
 SEGS = [
-    dict(aud=[(3356.36, 3358.18, 'pin_in', 'pin_out')],   # "I want to start acting a little bit."
+    dict(aud=[(3356.36, 3358.16, 'pin_in', 'pin_out')],   # "I want to start acting a little bit."
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
-    dict(aud=[(3344.74, 3348.25, 'pin_in', 'pin_out')],   # Emma: "What happens in the next five years? If everything goes to plan for you, what does it look like?"
+    dict(aud=[(3344.64, 3348.52, 'pin_in', 'pin_out')],   # Emma: "What happens in the next five years? If everything goes to plan for you, what does it look like?"
          v=[('sync', 'face', 420, Z, None, EM)], enter=[None], float=False, fx=[]),
-    dict(aud=[(3354.70, 3356.32, 'pin_in', 'pin_out')],   # Emma: "Did you say actor?"  Speed: "Yeah."
+    dict(aud=[(3354.58, 3356.36, 'pin_in', 'pin_out')],   # Emma: "Did you say actor?"  Speed: "Yeah."
          v=[('sync', 'face', 420, Z, None, EM)], enter=[None], float=False, fx=[]),
-    dict(aud=[(3358.20, 3372.45, 'pin_in', 'pin_out')],   # "You could do that." "Like in a movie?" "Yeah, in a movie. Like a real movie. It's kind of just still me being me, but just like super. Like I'm IShowSpeed speed, you know? IShowSpeed speed." "Yeah, it's so good you have to say it twice."
+    dict(aud=[(3358.18, 3372.80, 'pin_in', 'pin_out')],   # "You could do that." "Like in a movie?" "Yeah, in a movie. Like a real movie. It's kind of just still me being me, but just like super. Like I'm IShowSpeed speed, you know? IShowSpeed speed." "Yeah, it's so good you have to say it twice."
          # Emma's shot 3362.90-3364.03 lands on Speed's line -> stay on Speed
-         v=[('sync', 'face', 420, Z, 4.70, SP), (3361.10, 'face', 420, Z, 1.13), ('sync', 'face', 420, Z, None, SP)],
-         enter=[None, None, None], float=False, fx=[]),
-    dict(aud=[(3377.72, 3380.02, 'pin_in', 'pin_out')],   # "I want to be a person who just always takes that first step."
+         v=[('sync', 'face', 420, Z, None, SP)],   # all sync: no cutaways (lip sync)
+         enter=[None], float=False, fx=[]),
+    dict(aud=[(3377.66, 3380.20, 'pin_in', 'pin_out')],   # "I want to be a person who just always takes that first step."
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
 ]
 
