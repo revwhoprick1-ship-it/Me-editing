@@ -19,7 +19,7 @@ ALLOW_EARLY_FX = True
 STEMS = [('footage/aspire/a22_stem.wav', 505.0, 50.0)]
 WORDS = [('footage/aspire/ep.words.json', 0.0)]
 CENSOR = {}
-FIX = {'REMEMBER': 'I REMEMBER'}
+FIX = {'REMEMBER': 'I REMEMBER', 'HUNDRED THOUSANDS': 'HUNDRED THOUSANDS'}
 
 COLORS = {   # colour only (shine runs inside coloured words)
     'BACK': 'cyan', 'YO': 'red', 'ME': 'green',
@@ -38,7 +38,7 @@ CAP_PRESETS = ['vipfx_text_colorchange', 'poori_text_shine']   # L3 Color Change
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/SEMPERO (Ultra Slowed) - QMIIR.mp3',
-    start=20.0, rate=1.0, rel_db=-8.5, fade_out=0.9,
+    start=20.0, rate=1.0, rel_db=-14.0, fade_out=0.9,
 )
 DUCK = False
 SFX_NORM = True
@@ -47,9 +47,11 @@ SP, EM = 1020, 900
 Z = 0.92                       # still wider than a13-a19 (1.10), but enough frame height left to centre faces
 
 SEGS = [
-    dict(aud=[(511.32, 515.10, 'pin_in', 'pin_out')],   # 'I would say maybe when I was around 19.'
+    dict(aud=[(541.56, 544.30, 'pin_in', 'pin_out')],   # OPENER: 'Thousands, hundred thousands of people outside while I'm streaming.'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
-    dict(aud=[(531.88, 547.34, 'pin_in', 'pin_out')],   # 'I remember traveling to countries ... I have something here.'
+    dict(aud=[(531.86, 541.06, 'pin_in', 'pin_out')],   # 'I remember traveling to countries back when I was 19 ... Speed, I'm a big fan.'
+         v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
+    dict(aud=[(544.30, 547.34, 'pin_in', 'pin_out')],   # 'I'm like, whoa, like I have something here.'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
 ]
 

@@ -38,7 +38,7 @@ CAP_PRESETS = ['vipfx_text_colorchange', 'poori_text_shine']   # L3 Color Change
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/TKANDZ - Now Or Never (heavenly audio) Official Audio.mp3',
-    start=20.0, rate=1.0, rel_db=-8.5, fade_out=0.9,
+    start=20.0, rate=1.0, rel_db=-14.0, fade_out=0.9,
 )
 DUCK = False
 SFX_NORM = True
@@ -47,13 +47,15 @@ SP, EM = 1020, 900
 Z = 0.92                       # still wider than a13-a19 (1.10), but enough frame height left to centre faces
 
 SEGS = [
-    dict(aud=[(394.02, 411.56, 'pin_in', 'pin_out')],   # 'I was very disciplined ... I brought my setup and I still stream.'
+    dict(aud=[(400.24, 411.56, 'pin_in', 'pin_out')],   # OPENER: 'I was streaming every day, every single day, no matter where I was at ... I brought my setup and I still stream.'
+         v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
+    dict(aud=[(394.02, 395.72, 'pin_in', 'pin_out')],   # closer: 'I was very disciplined.'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
 ]
 
 GLOBAL_FX = [
     dict(kind='barhook', f0=0, y=240, minY=1680, size=250, width=74, from_=5.0, flicker=0.9,
-         text='{red:SPEED} TOOK HIS {blue:SETUP}|ON A {orange:FAMILY TRIP}'),
+         text='{red:SPEED} STREAMED EVEN|ON A {orange:FAMILY TRIP}'),
     dict(kind='blackflash', f0=0, opacity=0.15, freq=4.37, mag=0.75),
     dict(kind='watermark', f0=0, src='xs/aspire_logo.png', x=400, y=1500, width=280, opacity=0.95, boost=True),
 ]

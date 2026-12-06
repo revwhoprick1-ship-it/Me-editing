@@ -38,7 +38,7 @@ CAP_PRESETS = ['vipfx_text_colorchange', 'poori_text_shine']   # L3 Color Change
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/Ogryzek - AURA (PHONK).mp3',
-    start=20.0, rate=1.0, rel_db=-8.5, fade_out=0.9,
+    start=20.0, rate=1.0, rel_db=-14.0, fade_out=0.9,
 )
 DUCK = False
 SFX_NORM = True
