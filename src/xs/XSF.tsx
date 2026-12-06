@@ -61,6 +61,9 @@ import a12 from './a12.json';
 import a13 from './a13.json';
 import a14 from './a14.json';
 import a20 from './a20.json';
+import a21 from './a21.json';
+import a22 from './a22.json';
+import a23 from './a23.json';
 import a19 from './a19.json';
 import a18 from './a18.json';
 import a17 from './a17.json';
@@ -104,7 +107,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
