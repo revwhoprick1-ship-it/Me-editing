@@ -690,7 +690,8 @@ def main():
                 if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
-    GRADES = dict(deagzzz=DEAGZZZ_GRADE, poori_cc1=POORI_CC1_GRADE, poori_cc2=POORI_CC2_GRADE, vipfx_cc1=VIPFX_CC1_GRADE,
+    GRADES = dict(clearfast='lut3d=tools/xs/clear/CLEAR_color.cube,unsharp=7:7:1.0',   # colour-only CLEAR (LUT kept local, not in git)
+                  deagzzz=DEAGZZZ_GRADE, poori_cc1=POORI_CC1_GRADE, poori_cc2=POORI_CC2_GRADE, vipfx_cc1=VIPFX_CC1_GRADE,
                   vipfx_cc2=VIPFX_CC2_GRADE, se_cc1=SE_CC1_GRADE, se_cc2=SE_CC2_GRADE, se_cc3=SE_CC3_GRADE)
     def resolve_grade(g):
         g = GRADES.get(g, g)
