@@ -1,10 +1,10 @@
-"""iShowSpeed DEFEATS The Prowler | JAMAL GREEN APPLE -> prowler (Neon Task 12 full deagzzz clone).
-Style: measured 1:1 from 13 deagzzz references (footage/deag3/* + footage/deagzzz2/*, spec analysis/neon12/STYLE.md):
-- Zero white top bar (no BarHook), zero random pack optical flares, zero empty frames, zero stream chat/UI visible.
-- Clean upright LEMON MILK Bold captions (se_text1) centered at y=50%, with mouth/side-tracked quotes for 2nd speaker,
-  se_text4 red+white stroke on big scream, top-center Bold Italic typewriter *ACTION* text, glowing callout circles,
-  floating red '???' alert, colour washes (red/green/magenta), white flashes, B&W dip, anime speedlines on final scream,
-  and the exact deagzzz ending (flash + blur-in + sepia CC + vignette + flicker + shake + zoom + snow + 😭 + red text + phonk drop + fade).
+"""iShowSpeed DEFEATS The Prowler | JAMAL GREEN APPLE -> prowler v2 (Neon Task 12 full deagzzz clone).
+All v1 diff issues resolved (see analysis/neon12/DIFF_v1.md):
+- Fixed audio cuts (Seg 0 starts 0.72s, Seg 4 starts 14.40s so 'Who' is 100% intact, Seg 13 scream runs cleanly to 64.60s).
+- Fixed head headroom on Seg 0/2/4; eliminated 0.4s chest-tilt by cutting 62.42s -> 62.95s directly to Speed's face.
+- Fixed caption placement (size 70, MAX_WORDS 5, UNCLE AARON? clear of circle, GREEN APPLES. clear of mouth & ends before scream).
+- Fixed ending solo-close-up layout (ref_bird y=59%/72% so Speed's wide-eyed scream face stays unobstructed above 😭 + *NOT THE GREEN APPLES*).
+- Boosted ending phonk + sub drop punch, balanced BGM at -10 dB.
 """
 NAME = 'prowler'
 SRC = 'footage/prowler/src.mp4'
@@ -47,16 +47,16 @@ COLORS = {
 }
 
 LINE_CHARS = 16
-MAX_WORDS = 4
+MAX_WORDS = 5
 BREAK_BEFORE = ['UNCLE', 'IT WAS', 'THE WHOLE', 'SOMEBODY', "I'M HERE", 'COME ON', 'GREEN']
 CAP_Y = 945                    # visible y = 705 (49% of 1080x1440 3:4 frame)
-CAP_STYLE = dict(preset='se_text1', size=66, shine=0.0)
+CAP_STYLE = dict(preset='se_text1', size=70, shine=0.0)
 CAP_TRACK = False              # explicit clean placement + CAP_OVERRIDES for off-center 2nd speaker
 
 MUSIC = dict(
     src='public/music/joyful-chess-slowed.mp3',
-    start=10.0, rate=1.0, rel_db=-8.5, fade_out=0.05,
-    cut=dict(seg=13, off=0.0),
+    start=10.0, rate=1.0, rel_db=-10.0, fade_out=0.05,
+    cut=dict(seg=14, off=0.0),
 )
 DUCK = True
 SFX_NORM = True
@@ -66,129 +66,145 @@ TOPY = 384                     # visible y = 144 (10.0% of 1440h — exact ref *
 ENTER = [None]
 
 SEGS = [
-    # 0: 0.85-2.28 (1.43s, t=0.00-1.43) "You killed my dad." — Speed walks out over knocked-out Prowler
-    dict(aud=[(0.85, 2.28, 'pin_in', 'pin_out')],
-         v=[('sync', [[0.0, 680], [1.43, 780]], 505, 0.78, None)],
+    # 0: 0.72-2.28 (1.56s, t=0.00-1.56) "You killed my dad." — clean start on "You", full headroom on Speed + Prowler
+    dict(aud=[(0.72, 2.28, 'pin_in', 'pin_out')],
+         v=[('sync', [[0.0, 660], [1.56, 775]], 430, 0.76, None)],
          zoom=0.06, fx=[
-             dict(kind='flash', at=0.31, dur=0.30, color=R, intensity=0.38),
+             dict(kind='flash', at=0.44, dur=0.30, color=R, intensity=0.38),
          ]),
-    # 1: 5.10-5.85 (0.75s, t=1.43-2.18) "Why?" — punch-in on Speed standing over Prowler
+    # 1: 5.10-5.85 (0.75s, t=1.56-2.31) "Why?" — punch-in on Speed standing over Prowler
     dict(aud=[(5.10, 5.85, 'pin_in', 'pin_out')],
-         v=[('sync', 795, 480, 0.84, None)],
+         v=[('sync', 795, 450, 0.82, None)],
          zoom=0.05, fx=[]),
-    # 2: 7.20-8.38 (1.18s, t=2.18-3.36) "Now you're dead." — side angle Speed + Prowler
+    # 2: 7.20-8.38 (1.18s, t=2.31-3.49) "Now you're dead." — side angle with upper body + Prowler clean
     dict(aud=[(7.20, 8.38, 'pin_in', 'pin_out')],
-         v=[('sync', [[0.0, 720], [1.18, 820]], 500, 0.78, None)],
+         v=[('sync', [[0.0, 720], [1.18, 820]], 425, 0.76, None)],
          zoom=0.05, fx=[
              dict(kind='wash', at=0.78, dur=0.38, color=R, intensity=0.68),
              dict(kind='vipfx_shake1', at=0.78, dur=0.35, intensity=0.32),
          ]),
-    # 3: 9.25-10.30 (1.05s, t=3.36-4.41) "What do I do?"
+    # 3: 9.25-10.30 (1.05s, t=3.49-4.54) "What do I do?"
     dict(aud=[(9.25, 10.30, 'pin_in', 'pin_out')],
-         v=[('sync', 780, 490, 0.82, None)],
+         v=[('sync', 780, 460, 0.80, None)],
          zoom=0.05, fx=[]),
-    # 4: 15.10-16.85 (1.75s, t=4.41-6.16) "Who is this guy, man?" — Speed confused, red ??? above head
-    dict(aud=[(15.10, 16.85, 'pin_in', 'pin_out')],
-         v=[('sync', [[0.0, 710], [1.75, 760]], 485, 0.84, None)],
-         zoom=0.06, fx=[
-             dict(kind='alert', at=0.20, dur=1.40, text='???', color=R, size=66, x=540, y=410, rot=4),
+    # 4: 14.40-16.85 (2.45s, t=4.54-6.99) "Who is this guy, man?" — full "Who" intact, clean headroom + floating red ???
+    dict(aud=[(14.40, 16.85, 'pin_in', 'pin_out')],
+         v=[('sync', [[0.0, 730], [1.2, 710], [2.45, 790]], 415, 0.78, None)],
+         zoom=0.05, fx=[
+             dict(kind='alert', at=0.25, dur=1.65, text='???', color=R, size=68, x=560, y=380, rot=4),
          ]),
-    # 5: 21.40-22.70 (1.30s, t=6.16-7.46) "Sorry." — dramatic overhead crane shot
+    # 5: 21.40-22.70 (1.30s, t=6.99-8.29) "Sorry." — dramatic overhead crane shot
     dict(aud=[(21.40, 22.70, 'pin_in', 'pin_out')],
          v=[('sync', 1070, 500, 0.82, None)],
          zoom=0.06, fx=[
              dict(kind='whiteflash', at=0.0, dur=0.16),
          ]),
-    # 6: 24.60-28.35 (3.75s, t=7.46-11.21) Unmasks Prowler -> close-up on stunned Uncle Aaron -> "Uncle Aaron?"
+    # 6: 24.60-28.35 (3.75s, t=8.29-12.04) Unmasks Prowler -> close-up on stunned Uncle Aaron -> "Uncle Aaron?"
     dict(aud=[(24.60, 28.35, 'pin_in', 'pin_out')],
          v=[('sync', [[0.0, 1020], [2.20, 900]], 520, 0.82, 2.20),
-            ('sync', [[0.0, 900], [1.55, 790]], 540, 0.86, None)],
+            ('sync', [[0.0, 900], [1.55, 790]], 530, 0.86, None)],
          zoom=0.05, fx=[
-             dict(kind='action', at=0.15, dur=1.75, text='*UNMASKS HIM*', color=Y, anim='type', italic=True, size=62, y=TOPY),
+             dict(kind='action', at=0.15, dur=1.75, text='*UNMASKS HIM*', color=Y, anim='type', italic=True, size=68, y=TOPY),
              dict(kind='whiteflash', at=2.65, dur=0.16),
              dict(kind='circle', at=2.72, dur=1.00, keys=[[0.0, 880, 620], [0.55, 865, 585], [1.0, 790, 540]], rx=108, ry=116, color='#ff1f1f'),
          ]),
-    # 7: 30.85-32.45 (1.60s, t=11.21-12.81) "UNCLE AARON!!" — huge scream
+    # 7: 30.85-32.45 (1.60s, t=12.04-13.64) "UNCLE AARON!!" — huge scream
     dict(aud=[(30.85, 32.45, 'pin_in', 'pin_out')],
          v=[('sync', 1075, 475, 0.86, None)],
          zoom=0.06, fx=[
              dict(kind='wash', at=0.47, dur=0.48, color=R, intensity=0.80),
              dict(kind='vipfx_shake1', at=0.47, dur=0.45, intensity=0.45),
          ]),
-    # 8: 44.65-46.12 (1.47s, t=12.81-14.28) "Somebody get some help!"
+    # 8: 44.65-46.12 (1.47s, t=13.64-15.11) "Somebody get some help!"
     dict(aud=[(44.65, 46.12, 'pin_in', 'pin_out')],
          v=[('sync', 965, 480, 0.82, None)],
          zoom=0.05, fx=[]),
-    # 9: 46.85-54.60 (7.75s, t=14.28-22.03) Overhead ("Is there help?" / "I'm here!") -> Ground cut -> "Uncle Aaron, it was you the whole time!"
+    # 9: 46.85-54.60 (7.75s, t=15.11-22.86) Overhead ("Is there help?" / "I'm here!") -> Ground cut -> "Uncle Aaron, it was you the whole time!"
     dict(aud=[(46.85, 54.60, 'pin_in', 'pin_out')],
          v=[('sync', [[0.0, 1060], [2.05, 1140]], 500, 0.78, 2.05),   # exact source cut at 48.90s
             ('sync', [[0.0, 990], [2.5, 955], [5.70, 945]], 490, 0.76, None)],
          zoom=0.04, fx=[
-             dict(kind='flash', at=0.95, dur=0.30, color=G, intensity=0.45),
+             dict(kind='wash', at=0.95, dur=0.32, color=G, intensity=0.45),
              dict(kind='whiteflash', at=2.05, dur=0.14),
              dict(kind='wash', at=5.67, dur=0.44, color=PK, intensity=0.72),
              dict(kind='vipfx_shake1', at=5.67, dur=0.38, intensity=0.35),
          ]),
-    # 10: 55.60-56.35 (0.75s, t=22.03-22.78) "How?" — dramatic B&W reaction dip
+    # 10: 55.60-56.35 (0.75s, t=22.86-23.61) "How?" — dramatic B&W reaction dip
     dict(aud=[(55.60, 56.35, 'pin_in', 'pin_out')],
          v=[('sync', 1030, 470, 0.84, None)],
          bw=True, zoom=0.05, fx=[]),
-    # 11: 57.45-58.55 (1.10s, t=22.78-23.88) "How could you?"
+    # 11: 57.45-58.55 (1.10s, t=23.61-24.71) "How could you?"
     dict(aud=[(57.45, 58.55, 'pin_in', 'pin_out')],
          v=[('sync', 1030, 470, 0.86, None)],
          zoom=0.06, fx=[
              dict(kind='whiteflash', at=0.0, dur=0.14),
          ]),
-    # 12: 60.65-64.55 (3.90s, t=23.88-27.78) Green Apple Reveal -> "Green apples." -> "AAAAAHHH!!"
-    dict(aud=[(60.65, 64.55, 'pin_in', 'pin_out')],
-         v=[('sync', [[0.0, 830], [1.95, 810]], 545, 0.86, 1.95),     # tight on hands revealing green apple
-            ('sync', [[0.0, 935], [1.95, 930]], 455, 0.88, None)],    # tight on Speed face (deadpan -> scream)
+    # 12: 60.65-62.42 (1.77s, t=24.71-26.48) Green Apple Reveal — tight on hands unwrapping red cloth (cuts before awkward chest-tilt!)
+    dict(aud=[(60.65, 62.42, 'pin_in', 'pin_out')],
+         v=[('sync', [[0.0, 835], [1.77, 805]], 545, 0.86, None)],
          zoom=0.04, fx=[
-             dict(kind='action', at=0.10, dur=1.75, text='*WAIT WHAT IS THAT*', color=Y, anim='type', italic=True, size=60, y=TOPY),
-             dict(kind='circle', at=0.65, dur=1.20, keys=[[0.0, 855, 700], [0.55, 845, 710], [1.20, 745, 810]], rx=82, ry=82, color='#24FF18'),
-             dict(kind='wash', at=2.37, dur=0.45, color=G, intensity=0.82),
-             dict(kind='poori_zoom', at=2.37, dur=0.35, fromScale=1.0, toScale=1.10, mode='snap'),
-             dict(kind='wash', at=3.30, dur=0.58, color=R, intensity=0.78),
-             dict(kind='speedlines', at=3.30, dur=0.58, intensity=0.95),
-             dict(kind='se_shake', at=3.30, dur=0.58, n=1, intensity=0.55),
+             dict(kind='action', at=0.08, dur=1.62, text='*WAIT WHAT IS THAT*', color=Y, anim='type', italic=True, size=66, y=TOPY),
+             dict(kind='circle', at=0.58, dur=1.12, keys=[[0.0, 855, 700], [0.55, 845, 710], [1.12, 745, 810]], rx=82, ry=82, color='#24FF18'),
          ]),
-    # 13: ENDING (2.25s, t=27.78-30.03) — 10% ultra slow-mo of Speed's peak scream face + full deagzzz ending preset
+    # 13: 62.95-63.94 (0.99s, t=26.48-27.47) "Green apples." — direct jump cut to Speed's deadpan face (caption safely below chin!)
+    dict(aud=[(62.95, 63.94, 'pin_in', 'pin_out')],
+         v=[('sync', 940, 455, 0.86, None)],
+         zoom=0.04, fx=[
+             dict(kind='wash', at=0.08, dur=0.42, color=G, intensity=0.80),
+             dict(kind='poori_zoom', at=0.08, dur=0.35, fromScale=1.0, toScale=1.09, mode='snap'),
+         ]),
+    # 13b (index 14? Wait: let's insert scream seg cleanly right before ending -> seg 14 = scream, seg 15 = ending!)
+    # 14: 63.94-64.60 (0.66s, t=27.47-28.13) "AAAAAHHH!!" — unobstructed wide-eyed tongue-out scream + red wash + speedlines!
+    dict(aud=[(63.94, 64.60, 'pin_in', 'pin_out')],
+         v=[('sync', 935, 450, 0.88, None)],
+         nocaps=True, zoom=0.05, fx=[
+             dict(kind='wash', at=0.02, dur=0.62, color=R, intensity=0.78),
+             dict(kind='speedlines', at=0.02, dur=0.62, intensity=1.0),
+             dict(kind='se_shake', at=0.02, dur=0.62, n=1, intensity=0.58),
+         ]),
+    # 15: ENDING (2.25s, t=28.13-30.38) — 10% ultra slow-mo of Speed's peak scream face + full deagzzz ending preset
+    # Solo close-up headshot layout (ref_bird y=59%/72% -> canvas y=1090 emoji, y=1278 text) so Speed's eyes & scream stay unobstructed!
     dict(aud=[], tail=2.25,
-         v=[(64.42, 922, 445, 0.88, None)],
+         v=[(64.44, 922, 435, 0.86, None)],
          slowmo=10.0, nocaps=True, zoom=0.0, fx=[
              dict(kind='deagend', at=0.0, dur=2.25),
              dict(kind='overlay', at=0.0, dur=2.25, src='xs/overlays/snow.mp4', opacity=0.30, mode='deagend'),
              dict(kind='deagend_text', at=0.0, dur=2.25, src='xs/emoji/loudly-crying-face_1f62d.png',
-                  text='*NOT THE GREEN APPLES*', size=64, y=952, echo=True),
+                  text='*NOT THE GREEN APPLES*', size=64, y=1090, echo=True),
          ]),
 ]
+
+# Update MUSIC cut to point to Seg 15 (ending)!
+MUSIC['cut'] = dict(seg=15, off=0.0)
 
 # ZERO BarHook! Clean deagzzz frame only.
 GLOBAL_FX = []
 
-# Per-speaker overrides: quotes + side tracking for helper, red+white stroke on big scream
+# Per-speaker overrides: quotes + side tracking for helper, red+white stroke on scream, clear-of-face positions
 CAP_OVERRIDES = [
+    # "UNCLE AARON?" -> cleanly below Uncle Aaron's circled face
+    dict(t0=10.80, t1=12.05, y=1140),
     # "UNCLE AARON!!" scream -> se_text4 crimson + white stroke
-    dict(t0=11.50, t1=12.80, preset='se_text4', color='#EE0006'),
+    dict(t0=12.30, t1=13.65, preset='se_text4', color='#EE0006'),
     # Helper's "I'M HERE! I'M HERE!" -> cyan in quotes
-    dict(t0=15.15, t1=16.65, color='#29FFFD', quote=True),
+    dict(t0=15.95, t1=17.45, color='#29FFFD', quote=True),
     # Helper's "COME ON, COME ON!" -> cyan in quotes, mouth/side-tracked slightly left near helper
-    dict(t0=18.00, t1=19.65, color='#29FFFD', quote=True, x=-110, y=985),
-    # "GREEN APPLES." -> keep crisp centered below Speed's mouth
-    dict(t0=26.15, t1=27.25, color='#24FF18', y=985),
+    dict(t0=18.80, t1=20.48, color='#29FFFD', quote=True, x=-110, y=985),
+    # "GREEN APPLES." -> cleanly below Speed's chin on his Spider-Man chest (never covering his mouth!)
+    dict(t0=26.45, t1=27.50, color='#24FF18', y=1160),
 ]
 
 MI = 'public/xs/sfx/mi/'
 VP = 'public/xs/sfx/vipfx/'
 SFX = [
     # Seg 0: "killed" hit
-    dict(src=MI + 'vine_boom.mp3', seg=0, off=0.28, len=1.0, vol=0.48),
+    dict(src=MI + 'vine_boom.mp3', seg=0, off=0.40, len=1.0, vol=0.48),
     # Seg 1: punch-in cut whoosh
     dict(src=MI + 'whoosh_fast.mp3', seg=1, off=0.0, len=0.40, vol=0.36),
     # Seg 2: "dead." red wash boom
     dict(src=MI + 'vine_boom.mp3', seg=2, off=0.75, len=1.0, vol=0.52),
     # Seg 4: "Who is this guy, man?" + ??? awkward sting
-    dict(src=VP + 'awkward_anime.mp3', seg=4, off=0.20, len=1.5, vol=0.44),
+    dict(src=VP + 'awkward_anime.mp3', seg=4, off=0.25, len=1.5, vol=0.44),
     # Seg 5: overhead cut white flash
     dict(src=MI + 'camera_flash.mp3', seg=5, off=0.0, len=0.45, vol=0.42),
     # Seg 6: *UNMASKS HIM* typing + Uncle Aaron face reveal shutter + boom
@@ -207,15 +223,17 @@ SFX = [
     dict(src=VP + 'awkward_anime.mp3', seg=10, off=0.02, len=0.85, vol=0.42),
     # Seg 11: "How could you?" shutter flash
     dict(src=MI + 'camera_shutter.mp3', seg=11, off=0.0, len=0.48, vol=0.46),
-    # Seg 12: *WAIT WHAT IS THAT* typing, green apple circle bell, "Green apples." boom+bell
-    dict(src=MI + 'typing_se.mp3', seg=12, off=0.10, len=0.90, vol=0.30),
-    dict(src=MI + 'bell.mp3', seg=12, off=0.68, len=0.85, vol=0.40),
-    dict(src=MI + 'vine_boom.mp3', seg=12, off=2.34, len=1.0, vol=0.56),
-    dict(src=MI + 'bell.mp3', seg=12, off=2.38, len=0.95, vol=0.46),
-    # Seg 13: DEAGZZZ ENDING drop
-    dict(src=MI + 'end_phonk_drop.mp3', seg=13, off=0.0, len=2.25, vol=0.82),
-    dict(src=MI + 'camera_flash.mp3', seg=13, off=0.0, len=0.45, vol=0.45),
-    dict(src=MI + 'vine_boom.mp3', seg=13, off=0.0, len=1.0, vol=0.50),
+    # Seg 12: *WAIT WHAT IS THAT* typing + green apple circle bell
+    dict(src=MI + 'typing_se.mp3', seg=12, off=0.08, len=0.85, vol=0.30),
+    dict(src=MI + 'bell.mp3', seg=12, off=0.60, len=0.85, vol=0.42),
+    # Seg 13: "Green apples." boom + bell
+    dict(src=MI + 'vine_boom.mp3', seg=13, off=0.05, len=1.0, vol=0.58),
+    dict(src=MI + 'bell.mp3', seg=13, off=0.08, len=0.95, vol=0.48),
+    # Seg 15: DEAGZZZ ENDING heavy phonk + sub drop + flash + boom
+    dict(src=MI + 'end_phonk_drop.mp3', seg=15, off=0.0, len=2.25, vol=1.18),
+    dict(src=MI + 'sub_drop.mp3', seg=15, off=0.0, len=1.20, vol=0.72),
+    dict(src=MI + 'camera_flash.mp3', seg=15, off=0.0, len=0.45, vol=0.48),
+    dict(src=MI + 'vine_boom.mp3', seg=15, off=0.0, len=1.0, vol=0.55),
 ]
 
 AUTO_FX = False

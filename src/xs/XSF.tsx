@@ -1750,7 +1750,7 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     <AbsoluteFill style={{opacity: fade * k, filter: `blur(${((1 - k) * 8).toFixed(1)}px)`,
       transform: `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(0.5 * Math.sin(2 * Math.PI * 4.4 * t + 1.3)).toFixed(3)}deg)`}}>
       {showEcho && <Img src={staticFile(e.src!)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
-        opacity: echoOp, transform: `scale(${echoSc.toFixed(4)})`, filter: `blur(${(echoP * 5).toFixed(1)}px) drop-shadow(0 0 24px rgba(255,220,120,0.55))`}} />}
+        opacity: echoOp, transform: `scale(${echoSc.toFixed(4)})`, filter: 'drop-shadow(0 0 24px rgba(255,220,120,0.55))'}} />}
       {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
         filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,220,120,0.35))'}} />}
       <div style={{position: 'absolute', left: 40, width: W - 80, top: (e.y ?? 952) + 188, transform: 'translateY(-50%)', textAlign: 'center',
