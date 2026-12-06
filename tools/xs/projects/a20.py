@@ -25,27 +25,24 @@ WORDS = [('footage/aspire/ep.words.json', 0.0)]
 CENSOR = {}
 FIX = {'I SHOW SPEED SPEED,': 'ISHOWSPEED SPEED,', 'I SHOW SPEED SPEED.': 'ISHOWSPEED SPEED.'}
 
-COLORS = {   # colour only, each preset keeps its own font
-    'ACTING': 'yellow',
-    'MOVIE': 'red',
-    'REAL MOVIE': 'red',
-    'FIVE YEARS': 'yellow',
-    'ACTOR': 'yellow',
-    'ME BEING ME': 'green',
-    'SUPER': 'yellow',
-    'SPEED SPEED': 'red',
-    'TWICE': 'yellow',
-    'FIRST STEP': 'green',
+COLORS = {   # colour only (shine runs inside coloured words)
+    'START ACTING': 'yellow', 'ACTING': 'yellow', 'LITTLE BIT': 'green',
+    'FIVE YEARS': 'yellow', 'PLAN': 'green', 'LOOK LIKE': 'cyan',
+    'ACTOR': 'yellow', 'YEAH': 'green',
+    'DO THAT': 'green', 'MOVIE': 'red', 'REAL MOVIE': 'red',
+    'ME BEING ME': 'green', 'SUPER': 'yellow', 'ISHOWSPEED': 'red', 'SPEED': 'red',
+    'SO GOOD': 'green', 'TWICE': 'yellow',
+    'A PERSON': 'cyan', 'FIRST STEP': 'green',
+    'HAPPENS': 'cyan', 'EVERYTHING': 'yellow', 'LOOK': 'cyan', 'START': 'yellow', 'KIND': 'cyan', 'IT': 'yellow',
 }
 LINE_CHARS = 16
 MAX_WORDS = 4
 BREAK_BEFORE = ['A LITTLE', 'IF EVERYTHING', 'WHAT DOES', 'LIKE IN', 'YEAH, IN', 'LIKE A', "IT'S KIND", 'BUT JUST', 'I SHOW',
                 "YEAH, IT'S", 'YOU HAVE', 'WHO JUST', 'THAT FIRST']
-CAP_Y = 1210                   # centred horizontally, just under the centred face
-CAP_STYLE = dict(preset='vipfx_text', size=76)
+CAP_Y = 960                    # exact centre of the 3:4 frame (visible 240..1680), centred horizontally
+CAP_STYLE = dict(preset='vipfx_text_colorchange', size=78, shine=0.95)
 CAP_TRACK = False
-CAP_PRESETS = ['vipfx_text', 'vipfx_text_popup', 'vipfx_text_scale', 'vipfx_text_fade', 'vipfx_text_colorchange',
-               'vipfx_text_realization', 'vipfx_text_texture', 'vipfx_text_stroke']   # vipfx presets only
+CAP_PRESETS = ['vipfx_text_colorchange', 'poori_text_shine']   # L3 Color Change + moving Shine (both Lemon Milk), alternating
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/Ogryzek - EMPIRE Slowed (Official Visualiser).mp3',
