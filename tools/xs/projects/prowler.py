@@ -146,12 +146,12 @@ SEGS = [
              dict(kind='action', at=0.08, dur=1.62, text='*WAIT WHAT IS THAT*', color=Y, anim='type', italic=True, size=66, y=TOPY),
              dict(kind='circle', at=0.58, dur=1.12, keys=[[0.0, 855, 700], [0.55, 845, 710], [1.12, 745, 810]], rx=82, ry=82, color='#24FF18'),
          ]),
-    # 13: 62.95-63.94 (0.99s, t=26.48-27.47) "Green apples." — direct jump cut to Speed's deadpan face (caption safely below chin!)
-    dict(aud=[(62.95, 63.94, 'pin_in', 'pin_out')],
-         v=[('sync', 940, 455, 0.86, None)],
+    # 13: 63.00-63.94 (0.94s, t=26.48-27.42) "Green apples." — direct jump cut to Speed's deadpan face (caption cleanly on Spider-Man chest!)
+    dict(aud=[(63.00, 63.94, 'pin_in', 'pin_out')],
+         v=[('sync', 940, 465, 0.84, None)],
          zoom=0.04, fx=[
-             dict(kind='wash', at=0.08, dur=0.42, color=G, intensity=0.80),
-             dict(kind='poori_zoom', at=0.08, dur=0.35, fromScale=1.0, toScale=1.09, mode='snap'),
+             dict(kind='wash', at=0.04, dur=0.42, color=G, intensity=0.80),
+             dict(kind='poori_zoom', at=0.04, dur=0.35, fromScale=1.0, toScale=1.09, mode='snap'),
          ]),
     # 13b (index 14? Wait: let's insert scream seg cleanly right before ending -> seg 14 = scream, seg 15 = ending!)
     # 14: 63.94-64.60 (0.66s, t=27.47-28.13) "AAAAAHHH!!" — unobstructed wide-eyed tongue-out scream + red wash + speedlines!
@@ -162,15 +162,15 @@ SEGS = [
              dict(kind='speedlines', at=0.02, dur=0.62, intensity=1.0),
              dict(kind='se_shake', at=0.02, dur=0.62, n=1, intensity=0.58),
          ]),
-    # 15: ENDING (2.25s, t=28.13-30.38) — 10% ultra slow-mo of Speed's peak scream face + full deagzzz ending preset
-    # Solo close-up headshot layout (ref_bird y=59%/72% -> canvas y=1090 emoji, y=1278 text) so Speed's eyes & scream stay unobstructed!
+    # 15: ENDING (2.25s, t=28.08-30.33) — 10% ultra slow-mo of Speed's peak scream face + full deagzzz ending preset
+    # Framed slightly higher/wider (Z=0.78, cy=560) with deagend_text at y=1145 so Speed's entire wide-eyed scream face stays unobstructed above 😭 + *NOT THE GREEN APPLES*!
     dict(aud=[], tail=2.25,
-         v=[(64.44, 922, 435, 0.86, None)],
+         v=[(64.44, 922, 560, 0.78, None)],
          slowmo=10.0, nocaps=True, zoom=0.0, fx=[
              dict(kind='deagend', at=0.0, dur=2.25),
              dict(kind='overlay', at=0.0, dur=2.25, src='xs/overlays/snow.mp4', opacity=0.30, mode='deagend'),
              dict(kind='deagend_text', at=0.0, dur=2.25, src='xs/emoji/loudly-crying-face_1f62d.png',
-                  text='*NOT THE GREEN APPLES*', size=64, y=1090, echo=True),
+                  text='*NOT THE GREEN APPLES*', size=64, y=1145, echo=True),
          ]),
 ]
 
@@ -182,16 +182,16 @@ GLOBAL_FX = []
 
 # Per-speaker overrides: quotes + side tracking for helper, red+white stroke on scream, clear-of-face positions
 CAP_OVERRIDES = [
-    # "UNCLE AARON?" -> cleanly below Uncle Aaron's circled face
-    dict(t0=10.80, t1=12.05, y=1140),
+    # "UNCLE AARON?" -> cleanly below Uncle Aaron's circled face with generous clearance
+    dict(t0=10.80, t1=12.05, y=1215),
     # "UNCLE AARON!!" scream -> se_text4 crimson + white stroke
     dict(t0=12.30, t1=13.65, preset='se_text4', color='#EE0006'),
     # Helper's "I'M HERE! I'M HERE!" -> cyan in quotes
     dict(t0=15.95, t1=17.45, color='#29FFFD', quote=True),
     # Helper's "COME ON, COME ON!" -> cyan in quotes, mouth/side-tracked slightly left near helper
     dict(t0=18.80, t1=20.48, color='#29FFFD', quote=True, x=-110, y=985),
-    # "GREEN APPLES." -> cleanly below Speed's chin on his Spider-Man chest (never covering his mouth!)
-    dict(t0=26.45, t1=27.50, color='#24FF18', y=1160),
+    # "GREEN APPLES." -> cleanly on Speed's Spider-Man chest logo (100% off his chin & mouth!)
+    dict(t0=26.40, t1=27.50, color='#24FF18', y=1285),
 ]
 
 MI = 'public/xs/sfx/mi/'
