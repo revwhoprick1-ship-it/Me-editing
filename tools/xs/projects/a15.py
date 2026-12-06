@@ -21,7 +21,7 @@ ALLOW_EARLY_FX = True
 STEMS = [('footage/aspire/a15_stem.wav', 1070.0, 60.0)]
 WORDS = [('footage/aspire/ep.words.json', 0.0)]
 CENSOR = {}
-FIX = {}
+FIX = {"LIKE I CAN'T EVEN": "I CAN'T EVEN"}
 
 
 COLORS = {   # colour only, the vipfx preset keeps its own font
