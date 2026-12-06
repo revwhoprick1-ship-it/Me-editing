@@ -178,7 +178,7 @@ const hitsOf = (d: FData) =>
       || e.kind === 'poori_slide_blur' || e.kind === 'poori_shake' || e.kind === 'poori_zoom'
       || e.kind === 'poori_wave' || e.kind === 'poori_displace'
       || e.kind === 'vipfx_shake1' || e.kind === 'vipfx_shake2'
-      || e.kind === 'se_shake'
+      || e.kind === 'se_shake' || e.kind === 'deagend'
     ))
     .map((e) => ({
       f: e.f0,
@@ -222,6 +222,20 @@ const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): C
       bright *= Math.pow(2, sh.exposureEv * 0.45) * (1 - sh.flicker * 0.35);
       blur = Math.max(blur, sh.blurPx);
       shutterTune = Math.max(shutterTune, sh.shutterTune);
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'deagend') {
+      // deagzzz ending preset (neon10 SPEC 1.2): S_Shake wiggle + slow linear zoom-in + S_Flicker + vertical blur entry
+      if (k >= h.dur) continue;
+      const sx = 16 * Math.sin(2 * Math.PI * 4.1 * t + 0.7) + 7 * Math.sin(2 * Math.PI * 5.3 * t + 2.1);
+      const sy = 12 * Math.sin(2 * Math.PI * 3.7 * t + 1.9) + 6 * Math.sin(2 * Math.PI * 5.9 * t + 0.4);
+      dx += sx * 1.33; dy += sy * 1.33;                      // 1080x1440 px -> 1080x1920 canvas scale is 1:1 in x; keep generous
+      rot += 0.5 * Math.sin(2 * Math.PI * 4.4 * t + 1.3);
+      z *= 1.04 + 0.042 * t;                                 // 1.04 overscan (mirror edges) + ~4.2%/s push-in
+      const fl = 1 + 0.055 * Math.sin(2 * Math.PI * 1.0 * t) + 0.045 * Math.sin(2 * Math.PI * 8.0 * t + 1.1) + 0.035 * Math.sin(2 * Math.PI * 17.0 * t + 2.4);
+      bright *= Math.min(1.18, Math.max(0.82, fl));
+      blur = Math.max(blur, 9 * Math.exp(-t / 0.07) * (t < 0.28 ? 1 : 0));
       mirror = true;
       continue;
     }
@@ -1693,6 +1707,41 @@ const SpeedLines: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 };
 
 // deagzzz outro: background blurs, dims and desaturates under the closing '*TEXT*' card (with CC1 black flicker), then fades to pure black
+// deagzzz ending (neon10 SPEC 1.1): warm sepia-bronze high-contrast CC + highlight bloom + heavy vignette + 1-frame flash + fade to black
+const DeagEndCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
+  const fade = interpolate(t, [dur - 0.75, dur], [0, 1], clamp);
+  return (
+    <>
+      <AbsoluteFill style={{backdropFilter: 'saturate(0.58) sepia(0.34) contrast(1.22) brightness(0.97)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 34%, rgba(10,6,3,0.45) 70%, rgba(0,0,0,0.82) 100%)'}} />
+      {f === 0 && <AbsoluteFill style={{background: '#FEFEF3'}} />}
+      <AbsoluteFill style={{background: '#000', opacity: fade}} />
+    </>
+  );
+};
+// ending emoji + red *PUNCHLINE* (neon10 SPEC 1.2 table): resolve out of the blur at +0.15 s, ride the shake, fade with the frame
+const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
+  if (t < 0.15) return null;
+  const k = interpolate(t, [0.15, 0.24], [0, 1], clamp);
+  const fade = 1 - interpolate(t, [dur - 0.75, dur], [0, 1], clamp);
+  const sx = 16 * Math.sin(2 * Math.PI * 4.1 * t + 0.7) + 7 * Math.sin(2 * Math.PI * 5.3 * t + 2.1);
+  const sy = 12 * Math.sin(2 * Math.PI * 3.7 * t + 1.9) + 6 * Math.sin(2 * Math.PI * 5.9 * t + 0.4);
+  const z = 1 + 0.042 * t;
+  const col = e.color ?? '#EE0006';
+  return (
+    <AbsoluteFill style={{opacity: fade * k, filter: `blur(${((1 - k) * 8).toFixed(1)}px)`,
+      transform: `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(0.5 * Math.sin(2 * Math.PI * 4.4 * t + 1.3)).toFixed(3)}deg)`}}>
+      {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
+        filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,220,120,0.35))'}} />}
+      <div style={{position: 'absolute', left: 40, width: W - 80, top: (e.y ?? 952) + 188, transform: 'translateY(-50%)', textAlign: 'center',
+        fontFamily: 'LemonMilkBold', fontWeight: 700, fontStyle: e.italic ? 'italic' : 'normal', fontSize: e.size ?? 68, lineHeight: 1.05, color: col,
+        textShadow: `0 5px 10px rgba(0,0,0,0.88), 0 0 26px ${col}bf, 0 0 48px ${col}66`}}>{e.text}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Outro: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const p = f / n;
   const absT = (e.f0 + f) / d.fps;
@@ -1756,6 +1805,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'wash' ? <Wash e={e} d={d} />
         : k === 'speedlines' ? <SpeedLines e={e} d={d} />
         : k === 'outro' ? <Outro e={e} d={d} />
+        : k === 'deagend' ? <DeagEndCC e={e} d={d} />
+        : k === 'deagend_text' ? <DeagEndText e={e} d={d} />
         : null}
     </Sequence>
   ));
@@ -1774,6 +1825,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('se_cc')}
       {layer('blackflash')}
       {layer('poori_flicker')}
+      {layer('deagend')}
       <Vignette soft={d.ev.some((e) => e.kind === 'se_cc')} />
       {layer('overlay')}
       {layer('vipfx_trans')}
@@ -1797,6 +1849,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('emoji')}
       {layer('title')}
       {layer('action')}
+      {layer('deagend_text')}
       {layer('barhook')}
       {layer('tag')}
       {layer('fire')}

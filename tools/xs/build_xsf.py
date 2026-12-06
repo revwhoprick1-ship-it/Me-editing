@@ -702,7 +702,8 @@ def main():
     if getattr(P, 'CAP_TRACK', False):
         gap = float(getattr(P, 'CAP_TRACK_GAP', 34)); cap_h = float(getattr(P, 'CAP_TRACK_H', 190))
         ymin, ymax = getattr(P, 'CAP_TRACK_RANGE', (300, 1480))
-        def face_out(f):
+        deag = getattr(P, 'CAP_TRACK', False) == 'deagzzz'
+        def face_out(f, want='below'):
             c = next((c for c in clips if c['f0'] <= f < c['f0'] + c['n']), None)
             if c is None or c.get('file'): return None
             t = c['src'] + (f - c['f0']) / FPS
@@ -716,13 +717,20 @@ def main():
             for b in dd:
                 x0, y0, bw, bh = [v * k for v in b[:4]]
                 ox = W / 2 + (x0 + bw / 2 - cx) * s
-                if 80 < ox < W - 80: boxes.append((bw * bh, c['top'] + y0 * s, c['top'] + (y0 + bh) * s))
+                if 80 < ox < W - 80: boxes.append((bw * bh, c['top'] + y0 * s, c['top'] + (y0 + bh) * s, ox))
             if not boxes: return None
-            _, ft, fb = max(boxes)
+            _, ft, fb, fox = max(boxes)
+            if want == 'top': return float(max(ymin, ft - 70))  # *ACTION* text riding just above the head
+            if deag and abs(fox - W / 2) < 0.15 * W: return None  # neon10: centred speaker -> caption stays fixed centre
             y = fb + gap
             if y + cap_h > ymax: y = ft - cap_h - gap          # face low in frame: text goes above the head
             return float(min(ymax - cap_h, max(ymin, y)))
+        for e in ev:   # *ACTION* text with follow=True rides above the speaker's head
+            if e.get('kind') == 'action' and e.get('follow'):
+                yk = [[f, y] for f in sorted({e['f0'], (e['f0'] + e['f1']) // 2, e['f1'] - 1}) for y in [face_out(f, 'top')] if y is not None]
+                if yk: e['y'] = round(sum(y for _, y in yk) / len(yk), 1)
         for cap in caps:
+            if deag and sum(len(l) for l in cap['lines']) > 3: continue   # long lines stay fixed centre
             n = cap['f1'] - cap['f0']
             fs = sorted({cap['f0'], cap['f0'] + n // 2, cap['f1'] - 1}) if n > 12 else [cap['f0']]
             yk = [[f, y] for f in fs for y in [face_out(f)] if y is not None]
