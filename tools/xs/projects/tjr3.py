@@ -19,7 +19,7 @@ ALLOW_EARLY_FX = True
 STEMS = [('footage/tjr/tjr3_stem.wav', 930.0, 55.0)]
 WORDS = [('footage/tjr/vegas.words.json', 0.0)]
 CENSOR = {'FUCKING': 'F*CKING', 'FUCK': 'F*CK', 'SHIT': 'SH*T'}
-FIX = {}
+FIX = {'20 DUDE,': 'DUDE,'}
 
 COLORS = {
     'RINSE': 'red', 'EVERYTHING': 'red', 'SO FAST': 'yellow', 'DOWN': 'red', 'LOCK IN': 'green', '10K': 'yellow', 'DOUBLE IT': 'red', 'BUS CARD': 'cyan',
@@ -44,9 +44,9 @@ SP, EM = 1020, 900
 Z = 0.92                       # still wider than a13-a19 (1.10), but enough frame height left to centre faces
 
 SEGS = [
-    dict(aud=[(933.29, 945.11, 'pin_in', 'pin_out')],   # OPENER: 'Dude, wait, how did we rinse everything so fast?' ... 'We need to lock in.'
+    dict(aud=[(933.36, 945.11, 'pin_in', 'pin_out')],   # OPENER: 'Dude, wait, how did we rinse everything so fast?' ... 'We need to lock in.'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
-    dict(aud=[(949.19, 973.93, 'pin_in', 'pin_out')],   # 'Double it against the bust card' ... '20K, and we're back' ... 'I went in with 20 grand there' ... 'We're back.'
+    dict(aud=[(949.76, 973.93, 'pin_in', 'pin_out')],   # 'Double it against the bust card' ... '20K, and we're back' ... 'I went in with 20 grand there' ... 'We're back.'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
 ]
 

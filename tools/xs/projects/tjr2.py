@@ -19,7 +19,7 @@ ALLOW_EARLY_FX = True
 STEMS = [('footage/tjr/tjr2_stem.wav', 1265.0, 210.0)]
 WORDS = [('footage/tjr/vegas.words.json', 0.0)]
 CENSOR = {'FUCKING': 'F*CKING', 'FUCK': 'F*CK', 'SHIT': 'SH*T'}
-FIX = {}
+FIX = {'$15 ,000': '$15,000', '$8 ,000': '$8,000', '$50 ,000': '$50,000', ",000 LET'S": "LET'S"}
 
 COLORS = {
     '$15,000': 'yellow', '$8,000': 'yellow', 'CAR': 'red', 'SOMEONE': 'cyan', 'ONE HAND': 'red', 'PAINT IT': 'green', 'BEAT IT': 'red', 'DUB': 'green',
@@ -46,7 +46,7 @@ Z = 0.92                       # still wider than a13-a19 (1.10), but enough fra
 SEGS = [
     dict(aud=[(1270.27, 1273.87, 'pin_in', 'pin_out')],   # OPENER: 'I'm $15,000 away from getting someone a car.'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
-    dict(aud=[(1438.55, 1471.03, 'pin_in', 'pin_out')],   # 'Let's just try and do it in one hand ... we just took $50,000 and more than doubled it ... 45 minutes'
+    dict(aud=[(1438.58, 1471.03, 'pin_in', 'pin_out')],   # 'Let's just try and do it in one hand ... we just took $50,000 and more than doubled it ... 45 minutes'
          v=[('sync', 'face', 420, Z, None, SP)], enter=[None], float=False, fx=[]),
 ]
 
