@@ -655,6 +655,11 @@ def main():
         bz = M['boost']; tb = segs[bz['seg']]['t0'] + bz.get('off', 0.0); gb = 10 ** (bz.get('db', 5.0) / 20)
         fl[-1] = fl[-1][:-len('[m1]')] + '[m1pre]'
         fl.append(f"[m1pre]volume='if(gte(t,{tb:.3f}),{gb:.4f},1)':eval=frame[m1]")
+    # deagzzz ending: BGM dips out right before the ending drop (M['cut'] = {'seg': k, 'off': s})
+    if M.get('cut'):
+        tc = segs[M['cut']['seg']]['t0'] + M['cut'].get('off', 0.0) - 0.10
+        fl[-1] = fl[-1][:-len('[m1]')] + '[m1c]'
+        fl.append(f"[m1c]volume='if(gte(t,{tc:.3f}),0,1)':eval=frame[m1]")
     # Optional gentle voice-reactive music ducking so music breathes in gaps while staying strictly under speech
     if getattr(P, 'DUCK', False):
         fl.append("[v]asplit=2[vMix][vSc];[m1][vSc]sidechaincompress=threshold=0.03:ratio=3.2:attack=25:release=220:makeup=1[m]")
