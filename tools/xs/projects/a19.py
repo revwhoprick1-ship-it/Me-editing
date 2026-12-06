@@ -68,7 +68,7 @@ SEGS = [
     dict(aud=[(1698.79, 1699.95, 'pin_in', 'pin_out')],   # No, I was thinking about the streams.
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None]*1, float=False, fx=[]),
     dict(aud=[(1705.35, 1708.95, 'pin_in', 'pin_out')],   # Like the content. Just the content that I can produce.
-         v=[('sync', 1140, 470, 2.0, 1.1), ('sync', 'face', 420, 1.10, None, SP)], enter=[None]*2, float=False, fx=[]),
+         v=[('sync', 1500, 440, 2.0, 1.1), ('sync', 'face', 420, 1.10, None, SP)], enter=[None]*2, float=False, fx=[]),
     dict(aud=[(1714.05, 1725.15, 'pin_in', 'pin_out')],   # I'm thinking about satisfying people ... making good content. That's the number one rule of being IShowSpeed, producing good content.
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None]*1, float=False, fx=[]),
 ]

@@ -61,7 +61,7 @@ SEGS = [
     dict(aud=[(1003.76, 1008.10, 'pin_in', 'pin_out')],   # It's kind of hard because my fans literally know everything about me.
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None]*1, float=False, fx=[]),
     dict(aud=[(1017.56, 1030.95, 'pin_in', 'pin_out')],   # Well, my family, I keep my family private, especially my family. ... my stream has never really met my little sisters ... never really introduced them. They may be popped up.
-         v=[('sync', 1140, 470, 2.0, 2.75), ('sync', 'face', 420, 1.10, None, SP)], enter=[None]*2, float=False, fx=[]),
+         v=[('sync', 1430, 460, 2.0, 2.75), ('sync', 'face', 420, 1.10, None, SP)], enter=[None]*2, float=False, fx=[]),
     dict(aud=[(1033.36, 1037.35, 'pin_in', 'pin_out')],   # She may be popped up there and there, but I try to just keep my family private.
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None]*1, float=False, fx=[]),
 ]

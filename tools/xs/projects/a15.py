@@ -62,7 +62,7 @@ SEGS = [
     dict(aud=[(1084.50, 1095.50, 'pin_in', 'pin_out')],   # I can't even go to the deli and buy a pack of gum. ... mall ... restaurant with my family and just relax.
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None]*1, float=False, fx=HOOK),
     dict(aud=[(1096.80, 1105.90, 'pin_in', 'pin_out')],   # Everywhere I go... all it takes is one person. Domino effect. Boom boom... Oh my God, speed speed speed.
-         v=[('sync', 'face', 420, 1.10, 5.84, SP), ('sync', 1140, 470, 2.0, None)], enter=[None]*2, float=False, fx=[]),
+         v=[('sync', 'face', 420, 1.10, 5.84, SP), ('sync', 1540, 430, 2.0, None)], enter=[None]*2, float=False, fx=[]),
     dict(aud=[(1107.18, 1111.10, 'pin_in', 'pin_out')],   # I mean, this is what I asked for. But it's just like, I genuinely can't go anywhere on this earth.
          v=[('sync', 'face', 420, 1.10, None, SP)], enter=[None]*1, float=False, fx=[]),
 ]
