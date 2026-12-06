@@ -1,0 +1,1 @@
+2026-12-06T18:08:00Z Step 0 done: inspected specs, XSF.tsx, build_xsf.py, assets, and 13 unique deagzzz refs (deag3 + deagzzz2) + prowler/src.mp4 (143s). Starting Step 1 analysis + prowler transcription.
