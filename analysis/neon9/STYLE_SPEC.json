@@ -1,0 +1,109 @@
+{
+  "version": "neon9-deagzzz-speededits",
+  "primary_reference": "footage/deagzzz/limes.mp4",
+  "campaign_rules": [
+    "episode_footage_only",
+    "aspire_logo_visible",
+    "music_never_drowns_voice",
+    "verbatim_captions",
+    "true_onscreen_text_no_ragebait",
+    "no_ai_voices"
+  ],
+  "reference_metrics": {
+    "limes": {
+      "width": 1440,
+      "height": 1920,
+      "fps": 60,
+      "duration_s": 44.2,
+      "shots": 19,
+      "median_shot_s": 2.0,
+      "luma_mean": 122.3,
+      "black_p05": 7.0,
+      "white_p95": 249.0,
+      "contrast_p95_p05": 236.0,
+      "sat_p50": 0.204,
+      "sat_p90": 0.62,
+      "lap_var": 999.0,
+      "vig_corner_over_center": 0.848,
+      "music_bpm": 91.2,
+      "vocals_lufs": -10.9,
+      "novox_lufs": -19.1,
+      "black_flash_freq_hz": 4.37,
+      "black_flash_dip_pct": 20
+    }
+  },
+  "cc_presets": {
+    "se_cc1": {
+      "ffmpeg": "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0.018 0.08/0.052 0.25/0.225 0.50/0.525 0.78/0.835 0.92/0.945 1/1':r='0/0 0.50/0.490 1/0.992':b='0/0 0.50/0.510 1/1.000',eq=contrast=1.08:saturation=0.92:gamma=1.02,unsharp=9:9:0.85:5:5:0.0,cas=strength=0.65,rgbashift=rh=-1:bh=1,vignette=angle=0.38:mode=forward",
+      "overlay_kind": "se_cc",
+      "mode": "cc1",
+      "black_flash": {"enabled": true, "freq_hz": 4.37, "mag": 0.75, "peak_opacity": 0.22},
+      "when_to_use": "Default main look across entire edit including outro"
+    },
+    "se_cc2": {
+      "ffmpeg": "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0.018 0.08/0.055 0.25/0.230 0.50/0.515 0.78/0.820 0.92/0.935 1/1':r='0/0 0.50/0.468 1/0.965':g='0/0 0.50/0.506 1/1.000':b='0/0 0.50/0.548 1/1.000',eq=contrast=1.09:saturation=1.10:gamma=1.02,unsharp=9:9:0.82:5:5:0.0,cas=strength=0.62,rgbashift=rh=-1:bh=1,vignette=angle=0.38:mode=forward",
+      "overlay_kind": "se_cc",
+      "mode": "cc2",
+      "black_flash": {"enabled": false},
+      "when_to_use": "Cool cyan-teal punchy reaction or flashback shots without flicker"
+    },
+    "se_cc3": {
+      "ffmpeg": "hqdn3d=1.4:1.4:3.0:3.0,curves=m='0/0.018 0.08/0.052 0.25/0.225 0.50/0.515 0.78/0.815 0.92/0.935 1/1',eq=contrast=1.08:saturation=0.63:gamma=1.01,unsharp=9:9:0.78:5:5:0.0,cas=strength=0.60,vignette=angle=0.42:mode=forward",
+      "overlay_kind": "se_cc",
+      "mode": "cc3",
+      "black_flash": {"enabled": false},
+      "when_to_use": "Moody -33% desaturated serious/storytelling beats"
+    }
+  },
+  "typography": {
+    "caption_size_1080x1920": 54,
+    "caption_y_pct": [0.48, 0.56],
+    "head_tracked": true,
+    "no_permanent_top_title": true,
+    "fonts": {
+      "default": "lemonmilk",
+      "punchline_and_outro": "montserrat",
+      "confusion_reaction": "fredoka"
+    },
+    "presets": {
+      "se_text1": "word fade-in (0.175s) + smoothbevel(r=6) + 6x deepglow2 + dropshadow; normal speech captions",
+      "se_text2": "crimson #be000a + wavewarp2(m1=20,m2=0.6) + smoothbevel + 6x deepglow2; intense/angry lines",
+      "se_text3": "ridges2 gold (#fff/#ffd300) or cyan (#fff/#00a5e3) shimmer + smoothbevel + 6x deepglow2; standout/quoted callouts",
+      "se_text4": "red #be000a + 3.5px white stroke + boosted deepglow2(str=2.0); peak emphasis punchline words",
+      "se_text5": "wipe2 left-to-right feathered reveal (feather=9.1) + smoothbevel + 6x deepglow2; *ASTERISK* action narrations"
+    }
+  },
+  "shakes": {
+    "se_shake_1": {"dur_s": 0.65, "use": "Heavy impact shout/red-wash hit (swing2 +/-17deg, oscillate3, +0.9EV, pinchbulge2)"},
+    "se_shake_2": {"dur_s": 0.55, "use": "High-energy vertical bounce + dblur + +2.0EV flash cut punch"},
+    "se_shake_3": {"dur_s": 0.44, "use": "Fast clean cut-in emphasis shake (randomdisplace + shake2 + +0.65EV)"}
+  },
+  "fx_triggers": {
+    "wash_red": "shock, yelling, disbelief, ???, NO/HEY",
+    "speedlines": "peak shout/exclamation layered over red wash",
+    "wash_green": "money/deal, agreement, upbeat payoff",
+    "glitch_bw": "flashback, time-jump, sudden realization",
+    "whipblur": "speaker/scene switch and transition into outro",
+    "emoji": "concrete noun mentioned or outro summary pair",
+    "outro": "final 2.0-2.8s blurred dimmed card with CC1 flicker + 2 emojis + *TEXT* -> fade to black"
+  },
+  "audio": {
+    "music_rel_db": -14.5,
+    "duck": true,
+    "sfx_pack": "public/xs/sfx/se/",
+    "sfx_roles": {
+      "mouse_click.mp3": "caption phrase ticks",
+      "whoosh.mp3": "whip/blur cuts (-60ms lead)",
+      "camera_shutter.mp3": "zoom punches and B&W flashback",
+      "camera_flash.mp3": "bright flash hits",
+      "boom.mp3": "peak red-wash hit and outro drop",
+      "shocked.mp3": "??? confusion reaction",
+      "punch.mp3": "comic shake/roast punch",
+      "pop.mp3": "emoji pop-in or green wash payoff",
+      "ding.mp3": "positive upbeat word/win",
+      "cash_register.mp3": "money moments",
+      "typing.mp3": "letter-by-letter *ASTERISK* action text",
+      "wrong.mp3": "denial/contradiction"
+    }
+  }
+}

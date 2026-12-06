@@ -1,0 +1,736 @@
+{
+  "sfx": [
+    {
+      "slug": "99_days_in_forest_2.mp3",
+      "orig": "99 days in forest 2.mp3",
+      "dur": 25.42,
+      "role": "ambience"
+    },
+    {
+      "slug": "among_us_sus.mp3",
+      "orig": "Among us Sus.mp3",
+      "dur": 5.5,
+      "role": "alert"
+    },
+    {
+      "slug": "awkward_anime.mp3",
+      "orig": "Awkward Moment Anime Sound   Sound Effect for editing(360P).mp4",
+      "dur": 1.68,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "badum_tss.mp3",
+      "orig": "Badum tss sound effectbadum badum badumbadum tssbadum tss sound effect no copyrightbadum tss.mp3",
+      "dur": 2.23,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "bing_bing_bang.mp3",
+      "orig": "Bing bing bang.mp3",
+      "dur": 8.69,
+      "role": "ding_bell"
+    },
+    {
+      "slug": "bone_break_crack.mp3",
+      "orig": "Bone Break Crack Snap Sound Effect (original)(720P_HD).mp4",
+      "dur": 3.05,
+      "role": "impact"
+    },
+    {
+      "slug": "bonk.mp3",
+      "orig": "Bonk.MP3",
+      "dur": 0.58,
+      "role": "impact"
+    },
+    {
+      "slug": "cartoon_tire_screech.mp3",
+      "orig": "CARTOON TIRE SCREECH.mp3",
+      "dur": 1.37,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "camera_flash.mp3",
+      "orig": "Camera flash sound effect(720P_HD).mp4",
+      "dur": 2.14,
+      "role": "camera_flash"
+    },
+    {
+      "slug": "cartoon_slip.mp3",
+      "orig": "Cartoon Slip - Gaming Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 2.02,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "cash_money.mp3",
+      "orig": "Cash_Money Sound Effect(1080P_HD).mp4",
+      "dur": 4.32,
+      "role": "money"
+    },
+    {
+      "slug": "cha_ching_money.mp3",
+      "orig": "Cha-Ching_ Money SOUND ( HD ) THE LUCKY SOUND(1080P_HD).mp4",
+      "dur": 5.28,
+      "role": "money"
+    },
+    {
+      "slug": "clock_ticking.mp3",
+      "orig": "Clock Ticking Sound Effect(1080P_HD).mp4",
+      "dur": 5.47,
+      "role": "ambience"
+    },
+    {
+      "slug": "correct_ding.mp3",
+      "orig": "Correct Ding - Sound effect (HD)(1080P_HD).mp4",
+      "dur": 5.76,
+      "role": "ding_bell"
+    },
+    {
+      "slug": "crickets.mp3",
+      "orig": "Crickets.mp3",
+      "dur": 10.06,
+      "role": "ambience"
+    },
+    {
+      "slug": "drumroll.mp3",
+      "orig": "Drumroll.mp3",
+      "dur": 7.68,
+      "role": "riser"
+    },
+    {
+      "slug": "explosion.mp3",
+      "orig": "Explosion - Sound - SR.mp3",
+      "dur": 2.93,
+      "role": "impact"
+    },
+    {
+      "slug": "football_kick.mp3",
+      "orig": "FOOTBALL KICK SOUND EFFECT _ FIFA WORLD CUP(1080P_HD).mp4",
+      "dur": 5.64,
+      "role": "impact"
+    },
+    {
+      "slug": "fortnite_chug_jug_sound.mp3",
+      "orig": "FORTNITE CHUG JUG [SOUND].mp3",
+      "dur": 16.1,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "gta_v_wasted.mp3",
+      "orig": "GTA V Wasted - Sound - SR.mp3",
+      "dur": 7.51,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "go_crazy_go_stupid_meme_sound.mp3",
+      "orig": "Go Crazy! Go Stupid! (Meme Sound) - Sound Effect .mp3",
+      "dur": 11.74,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "ha_gay.mp3",
+      "orig": "HA GAY.mp3",
+      "dur": 3.26,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "hahaha_wtf_was_that.mp3",
+      "orig": "HAHAHA WTF WAS THAT!.mp3",
+      "dur": 12.14,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "hello_muthafucka.mp3",
+      "orig": "Hello Muthafucka.mp3",
+      "dur": 3.1,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "iphone_ringtone.mp3",
+      "orig": "Iphone Ringtone.mp3",
+      "dur": 9.22,
+      "role": "alert"
+    },
+    {
+      "slug": "japanese_kuru_kuru.mp3",
+      "orig": "Japanese kuru kuru.MP3",
+      "dur": 1.54,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "john_cena.mp3",
+      "orig": "John Cena.mp3",
+      "dur": 11.69,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "kids_cheering.mp3",
+      "orig": "Kids Cheering - Gaming Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 5.09,
+      "role": "crowd_reaction"
+    },
+    {
+      "slug": "looney_tunes.mp3",
+      "orig": "Looney Tunes.mp3",
+      "dur": 297.55,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "main_swoosh.mp3",
+      "orig": "Main Swoosh @adobebasics.wav",
+      "dur": 1.42,
+      "role": "whoosh"
+    },
+    {
+      "slug": "mario_jump_small.mp3",
+      "orig": "Mario_jump-small.wav",
+      "dur": 0.62,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "minecraft_cave_ambience.mp3",
+      "orig": "Minecraft Cave Ambience - Sound Effect (HD)(1080P_60FPS).mp4",
+      "dur": 4.08,
+      "role": "ambience"
+    },
+    {
+      "slug": "minecraft_fall_damage_crack.mp3",
+      "orig": "Minecraft Fall Damage (Crack) - Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 2.04,
+      "role": "impact"
+    },
+    {
+      "slug": "mouse_click.mp3",
+      "orig": "Mouse click sound effectcomputer mouse click sound effectkeyboard and mouse click sound effect.mp3",
+      "dur": 1.13,
+      "role": "pop_click"
+    },
+    {
+      "slug": "no_god_please_no.mp3",
+      "orig": "NO GOD! PLEASE NO! NOOOOO - Sound Effect - Free Download.mp3",
+      "dur": 16.3,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "nooo.mp3",
+      "orig": "NOOO .mp3",
+      "dur": 2.28,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "ohh_my_godd_what_da_helll.mp3",
+      "orig": "Ohh my godd what da helll.MP3",
+      "dur": 6.74,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "pop.mp3",
+      "orig": "Pop Sound Effect_ __FREE TO DOWNLOAD__(1080P_HD).mp4",
+      "dur": 7.51,
+      "role": "pop_click"
+    },
+    {
+      "slug": "punch.mp3",
+      "orig": "Punch Sound Effect(480P).mp4",
+      "dur": 3.07,
+      "role": "impact"
+    },
+    {
+      "slug": "rubber_duck.mp3",
+      "orig": "RUBBER DUCK.mp3",
+      "dur": 0.82,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "reverb_fart.mp3",
+      "orig": "Reverb Fart - Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 7.06,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "riser.mp3",
+      "orig": "Riser - Sound Effect (Free)(1080P_HD).mp4",
+      "dur": 5.33,
+      "role": "riser"
+    },
+    {
+      "slug": "rizz.mp3",
+      "orig": "Rizz.MP3",
+      "dur": 1.37,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "run.mp3",
+      "orig": "Run sound effect.mp3",
+      "dur": 13.01,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "sfx_riser_metallic_transition.mp3",
+      "orig": "SFX - Riser Metallic (Transition).mp3",
+      "dur": 5.35,
+      "role": "whoosh"
+    },
+    {
+      "slug": "suspense_1.mp3",
+      "orig": "SUSPENSE #1.mp3",
+      "dur": 8.14,
+      "role": "riser"
+    },
+    {
+      "slug": "swoosh_2.mp3",
+      "orig": "SWOOSH #2.mp3",
+      "dur": 0.77,
+      "role": "whoosh"
+    },
+    {
+      "slug": "swoosh.mp3",
+      "orig": "SWOOSH.mp3",
+      "dur": 0.74,
+      "role": "whoosh"
+    },
+    {
+      "slug": "sad_trombone.mp3",
+      "orig": "Sad Trombone - Gaming Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 5.02,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "sad_violin.mp3",
+      "orig": "Sad Violin - Sound Effect (HD).mp3",
+      "dur": 22.51,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "samsung_ring_tone.mp3",
+      "orig": "Samsung Ring Tone.MP3",
+      "dur": 1.94,
+      "role": "alert"
+    },
+    {
+      "slug": "sheeeeeesh.mp3",
+      "orig": "Sheeeeeesh.MP3",
+      "dur": 1.78,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "shocked.mp3",
+      "orig": "Shocked Sound Effect(1080P_HD).mp4",
+      "dur": 5.14,
+      "role": "alert"
+    },
+    {
+      "slug": "sitcom_laughter_applause.mp3",
+      "orig": "Sitcom Laughter Applause - Gaming Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 30.05,
+      "role": "crowd_reaction"
+    },
+    {
+      "slug": "slap.mp3",
+      "orig": "Slap.mp3",
+      "dur": 3.53,
+      "role": "impact"
+    },
+    {
+      "slug": "snore_mimimimmii.mp3",
+      "orig": "Snore mimimimmii.MP3",
+      "dur": 3.41,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "sorry_bro.mp3",
+      "orig": "Sorry Bro - Sound - SR.mp3",
+      "dur": 1.44,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "spongebob_2_hours_later.mp3",
+      "orig": "Spongebob 2 hours later (complete) sound effectspongebob 2 hours later meme.mp3",
+      "dur": 60.02,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "squeak.mp3",
+      "orig": "Squeak.mp3",
+      "dur": 2.81,
+      "role": "pop_click"
+    },
+    {
+      "slug": "sword.mp3",
+      "orig": "Sword Sound Effect(1080P_HD).mp4",
+      "dur": 4.44,
+      "role": "impact"
+    },
+    {
+      "slug": "to_infinity_and_beyond.mp3",
+      "orig": "TO INFINITY AND BEYOND.mp3",
+      "dur": 3.14,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "ta_da.mp3",
+      "orig": "Ta Da - Sound - SR.mp3",
+      "dur": 1.87,
+      "role": "ding_bell"
+    },
+    {
+      "slug": "tactical_nuke_sound_mw2.mp3",
+      "orig": "Tactical Nuke Sound MW2.mp3",
+      "dur": 17.78,
+      "role": "impact"
+    },
+    {
+      "slug": "tiktok_core.mp3",
+      "orig": "TikTok Core Sound Effect(1080P_HD).mp4",
+      "dur": 0.74,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "twitch_alert.mp3",
+      "orig": "Twitch Alert Sound Effect(1080P_HD).mp4",
+      "dur": 4.9,
+      "role": "alert"
+    },
+    {
+      "slug": "typewriter.mp3",
+      "orig": "Typewriter sound effecttypewriter soundtypewriter sound effect no copyrighttypewriter sound.mp3",
+      "dur": 4.1,
+      "role": "typing"
+    },
+    {
+      "slug": "typing.mp3",
+      "orig": "Typing Sound Effect (no copyright)(360P).mp4",
+      "dur": 18.91,
+      "role": "typing"
+    },
+    {
+      "slug": "weeeee.mp3",
+      "orig": "WEEEEE - Sound - SR.mp3",
+      "dur": 6.62,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "where_is_my_super_suit.mp3",
+      "orig": "WHERE IS MY SUPER SUIT - Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 4.03,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "wtf_boom.mp3",
+      "orig": "WTF BOOM.mp3",
+      "dur": 9.53,
+      "role": "impact"
+    },
+    {
+      "slug": "wtf_sound.mp3",
+      "orig": "WTF sound.MP3",
+      "dur": 1.44,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "warning.mp3",
+      "orig": "Warning.mp3",
+      "dur": 5.5,
+      "role": "alert"
+    },
+    {
+      "slug": "we_like_fortnite_meme.mp3",
+      "orig": "We like fortnite meme.mp3",
+      "dur": 18.84,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "we_ll_be_right_back.mp3",
+      "orig": "We_ll Be Right Back - Sound - SR.mp3",
+      "dur": 2.93,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "what_da_dog_doin.mp3",
+      "orig": "What da dog doin.MP3",
+      "dur": 1.2,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "wtf_was_that_gaming.mp3",
+      "orig": "What in the F_ck was that_ - Gaming Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 2.04,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "whip_crack.mp3",
+      "orig": "Whip crack.MP3",
+      "dur": 1.1,
+      "role": "impact"
+    },
+    {
+      "slug": "whoosh.mp3",
+      "orig": "Whoosh Sound Effect @adobebasics.mp3",
+      "dur": 3.67,
+      "role": "whoosh"
+    },
+    {
+      "slug": "whoosh_sounds_1.mp3",
+      "orig": "Whoosh Sounds-1 @adobebasics.mp3",
+      "dur": 49.49,
+      "role": "whoosh"
+    },
+    {
+      "slug": "why_you_bully_me.mp3",
+      "orig": "Why You Bully Me - Sound Effect (HD) ( 160kbps ).mp3",
+      "dur": 2.11,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "windows_11_startup_sound.mp3",
+      "orig": "Windows 11 Startup Sound.mp3",
+      "dur": 4.2,
+      "role": "alert"
+    },
+    {
+      "slug": "windows_error.mp3",
+      "orig": "Windows Error - Sound - SR.mp3",
+      "dur": 1.34,
+      "role": "alert"
+    },
+    {
+      "slug": "yay.mp3",
+      "orig": "YAY.mp3",
+      "dur": 4.78,
+      "role": "crowd_reaction"
+    },
+    {
+      "slug": "yeet.mp3",
+      "orig": "YEET - Sound - SR.mp3",
+      "dur": 1.18,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "you_suck.mp3",
+      "orig": "YOU SUCK.mp3",
+      "dur": 1.7,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "yessir.mp3",
+      "orig": "Yessir Sound Effect.mp3",
+      "dur": 7.1,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "get_out_meme.mp3",
+      "orig": "You need to GET OUT_ Meme Sound Effect(1080P_HD).mp4",
+      "dur": 4.46,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "belt_whoop.mp3",
+      "orig": "belt whoop.mp3",
+      "dur": 1.13,
+      "role": "impact"
+    },
+    {
+      "slug": "brainrot_alarm.mp3",
+      "orig": "brainrot alarm.mp3",
+      "dur": 6.36,
+      "role": "alert"
+    },
+    {
+      "slug": "fast_rocket_whoosh_1714.mp3",
+      "orig": "fast-rocket-whoosh-1714.mp3",
+      "dur": 4.78,
+      "role": "whoosh"
+    },
+    {
+      "slug": "keyboard_typing_sound_effect.mp3",
+      "orig": "keyboard-typing-sound-effect.mp3",
+      "dur": 10.1,
+      "role": "typing"
+    },
+    {
+      "slug": "metal_pipe_hit.mp3",
+      "orig": "metal-pipe-hit.mp3",
+      "dur": 3.22,
+      "role": "impact"
+    },
+    {
+      "slug": "minecraft_click_cropped.mp3",
+      "orig": "minecraft-click-cropped.mp3",
+      "dur": 0.24,
+      "role": "pop_click"
+    },
+    {
+      "slug": "minecraft_hit_sfx.mp3",
+      "orig": "minecraft-hit-sfx.mp3",
+      "dur": 1.1,
+      "role": "impact"
+    },
+    {
+      "slug": "no_god_please_no_2.mp3",
+      "orig": "no-god-please-no-noooooooooo.mp3",
+      "dur": 9.31,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "obi_wan_hello_there.mp3",
+      "orig": "obi-wan-hello-there.mp3",
+      "dur": 0.86,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "ok_i_pull_up.mp3",
+      "orig": "ok-i-pull-up.mp3",
+      "dur": 7.25,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "roblox_bye.mp3",
+      "orig": "roblox-bye.mp3",
+      "dur": 1.3,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "roblox_woah.mp3",
+      "orig": "roblox-woah.mp3",
+      "dur": 1.13,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "slipandfall_1.mp3",
+      "orig": "slipandfall (1).mp3",
+      "dur": 1.87,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "suiiiiiii.mp3",
+      "orig": "suiiiiiii.mp3",
+      "dur": 6.29,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "super_mario_64_yahoo_sound.mp3",
+      "orig": "super-mario-64-yahoo-sound.mp3",
+      "dur": 1.73,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "swoosh_06_351021.mp3",
+      "orig": "swoosh-06-351021.mp3",
+      "dur": 1.13,
+      "role": "whoosh"
+    },
+    {
+      "slug": "taco_bell_bong_sfx.mp3",
+      "orig": "taco-bell-bong-sfx.mp3",
+      "dur": 1.94,
+      "role": "ding_bell"
+    },
+    {
+      "slug": "transition_sfx.mp3",
+      "orig": "transition-sfx.mp3",
+      "dur": 3.74,
+      "role": "whoosh"
+    },
+    {
+      "slug": "tuco_get_out_1.mp3",
+      "orig": "tuco-get-out (1).mp3",
+      "dur": 1.06,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "uh_oh.mp3",
+      "orig": "uh oh sound effectuh oh sound effect cartoonuh oh sound effect free downloaduh oh sound effect.mp3",
+      "dur": 1.44,
+      "role": "cartoon_comedy"
+    },
+    {
+      "slug": "wait_wait_wait_wait_waait_hell.mp3",
+      "orig": "wait wait wait wait waait hell.MP3",
+      "dur": 4.03,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "wait_a_minute_who_are_you.mp3",
+      "orig": "wait-a-minute-who-are-you.mp3",
+      "dur": 6.91,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "wasted_gta.mp3",
+      "orig": "wasted gta.mp3",
+      "dur": 7.87,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "welcome_to_the_party.mp3",
+      "orig": "welcome to the party.mp3",
+      "dur": 64.97,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "whoosh_wind.mp3",
+      "orig": "whoosh-wind.mp3",
+      "dur": 0.7,
+      "role": "whoosh"
+    },
+    {
+      "slug": "woah_roblox.mp3",
+      "orig": "woah-roblox.mp3",
+      "dur": 1.15,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "woosh.mp3",
+      "orig": "woosh.mp3",
+      "dur": 4.13,
+      "role": "whoosh"
+    },
+    {
+      "slug": "wow_2.mp3",
+      "orig": "wow_2.mp3",
+      "dur": 3.41,
+      "role": "crowd_reaction"
+    },
+    {
+      "slug": "wrong_crowd_gasp.mp3",
+      "orig": "wrong-crowd-gasp.mp3",
+      "dur": 1.66,
+      "role": "crowd_reaction"
+    },
+    {
+      "slug": "yay_roblox.mp3",
+      "orig": "yay-roblox.mp3",
+      "dur": 1.03,
+      "role": "crowd_reaction"
+    },
+    {
+      "slug": "yes_sir_yes_sirrrr.mp3",
+      "orig": "yes sir yes sirrrr.MP3",
+      "dur": 2.04,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "you_better_stop_0rggtbi.mp3",
+      "orig": "you-better-stop_0RgGtbi.mp3",
+      "dur": 5.59,
+      "role": "meme_voice"
+    },
+    {
+      "slug": "zesty_get_out.mp3",
+      "orig": "zesty-get-out.mp3",
+      "dur": 1.03,
+      "role": "meme_voice"
+    }
+  ],
+  "music": [
+    {
+      "orig": "LOS VOLTAJE (Slowed) - Sayfalse.mp3",
+      "dest": "public/resources/EDITING RESOURCES/BGSONGS/LOS VOLTAJE (Slowed) - Sayfalse.mp3",
+      "dur": 105.09
+    },
+    {
+      "orig": "SEMPERO (Ultra Slowed) - QMIIR.mp3",
+      "dest": "public/resources/EDITING RESOURCES/BGSONGS/SEMPERO (Ultra Slowed) - QMIIR.mp3",
+      "dur": 173.64
+    }
+  ]
+}

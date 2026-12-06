@@ -1,0 +1,2899 @@
+{
+  "source": "footage/packs/speededits/cc.xml",
+  "stats": {
+    "total_layers": 23,
+    "layer_types": {
+      "media": 3,
+      "shape": 17,
+      "text": 3
+    },
+    "total_effects": 57,
+    "effect_counts": {
+      "lift": 16,
+      "gaussianblur": 9,
+      "stretchsegment": 6,
+      "wipe2": 6,
+      "satvib": 4,
+      "gradientoverlay2": 3,
+      "highlightshadow": 3,
+      "colorize": 3,
+      "exposure": 3,
+      "deepglow2": 3,
+      "flicker2": 1
+    },
+    "total_keyframes": 0,
+    "fonts": {
+      "googlefonts?name=Mirza&weight=400": 3
+    }
+  },
+  "scene": {
+    "title": "Speed Edits CC",
+    "width": 1080,
+    "height": 1080,
+    "fps": 60,
+    "totalTime_ms": 18998,
+    "totalTime_s": 18.998,
+    "bgcolor": {
+      "raw": "#ff000000",
+      "hex_rgb": "#000000",
+      "rgba": "rgba(0,0,0,1.000)",
+      "a": 255,
+      "r": 0,
+      "g": 0,
+      "b": 0
+    },
+    "am": "com.alightcreative.motion/5.0.273.1028417",
+    "bookmarks_ms": [
+      6341,
+      12658
+    ],
+    "media": [
+      {
+        "uri": "content://media/external/video/media/1000008907",
+        "filename": "AirBrushVideo1780335296673.mp4",
+        "title": "AirBrushVideo1780335296673.mp4",
+        "type": "video/mp4",
+        "duration": "6317000",
+        "size": "17127129",
+        "fps": "0.60",
+        "orientation": "0",
+        "infoUpdated": "1781047888448",
+        "width": "1080",
+        "height": "1080"
+      }
+    ],
+    "layers": [
+      {
+        "index": 0,
+        "tag": "shape",
+        "type": "media",
+        "id": "102410827",
+        "name": "AirBrushVideo1780335296673.mp4",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410827",
+          "label": "AirBrushVideo1780335296673.mp4",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "media",
+          "fillVideo": "content://media/external/video/media/1000008907",
+          "outTime": "6317",
+          "mediaFillMode": "fill",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,540.000000,0.000000"
+          }
+        },
+        "media": {
+          "uri": ""
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "540.000000,540.000000"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "index": 1,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102410828",
+        "name": "Rectangle 1",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410828",
+          "label": "Rectangle 1",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffef5dbf",
+          "hex_rgb": "#ef5dbf",
+          "rgba": "rgba(239,93,191,1.000)",
+          "a": 255,
+          "r": 239,
+          "g": 93,
+          "b": 191
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.gradientoverlay2",
+            "short": "gradientoverlay2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "color1": {
+                "name": "color1",
+                "type": "color",
+                "animated": false,
+                "value": "#ffffffff",
+                "color": {
+                  "raw": "#ffffffff",
+                  "hex_rgb": "#ffffff",
+                  "rgba": "rgba(255,255,255,1.000)",
+                  "a": 255,
+                  "r": 255,
+                  "g": 255,
+                  "b": 255
+                }
+              },
+              "color2": {
+                "name": "color2",
+                "type": "color",
+                "animated": false,
+                "value": "#ff000000",
+                "color": {
+                  "raw": "#ff000000",
+                  "hex_rgb": "#000000",
+                  "rgba": "rgba(0,0,0,1.000)",
+                  "a": 255,
+                  "r": 0,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "scale": {
+                "name": "scale",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "alpha": {
+                "name": "alpha",
+                "type": "float",
+                "animated": false,
+                "value": "0.250000"
+              },
+              "gradType": {
+                "name": "gradType",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              },
+              "blendMode": {
+                "name": "blendMode",
+                "type": "int",
+                "animated": false,
+                "value": "1"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.highlightshadow",
+            "short": "highlightshadow",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "highlights": {
+                "name": "highlights",
+                "type": "float",
+                "animated": false,
+                "value": "1.190000"
+              },
+              "shadows": {
+                "name": "shadows",
+                "type": "float",
+                "animated": false,
+                "value": "0.880000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 2,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102410829",
+        "name": "Rectangle 2",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410829",
+          "label": "Rectangle 2",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "blending": "soft-light",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffd493f8",
+          "hex_rgb": "#d493f8",
+          "rgba": "rgba(212,147,248,1.000)",
+          "a": 255,
+          "r": 212,
+          "g": 147,
+          "b": 248
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.colorize",
+            "short": "colorize",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "tint": {
+                "name": "tint",
+                "type": "vec3",
+                "animated": false,
+                "value": "62.327587,0.399664,0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.satvib",
+            "short": "satvib",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "saturation": {
+                "name": "saturation",
+                "type": "float",
+                "animated": false,
+                "value": "-1.000000"
+              },
+              "vib": {
+                "name": "vib",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102410830",
+        "name": "Circle 1",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410830",
+          "label": "Circle 1",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "mediaFillMode": "stretch",
+          "s": ".circle"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffde83d5",
+          "hex_rgb": "#de83d5",
+          "rgba": "rgba(222,131,213,1.000)",
+          "a": 255,
+          "r": 222,
+          "g": 131,
+          "b": 213
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "526.979492,632.081360"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "2.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.exposure",
+            "short": "exposure",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "exposure": {
+                "name": "exposure",
+                "type": "float",
+                "animated": false,
+                "value": "0.500000"
+              },
+              "gamma": {
+                "name": "gamma",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 4,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102410831",
+        "name": "Rectangle 3",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410831",
+          "label": "Rectangle 3",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "blending": "linear-dodge",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "245.200500,720.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          },
+          "opacity": {
+            "animated": false,
+            "value": "0.445313"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff3af8fc",
+          "hex_rgb": "#3af8fc",
+          "rgba": "rgba(58,248,252,1.000)",
+          "a": 255,
+          "r": 58,
+          "g": 248,
+          "b": 252
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.stretchsegment",
+            "short": "stretchsegment",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "stretch": {
+                "name": "stretch",
+                "type": "float",
+                "animated": false,
+                "value": "900.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "smooth": {
+                "name": "smooth",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.wipe2",
+            "short": "wipe2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "start": {
+                "name": "start",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "end": {
+                "name": "end",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "100.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.190000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102410832",
+        "name": "Rectangle 4",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410832",
+          "label": "Rectangle 4",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "blending": "linear-dodge",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "1082.200439,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff788fe4",
+          "hex_rgb": "#788fe4",
+          "rgba": "rgba(120,143,228,1.000)",
+          "a": 255,
+          "r": 120,
+          "g": 143,
+          "b": 228
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.stretchsegment",
+            "short": "stretchsegment",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "stretch": {
+                "name": "stretch",
+                "type": "float",
+                "animated": false,
+                "value": "900.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "smooth": {
+                "name": "smooth",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.wipe2",
+            "short": "wipe2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "start": {
+                "name": "start",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "end": {
+                "name": "end",
+                "type": "float",
+                "animated": false,
+                "value": "0.578000"
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "100.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.190000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 6,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102410833",
+        "name": "Rectangle 5",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102410833",
+          "label": "Rectangle 5",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "mediaFillMode": "fill",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "6.500000,6.500000"
+          },
+          "opacity": {
+            "animated": false,
+            "value": "0.615234"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff000000",
+          "hex_rgb": "#000000",
+          "rgba": "rgba(0,0,0,1.000)",
+          "a": 255,
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.flicker2",
+            "short": "flicker2",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "freq": {
+                "name": "freq",
+                "type": "float",
+                "animated": false,
+                "value": "4.370000"
+              },
+              "mag": {
+                "name": "mag",
+                "type": "float",
+                "animated": false,
+                "value": "0.750000"
+              },
+              "seed": {
+                "name": "seed",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "basis": {
+                "name": "basis",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 7,
+        "tag": "text",
+        "type": "text",
+        "id": "102411108",
+        "name": "Text: CC 1",
+        "start_ms": 0,
+        "end_ms": 6332,
+        "dur_ms": 6332,
+        "start_s": 0.0,
+        "end_s": 6.332,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 0.0,
+        "parent_abs_end_s": 6.332,
+        "attrib": {
+          "id": "102411108",
+          "startTime": "0",
+          "endTime": "6332",
+          "fillType": "color",
+          "mediaFillMode": "fill",
+          "size": "18.000000",
+          "font": "googlefonts?name=Mirza&weight=400",
+          "wrapWidth": "512",
+          "align": "left"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "945.500000,540.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "2.050781,2.050781"
+          }
+        },
+        "text": {
+          "content": "CC 1",
+          "font": "googlefonts?name=Mirza&weight=400",
+          "size": 18.0,
+          "wrapWidth": 512,
+          "align": "left"
+        },
+        "shadow": {
+          "direction": "outside"
+        },
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.deepglow2",
+            "short": "deepglow2",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "bmode": {
+                "name": "bmode",
+                "type": "int",
+                "animated": false,
+                "value": "2"
+              },
+              "overd": {
+                "name": "overd",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.150000"
+              },
+              "oalpha": {
+                "name": "oalpha",
+                "type": "float",
+                "animated": false,
+                "value": "0.750000"
+              },
+              "lowThreshold": {
+                "name": "lowThreshold",
+                "type": "float",
+                "animated": false,
+                "value": "0.100000"
+              },
+              "highThreshold": {
+                "name": "highThreshold",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "0.300000"
+              },
+              "satvib": {
+                "name": "satvib",
+                "type": "vec2",
+                "animated": false,
+                "value": "0.000000,1.000000"
+              },
+              "hue": {
+                "name": "hue",
+                "type": "float",
+                "animated": false,
+                "value": "360.000000"
+              },
+              "calpha": {
+                "name": "calpha",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "GCE": {
+                "name": "GCE",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "CHROM": {
+                "name": "CHROM",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "strengthhh": {
+                "name": "strengthhh",
+                "type": "float",
+                "animated": false,
+                "value": "0.150000"
+              },
+              "angleee": {
+                "name": "angleee",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "centerChannel": {
+                "name": "centerChannel",
+                "type": "int",
+                "animated": false,
+                "value": "1"
+              },
+              "cblend": {
+                "name": "cblend",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "cmode": {
+                "name": "cmode",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              },
+              "colblend": {
+                "name": "colblend",
+                "type": "color",
+                "animated": false,
+                "value": "#ffffa800",
+                "color": {
+                  "raw": "#ffffa800",
+                  "hex_rgb": "#ffa800",
+                  "rgba": "rgba(255,168,0,1.000)",
+                  "a": 255,
+                  "r": 255,
+                  "g": 168,
+                  "b": 0
+                }
+              },
+              "alpb": {
+                "name": "alpb",
+                "type": "float",
+                "animated": false,
+                "value": "0.500000"
+              },
+              "iter": {
+                "name": "iter",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 8,
+        "tag": "shape",
+        "type": "media",
+        "id": "102411109",
+        "name": "AirBrushVideo1780335296673.mp4",
+        "start_ms": 6333,
+        "end_ms": 12665,
+        "dur_ms": 6332,
+        "start_s": 6.333,
+        "end_s": 12.665,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.665,
+        "attrib": {
+          "id": "102411109",
+          "label": "AirBrushVideo1780335296673.mp4",
+          "startTime": "6333",
+          "endTime": "12665",
+          "fillType": "media",
+          "fillVideo": "content://media/external/video/media/1000008907",
+          "outTime": "6317",
+          "mediaFillMode": "fill",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,540.000000,0.000000"
+          }
+        },
+        "media": {
+          "uri": ""
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "540.000000,540.000000"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "index": 9,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411110",
+        "name": "Rectangle 1",
+        "start_ms": 6333,
+        "end_ms": 12665,
+        "dur_ms": 6332,
+        "start_s": 6.333,
+        "end_s": 12.665,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.665,
+        "attrib": {
+          "id": "102411110",
+          "label": "Rectangle 1",
+          "startTime": "6333",
+          "endTime": "12665",
+          "fillType": "color",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffef5dbf",
+          "hex_rgb": "#ef5dbf",
+          "rgba": "rgba(239,93,191,1.000)",
+          "a": 255,
+          "r": 239,
+          "g": 93,
+          "b": 191
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.gradientoverlay2",
+            "short": "gradientoverlay2",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "color1": {
+                "name": "color1",
+                "type": "color",
+                "animated": false,
+                "value": "#ff00b9ff",
+                "color": {
+                  "raw": "#ff00b9ff",
+                  "hex_rgb": "#00b9ff",
+                  "rgba": "rgba(0,185,255,1.000)",
+                  "a": 255,
+                  "r": 0,
+                  "g": 185,
+                  "b": 255
+                }
+              },
+              "color2": {
+                "name": "color2",
+                "type": "color",
+                "animated": false,
+                "value": "#ff000000",
+                "color": {
+                  "raw": "#ff000000",
+                  "hex_rgb": "#000000",
+                  "rgba": "rgba(0,0,0,1.000)",
+                  "a": 255,
+                  "r": 0,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "scale": {
+                "name": "scale",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "alpha": {
+                "name": "alpha",
+                "type": "float",
+                "animated": false,
+                "value": "0.250000"
+              },
+              "gradType": {
+                "name": "gradType",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              },
+              "blendMode": {
+                "name": "blendMode",
+                "type": "int",
+                "animated": false,
+                "value": "1"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.highlightshadow",
+            "short": "highlightshadow",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "highlights": {
+                "name": "highlights",
+                "type": "float",
+                "animated": false,
+                "value": "1.100000"
+              },
+              "shadows": {
+                "name": "shadows",
+                "type": "float",
+                "animated": false,
+                "value": "0.880000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 10,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411111",
+        "name": "Rectangle 2",
+        "start_ms": 6333,
+        "end_ms": 12665,
+        "dur_ms": 6332,
+        "start_s": 6.333,
+        "end_s": 12.665,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.665,
+        "attrib": {
+          "id": "102411111",
+          "label": "Rectangle 2",
+          "startTime": "6333",
+          "endTime": "12665",
+          "fillType": "color",
+          "blending": "soft-light",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffd493f8",
+          "hex_rgb": "#d493f8",
+          "rgba": "rgba(212,147,248,1.000)",
+          "a": 255,
+          "r": 212,
+          "g": 147,
+          "b": 248
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.colorize",
+            "short": "colorize",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "tint": {
+                "name": "tint",
+                "type": "vec3",
+                "animated": false,
+                "value": "-123.163643,0.416941,0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.satvib",
+            "short": "satvib",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "saturation": {
+                "name": "saturation",
+                "type": "float",
+                "animated": false,
+                "value": "0.155000"
+              },
+              "vib": {
+                "name": "vib",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 11,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411112",
+        "name": "Circle 1",
+        "start_ms": 6333,
+        "end_ms": 12665,
+        "dur_ms": 6332,
+        "start_s": 6.333,
+        "end_s": 12.665,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.665,
+        "attrib": {
+          "id": "102411112",
+          "label": "Circle 1",
+          "startTime": "6333",
+          "endTime": "12665",
+          "fillType": "color",
+          "mediaFillMode": "stretch",
+          "s": ".circle"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffde83d5",
+          "hex_rgb": "#de83d5",
+          "rgba": "rgba(222,131,213,1.000)",
+          "a": 255,
+          "r": 222,
+          "g": 131,
+          "b": 213
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "526.979492,632.081360"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "2.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.exposure",
+            "short": "exposure",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "exposure": {
+                "name": "exposure",
+                "type": "float",
+                "animated": false,
+                "value": "0.500000"
+              },
+              "gamma": {
+                "name": "gamma",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 12,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411113",
+        "name": "Rectangle 3",
+        "start_ms": 6333,
+        "end_ms": 12665,
+        "dur_ms": 6332,
+        "start_s": 6.333,
+        "end_s": 12.665,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.665,
+        "attrib": {
+          "id": "102411113",
+          "label": "Rectangle 3",
+          "startTime": "6333",
+          "endTime": "12665",
+          "fillType": "color",
+          "blending": "linear-dodge",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "2.200500,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          },
+          "opacity": {
+            "animated": false,
+            "value": "0.800781"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff3af8fc",
+          "hex_rgb": "#3af8fc",
+          "rgba": "rgba(58,248,252,1.000)",
+          "a": 255,
+          "r": 58,
+          "g": 248,
+          "b": 252
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.stretchsegment",
+            "short": "stretchsegment",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "stretch": {
+                "name": "stretch",
+                "type": "float",
+                "animated": false,
+                "value": "900.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "smooth": {
+                "name": "smooth",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.wipe2",
+            "short": "wipe2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "start": {
+                "name": "start",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "end": {
+                "name": "end",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "100.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.190000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 13,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411114",
+        "name": "Rectangle 4",
+        "start_ms": 6333,
+        "end_ms": 12665,
+        "dur_ms": 6332,
+        "start_s": 6.333,
+        "end_s": 12.665,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.665,
+        "attrib": {
+          "id": "102411114",
+          "label": "Rectangle 4",
+          "startTime": "6333",
+          "endTime": "12665",
+          "fillType": "color",
+          "blending": "linear-dodge",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "1082.200439,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff788fe4",
+          "hex_rgb": "#788fe4",
+          "rgba": "rgba(120,143,228,1.000)",
+          "a": 255,
+          "r": 120,
+          "g": 143,
+          "b": 228
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.stretchsegment",
+            "short": "stretchsegment",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "stretch": {
+                "name": "stretch",
+                "type": "float",
+                "animated": false,
+                "value": "900.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "smooth": {
+                "name": "smooth",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.wipe2",
+            "short": "wipe2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "start": {
+                "name": "start",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "end": {
+                "name": "end",
+                "type": "float",
+                "animated": false,
+                "value": "0.578000"
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "100.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.190000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 14,
+        "tag": "shape",
+        "type": "media",
+        "id": "102411121",
+        "name": "AirBrushVideo1780335296673.mp4",
+        "start_ms": 12650,
+        "end_ms": 18982,
+        "dur_ms": 6332,
+        "start_s": 12.65,
+        "end_s": 18.982,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.65,
+        "parent_abs_end_s": 18.982,
+        "attrib": {
+          "id": "102411121",
+          "label": "AirBrushVideo1780335296673.mp4",
+          "startTime": "12650",
+          "endTime": "18982",
+          "fillType": "media",
+          "fillVideo": "content://media/external/video/media/1000008907",
+          "outTime": "6317",
+          "mediaFillMode": "fill",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,540.000000,0.000000"
+          }
+        },
+        "media": {
+          "uri": ""
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "540.000000,540.000000"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "index": 15,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411115",
+        "name": "Rectangle 1",
+        "start_ms": 12666,
+        "end_ms": 18998,
+        "dur_ms": 6332,
+        "start_s": 12.666,
+        "end_s": 18.998,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.666,
+        "parent_abs_end_s": 18.998,
+        "attrib": {
+          "id": "102411115",
+          "label": "Rectangle 1",
+          "startTime": "12666",
+          "endTime": "18998",
+          "fillType": "color",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffef5dbf",
+          "hex_rgb": "#ef5dbf",
+          "rgba": "rgba(239,93,191,1.000)",
+          "a": 255,
+          "r": 239,
+          "g": 93,
+          "b": 191
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.gradientoverlay2",
+            "short": "gradientoverlay2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "color1": {
+                "name": "color1",
+                "type": "color",
+                "animated": false,
+                "value": "#ffffffff",
+                "color": {
+                  "raw": "#ffffffff",
+                  "hex_rgb": "#ffffff",
+                  "rgba": "rgba(255,255,255,1.000)",
+                  "a": 255,
+                  "r": 255,
+                  "g": 255,
+                  "b": 255
+                }
+              },
+              "color2": {
+                "name": "color2",
+                "type": "color",
+                "animated": false,
+                "value": "#ff000000",
+                "color": {
+                  "raw": "#ff000000",
+                  "hex_rgb": "#000000",
+                  "rgba": "rgba(0,0,0,1.000)",
+                  "a": 255,
+                  "r": 0,
+                  "g": 0,
+                  "b": 0
+                }
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "scale": {
+                "name": "scale",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "alpha": {
+                "name": "alpha",
+                "type": "float",
+                "animated": false,
+                "value": "0.250000"
+              },
+              "gradType": {
+                "name": "gradType",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              },
+              "blendMode": {
+                "name": "blendMode",
+                "type": "int",
+                "animated": false,
+                "value": "1"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.highlightshadow",
+            "short": "highlightshadow",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "highlights": {
+                "name": "highlights",
+                "type": "float",
+                "animated": false,
+                "value": "1.100000"
+              },
+              "shadows": {
+                "name": "shadows",
+                "type": "float",
+                "animated": false,
+                "value": "0.880000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 16,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411116",
+        "name": "Rectangle 2",
+        "start_ms": 12666,
+        "end_ms": 18998,
+        "dur_ms": 6332,
+        "start_s": 12.666,
+        "end_s": 18.998,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.666,
+        "parent_abs_end_s": 18.998,
+        "attrib": {
+          "id": "102411116",
+          "label": "Rectangle 2",
+          "startTime": "12666",
+          "endTime": "18998",
+          "fillType": "color",
+          "blending": "soft-light",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffd493f8",
+          "hex_rgb": "#d493f8",
+          "rgba": "rgba(212,147,248,1.000)",
+          "a": 255,
+          "r": 212,
+          "g": 147,
+          "b": 248
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.colorize",
+            "short": "colorize",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "tint": {
+                "name": "tint",
+                "type": "vec3",
+                "animated": false,
+                "value": "5.224974,0.017230,0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.satvib",
+            "short": "satvib",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "saturation": {
+                "name": "saturation",
+                "type": "float",
+                "animated": false,
+                "value": "-1.000000"
+              },
+              "vib": {
+                "name": "vib",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 17,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411117",
+        "name": "Circle 1",
+        "start_ms": 12666,
+        "end_ms": 18998,
+        "dur_ms": 6332,
+        "start_s": 12.666,
+        "end_s": 18.998,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.666,
+        "parent_abs_end_s": 18.998,
+        "attrib": {
+          "id": "102411117",
+          "label": "Circle 1",
+          "startTime": "12666",
+          "endTime": "18998",
+          "fillType": "color",
+          "mediaFillMode": "stretch",
+          "s": ".circle"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,650.000000,0.000000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ffde83d5",
+          "hex_rgb": "#de83d5",
+          "rgba": "rgba(222,131,213,1.000)",
+          "a": 255,
+          "r": 222,
+          "g": 131,
+          "b": 213
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "526.979492,632.081360"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "2.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.exposure",
+            "short": "exposure",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "exposure": {
+                "name": "exposure",
+                "type": "float",
+                "animated": false,
+                "value": "0.500000"
+              },
+              "gamma": {
+                "name": "gamma",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 18,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411118",
+        "name": "Rectangle 3",
+        "start_ms": 12666,
+        "end_ms": 18998,
+        "dur_ms": 6332,
+        "start_s": 12.666,
+        "end_s": 18.998,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.666,
+        "parent_abs_end_s": 18.998,
+        "attrib": {
+          "id": "102411118",
+          "label": "Rectangle 3",
+          "startTime": "12666",
+          "endTime": "18998",
+          "fillType": "color",
+          "blending": "linear-dodge",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "2.200500,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          },
+          "opacity": {
+            "animated": false,
+            "value": "0.800781"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff3af8fc",
+          "hex_rgb": "#3af8fc",
+          "rgba": "rgba(58,248,252,1.000)",
+          "a": 255,
+          "r": 58,
+          "g": 248,
+          "b": 252
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.stretchsegment",
+            "short": "stretchsegment",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "stretch": {
+                "name": "stretch",
+                "type": "float",
+                "animated": false,
+                "value": "900.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "smooth": {
+                "name": "smooth",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.wipe2",
+            "short": "wipe2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "start": {
+                "name": "start",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "end": {
+                "name": "end",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "100.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.190000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 19,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411119",
+        "name": "Rectangle 4",
+        "start_ms": 12666,
+        "end_ms": 18998,
+        "dur_ms": 6332,
+        "start_s": 12.666,
+        "end_s": 18.998,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.666,
+        "parent_abs_end_s": 18.998,
+        "attrib": {
+          "id": "102411119",
+          "label": "Rectangle 4",
+          "startTime": "12666",
+          "endTime": "18998",
+          "fillType": "color",
+          "blending": "linear-dodge",
+          "mediaFillMode": "stretch",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "1082.200439,650.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,6.500000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff788fe4",
+          "hex_rgb": "#788fe4",
+          "rgba": "rgba(120,143,228,1.000)",
+          "a": 255,
+          "r": 120,
+          "g": 143,
+          "b": 228
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.stretchsegment",
+            "short": "stretchsegment",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "stretch": {
+                "name": "stretch",
+                "type": "float",
+                "animated": false,
+                "value": "900.000000"
+              },
+              "offset": {
+                "name": "offset",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "smooth": {
+                "name": "smooth",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.wipe2",
+            "short": "wipe2",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "start": {
+                "name": "start",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "end": {
+                "name": "end",
+                "type": "float",
+                "animated": false,
+                "value": "0.578000"
+              },
+              "angle": {
+                "name": "angle",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "100.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.gaussianblur",
+            "short": "gaussianblur",
+            "locallyApplied": false,
+            "hidden": false,
+            "properties": {
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.190000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 20,
+        "tag": "shape",
+        "type": "shape",
+        "id": "102411120",
+        "name": "Rectangle 5",
+        "start_ms": 12666,
+        "end_ms": 18998,
+        "dur_ms": 6332,
+        "start_s": 12.666,
+        "end_s": 18.998,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.666,
+        "parent_abs_end_s": 18.998,
+        "attrib": {
+          "id": "102411120",
+          "label": "Rectangle 5",
+          "startTime": "12666",
+          "endTime": "18998",
+          "fillType": "color",
+          "mediaFillMode": "fill",
+          "s": ".rect"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "540.000000,540.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "5.400000,5.400000"
+          }
+        },
+        "fillColor": {
+          "raw": "#ff733cec",
+          "hex_rgb": "#733cec",
+          "rgba": "rgba(115,60,236,1.000)",
+          "a": 255,
+          "r": 115,
+          "g": 60,
+          "b": 236
+        },
+        "shape_properties": [
+          {
+            "name": "size",
+            "type": "vec2",
+            "animated": false,
+            "value": "100.000000,100.000000"
+          }
+        ],
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.lift",
+            "short": "lift",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "fill": {
+                "name": "fill",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              }
+            }
+          },
+          {
+            "id": "com.alightcreative.effects.satvib",
+            "short": "satvib",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "saturation": {
+                "name": "saturation",
+                "type": "float",
+                "animated": false,
+                "value": "-0.330000"
+              },
+              "vib": {
+                "name": "vib",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 21,
+        "tag": "text",
+        "type": "text",
+        "id": "102411122",
+        "name": "Text: CC 2",
+        "start_ms": 6333,
+        "end_ms": 12650,
+        "dur_ms": 6317,
+        "start_s": 6.333,
+        "end_s": 12.65,
+        "dur_s": 6.317,
+        "parent_abs_start_s": 6.333,
+        "parent_abs_end_s": 12.65,
+        "attrib": {
+          "id": "102411122",
+          "startTime": "6333",
+          "endTime": "12650",
+          "fillType": "color",
+          "mediaFillMode": "fill",
+          "size": "18.000000",
+          "font": "googlefonts?name=Mirza&weight=400",
+          "wrapWidth": "512",
+          "align": "left"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "945.500000,540.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "2.050781,2.050781"
+          }
+        },
+        "text": {
+          "content": "CC 2",
+          "font": "googlefonts?name=Mirza&weight=400",
+          "size": 18.0,
+          "wrapWidth": 512,
+          "align": "left"
+        },
+        "shadow": {
+          "direction": "outside"
+        },
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.deepglow2",
+            "short": "deepglow2",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "bmode": {
+                "name": "bmode",
+                "type": "int",
+                "animated": false,
+                "value": "2"
+              },
+              "overd": {
+                "name": "overd",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.150000"
+              },
+              "oalpha": {
+                "name": "oalpha",
+                "type": "float",
+                "animated": false,
+                "value": "0.750000"
+              },
+              "lowThreshold": {
+                "name": "lowThreshold",
+                "type": "float",
+                "animated": false,
+                "value": "0.100000"
+              },
+              "highThreshold": {
+                "name": "highThreshold",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "0.300000"
+              },
+              "satvib": {
+                "name": "satvib",
+                "type": "vec2",
+                "animated": false,
+                "value": "0.000000,1.000000"
+              },
+              "hue": {
+                "name": "hue",
+                "type": "float",
+                "animated": false,
+                "value": "360.000000"
+              },
+              "calpha": {
+                "name": "calpha",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "GCE": {
+                "name": "GCE",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "CHROM": {
+                "name": "CHROM",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "strengthhh": {
+                "name": "strengthhh",
+                "type": "float",
+                "animated": false,
+                "value": "0.150000"
+              },
+              "angleee": {
+                "name": "angleee",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "centerChannel": {
+                "name": "centerChannel",
+                "type": "int",
+                "animated": false,
+                "value": "1"
+              },
+              "cblend": {
+                "name": "cblend",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "cmode": {
+                "name": "cmode",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              },
+              "colblend": {
+                "name": "colblend",
+                "type": "color",
+                "animated": false,
+                "value": "#ffffa800",
+                "color": {
+                  "raw": "#ffffa800",
+                  "hex_rgb": "#ffa800",
+                  "rgba": "rgba(255,168,0,1.000)",
+                  "a": 255,
+                  "r": 255,
+                  "g": 168,
+                  "b": 0
+                }
+              },
+              "alpb": {
+                "name": "alpb",
+                "type": "float",
+                "animated": false,
+                "value": "0.500000"
+              },
+              "iter": {
+                "name": "iter",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "index": 22,
+        "tag": "text",
+        "type": "text",
+        "id": "102411123",
+        "name": "Text: CC 3",
+        "start_ms": 12650,
+        "end_ms": 18982,
+        "dur_ms": 6332,
+        "start_s": 12.65,
+        "end_s": 18.982,
+        "dur_s": 6.332,
+        "parent_abs_start_s": 12.65,
+        "parent_abs_end_s": 18.982,
+        "attrib": {
+          "id": "102411123",
+          "startTime": "12650",
+          "endTime": "18982",
+          "fillType": "color",
+          "mediaFillMode": "fill",
+          "size": "18.000000",
+          "font": "googlefonts?name=Mirza&weight=400",
+          "wrapWidth": "512",
+          "align": "left"
+        },
+        "transform": {
+          "location": {
+            "animated": false,
+            "value": "945.500000,540.000000,0.000000"
+          },
+          "scale": {
+            "animated": false,
+            "value": "2.050781,2.050781"
+          }
+        },
+        "text": {
+          "content": "CC 3",
+          "font": "googlefonts?name=Mirza&weight=400",
+          "size": 18.0,
+          "wrapWidth": 512,
+          "align": "left"
+        },
+        "shadow": {
+          "direction": "outside"
+        },
+        "effects": [
+          {
+            "id": "com.alightcreative.effects.deepglow2",
+            "short": "deepglow2",
+            "locallyApplied": true,
+            "hidden": false,
+            "properties": {
+              "bmode": {
+                "name": "bmode",
+                "type": "int",
+                "animated": false,
+                "value": "2"
+              },
+              "overd": {
+                "name": "overd",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "strength": {
+                "name": "strength",
+                "type": "float",
+                "animated": false,
+                "value": "0.150000"
+              },
+              "oalpha": {
+                "name": "oalpha",
+                "type": "float",
+                "animated": false,
+                "value": "0.750000"
+              },
+              "lowThreshold": {
+                "name": "lowThreshold",
+                "type": "float",
+                "animated": false,
+                "value": "0.100000"
+              },
+              "highThreshold": {
+                "name": "highThreshold",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "feather": {
+                "name": "feather",
+                "type": "float",
+                "animated": false,
+                "value": "0.300000"
+              },
+              "satvib": {
+                "name": "satvib",
+                "type": "vec2",
+                "animated": false,
+                "value": "0.000000,1.000000"
+              },
+              "hue": {
+                "name": "hue",
+                "type": "float",
+                "animated": false,
+                "value": "360.000000"
+              },
+              "calpha": {
+                "name": "calpha",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              },
+              "GCE": {
+                "name": "GCE",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "CHROM": {
+                "name": "CHROM",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "strengthhh": {
+                "name": "strengthhh",
+                "type": "float",
+                "animated": false,
+                "value": "0.150000"
+              },
+              "angleee": {
+                "name": "angleee",
+                "type": "float",
+                "animated": false,
+                "value": "0.000000"
+              },
+              "centerChannel": {
+                "name": "centerChannel",
+                "type": "int",
+                "animated": false,
+                "value": "1"
+              },
+              "cblend": {
+                "name": "cblend",
+                "type": "bool",
+                "animated": false,
+                "value": "false"
+              },
+              "cmode": {
+                "name": "cmode",
+                "type": "int",
+                "animated": false,
+                "value": "0"
+              },
+              "colblend": {
+                "name": "colblend",
+                "type": "color",
+                "animated": false,
+                "value": "#ffffa800",
+                "color": {
+                  "raw": "#ffffa800",
+                  "hex_rgb": "#ffa800",
+                  "rgba": "rgba(255,168,0,1.000)",
+                  "a": 255,
+                  "r": 255,
+                  "g": 168,
+                  "b": 0
+                }
+              },
+              "alpb": {
+                "name": "alpb",
+                "type": "float",
+                "animated": false,
+                "value": "0.500000"
+              },
+              "iter": {
+                "name": "iter",
+                "type": "float",
+                "animated": false,
+                "value": "1.000000"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

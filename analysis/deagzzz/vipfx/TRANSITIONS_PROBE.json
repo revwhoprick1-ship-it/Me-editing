@@ -1,0 +1,855 @@
+{
+  "transitions": [
+    {
+      "pack": "bluegreen",
+      "id": "01",
+      "file": "01.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.067,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        56.7,
+        66.4,
+        67.3
+      ],
+      "peak_luma": 170.0,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "02",
+      "file": "02.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.493,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        61.5,
+        69.5,
+        73.4
+      ],
+      "peak_luma": 186.7,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "03",
+      "file": "03.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.917,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        9.6,
+        9.6,
+        9.6
+      ],
+      "peak_luma": 110.2,
+      "peak_pct": 0.3,
+      "bg_type": "black_screen"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "04",
+      "file": "04.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        39.9,
+        49.3,
+        44.4
+      ],
+      "peak_luma": 177.4,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "05",
+      "file": "05.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.789,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        24.6,
+        24.9,
+        23.5
+      ],
+      "peak_luma": 100.9,
+      "peak_pct": 0.5,
+      "bg_type": "black_screen"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "06",
+      "file": "06.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        56.4,
+        67.6,
+        68.1
+      ],
+      "peak_luma": 192.3,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "07",
+      "file": "07.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.875,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        88.6,
+        91.6,
+        90.5
+      ],
+      "peak_luma": 157.3,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "08",
+      "file": "08.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.365,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        54.3,
+        71.4,
+        72.6
+      ],
+      "peak_luma": 157.6,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "09",
+      "file": "09.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.792,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        27.3,
+        44.8,
+        41.7
+      ],
+      "peak_luma": 115.2,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "10",
+      "file": "10.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 2.539,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        42.7,
+        38.3,
+        44.4
+      ],
+      "peak_luma": 83.7,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "11",
+      "file": "11.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.365,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        50.3,
+        56.4,
+        62.6
+      ],
+      "peak_luma": 119.3,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "13",
+      "file": "13.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.707,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        64.9,
+        72.9,
+        77.8
+      ],
+      "peak_luma": 141.1,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "14",
+      "file": "14.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        24.8,
+        28.0,
+        29.4
+      ],
+      "peak_luma": 120.9,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "15",
+      "file": "15.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.917,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        48.6,
+        62.7,
+        64.2
+      ],
+      "peak_luma": 180.0,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "16",
+      "file": "16.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.003,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        52.8,
+        61.3,
+        61.8
+      ],
+      "peak_luma": 217.4,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "17",
+      "file": "17.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.323,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        67.9,
+        75.8,
+        71.7
+      ],
+      "peak_luma": 236.0,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "18",
+      "file": "18.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.28,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        44.4,
+        58.7,
+        61.7
+      ],
+      "peak_luma": 166.6,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "19",
+      "file": "19.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.749,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        39.3,
+        46.9,
+        47.1
+      ],
+      "peak_luma": 166.0,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "20",
+      "file": "20.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.003,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        11.0,
+        9.7,
+        11.9
+      ],
+      "peak_luma": 137.8,
+      "peak_pct": 0.5,
+      "bg_type": "black_screen"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "21",
+      "file": "21.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.024,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        39.9,
+        41.2,
+        41.8
+      ],
+      "peak_luma": 167.5,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "bluegreen",
+      "id": "22",
+      "file": "22.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        71.6,
+        77.7,
+        76.0
+      ],
+      "peak_luma": 228.3,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "01",
+      "file": "01.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.067,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        75.4,
+        60.5,
+        63.4
+      ],
+      "peak_luma": 172.5,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "02",
+      "file": "02.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.493,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        76.5,
+        65.2,
+        63.4
+      ],
+      "peak_luma": 191.4,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "03",
+      "file": "03.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.917,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        9.7,
+        9.6,
+        9.7
+      ],
+      "peak_luma": 114.5,
+      "peak_pct": 0.3,
+      "bg_type": "black_screen"
+    },
+    {
+      "pack": "purplegold",
+      "id": "04",
+      "file": "04.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        48.6,
+        45.3,
+        47.0
+      ],
+      "peak_luma": 181.3,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "05",
+      "file": "05.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.789,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        25.2,
+        24.3,
+        25.4
+      ],
+      "peak_luma": 103.6,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "06",
+      "file": "06.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        71.9,
+        63.6,
+        60.5
+      ],
+      "peak_luma": 197.3,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "07",
+      "file": "07.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.875,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        96.5,
+        88.9,
+        92.0
+      ],
+      "peak_luma": 160.5,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "08",
+      "file": "08.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.365,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        78.9,
+        65.8,
+        56.5
+      ],
+      "peak_luma": 162.1,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "09",
+      "file": "09.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.792,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        46.5,
+        40.2,
+        28.1
+      ],
+      "peak_luma": 119.4,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "10",
+      "file": "10.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 2.539,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        43.4,
+        38.5,
+        44.7
+      ],
+      "peak_luma": 87.1,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "11",
+      "file": "11.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.365,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        64.4,
+        52.7,
+        52.7
+      ],
+      "peak_luma": 126.0,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "12",
+      "file": "12.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.984,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        44.4,
+        39.6,
+        39.2
+      ],
+      "peak_luma": 36.9,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "13",
+      "file": "13.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.707,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        82.4,
+        67.8,
+        72.8
+      ],
+      "peak_luma": 144.0,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "14",
+      "file": "14.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        30.0,
+        26.8,
+        26.4
+      ],
+      "peak_luma": 122.8,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "15",
+      "file": "15.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.917,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        68.4,
+        58.1,
+        50.5
+      ],
+      "peak_luma": 186.1,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "16",
+      "file": "16.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.003,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        66.2,
+        57.5,
+        54.9
+      ],
+      "peak_luma": 219.9,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "17",
+      "file": "17.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.323,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        76.3,
+        72.2,
+        76.0
+      ],
+      "peak_luma": 237.4,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "18",
+      "file": "18.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.28,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        66.7,
+        52.4,
+        47.4
+      ],
+      "peak_luma": 170.6,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "19",
+      "file": "19.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.749,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        51.2,
+        44.2,
+        41.1
+      ],
+      "peak_luma": 169.7,
+      "peak_pct": 0.7,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "20",
+      "file": "20.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.003,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        11.1,
+        9.8,
+        11.7
+      ],
+      "peak_luma": 140.7,
+      "peak_pct": 0.5,
+      "bg_type": "black_screen"
+    },
+    {
+      "pack": "purplegold",
+      "id": "21",
+      "file": "21.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.024,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        45.4,
+        40.1,
+        40.7
+      ],
+      "peak_luma": 172.4,
+      "peak_pct": 0.3,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "22",
+      "file": "22.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 0.96,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        80.8,
+        73.9,
+        73.2
+      ],
+      "peak_luma": 230.0,
+      "peak_pct": 0.5,
+      "bg_type": "opaque_or_colored"
+    },
+    {
+      "pack": "purplegold",
+      "id": "23",
+      "file": "23.mp4",
+      "w": 1920,
+      "h": 1080,
+      "fps": "24000/1001",
+      "dur": 1.92,
+      "pix_fmt": "yuv420p",
+      "codec": "h264",
+      "corner_rgb": [
+        74.2,
+        70.0,
+        75.8
+      ],
+      "peak_luma": 133.2,
+      "peak_pct": 0.9,
+      "bg_type": "opaque_or_colored"
+    }
+  ],
+  "snow": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 854,
+        "height": 480,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "30/1"
+      }
+    ],
+    "format": {
+      "duration": "10.000000"
+    }
+  }
+}
