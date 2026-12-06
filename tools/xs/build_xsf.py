@@ -759,6 +759,7 @@ def main():
                     if not cap['lines'][-1][-1]['t'].endswith('"'):
                         cap['lines'][-1][-1]['t'] = cap['lines'][-1][-1]['t'] + '"'
                 if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
+                if o.get('x') is not None: cap['xk'] = [[cap['f0'], float(o['x'])]]
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
     GRADES = dict(clearfast='lut3d=tools/xs/clear/CLEAR_color.cube,unsharp=7:7:1.0',   # colour-only CLEAR (LUT kept local, not in git)

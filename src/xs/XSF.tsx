@@ -80,6 +80,7 @@ import a17 from './a17.json';
 import a16 from './a16.json';
 import a15 from './a15.json';
 import mb1 from './mb1.json';
+import prowler from './prowler.json';
 
 export const W = 1080, H = 1920;
 const fontsReady = Promise.all(xsFontFaces.map(([family, url, weight, style]) => loadFont({family, url: staticFile(url), weight, style})));
@@ -94,7 +95,7 @@ type Clip = {
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
 };
 type Word = {t: string; f: number; c: string};
-type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; font?: string; preset?: TextPresetId};
+type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; font?: string; preset?: TextPresetId};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
@@ -117,7 +118,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -520,11 +521,16 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   );
 };
 
-// deagzzz head tracking: caption top follows the speaker's face (builder writes yk = [[frame, y], ...])
+// deagzzz head tracking: caption top/x follows the speaker's face (builder writes yk / xk = [[frame, val], ...])
 const capTop = (c: Cap, f: number, dflt: number): number => {
   if (!c.yk || !c.yk.length) return dflt;
   if (c.yk.length === 1) return c.yk[0][1];
   return interpolate(f, c.yk.map((k) => k[0]), c.yk.map((k) => k[1]), {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+};
+const capOffX = (c: Cap, f: number): number => {
+  if (!c.xk || !c.xk.length) return 0;
+  if (c.xk.length === 1) return c.xk[0][1];
+  return interpolate(f, c.xk.map((k) => k[0]), c.xk.map((k) => k[1]), {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 };
 
 // vipfx / poori preset entrance (scale + opacity) from the pack XML keyframes; shared by Action and Captions
@@ -634,7 +640,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
       style={{
         position: 'absolute', left: 0, width: W, top: capTop(c, f, d.capY), opacity: exitO * pe.op,
         filter: exitBlur > 0.15 ? `blur(${exitBlur.toFixed(1)}px)` : undefined,
-        transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
+        transform: `translate(${(capOffX(c, f) + fl.x).toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
         transformOrigin: '50% 45%',
       }}>
       {c.lines.map((l, i) => (
@@ -909,13 +915,14 @@ const Glitch: React.FC<{e: Ev}> = ({e}) => {
   );
 };
 
-// Thin red ellipse with dark-red glow, pops in, follows the tracked object
+// Thin glowing callout ellipse (default red, or custom e.color e.g. green), pops in, follows the tracked object
 const Circle: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const t = f / d.fps; const [x, y] = e.pts![Math.min(e.pts!.length - 1, f)];
   const p = interpolate(t, [0, 0.14], [1.3, 1], clamp); const o = interpolate(t, [0, 0.07], [0, 1], clamp);
+  const col = parseToken(e.color ?? '#ff1f1f').col;
   return (
-    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: o, filter: 'drop-shadow(0 0 6px #ff1f1f) drop-shadow(0 0 2px #500)'}}>
-      <ellipse cx={x} cy={y} rx={e.rx! * p} ry={e.ry! * p} fill="none" stroke="#ff1f1f" strokeWidth={7} transform={`rotate(-6 ${x} ${y})`} />
+    <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0, opacity: o, filter: `drop-shadow(0 0 8px ${col}) drop-shadow(0 0 3px rgba(0,0,0,0.75))`}}>
+      <ellipse cx={x} cy={y} rx={e.rx! * p} ry={e.ry! * p} fill="none" stroke={col} strokeWidth={7} transform={`rotate(-6 ${x} ${y})`} />
     </svg>
   );
 };
@@ -993,10 +1000,11 @@ const Rewind: React.FC = () => {
   );
 };
 
-// Meme / snow / optical video overlay (keyed .webm or black-bg screen-blended; supports e.opacity)
+// Meme / snow / optical video overlay (keyed .webm or black-bg screen-blended; supports e.opacity and mode='deagend' 0.75s black fade sync)
 const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
-  const o = interpolate(f, [0, 3, Math.max(4, n - 4), Math.max(5, n)], [0, 1, 1, 0], clamp) * (e.opacity ?? 1.0);
+  const fadeOutN = e.mode === 'deagend' ? Math.max(4, Math.round(0.75 * d.fps)) : 4;
+  const o = interpolate(f, [0, 3, Math.max(4, n - fadeOutN), Math.max(5, n)], [0, 1, 1, 0], clamp) * (e.opacity ?? 1.0);
   const alpha = e.src!.endsWith('.webm');
   return (
     <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o, pointerEvents: 'none'}}>
@@ -1732,9 +1740,17 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const sy = 12 * Math.sin(2 * Math.PI * 3.7 * t + 1.9) + 6 * Math.sin(2 * Math.PI * 5.9 * t + 0.4);
   const z = 1 + 0.042 * t;
   const col = e.color ?? '#EE0006';
+  const echoT = t - 0.15;
+  const echoDur = 0.45;
+  const showEcho = Boolean(e.echo) && Boolean(e.src) && echoT >= 0 && echoT < echoDur;
+  const echoP = clamp01(echoT / echoDur);
+  const echoSc = 1.0 + 1.8 * (1 - Math.pow(1 - echoP, 2.2));
+  const echoOp = 0.52 * Math.pow(1 - echoP, 1.6);
   return (
     <AbsoluteFill style={{opacity: fade * k, filter: `blur(${((1 - k) * 8).toFixed(1)}px)`,
       transform: `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(0.5 * Math.sin(2 * Math.PI * 4.4 * t + 1.3)).toFixed(3)}deg)`}}>
+      {showEcho && <Img src={staticFile(e.src!)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
+        opacity: echoOp, transform: `scale(${echoSc.toFixed(4)})`, filter: `blur(${(echoP * 5).toFixed(1)}px) drop-shadow(0 0 24px rgba(255,220,120,0.55))`}} />}
       {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
         filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,220,120,0.35))'}} />}
       <div style={{position: 'absolute', left: 40, width: W - 80, top: (e.y ?? 952) + 188, transform: 'translateY(-50%)', textAlign: 'center',
