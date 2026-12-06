@@ -26,7 +26,8 @@ MAX_WORDS = 3
 BREAK_BEFORE = ['WE DID', 'AND AS', 'THEY HAD', 'CRUMBL', 'CIGARETTES', 'WE HAD', 'WHAT,', 'NO, WELL', 'OH, REALLY', 'YEAH, PERFECT', "IT'S SO", 'WHY?',
                 'IT BOOSTS', 'TESTOSTERONE', 'YOU GET', "IT DOESN'T", 'OH,', "I'D RATHER", 'BOOST', 'AND GET', "I'LL BE"]
 CAP_Y = 945
-CAP_STYLE = dict(preset='se_text1', size=64)
+CAP_STYLE = dict(preset='vipfx_text_colorchange', size=74, shine=0.95)
+CAP_PRESETS = ['vipfx_text_colorchange', 'poori_text_shine']   # user's caption presets (L3 Color Change + moving Shine)
 CAP_TRACK = 'deagzzz'
 CAP_TRACK_GAP = 40
 CAP_TRACK_RANGE = (420, 1560)
@@ -49,21 +50,22 @@ SEGS = [
         ('sync', 1200, 420, Z, 5.60, 1200),                 # Santa Cruz 'it's so simple' / Adin off-screen 'testosterone'
         ('sync', 1030, 440, 0.75, None, 1030),              # Adin + TJR two-shot -> 'I'll be jacked'
     ], float=False, fx=[
-        dict(kind='poori_zoom', at=0.0, dur=0.35, fromScale=1.04, toScale=1.0, mode='snap'),
-        dict(kind='whiteflash', at=2.72, dur=0.12),
-        dict(kind='action', at=2.78, dur=1.6, text='*CAUGHT*', preset='se_text2', anim='pop', size=62, follow=True, y=MIDY),
+        dict(kind='vipfx_cc', at=1.0, dur=22.2, mode='cc1', intensity=0.55),
+        dict(kind='vipfx_trans', at=2.72, pack='bluegreen', n=4, opacity=0.9),
+        dict(kind='action', at=2.78, dur=1.6, text='*CAUGHT*', preset='vipfx_text_stroke', anim='vipfx', size=62, follow=True, y=MIDY),
         dict(kind='wash', at=4.13, dur=0.4, color=R, intensity=0.75),
         dict(kind='flash', at=6.90, dur=0.34, color=C, intensity=0.55),
-        dict(kind='action', at=8.0, dur=1.7, text='*THE VAN DEBATE*', preset='se_text1', anim='type', size=56, italic=True, color='#29FFFD', y=TOPY),
-        dict(kind='whipblur', at=11.68, dur=0.22),
+        dict(kind='action', at=8.0, dur=1.7, text='*THE VAN DEBATE*', preset='vipfx_text_popup', anim='vipfx', size=56, y=TOPY),
+        dict(kind='vipfx_trans', at=11.72, pack='purplegold', n=5, opacity=0.9),
+        dict(kind='vipfx_trans', at=17.32, pack='bluegreen', n=6, opacity=0.9),
         dict(kind='wash', at=17.37, dur=0.45, color=PK, intensity=0.8),
         dict(kind='poori_zoom', at=17.37, dur=0.4, fromScale=1.0, toScale=1.10, mode='snap'),
-        dict(kind='action', at=17.42, dur=1.0, text='*BRO SCIENCE*', preset='se_text1', anim='pop', size=60, color='#B0FF1A', y=MIDY),
+        dict(kind='action', at=17.42, dur=1.0, text='*BRO SCIENCE*', preset='vipfx_text_texture', anim='vipfx', size=60, y=MIDY),
         dict(kind='wash', at=18.47, dur=0.4, color=R, intensity=0.8),
-        dict(kind='se_shake', at=18.47, dur=0.4, n=1, intensity=0.4),
+        dict(kind='vipfx_shake1', at=18.47, dur=0.4, intensity=0.4),
         dict(kind='flash', at=20.56, dur=0.34, color=G, intensity=0.6),
         dict(kind='wash', at=21.97, dur=0.45, color=R, intensity=0.85),
-        dict(kind='se_shake', at=21.97, dur=0.45, n=2, intensity=0.45),
+        dict(kind='vipfx_shake2', at=21.97, dur=0.45, intensity=0.45),
         dict(kind='flash', at=22.98, dur=0.34, color=G, intensity=0.7),
     ]),
     # ENDING: freeze on TJR after 'I'll be jacked' + deagzzz ending preset

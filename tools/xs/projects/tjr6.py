@@ -27,7 +27,8 @@ LINE_CHARS = 16
 MAX_WORDS = 3
 BREAK_BEFORE = ["I'M WAY", 'SO LIKE', 'AND THEY', 'COME IN', 'PAUSE', 'YO,', 'WHAT THE', 'COME IN ON YOU', 'IS INSANE', 'YEAH, JEEZ', 'THE SMALLER', 'HOLY']
 CAP_Y = 945
-CAP_STYLE = dict(preset='se_text1', size=64)
+CAP_STYLE = dict(preset='vipfx_text_colorchange', size=74, shine=0.95)
+CAP_PRESETS = ['vipfx_text_colorchange', 'poori_text_shine']   # user's caption presets (L3 Color Change + moving Shine)
 CAP_TRACK = 'deagzzz'
 CAP_TRACK_GAP = 40
 CAP_TRACK_RANGE = (420, 1560)
@@ -42,22 +43,29 @@ TOPY = 390                     # top narrative *ACTION* (ref y=150 @1080x1440)
 MIDY = 1080                    # mid reaction *ACTION* (kept clear of the centred captions)
 ENTER = [None]
 
+# whip pans: measured head x (YuNet, every 0.1 s src) so the frame never lands on an empty wall
+WA = [862, 837, 697, 487, 1435, 1229, 1114, 1037, 420, 400, 459, 611]                       # src 2482.3-2483.5
+WB = [1124, 1108, 994, 957, 917, 880, 914, 945, 983, 1036, 1131, 1201, 1346, 1460, 1587, 362, 362, 362, 435, 557]  # 2490.6-2492.6
+def WHIP(xs):
+    return [('sync', min(1558, max(362, x)), 420, Z, 0.1, min(1558, max(362, x))) for x in xs]
+
 SEGS = [
-    dict(aud=[(2475.53, 2493.80, 'pin_in', 'pin_out')], v=[('sync', 'face', 420, Z, None, 960)], float=False, fx=[
-        dict(kind='poori_zoom', at=0.0, dur=0.35, fromScale=1.04, toScale=1.0, mode='snap'),
+    dict(aud=[(2475.53, 2493.80, 'pin_in', 'pin_out')], v=([('sync', 'face', 420, Z, 6.77, 960)] + WHIP(WA) + [('sync', 'face', 420, Z, 2.70, 960), ('sync', 520, 420, Z, 0.28, 520),
+       ('sync', 1250, 420, Z, 0.45, 1250), ('sync', 'face', 420, Z, 3.67, 960)] + WHIP(WB) + [('sync', 'face', 420, Z, None, 960)]), float=False, fx=[
+        dict(kind='vipfx_cc', at=1.0, dur=17.2, mode='cc1', intensity=0.55),
         dict(kind='flash', at=1.78, dur=0.32, color=Y, intensity=0.45),
         dict(kind='wash', at=8.30, dur=0.42, color=PK, intensity=0.75),
         dict(kind='poori_zoom', at=8.30, dur=0.4, fromScale=1.0, toScale=1.12, mode='snap'),
-        dict(kind='se_shake', at=9.30, dur=0.4, n=1, intensity=0.35),
-        dict(kind='action', at=9.32, dur=1.0, text='*INSTANT REGRET*', preset='se_text2', anim='pop', size=58, follow=True, y=MIDY),
-        dict(kind='whipblur', at=10.22, dur=0.22),
+        dict(kind='vipfx_shake1', at=9.30, dur=0.4, intensity=0.35),
+        dict(kind='action', at=9.32, dur=1.0, text='*INSTANT REGRET*', preset='vipfx_text_realization', anim='vipfx', size=58, follow=True, y=MIDY),
+        dict(kind='vipfx_trans', at=10.27, pack='purplegold', n=4, opacity=0.9),
         dict(kind='whiteflash', at=10.45, dur=0.12),
         dict(kind='wash', at=10.90, dur=0.38, color=Y, intensity=0.7),
-        dict(kind='action', at=11.0, dur=1.05, text='*TJR LOST IT*', preset='se_text1', anim='pop', size=60, color='#B0FF1A', y=MIDY),
+        dict(kind='action', at=11.0, dur=1.05, text='*TJR LOST IT*', preset='vipfx_text_money', anim='vipfx', size=60, y=MIDY),
         dict(kind='wash', at=12.85, dur=0.4, color=PK, intensity=0.65),
-        dict(kind='action', at=15.55, dur=1.6, text='*IT GOT WORSE*', preset='se_text1', anim='type', size=58, italic=True, color='#29FFFD', y=TOPY),
+        dict(kind='action', at=15.55, dur=1.6, text='*IT GOT WORSE*', preset='vipfx_text_scale', anim='vipfx', size=58, y=TOPY),
         dict(kind='wash', at=16.30, dur=0.45, color=R, intensity=0.85),
-        dict(kind='se_shake', at=16.30, dur=0.45, n=2, intensity=0.45),
+        dict(kind='vipfx_shake2', at=16.30, dur=0.45, intensity=0.45),
         dict(kind='flash', at=17.40, dur=0.34, color=G, intensity=0.55),
     ]),
     # ENDING (ref_leaked): ~6.4x slow-mo of the laughing beat + deagzzz ending preset
