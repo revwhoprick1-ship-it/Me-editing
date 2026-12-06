@@ -52,7 +52,7 @@ SEGS = [
 ]
 
 GLOBAL_FX = [
-    dict(kind='barhook', f0=0, y=240, minY=1680, size=250, width=74, from_=2.2, flicker=0.9,
+    dict(kind='barhook', f0=0, y=240, minY=1680, size=250, width=74, from_=5.0, flicker=0.9,
          text='{red:SPEED} TOOK HIS {blue:SETUP}|ON A {orange:FAMILY TRIP}'),
     dict(kind='blackflash', f0=0, opacity=0.15, freq=4.37, mag=0.75),
     dict(kind='watermark', f0=0, src='xs/aspire_logo.png', x=400, y=1500, width=280, opacity=0.95, boost=True),
