@@ -70,6 +70,8 @@ import a26 from './a26.json';
 import tjr1 from './tjr1.json';
 import tjr2 from './tjr2.json';
 import tjr3 from './tjr3.json';
+import tjr4 from './tjr4.json';
+import tjr5 from './tjr5.json';
 import a19 from './a19.json';
 import a18 from './a18.json';
 import a17 from './a17.json';
@@ -113,7 +115,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -930,6 +932,19 @@ const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     transform: `scale(${echoScale.toFixed(4)})`,
     filter: `blur(${(echoP * 5).toFixed(1)}px) drop-shadow(0 0 28px ${glow})`,
   };
+  if (e.mode === 'photo') {
+    // real-photo cut-out pop-up: white sticker edge + hard shadow, overshoot pop with tilt, quick shrink-out
+    const pp = interpolate(t, [0, 0.09, 0.17, 0.25], [0.0, 1.16, 0.96, 1], clamp);
+    const out = interpolate(t, [dur - 0.14, dur], [1, 0], clamp);
+    const rot = (e.angle ?? -6) * interpolate(t, [0, 0.2], [2.2, 1], clamp) + Math.sin(t * 3.2) * 1.2;
+    const fl = Math.max(0, 1 - t / 0.12);
+    const ww = e.size ?? 460;
+    return (
+      <Img src={staticFile(e.src!)} style={{position: 'absolute', left: (e.x ?? W / 2) - ww / 2, top: (e.y ?? 700) - ww * 0.4, width: ww,
+        transform: `scale(${(pp * out).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`, opacity: Math.min(1, t / 0.04),
+        filter: `drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 14px 18px rgba(0,0,0,0.6)) brightness(${(1 + 0.6 * fl).toFixed(3)})`}} />
+    );
+  }
   const renderGlyph = (st: React.CSSProperties) => e.src
     ? <Img src={staticFile(e.src)} style={st} />
     : <div style={{...st, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: Math.round(s * 0.82), lineHeight: 1}}>{e.text ?? '🔥'}</div>;
@@ -1620,7 +1635,7 @@ const BarHook: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <div style={{position: 'absolute', left: 0, top: top - p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />
-      <div style={{position: 'absolute', left: 0, top: bot - bh + p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />
+      {e.mode !== 'top' && <div style={{position: 'absolute', left: 0, top: bot - bh + p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />}
       <div style={{position: 'absolute', left: 0, width: W, top: top + bh / 2 + ty, transform: `translateY(-50%) scale(${0.88 + 0.12 * inP})`,
         opacity: tOp, textAlign: 'center', fontFamily: "'SportsSans', 'Montserrat', sans-serif", fontWeight: 900,
         fontStyle: e.italic ? 'italic' : 'normal', fontSize: fs, lineHeight: 1.08, letterSpacing: 0.5, textShadow: shadow}}>

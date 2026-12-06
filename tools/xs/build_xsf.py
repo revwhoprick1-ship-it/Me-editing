@@ -125,6 +125,7 @@ LAST_Y = None
 def face_track(src, n, fallback, path=None):
     """source-x centre per output frame for n frames from src (biggest face, smoothed, speed-limited)"""
     global LAST_Y
+    if getattr(P, 'TRACK', None) == 'shots': return face_track_shots(src, n, fallback, path)
     cap = cv2.VideoCapture(path or P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000); xs = []; YS = []; LAST_Y = None
     step = 24000 / 1001 / FPS   # source frames per output frame
     k = SW / 960; DET.setInputSize((960, int(round(SH / k))))
@@ -153,6 +154,63 @@ def face_track(src, n, fallback, path=None):
     if HF and oky.sum() >= 2:
         yy = np.interp(idx, idx[oky], np.array([v for v in YS if v is not None])); LAST_Y = [round(float(v), 1) for v in gs(yy, sg)]
     return [round(float(v), 1) for v in y]
+
+def face_track_shots(src, n, fallback, path=None):
+    """Shot-aware tracker: split at source camera cuts, follow ONE face per shot (nearest to last),
+    lock the frame when the head barely moves, never pan across a cut, centre on no-face shots."""
+    global LAST_Y
+    cap = cv2.VideoCapture(path or P.SRC); cap.set(cv2.CAP_PROP_POS_MSEC, src * 1000)
+    step = 24000 / 1001 / FPS; k = SW / 960; dh = int(round(SH / k)); DET.setInputSize((960, dh))
+    dets, hists, last_si, f, ok = [], [], -1, None, True
+    for i in range(n):
+        si = int(i * step)
+        while last_si < si and ok:
+            ok, f = cap.read(); last_si += 1
+        if not ok: dets.append([]); hists.append(hists[-1] if hists else None); continue
+        sm = cv2.resize(f, (960, dh)); _, d = DET.detect(sm)
+        dets.append([(float((r[0] + r[2] / 2) * k), float((r[1] + r[3] / 2) * k), float(r[2] * k)) for r in (d if d is not None else []) if r[2] >= 34 and r[-1] >= 0.6])
+        hsv = cv2.cvtColor(cv2.resize(f, (160, 90)), cv2.COLOR_BGR2HSV)
+        h = cv2.calcHist([hsv], [0, 1], None, [16, 8], [0, 180, 0, 256]); hists.append(cv2.normalize(h, h).flatten())
+    cuts = [0]
+    for i in range(1, n):
+        if hists[i] is not None and hists[i - 1] is not None and cv2.compareHist(hists[i - 1], hists[i], cv2.HISTCMP_BHATTACHARYYA) > 0.42 and i - cuts[-1] >= 4:
+            cuts.append(i)
+    cuts.append(n)
+    X = np.full(n, float(fallback)); Y = np.full(n, np.nan)
+    sg = 0.45 * FPS; lim = 9 * 23.976 / FPS
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        L = b - a; xs = [None] * L; ys = [None] * L
+        fr0 = [j for j in range(L) if dets[a + j]]
+        if fr0:
+            # seed = biggest face in the shot's most common position, then follow nearest face
+            j0 = fr0[0]; cx, cy, cw = max(dets[a + j0], key=lambda q: q[2])
+            for j in range(j0, L):
+                c = [q for q in dets[a + j] if abs(q[0] - cx) < max(160, 1.6 * cw)]
+                if c: cx, cy, cw = min(c, key=lambda q: abs(q[0] - cx)); xs[j], ys[j] = cx, cy
+            cx, cy, cw = max(dets[a + j0], key=lambda q: q[2])
+            for j in range(j0 - 1, -1, -1):
+                c = [q for q in dets[a + j] if abs(q[0] - cx) < max(160, 1.6 * cw)]
+                if c: cx, cy, cw = min(c, key=lambda q: abs(q[0] - cx)); xs[j], ys[j] = cx, cy
+        okm = np.array([v is not None for v in xs])
+        if okm.sum() < max(2, 0.3 * L):
+            prev = X[a - 1] if a > 0 and L < 0.6 * FPS else float(fallback)   # tiny no-face shot: hold; else centre
+            X[a:b] = float(np.median([v for v in xs if v is not None])) if okm.sum() else prev
+            continue
+        idx = np.arange(L); vx = np.array([v for v in xs if v is not None]); vy = np.array([v for v in ys if v is not None])
+        x = np.interp(idx, idx[okm], vx); y = np.interp(idx, idx[okm], vy)
+        if np.ptp(gs(x, sg)) < 140: x[:] = np.median(vx)          # head barely moves: locked-off frame
+        else:
+            x = gs(x, sg); z = x.copy()
+            for j in range(1, L): z[j] = z[j - 1] + np.clip(x[j] - z[j - 1], -lim, lim)
+            x = z
+        y = np.full(L, np.median(vy)) if np.ptp(gs(y, sg)) < 90 else gs(y, sg)
+        X[a:b] = x; Y[a:b] = y
+    LAST_Y = None
+    if getattr(P, 'HEAD_FOLLOW', False) and np.isfinite(Y).any():
+        first = Y[np.isfinite(Y)][0]
+        for i in range(n): Y[i] = Y[i] if np.isfinite(Y[i]) else (Y[i - 1] if i else first)   # hold, never ramp
+        LAST_Y = [round(float(v), 1) for v in Y]
+    return [round(float(v), 1) for v in X]
 
 def place(cx, cy, z):
     s = H / VH * z; vw = W / s
