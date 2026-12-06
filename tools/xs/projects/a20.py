@@ -14,7 +14,7 @@ VH = 1080
 FPS = 30
 CROP_PAD = 240
 HEAD_FOLLOW = True
-HEAD_Y = 640
+HEAD_Y = 960                   # face centred in the 3:4 frame (and between the white bars)
 GRADE = os.environ.get('A20_GRADE', 'clearfast')
 CC_MIX = 1.0
 ZOOM_MUL = 0.95
@@ -41,10 +41,11 @@ LINE_CHARS = 16
 MAX_WORDS = 4
 BREAK_BEFORE = ['A LITTLE', 'IF EVERYTHING', 'WHAT DOES', 'LIKE IN', 'YEAH, IN', 'LIKE A', "IT'S KIND", 'BUT JUST', 'I SHOW',
                 "YEAH, IT'S", 'YOU HAVE', 'WHO JUST', 'THAT FIRST']
-CAP_Y = 1000                   # middle of the 3:4 frame (visible 240..1680)
-CAP_STYLE = dict(preset='se_text1', size=80)
+CAP_Y = 1210                   # centred horizontally, just under the centred face
+CAP_STYLE = dict(preset='vipfx_text', size=76)
 CAP_TRACK = False
-CAP_PRESETS = ['se_text3', 'se_text1', 'se_text4', 'vipfx_text_popup']   # SE_TEXT3, SE_TEXT1, SE_TEXT4, L0 only
+CAP_PRESETS = ['vipfx_text', 'vipfx_text_popup', 'vipfx_text_scale', 'vipfx_text_fade', 'vipfx_text_colorchange',
+               'vipfx_text_realization', 'vipfx_text_texture', 'vipfx_text_stroke']   # vipfx presets only
 
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/Ogryzek - EMPIRE Slowed (Official Visualiser).mp3',
@@ -54,7 +55,7 @@ DUCK = False
 SFX_NORM = True
 ENTER = [None]
 SP, EM = 1020, 900
-Z = 0.82                       # zoomed out (0.75 = whole source height fills the 3:4 frame)
+Z = 0.92                       # still wider than a13-a19 (1.10), but enough frame height left to centre faces
 
 SEGS = [
     dict(aud=[(3356.36, 3358.18, 'pin_in', 'pin_out')],   # "I want to start acting a little bit."

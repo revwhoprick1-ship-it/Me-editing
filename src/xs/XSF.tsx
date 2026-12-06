@@ -1603,14 +1603,17 @@ const BarHook: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const inP = smoothstep(t / 0.35);                          // text pop-in
   const lines = (e.text ?? '').split('|');
   const fs = e.width ?? 76;
-  const base = p < 0.5 ? '#111111' : '#ffffff';
-  const shadow = p > 0 ? `0 4px 14px rgba(0,0,0,${0.85 * p}), 0 0 3px rgba(0,0,0,${0.9 * p})` : 'none';
+  const stay = !!e.echo;                                     // echo=true: text stays after the bars leave (white + shadow)
+  const base = stay && p >= 0.5 ? '#ffffff' : '#111111';
+  const shadow = stay && p > 0 ? `0 4px 14px rgba(0,0,0,${0.85 * p}), 0 0 3px rgba(0,0,0,${0.9 * p})` : 'none';
+  const ty = stay ? 0 : -p * bh, tOp = stay ? inP : inP * (1 - p);   // default: text rides the top bar and fades with it
+  if (!stay && p >= 1) return null;
   return (
     <AbsoluteFill style={{pointerEvents: 'none'}}>
       <div style={{position: 'absolute', left: 0, top: top - p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />
       <div style={{position: 'absolute', left: 0, top: bot - bh + p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />
-      <div style={{position: 'absolute', left: 0, width: W, top: top + bh / 2, transform: `translateY(-50%) scale(${0.88 + 0.12 * inP})`,
-        opacity: inP, textAlign: 'center', fontFamily: "'SportsSans', 'Montserrat', sans-serif", fontWeight: 900,
+      <div style={{position: 'absolute', left: 0, width: W, top: top + bh / 2 + ty, transform: `translateY(-50%) scale(${0.88 + 0.12 * inP})`,
+        opacity: tOp, textAlign: 'center', fontFamily: "'SportsSans', 'Montserrat', sans-serif", fontWeight: 900,
         fontStyle: e.italic ? 'italic' : 'normal', fontSize: fs, lineHeight: 1.08, letterSpacing: 0.5, textShadow: shadow}}>
         {lines.map((ln, i) => (
           <div key={i}>{parseHookLine(ln).map((s, j) => <span key={j} style={{color: s.c ?? base, transition: 'none'}}>{s.t}</span>)}</div>
