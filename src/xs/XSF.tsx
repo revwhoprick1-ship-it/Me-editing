@@ -60,6 +60,7 @@ import a11 from './a11.json';
 import a12 from './a12.json';
 import a13 from './a13.json';
 import a14 from './a14.json';
+import a20 from './a20.json';
 import a19 from './a19.json';
 import a18 from './a18.json';
 import a17 from './a17.json';
@@ -103,7 +104,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -1583,6 +1584,42 @@ const Letterbox: React.FC<{e: Ev}> = ({e}) => (
   </AbsoluteFill>
 );
 
+// White-bar text hook (`kind='barhook'`): the video opens with two white bars (top/bottom of the visible frame) and the
+// hook on the top bar in Sports Sans (falls back to Montserrat Black until the font file is added), keywords in colour.
+// After `hold` s the bars slide out (top up, bottom down) while fading; the hook text stays for the whole event and
+// turns from dark-on-white to white-with-shadow. Text markup: lines split by '|', keywords as {color:WORDS}.
+const BAR_KW: Record<string, string> = {red: '#e8170e', blue: '#1167ff', green: '#11a90e', orange: '#ff7a00', purple: '#8a2be2'};
+const parseHookLine = (s: string) => {
+  const out: {t: string; c?: string}[] = []; const re = /\{(\w+|#[0-9a-fA-F]{6}):([^}]*)\}/g; let i = 0; let m;
+  while ((m = re.exec(s))) { if (m.index > i) out.push({t: s.slice(i, m.index)}); out.push({t: m[2], c: BAR_KW[m[1]] ?? m[1]}); i = m.index + m[0].length; }
+  if (i < s.length) out.push({t: s.slice(i)});
+  return out;
+};
+const BarHook: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps;
+  const top = e.y ?? 240, bot = e.minY ?? 1680, bh = e.size ?? 250;
+  const hold = e.from_ ?? 2.2, slide = e.flicker ?? 0.9;
+  const p = smoothstep((t - hold) / slide);                 // 0 = bars in, 1 = bars gone
+  const inP = smoothstep(t / 0.35);                          // text pop-in
+  const lines = (e.text ?? '').split('|');
+  const fs = e.width ?? 76;
+  const base = p < 0.5 ? '#111111' : '#ffffff';
+  const shadow = p > 0 ? `0 4px 14px rgba(0,0,0,${0.85 * p}), 0 0 3px rgba(0,0,0,${0.9 * p})` : 'none';
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', left: 0, top: top - p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />
+      <div style={{position: 'absolute', left: 0, top: bot - bh + p * bh, width: W, height: bh, background: '#fff', opacity: 1 - p}} />
+      <div style={{position: 'absolute', left: 0, width: W, top: top + bh / 2, transform: `translateY(-50%) scale(${0.88 + 0.12 * inP})`,
+        opacity: inP, textAlign: 'center', fontFamily: "'SportsSans', 'Montserrat', sans-serif", fontWeight: 900,
+        fontStyle: e.italic ? 'italic' : 'normal', fontSize: fs, lineHeight: 1.08, letterSpacing: 0.5, textShadow: shadow}}>
+        {lines.map((ln, i) => (
+          <div key={i}>{parseHookLine(ln).map((s, j) => <span key={j} style={{color: s.c ?? base, transition: 'none'}}>{s.t}</span>)}</div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 // Standalone Speed Edits Black Flashing effect (`kind='blackflash'`, cc.xml CC1 Rectangle 5 flicker2)
 const BlackFlash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
@@ -1686,6 +1723,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'blackflash' ? <BlackFlash e={e} d={d} />
         : k === 'photo' ? <Photo e={e} d={d} />
         : k === 'letterbox' ? <Letterbox e={e} />
+        : k === 'barhook' ? <BarHook e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
         : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
         : k === 'wash' ? <Wash e={e} d={d} />
@@ -1732,6 +1770,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('emoji')}
       {layer('title')}
       {layer('action')}
+      {layer('barhook')}
       {layer('tag')}
       {layer('fire')}
       {layer('punch')}
