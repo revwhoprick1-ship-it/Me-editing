@@ -933,16 +933,16 @@ const Emoji: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     filter: `blur(${(echoP * 5).toFixed(1)}px) drop-shadow(0 0 28px ${glow})`,
   };
   if (e.mode === 'photo') {
-    // real-photo cut-out pop-up: white sticker edge + hard shadow, overshoot pop with tilt, quick shrink-out
-    const pp = interpolate(t, [0, 0.09, 0.17, 0.25], [0.0, 1.16, 0.96, 1], clamp);
-    const out = interpolate(t, [dur - 0.14, dur], [1, 0], clamp);
-    const rot = (e.angle ?? -6) * interpolate(t, [0, 0.2], [2.2, 1], clamp) + Math.sin(t * 3.2) * 1.2;
-    const fl = Math.max(0, 1 - t / 0.12);
+    // real-photo cut-out: rises from below the frame and eases into place (no tilt, no outline), drops back out at the end
     const ww = e.size ?? 460;
+    const inP = interpolate(t, [0, 0.28], [0, 1], clamp);
+    const outP = interpolate(t, [dur - 0.2, dur], [0, 1], clamp);
+    const ease = (v: number) => 1 - Math.pow(1 - v, 3);
+    const easeIn = (v: number) => v * v * v;
+    const dy = (1 - ease(inP)) * 900 + easeIn(outP) * 900;
     return (
-      <Img src={staticFile(e.src!)} style={{position: 'absolute', left: (e.x ?? W / 2) - ww / 2, top: (e.y ?? 700) - ww * 0.4, width: ww,
-        transform: `scale(${(pp * out).toFixed(4)}) rotate(${rot.toFixed(2)}deg)`, opacity: Math.min(1, t / 0.04),
-        filter: `drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 14px 18px rgba(0,0,0,0.6)) brightness(${(1 + 0.6 * fl).toFixed(3)})`}} />
+      <Img src={staticFile(e.src!)} style={{position: 'absolute', left: (e.x ?? W / 2) - ww / 2, top: e.y ?? 1180, width: ww,
+        transform: `translateY(calc(-50% + ${dy.toFixed(1)}px))`, filter: 'drop-shadow(0 16px 22px rgba(0,0,0,0.55))'}} />
     );
   }
   const renderGlyph = (st: React.CSSProperties) => e.src
