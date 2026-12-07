@@ -1,1 +1,2 @@
 2026-12-07T04:43:27Z Step 1 start: reading STYLE.md, DIFF_v6.md, TEXT_STYLE_GUIDE.md, prowler.py, SE XML, and ref inventory.
+2026-12-07T04:51:00Z PART_A_DONE wrote analysis/neon15/MISSED.md (measured 13 deagzzz refs vs prowler_v6 across all 10 hard rules + USER UPDATE allowing vipfx_text_* non-rainbow + se_text3/se_text4, and documented deagzzz Trigger->Action playbook)
