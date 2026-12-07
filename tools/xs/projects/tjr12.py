@@ -40,7 +40,7 @@ BREAK_BEFORE = [
     "THAT'S WHAT'S", 'I APPRECIATE',
 ]
 
-CAP_Y = 1280                   # lower-third inside 3:4 frame (240..1680) — keeps Tim & TJR faces + green ring unobstructed!
+CAP_Y = 1040                   # near middle (user: subs in the middle, slightly lower OK)
 CAP_STYLE = dict(preset='deagzzz_white_yellow_accent', size=66)
 CAP_TRACK = False
 CAP_TRACK_GAP = 42
@@ -52,9 +52,9 @@ CAP_TRACK_RANGE = (440, 1480)
 # start = 58.20 - 8.38 = 49.82s -> 57.3-58.2s breath lands on "help this kid...", 58.2s chorus hits RIGHT on the point!
 MUSIC = dict(
     src='public/music/blue-yung-kai.mp3',
-    start=49.82,
+    start=49.95,               # 'I'd' vocal onset 58.28s -> lands on frame 250 (8.333s) TIM tag + light leak
     rate=1.0,
-    rel_db=-10.8,
+    rel_db=-6.5,
     fade_out=0.55,
     boost=dict(seg=5, off=0.0, db=3.2, bass_db=1.5),
 )
