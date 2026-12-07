@@ -151,3 +151,6 @@ Measured frame-by-frame at 60 fps (`footage/deagzzz/deep2/overlay_timings.json`)
 5. **Audio & Music:** **SFX: `public/xs/sfx/vipfx/` (preferred) and `public/xs/sfx/mi/` only, never generated** (enforced by `build_xsf.py`), `loudnorm=I=-14`, non-funk music (`Love Me Not` / `blue`) at `rel_db = -13` to `-15` so voice is ALWAYS crystal clear.
 6. **Looping:** No fade-to-black end card so Shorts loop cleanly.
 7. **Aspire Campaign Watermark:** Always include `kind='watermark', src='xs/aspire_logo.png'` clearly visible across the entire clip (`f0=0`, `f1=total`) in an unobstructed top corner.
+
+## Unique-moment rule (user, permanent)
+Reusable house style + at least ONE unique edit moment per video, built for that clip only (e.g. counting with effects, recolouring the key object green, a photo/polaroid still, freeze-frame flash-forward). See `analysis/NEON_TASK_19.md` and `analysis/neon19/UNIQUE_MOMENTS.md`.
