@@ -209,7 +209,7 @@ def compute_char_opacities(
         rem = dur - t
         exit_op = clamp01(rem / exit_fade)
 
-    if entry == "word_fade":
+    if entry in ("word_fade", "word_blur_fade"):
         stagger = float(anim.get("word_stagger_s", 0.14))
         fade = max(0.02, float(anim.get("word_fade_s", 0.12)))
         word_idx = 0
@@ -240,7 +240,7 @@ def compute_char_opacities(
             out.append(ops)
         return out
 
-    if entry == "fade":
+    if entry in ("fade", "blur_fade"):
         fade = max(0.02, float(anim.get("fade_in_s", 0.14)))
         op = clamp01(t / fade) * exit_op
         return [[op] * len(ln) for ln in lines]
@@ -265,8 +265,11 @@ def resolve_slot_spec(style: Dict[str, Any], slot_name: str) -> Dict[str, Any]:
         "glow_color": style.get("palette", {}).get("glow_color", "#ffffff"),
         "glow_scale": float(style.get("palette", {}).get("glow_scale", 1.0)),
         "bevel": dict(style.get("bevel", {"enabled": False})),
+        "bevel2": dict(style.get("bevel2", {"enabled": False})),
         "stroke": dict(style.get("stroke", {"enabled": False})),
+        "stroke2": dict(style.get("stroke2", {"enabled": False})),
         "shine_sweep": dict(style.get("texture", {}).get("shine_sweep", {"enabled": False})),
+        "turbulence": dict(style.get("texture", {}).get("turbulence", {"enabled": False})),
     }
     slots = style.get("slots") or {}
     if slot_name in slots:
@@ -279,10 +282,16 @@ def resolve_slot_spec(style: Dict[str, Any], slot_name: str) -> Dict[str, Any]:
             base["glow_scale"] = float(ov["glow_scale"])
         if "bevel" in ov:
             base["bevel"] = {**base["bevel"], **ov["bevel"]}
+        if "bevel2" in ov:
+            base["bevel2"] = {**base["bevel2"], **ov["bevel2"]}
         if "stroke" in ov:
             base["stroke"] = {**base["stroke"], **ov["stroke"]}
+        if "stroke2" in ov:
+            base["stroke2"] = {**base["stroke2"], **ov["stroke2"]}
         if "shine_sweep" in ov:
             base["shine_sweep"] = {**base["shine_sweep"], **ov["shine_sweep"]}
+        if "turbulence" in ov:
+            base["turbulence"] = {**base["turbulence"], **ov["turbulence"]}
     return base
 
 
@@ -336,66 +345,169 @@ def apply_smooth_bevel(
     bevel: Dict[str, Any],
     scale_ss: float,
 ) -> np.ndarray:
-    """True 2D smooth bevel (Alight Motion smoothbevel / AE Bevel Alpha) from glyph distance field."""
+    """True 2D smooth bevel (Alight Motion smoothbevel / AE Bevel Alpha) from glyph distance field.
+    Supports separate diffuse/specular angles, normal/screen/add blends, and round/smooth/linear profiles."""
     if not bevel.get("enabled", False):
         return fill_rgb
 
     radius = max(1.0, float(bevel.get("radius", 5.0)) * scale_ss)
     angle_deg = float(bevel.get("angle_deg", 135.0))
+    spec_angle_deg = float(bevel.get("spec_angle_deg", angle_deg))
     hi_col = hex_to_rgb01(bevel.get("highlight_color", "#ffffff"))
     hi_str = float(bevel.get("highlight_strength", 0.45))
+    hi_blend = bevel.get("highlight_blend", "screen")
     sh_col = hex_to_rgb01(bevel.get("shadow_color", "#000000"))
     sh_str = float(bevel.get("shadow_strength", 0.35))
+    sh_blend = bevel.get("shadow_blend", "normal")
     spec_pow = float(bevel.get("specular_power", 2.0))
+    profile = bevel.get("bevel_profile", "smooth")
     rim_str = float(bevel.get("inner_rim_strength", 0.0))
     rim_w = max(0.5, float(bevel.get("inner_rim_width", 2.5)) * scale_ss)
     rim_col = hex_to_rgb01(bevel.get("inner_rim_color", bevel.get("highlight_color", "#ffffff")))
 
     bin_m = (alpha > 0.35).astype(np.uint8)
     dist = cv2.distanceTransform(bin_m, cv2.DIST_L2, 5)
-    # Smooth dome profile 0..1 across [0, radius]
-    h_field = smoothstep(0.0, radius, dist)
-    # Slightly soften height field for buttery normals
-    k_s = max(3, int(round(radius * 0.5)) | 1)
+    t_d = np.clip(dist / radius, 0.0, 1.0)
+    if profile == "round":
+        h_field = np.sqrt(np.clip(1.0 - (1.0 - t_d) ** 2, 0.0, 1.0))
+    elif profile == "linear":
+        h_field = t_d
+    else:
+        h_field = t_d * t_d * (3.0 - 2.0 * t_d)
+    k_s = max(3, int(round(radius * 0.45)) | 1)
     h_field = cv2.GaussianBlur(h_field, (k_s, k_s), 0)
 
     gx = cv2.Sobel(h_field, cv2.CV_32F, 1, 0, ksize=3)
     gy = cv2.Sobel(h_field, cv2.CV_32F, 0, 1, ksize=3)
-    # Light vector: angle_deg=135 -> top-left light (lx=-0.707, ly=-0.707); 180 -> straight top (0, -1)
-    # Using standard screen angle: 0=right, 90=up, 135=top-left, 180=left, 270=down
-    rad = math.radians(angle_deg)
-    lx = math.cos(rad)
-    ly = -math.sin(rad)
 
-    # Surface normal points inward along +gradient; lit edge is where gradient points toward light?
-    # Actually an outer slope facing top-left has height increasing toward bottom-right (+gx, +gy),
-    # so outward surface normal is (-gx, -gy). Dot with light (lx, ly) = -(gx*lx + gy*ly).
-    slope = -(gx * lx + gy * ly)
-    norm_s = np.max(np.abs(slope)) + 1e-6
-    slope_n = np.clip(slope / max(0.18, norm_s * 0.55), -1.0, 1.0)
+    # Diffuse/shadow light direction (0=right, 90=up, 135=top-left, 180=left, 270=down)
+    rad_d = math.radians(angle_deg)
+    lx_d, ly_d = math.cos(rad_d), -math.sin(rad_d)
+    slope_d = -(gx * lx_d + gy * ly_d)
+    norm_d = max(0.18, float(np.max(np.abs(slope_d))) * 0.55 + 1e-6)
+    slope_dn = np.clip(slope_d / norm_d, -1.0, 1.0)
 
-    lit = np.clip(slope_n, 0.0, 1.0)
-    dark = np.clip(-slope_n, 0.0, 1.0)
+    if abs(spec_angle_deg - angle_deg) > 0.1:
+        rad_s = math.radians(spec_angle_deg)
+        lx_s, ly_s = math.cos(rad_s), -math.sin(rad_s)
+        slope_s = -(gx * lx_s + gy * ly_s)
+        norm_s = max(0.18, float(np.max(np.abs(slope_s))) * 0.55 + 1e-6)
+        slope_sn = np.clip(slope_s / norm_s, -1.0, 1.0)
+    else:
+        slope_sn = slope_dn
 
-    # Restrict bevel smoothly to near the edge (dist <= radius * 1.4)
+    lit = np.clip(slope_sn, 0.0, 1.0)
+    dark = np.clip(-slope_dn, 0.0, 1.0)
+
     edge_env = 1.0 - smoothstep(radius * 0.65, radius * 1.45, dist)
-    lit_e = (lit ** max(0.4, 1.0 / max(0.5, spec_pow))) * edge_env
-    dark_e = (dark ** 0.9) * edge_env
+    lit_e = (lit ** max(0.35, 1.0 / max(0.35, spec_pow))) * edge_env
+    dark_e = (dark ** 0.85) * edge_env
 
     out = fill_rgb.copy()
     if sh_str > 0:
-        sh_w = np.clip(dark_e * sh_str, 0.0, 0.95)[..., None]
-        out = out * (1.0 - sh_w) + sh_col * sh_w
+        sh_w = np.clip(dark_e * sh_str, 0.0, 0.96)[..., None]
+        if sh_blend == "multiply":
+            out = out * (1.0 - sh_w) + (out * sh_col) * sh_w
+        else:
+            out = out * (1.0 - sh_w) + sh_col * sh_w
     if hi_str > 0:
         hi_w = np.clip(lit_e * hi_str, 0.0, 0.98)[..., None]
-        # Blend highlight softly (screen-like brightening + tint)
-        screened = 1.0 - (1.0 - out) * (1.0 - hi_col)
-        out = out * (1.0 - hi_w) + screened * hi_w
+        if hi_blend == "normal":
+            out = out * (1.0 - hi_w) + hi_col * hi_w
+        elif hi_blend == "add":
+            out = np.clip(out + hi_col * hi_w, 0.0, 1.0)
+        else:
+            screened = 1.0 - (1.0 - out) * (1.0 - hi_col)
+            out = out * (1.0 - hi_w) + screened * hi_w
     if rim_str > 0:
-        # Crisp bright inner rim right along the edge (e.g., Style 10 *CHECKING*)
         rim_m = (1.0 - smoothstep(rim_w * 0.35, rim_w * 1.35, dist)) * (alpha > 0.25)
         rim_k = np.clip(rim_m * rim_str, 0.0, 0.95)[..., None]
         out = out * (1.0 - rim_k) + rim_col * rim_k
+
+    return np.clip(out, 0.0, 1.0)
+
+
+def apply_turbulence_texture(
+    fill_rgb: np.ndarray,
+    bbox: Tuple[int, int, int, int],
+    turb: Dict[str, Any],
+    t: float,
+    scale_ss: float,
+) -> np.ndarray:
+    """True 2D evolving smooth turbulent cloud noise (Alight Motion turbulence2 / Fractal Noise).
+    Evaluates deterministic in-place evolving + optionally drifting multi-octave clouds inside fill."""
+    if not turb.get("enabled", False):
+        return fill_rgb
+
+    H, W = fill_rgb.shape[:2]
+    x0, y0, x1, y1 = bbox
+    scale_px = max(12.0, float(turb.get("scale_px", 150.0)) * scale_ss)
+    octaves = max(1, min(4, int(turb.get("octaves", 2))))
+    evo_hz = float(turb.get("evolution_hz", 0.55))
+    phase0 = float(turb.get("phase_offset", 0.0))
+    vx = float(turb.get("drift_vx", 0.0)) * scale_ss
+    vy = float(turb.get("drift_vy", 0.0)) * scale_ss
+    seed = int(turb.get("seed", 17))
+    strength = float(turb.get("strength", 0.45))
+    bias = float(turb.get("bias", 0.0))
+    col_hi = hex_to_rgb01(turb.get("color_hi", "#ffffff"))
+    col_lo = hex_to_rgb01(turb.get("color_lo", "#000000"))
+    blend = turb.get("blend", "normal")
+
+    # Compute only on bbox (super fast!) and paste into full canvas
+    bx0, by0 = max(0, x0 - 4), max(0, y0 - 4)
+    bx1, by1 = min(W, x1 + 4), min(H, y1 + 4)
+    bh, bw = by1 - by0, bx1 - bx0
+    if bh <= 1 or bw <= 1:
+        return fill_rgb
+
+    # Evaluate smooth deterministic 3D harmonic-wave cloud field on 1/4 res grid then bicubic upsample!
+    gh, gw = max(8, bh // 4), max(8, bw // 4)
+    yy, xx = np.mgrid[0:gh, 0:gw].astype(np.float32)
+    # World coordinates in units of scale_px
+    ux = (xx * (bw / float(gw)) + (bx0 - x0) - vx * t) / scale_px
+    uy = (yy * (bh / float(gh)) + (by0 - y0) - vy * t) / scale_px
+
+    rng = np.random.RandomState(seed)
+    field = np.zeros((gh, gw), dtype=np.float32)
+    amp_sum = 0.0
+    for oct_i in range(octaves):
+        freq = 2.0 ** oct_i
+        amp = 0.55 ** oct_i
+        # Sum 6 isotropic oriented waves per octave with independent temporal evolution phases
+        oct_f = np.zeros((gh, gw), dtype=np.float32)
+        for wi in range(6):
+            ang = (wi * math.pi / 6.0) + rng.uniform(-0.22, 0.22)
+            kx = math.cos(ang) * 2.0 * math.pi * freq * rng.uniform(0.85, 1.15)
+            ky = math.sin(ang) * 2.0 * math.pi * freq * rng.uniform(0.85, 1.15)
+            ph = rng.uniform(0.0, 2.0 * math.pi)
+            wt = 2.0 * math.pi * evo_hz * (1.0 + 0.35 * oct_i) * rng.choice([-1.0, 1.0]) * rng.uniform(0.8, 1.2)
+            oct_f += np.sin(ux * kx + uy * ky + wt * t + phase0 + ph)
+        field += (oct_f / 6.0) * amp
+        amp_sum += amp
+
+    n01 = np.clip(0.5 + (field / max(1e-6, amp_sum)) * 0.95 + bias, 0.0, 1.0)
+    n_full = cv2.resize(n01, (bw, bh), interpolation=cv2.INTER_CUBIC)
+    n_full = np.clip(n_full, 0.0, 1.0)
+
+    out = fill_rgb.copy()
+    patch = out[by0:by1, bx0:bx1]
+    if blend == "two_tone":
+        # Interpolate between color_lo and color_hi, then blend with base fill by strength
+        tex_rgb = col_lo * (1.0 - n_full[..., None]) + col_hi * n_full[..., None]
+        out[by0:by1, bx0:bx1] = patch * (1.0 - strength) + tex_rgb * strength
+    elif blend == "screen":
+        hi_w = np.clip(n_full * strength, 0.0, 1.0)[..., None]
+        scr = 1.0 - (1.0 - patch) * (1.0 - col_hi)
+        out[by0:by1, bx0:bx1] = patch * (1.0 - hi_w) + scr * hi_w
+    elif blend == "add":
+        out[by0:by1, bx0:bx1] = np.clip(patch + col_hi * (n_full * strength)[..., None], 0.0, 1.0)
+    else:
+        # Bipolar normal blend: >0.5 blends toward color_hi, <0.5 blends toward color_lo
+        hi_w = np.clip((n_full - 0.5) * 2.0 * strength, 0.0, 1.0)[..., None]
+        lo_w = np.clip((0.5 - n_full) * 2.0 * strength, 0.0, 1.0)[..., None]
+        p2 = patch * (1.0 - lo_w) + col_lo * lo_w
+        out[by0:by1, bx0:bx1] = p2 * (1.0 - hi_w) + col_hi * hi_w
 
     return np.clip(out, 0.0, 1.0)
 
@@ -532,25 +644,44 @@ def render_frame_rgba(
         sc1 = float(anim.get("scale_end", 1.0))
         p_dur = clamp01(t / max(0.05, dur))
         if anim.get("entry") == "pop_scale":
-            # Quick pop over first 0.14s, then gentle drift sc0->sc1
             pop_p = clamp01(t / 0.14)
             pop_k = 0.82 + 0.18 * ease_out_cubic(pop_p)
             anim_scale = pop_k * (sc0 + (sc1 - sc0) * p_dur)
         else:
             anim_scale = sc0 + (sc1 - sc0) * p_dur
 
-        amp_px = float(anim.get("float_amp_px", 0.0)) * scale_ss
+        # Linear tracking growth over duration (Alight Motion textspacing animation)
+        tr_grow = float(anim.get("tracking_grow_em", 0.0))
+        tracking_em = tracking_em + tr_grow * p_dur
+
+        amp_x = float(anim.get("float_amp_x", anim.get("float_amp_px", 0.0))) * scale_ss
+        amp_y = float(anim.get("float_amp_y", anim.get("float_amp_px", 0.0))) * scale_ss
+        f_hz = float(anim.get("float_freq_hz", 1.45))
         amp_rot = float(anim.get("float_rot_deg", 0.0))
-        if amp_px > 0.0:
-            dx_anim = amp_px * (0.65 * math.sin(2 * math.pi * 1.45 * t + 0.4) + 0.35 * math.cos(2 * math.pi * 3.1 * t))
-            dy_anim = amp_px * (0.65 * math.cos(2 * math.pi * 1.25 * t + 1.1) + 0.35 * math.sin(2 * math.pi * 2.8 * t))
+        if amp_x > 0.0:
+            dx_anim = amp_x * (0.65 * math.sin(2 * math.pi * f_hz * t + 0.4) + 0.35 * math.cos(2 * math.pi * f_hz * 2.13 * t))
+        if amp_y > 0.0:
+            dy_anim = amp_y * (0.65 * math.cos(2 * math.pi * f_hz * 0.86 * t + 1.1) + 0.35 * math.sin(2 * math.pi * f_hz * 1.93 * t))
         if amp_rot > 0.0:
-            rot_anim = amp_rot * math.sin(2 * math.pi * 1.6 * t + 0.7)
+            rot_anim = amp_rot * math.sin(2 * math.pi * f_hz * 1.1 * t + 0.7)
 
         eb_y = float(anim.get("entry_blur_y", 0.0)) * scale_ss
         eb_dur = float(anim.get("entry_blur_dur_s", 0.20))
         if eb_y > 0.0 and t < eb_dur:
             entry_blur_y = eb_y * math.exp(-t / max(0.02, eb_dur * 0.28))
+
+    # Optional isotropic blur-in / blur-out for blur_fade and word_blur_fade
+    entry_blur_iso = 0.0
+    if not no_entry and anim.get("entry") in ("blur_fade", "word_blur_fade"):
+        if anim.get("entry") == "blur_fade":
+            fi_s = max(0.02, float(anim.get("fade_in_s", 0.14)))
+            eb = float(anim.get("entry_blur_px", 14.0)) * scale_ss
+            if t < fi_s:
+                entry_blur_iso = max(entry_blur_iso, eb * (1.0 - clamp01(t / fi_s)))
+        ex_f = float(anim.get("exit_fade_s", 0.0))
+        ex_b = float(anim.get("exit_blur_px", 0.0)) * scale_ss
+        if ex_f > 0.0 and ex_b > 0.0 and dur > ex_f and (dur - t) < ex_f:
+            entry_blur_iso = max(entry_blur_iso, ex_b * (1.0 - clamp01((dur - t) / ex_f)))
 
     # Flicker multiplier (e.g. ending styles 08 & 11)
     flick_cfg = style.get("texture", {}).get("flicker", {})
@@ -663,6 +794,11 @@ def render_frame_rgba(
                 sh = math.tan(math.radians(-skew_deg))
                 M = np.float32([[1.0, -sh, sh * center_y], [0.0, 1.0, 0.0]])
                 arr = cv2.warpAffine(arr, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
+            # Per-word blur-in for word_blur_fade (op_q < 0.99 implies word is mid-entry!)
+            if (not no_entry) and anim.get("entry") == "word_blur_fade" and op_q < 0.99:
+                wb = float(anim.get("word_blur_px", 12.0)) * scale_ss * (1.0 - op_q)
+                if wb > 0.4:
+                    arr = gaussian_blur_sigma(arr, wb)
             arr *= op_q
             if sl not in slot_alphas:
                 slot_alphas[sl] = arr
@@ -673,30 +809,48 @@ def render_frame_rgba(
     if not slot_alphas:
         return np.zeros((height, width, 3), np.float32), np.zeros((height, width), np.float32)
 
-    # Precompute stroke alpha per slot and union silhouette for shadows
+    # Precompute stroke & stroke2 alphas per slot (supports outside / center / inner / over!)
+    def build_stroke_alpha(a: np.ndarray, st_cfg: Dict[str, Any]) -> Optional[np.ndarray]:
+        if not (st_cfg.get("enabled", False) and float(st_cfg.get("width", 0.0)) > 0.0):
+            return None
+        sw = float(st_cfg["width"]) * scale_ss * fit_scale
+        soft = max(0.5, float(st_cfg.get("softness", 0.7)) * ss)
+        pos = st_cfg.get("position", "outside")
+        bin_in = (a >= 0.45).astype(np.uint8)
+        dist_out = cv2.distanceTransform(1 - bin_in, cv2.DIST_L2, 5)
+        dist_in = cv2.distanceTransform(bin_in, cv2.DIST_L2, 5)
+        if pos == "center":
+            half = sw * 0.5
+            st_a = np.minimum(
+                np.clip((half - dist_out) / soft + 0.5, 0.0, 1.0),
+                np.clip((half - dist_in) / soft + 0.5, 0.0, 1.0),
+            )
+        elif pos == "inner":
+            st_a = np.clip((sw - dist_in) / soft + 0.5, 0.0, 1.0) * np.clip(a * 2.0, 0.0, 1.0)
+        else:
+            st_a = np.clip((sw - dist_out) / soft + 0.5, 0.0, 1.0)
+        if a.max() < 0.99:
+            k_dil = max(3, int(round(sw * 2.2)) | 1)
+            max_op = cv2.dilate(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_dil, k_dil)))
+            st_a = st_a * max_op
+        return st_a
+
     slot_specs = {sl: resolve_slot_spec(style, sl) for sl in slot_alphas}
     slot_stroke_alphas: Dict[str, Optional[np.ndarray]] = {}
+    slot_stroke2_alphas: Dict[str, Optional[np.ndarray]] = {}
     union_alpha = np.zeros((H_ss, W_ss), dtype=np.float32)
 
     for sl, a in slot_alphas.items():
-        st_cfg = slot_specs[sl]["stroke"]
-        if st_cfg.get("enabled", False) and float(st_cfg.get("width", 0.0)) > 0.0:
-            sw = float(st_cfg["width"]) * scale_ss * fit_scale
-            soft = max(0.5, float(st_cfg.get("softness", 0.7)) * ss)
-            bin_out = (a < 0.45).astype(np.uint8)
-            dist_out = cv2.distanceTransform(bin_out, cv2.DIST_L2, 5)
-            # Outer stroke alpha covers both outside up to sw and inside so paintOrder stroke-behind-fill is seamless
-            st_a = np.clip((sw - dist_out) / soft + 0.5, 0.0, 1.0)
-            # Modulate stroke alpha by max local char opacity so fading words also fade their stroke!
-            if a.max() < 0.99:
-                k_dil = max(3, int(round(sw * 2.2)) | 1)
-                max_op = cv2.dilate(a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_dil, k_dil)))
-                st_a = st_a * max_op
-            slot_stroke_alphas[sl] = st_a
-            union_alpha = np.maximum(union_alpha, np.maximum(a, st_a))
-        else:
-            slot_stroke_alphas[sl] = None
-            union_alpha = np.maximum(union_alpha, a)
+        st_a = build_stroke_alpha(a, slot_specs[sl]["stroke"])
+        st2_a = build_stroke_alpha(a, slot_specs[sl]["stroke2"])
+        slot_stroke_alphas[sl] = st_a
+        slot_stroke2_alphas[sl] = st2_a
+        u_sl = a
+        if st_a is not None:
+            u_sl = np.maximum(u_sl, st_a)
+        if st2_a is not None:
+            u_sl = np.maximum(u_sl, st2_a)
+        union_alpha = np.maximum(union_alpha, u_sl)
 
     # Start compositing onto premultiplied float32 canvas (H_ss, W_ss)
     canvas_rgb = np.zeros((H_ss, W_ss, 3), dtype=np.float32)
@@ -723,9 +877,9 @@ def render_frame_rgba(
             sh_a = np.clip(sh_a * op, 0.0, 1.0)
             col_img = np.broadcast_to(col, (H_ss, W_ss, 3))
             canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, sh_a)
-            if target_layer == "under_fill":
-                # Tight drop shadow sits ABOVE outer glow (exact Alight Motion dropshadow-after-deepglow2 stack!)
-                bloom_rgb = bloom_rgb * (1.0 - sh_a[..., None] * 0.98)
+            if target_layer in ("under_fill", "mid"):
+                att = float(sh.get("attenuate_glow", 0.95 if target_layer == "under_fill" else 0.7))
+                bloom_rgb = bloom_rgb * (1.0 - sh_a[..., None] * att)
 
     bloom_rgb = np.zeros((H_ss, W_ss, 3), dtype=np.float32)
 
@@ -733,56 +887,78 @@ def render_frame_rgba(
     composite_shadows("back")
 
     # 2. GLOWS (per-slot so multi-color words radiate their own glow color!)
-    # Supports true luminous Deep Glow ("add" / "screen") AND pigmented halo ("normal").
+    # Supports "mid" shadow between glow 0 and glow 1+ (Alight Motion edgeglow -> dropshadow -> edgeglow)
     glow_list = style.get("glow", [])
-    for sl, a in slot_alphas.items():
-        sp = slot_specs[sl]
-        g_scale = sp["glow_scale"]
-        if g_scale <= 0.001:
-            continue
-        src_a = slot_stroke_alphas[sl] if slot_stroke_alphas[sl] is not None else a
-        for g in glow_list:
-            rad = float(g.get("radius", 16.0)) * scale_ss * fit_scale
-            op = float(g.get("opacity", 0.5)) * g_scale * flicker_mult
-            if op <= 0.001:
+    def render_glow_slice(indices: List[int]) -> None:
+        nonlocal canvas_rgb, canvas_a, bloom_rgb
+        for sl, a in slot_alphas.items():
+            sp = slot_specs[sl]
+            g_scale = sp["glow_scale"]
+            if g_scale <= 0.001:
                 continue
-            g_col_spec = g.get("color", "inherit")
-            g_col = hex_to_rgb01(sp["glow_color"] if g_col_spec == "inherit" else g_col_spec)
-            spread = float(g.get("spread", 0.0)) * scale_ss * fit_scale
-            ga = src_a
-            if spread > 0.5:
-                ks = max(3, int(round(spread * 2.0)) | 1)
-                ga = cv2.dilate(ga, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks)))
-            ga = gaussian_blur_sigma(ga, rad)
-            ga = np.clip(ga * op, 0.0, 1.5)
-            blend_mode = g.get("blend", "screen")
-            if blend_mode == "normal":
-                col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
-                canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, np.clip(ga, 0.0, 1.0))
-            elif blend_mode == "add":
-                # Pure additive/screen Deep Glow (Alight Motion deepglow2 bmode=2): radiates light without dimming bg!
-                bloom_rgb += g_col * ga[..., None]
-            else:
-                # Hybrid luminous screen glow: gentle alpha backing + strong emissive radiance
-                col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
-                canvas_rgb, canvas_a = screen_premul(canvas_rgb, canvas_a, col_img, np.clip(ga * 0.45, 0.0, 1.0))
-                bloom_rgb += g_col * (ga[..., None] * 0.85)
+            src_a = slot_stroke_alphas[sl] if slot_stroke_alphas[sl] is not None else a
+            for gi in indices:
+                g = glow_list[gi]
+                rad = float(g.get("radius", 16.0)) * scale_ss * fit_scale
+                op = float(g.get("opacity", 0.5)) * g_scale * flicker_mult
+                if op <= 0.001:
+                    continue
+                g_col_spec = g.get("color", "inherit")
+                g_col = hex_to_rgb01(sp["glow_color"] if g_col_spec == "inherit" else g_col_spec)
+                spread = float(g.get("spread", 0.0)) * scale_ss * fit_scale
+                ga = src_a
+                if spread > 0.5:
+                    ks = max(3, int(round(spread * 2.0)) | 1)
+                    ga = cv2.dilate(ga, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks)))
+                ga = gaussian_blur_sigma(ga, rad)
+                ga = np.clip(ga * op, 0.0, 1.5)
+                blend_mode = g.get("blend", "screen")
+                if blend_mode == "normal":
+                    col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
+                    canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, np.clip(ga, 0.0, 1.0))
+                elif blend_mode == "add":
+                    bloom_rgb += g_col * ga[..., None]
+                else:
+                    col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
+                    canvas_rgb, canvas_a = screen_premul(canvas_rgb, canvas_a, col_img, np.clip(ga * 0.45, 0.0, 1.0))
+                    bloom_rgb += g_col * (ga[..., None] * 0.85)
+
+    has_mid_shadow = any(sh.get("layer") == "mid" for sh in style.get("shadow", []))
+    if has_mid_shadow and len(glow_list) >= 2:
+        render_glow_slice([0])
+        composite_shadows("mid")
+        render_glow_slice(list(range(1, len(glow_list))))
+    else:
+        render_glow_slice(list(range(len(glow_list))))
 
     # 2b. TIGHT UNDER-FILL DROP SHADOWS (matches Alight Motion dropshadow placed after deepglow2!)
     composite_shadows("under_fill")
 
-    # 3. STROKES (behind fill)
-    for sl, st_a in slot_stroke_alphas.items():
+    # 3. STROKES (behind fill: position == "outside")
+    def draw_stroke_layer(sl: str, st_a: Optional[np.ndarray], st_cfg: Dict[str, Any], over_fill: bool) -> None:
+        nonlocal canvas_rgb, canvas_a
         if st_a is None:
-            continue
-        st_cfg = slot_specs[sl]["stroke"]
-        if st_cfg.get("position", "outside") == "over":
-            continue
-        st_col = hex_to_rgb01(st_cfg.get("color", "#ffffff"))
-        col_img = np.broadcast_to(st_col, (H_ss, W_ss, 3))
+            return
+        pos = st_cfg.get("position", "outside")
+        is_over = pos in ("over", "center", "inner")
+        if is_over != over_fill:
+            return
+        st_fill = st_cfg.get("fill")
+        if isinstance(st_fill, dict) and st_fill.get("type") == "linear_gradient":
+            bbox = line_bboxes[slot_line_idx.get(sl, 0)]
+            col_img = eval_linear_gradient(H_ss, W_ss, bbox, float(st_fill.get("angle_deg", 180.0)), st_fill["stops"])
+        else:
+            st_col = hex_to_rgb01(st_cfg.get("color", "#ffffff"))
+            col_img = np.broadcast_to(st_col, (H_ss, W_ss, 3))
+        if isinstance(st_cfg.get("bevel"), dict) and st_cfg["bevel"].get("enabled", False):
+            col_img = apply_smooth_bevel(col_img.copy(), st_a, st_cfg["bevel"], scale_ss * fit_scale)
         canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, st_a)
 
-    # 4. FILL + GRADIENT + SMOOTH BEVEL + MOVING SHINE TEXTURE
+    for sl in slot_alphas:
+        draw_stroke_layer(sl, slot_stroke2_alphas[sl], slot_specs[sl]["stroke2"], over_fill=False)
+        draw_stroke_layer(sl, slot_stroke_alphas[sl], slot_specs[sl]["stroke"], over_fill=False)
+
+    # 4. FILL + GRADIENT + SMOOTH BEVEL(S) + TURBULENCE + MOVING SHINE TEXTURE
     for sl, a in slot_alphas.items():
         sp = slot_specs[sl]
         bbox = line_bboxes[slot_line_idx.get(sl, 0)]
@@ -796,7 +972,9 @@ def render_frame_rgba(
             fill_rgb = np.empty((H_ss, W_ss, 3), dtype=np.float32)
             fill_rgb[:] = col
 
+        fill_rgb = apply_turbulence_texture(fill_rgb, bbox, sp["turbulence"], t, scale_ss * fit_scale)
         fill_rgb = apply_smooth_bevel(fill_rgb, a, sp["bevel"], scale_ss * fit_scale)
+        fill_rgb = apply_smooth_bevel(fill_rgb, a, sp["bevel2"], scale_ss * fit_scale)
         fill_rgb = apply_shine_sweep(fill_rgb, bbox, sp["shine_sweep"], t, scale_ss * fit_scale)
 
         if abs(flicker_mult - 1.0) > 1e-3:
@@ -804,26 +982,17 @@ def render_frame_rgba(
 
         canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, fill_rgb, a)
 
-    # 5. Optional strokes OVER fill
-    for sl, st_a in slot_stroke_alphas.items():
-        if st_a is None:
-            continue
-        st_cfg = slot_specs[sl]["stroke"]
-        if st_cfg.get("position", "outside") != "over":
-            continue
-        st_col = hex_to_rgb01(st_cfg.get("color", "#ffffff"))
-        col_img = np.broadcast_to(st_col, (H_ss, W_ss, 3))
-        canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, st_a)
+    # 5. Optional strokes OVER fill (position == "over" | "center" | "inner")
+    for sl in slot_alphas:
+        draw_stroke_layer(sl, slot_stroke_alphas[sl], slot_specs[sl]["stroke"], over_fill=True)
+        draw_stroke_layer(sl, slot_stroke2_alphas[sl], slot_specs[sl]["stroke2"], over_fill=True)
 
     # Merge emissive Deep Glow bloom cleanly into premultiplied RGBA!
-    # Emissive premultiplied alpha: adds luminous RGB directly while keeping alpha strictly low outside the shadow/fill,
-    # so `premul_rgb + bg * (1 - alpha)` produces authentic AE/AM Deep Glow radiation over ANY background!
     bloom_clipped = np.clip(bloom_rgb, 0.0, 1.35)
-    # Apply bloom ONLY outside the opaque fill (and soft rim overlap) so the letter interior stays crisp
     outside_fill = np.clip(1.0 - union_alpha * 0.92, 0.0, 1.0)[..., None]
     canvas_rgb = canvas_rgb + bloom_clipped * outside_fill
 
-    # 6. Global animation transform (scale / float / rotation / vertical entry blur)
+    # 6. Global animation transform (scale / float / rotation / vertical entry blur / iso blur)
     if abs(anim_scale - 1.0) > 1e-4 or abs(dx_anim) > 0.05 or abs(dy_anim) > 0.05 or abs(rot_anim) > 0.01:
         M = cv2.getRotationMatrix2D((center_x, center_y), -rot_anim, anim_scale)
         M[0, 2] += dx_anim
@@ -834,6 +1003,10 @@ def render_frame_rgba(
     if entry_blur_y > 0.5:
         canvas_rgb = cv2.GaussianBlur(canvas_rgb, (0, 0), sigmaX=0.2, sigmaY=entry_blur_y, borderType=cv2.BORDER_CONSTANT)
         canvas_a = cv2.GaussianBlur(canvas_a, (0, 0), sigmaX=0.2, sigmaY=entry_blur_y, borderType=cv2.BORDER_CONSTANT)
+
+    if entry_blur_iso > 0.4:
+        canvas_rgb = gaussian_blur_sigma(canvas_rgb, entry_blur_iso)
+        canvas_a = gaussian_blur_sigma(canvas_a, entry_blur_iso)
 
     # Downsample from supersampled canvas to target (height, width)
     if ss > 1:
