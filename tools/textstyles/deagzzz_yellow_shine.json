@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "WHO ARE YOU?",
-    "cx": 725.814,
-    "cy": 151.943,
-    "ref_rot_deg": -0.425
+    "cx": 725.947,
+    "cy": 151.754,
+    "ref_rot_deg": -0.394
   },
   "reference_width": 1440,
   "font": {
@@ -23,14 +23,15 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 81.076,
-    "tracking_em": 0.1019,
-    "word_gap_em": -0.0093,
+    "size": 81.077,
+    "tracking_em": 0.1025,
+    "word_gap_em": -0.0103,
     "line_height": 1.1918,
     "skew_deg": 0.0,
     "uppercase": true,
-    "stretch_x": 0.9944,
-    "edge_blur_px": 0.456
+    "stretch_x": 0.9936,
+    "edge_blur_px": 0.338,
+    "alpha_gamma": 0.692
   },
   "layout": {
     "align": "center",
@@ -46,7 +47,7 @@
       "stops": [
         [
           0.0,
-          "#fdffff"
+          "#fdfeff"
         ],
         [
           0.25,
@@ -58,15 +59,15 @@
         ],
         [
           0.75,
-          "#fdfc39"
+          "#fdfc3a"
         ],
         [
           1.0,
-          "#fefd17"
+          "#fefd18"
         ]
       ]
     },
-    "glow_color": "#838e00",
+    "glow_color": "#839300",
     "glow_scale": 1.0
   },
   "bevel": {
@@ -94,50 +95,50 @@
   },
   "shadow": [
     {
-      "dx": 13.67,
-      "dy": 12.51,
+      "dx": 12.65,
+      "dy": 12.07,
       "blur": 8.0,
-      "spread": 3.82,
-      "color": "#4b2f00",
-      "opacity": 1.379,
+      "spread": 4.58,
+      "color": "#472a00",
+      "opacity": 1.374,
       "layer": "back"
     },
     {
-      "dx": 22.21,
-      "dy": 14.64,
-      "blur": 19.51,
-      "spread": 0.69,
-      "color": "#151800",
-      "opacity": 0.672,
+      "dx": 29.34,
+      "dy": 14.9,
+      "blur": 21.02,
+      "spread": 0.75,
+      "color": "#181b00",
+      "opacity": 0.597,
       "layer": "back"
     },
     {
-      "dx": 8.95,
-      "dy": 10.39,
-      "blur": 6.4,
+      "dx": 11.3,
+      "dy": 11.65,
+      "blur": 6.06,
       "color": "#000000",
-      "opacity": 0.289,
+      "opacity": 0.276,
       "layer": "under_fill",
-      "attenuate_glow": 0.256
+      "attenuate_glow": 0.312
     }
   ],
   "glow": [
     {
-      "radius": 11.73,
-      "opacity": 0.899,
-      "color": "#838e00",
+      "radius": 13.73,
+      "opacity": 0.868,
+      "color": "#839300",
       "blend": "normal"
     },
     {
-      "radius": 20.85,
-      "opacity": 1.361,
+      "radius": 20.18,
+      "opacity": 1.317,
       "color": "#625b00",
       "blend": "normal"
     },
     {
-      "radius": 8.96,
-      "opacity": 0.263,
-      "color": "#6e4200",
+      "radius": 10.04,
+      "opacity": 0.253,
+      "color": "#694200",
       "blend": "add"
     }
   ],

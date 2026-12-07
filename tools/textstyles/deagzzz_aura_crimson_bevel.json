@@ -13,9 +13,9 @@
       1460
     ],
     "ref_text": "*GRANDPA GOT AURA*",
-    "cx": 711.86,
-    "cy": 222.184,
-    "ref_rot_deg": -0.28
+    "cx": 711.929,
+    "cy": 220.504,
+    "ref_rot_deg": -0.303
   },
   "reference_width": 1440,
   "font": {
@@ -23,14 +23,15 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 85.042,
-    "tracking_em": 0.0765,
-    "word_gap_em": 0.0206,
+    "size": 83.033,
+    "tracking_em": 0.0746,
+    "word_gap_em": 0.0086,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true,
-    "stretch_x": 1.0022,
-    "edge_blur_px": 0.978
+    "stretch_x": 1.0052,
+    "edge_blur_px": 0.681,
+    "alpha_gamma": 0.727
   },
   "layout": {
     "align": "center",
@@ -46,98 +47,98 @@
       "stops": [
         [
           0.0,
-          "#802a0f"
+          "#d42c0c"
         ],
         [
           0.25,
-          "#d12307"
+          "#dd2206"
         ],
         [
           0.5,
-          "#ca1f05"
+          "#df2105"
         ],
         [
           0.75,
-          "#d31500"
+          "#e11500"
         ],
         [
           1.0,
-          "#b81202"
+          "#d51200"
         ]
       ]
     },
-    "glow_color": "#ff3100",
+    "glow_color": "#ff0000",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 4.98,
-    "angle_deg": 125.7,
+    "radius": 4.74,
+    "angle_deg": 136.7,
     "bevel_profile": "round",
-    "highlight_color": "#fe7348",
-    "highlight_strength": 0.95,
+    "highlight_color": "#fc9a72",
+    "highlight_strength": 0.9,
     "highlight_blend": "normal",
-    "shadow_color": "#2f0101",
-    "shadow_strength": 0.622,
+    "shadow_color": "#370101",
+    "shadow_strength": 0.548,
     "shadow_blend": "normal",
     "specular_power": 1.6,
     "inner_rim_width": 2.2,
-    "inner_rim_color": "#fe7348",
+    "inner_rim_color": "#fc9a72",
     "inner_rim_strength": 0.0
   },
   "stroke": {
     "enabled": true,
-    "width": 0.59,
-    "color": "#730901",
+    "width": 0.52,
+    "color": "#570201",
     "position": "outside",
     "softness": 0.75
   },
   "shadow": [
     {
-      "dx": 6.39,
-      "dy": 2.28,
-      "blur": 18.88,
-      "spread": 1.46,
-      "color": "#000000",
-      "opacity": 1.431,
+      "dx": 6.0,
+      "dy": 3.46,
+      "blur": 19.37,
+      "spread": 0.98,
+      "color": "#020000",
+      "opacity": 1.457,
       "layer": "back"
     },
     {
       "dx": 13.02,
-      "dy": 11.8,
-      "blur": 4.43,
-      "spread": 0.64,
-      "color": "#2e0300",
-      "opacity": 1.417,
+      "dy": 13.62,
+      "blur": 4.48,
+      "spread": 0.86,
+      "color": "#330400",
+      "opacity": 1.386,
       "layer": "back"
     },
     {
-      "dx": 11.7,
-      "dy": 8.86,
-      "blur": 9.41,
+      "dx": 10.68,
+      "dy": 8.52,
+      "blur": 9.99,
       "color": "#000000",
-      "opacity": 0.778,
+      "opacity": 0.793,
       "layer": "under_fill",
-      "attenuate_glow": 0.7
+      "attenuate_glow": 0.77
     }
   ],
   "glow": [
     {
-      "radius": 1.64,
-      "opacity": 0.395,
-      "color": "#ff3100",
+      "radius": 1.72,
+      "opacity": 0.463,
+      "color": "#ff0000",
       "blend": "normal"
     },
     {
-      "radius": 23.96,
-      "opacity": 0.651,
-      "color": "#a02100",
+      "radius": 23.53,
+      "opacity": 0.534,
+      "color": "#a21b00",
       "blend": "normal"
     },
     {
-      "radius": 16.08,
-      "opacity": 0.447,
-      "color": "#ff4900",
+      "radius": 17.27,
+      "opacity": 0.451,
+      "color": "#fd4e00",
       "blend": "add"
     }
   ],
@@ -149,6 +150,21 @@
       "enabled": true,
       "freq_hz": 4.4,
       "depth": 0.18
+    },
+    "turbulence": {
+      "enabled": true,
+      "scale_px": 106.8,
+      "octaves": 2,
+      "evolution_hz": 0.55,
+      "phase_offset": 1.943,
+      "drift_vx": -25.0,
+      "drift_vy": -15.0,
+      "seed": 17,
+      "strength": 0.143,
+      "bias": -0.004,
+      "color_hi": "#ff6a18",
+      "color_lo": "#520400",
+      "blend": "normal"
     }
   },
   "animation": {
