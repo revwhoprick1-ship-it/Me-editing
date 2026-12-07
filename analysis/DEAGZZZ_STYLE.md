@@ -156,4 +156,4 @@ Measured frame-by-frame at 60 fps (`footage/deagzzz/deep2/overlay_timings.json`)
 Reusable house style + at least ONE unique edit moment per video, built for that clip only (e.g. counting with effects, recolouring the key object green, a photo/polaroid still, freeze-frame flash-forward). See `analysis/NEON_TASK_19.md` and `analysis/neon19/UNIQUE_MOMENTS.md`.
 
 - **Auto subs position (user rule):** middle of the 3:4 frame, CAP_Y about 960–1060 (slightly lower is OK). Never in the lower third.
-- **Song drop (user rule):** line the drop up with the first sung word of the chorus (find it in the spectrogram or with whisper word times), not just the energy jump. Keep the song loud: rel_db about -6.5.
+- **Song drop (user rule):** the chorus' first sung word (e.g. blue "I'd" 58.28 s) starts on the ENDING's first frame (deagend), not mid-video. Keep the song loud: rel_db about -6.5.

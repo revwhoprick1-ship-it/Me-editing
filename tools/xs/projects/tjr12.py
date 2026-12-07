@@ -52,7 +52,7 @@ CAP_TRACK_RANGE = (440, 1480)
 # start = 58.20 - 8.38 = 49.82s -> 57.3-58.2s breath lands on "help this kid...", 58.2s chorus hits RIGHT on the point!
 MUSIC = dict(
     src='public/music/blue-yung-kai.mp3',
-    start=49.95,               # 'I'd' vocal onset 58.28s -> lands on frame 250 (8.333s) TIM tag + light leak
+    start=40.88,               # 'I'd' (chorus, 58.28s) lands on the ending's first frame (seg 5 = 17.40s); 57.3-58.2 silence = breath right before
     rate=1.0,
     rel_db=-6.5,
     fade_out=0.55,
