@@ -141,6 +141,12 @@ SEGS = [
             dict(kind='flash', at=0.80, dur=0.28, color=R, intensity=0.42, noCamFx=True),
             dict(kind='action', at=1.80, dur=2.50, text='*WALKS RIGHT PAST*',
                  preset='deagzzz_checking_orange_type', size=58, y=TOPY),
+            # UNIQUE MOMENT (Neon 19 'count' + 'objglow', ref_mrbeast juggle counter / ref_bird green ball):
+            # TJR counts the refused bills -> $100..$500 pop by his hands, the cash flashes green on every count.
+            dict(kind='objglow', at=5.45, dur=1.60, okeys=[[0.0, 520, 1020], [0.55, 560, 1060], [1.05, 520, 1180], [1.60, 520, 1180]],
+                 rx=95, hold=0.16, hits=[[0.05, G], [0.27, G], [0.49, G], [0.71, G], [0.99, G]]),
+            dict(kind='count', at=5.50, dur=1.80, okeys=[[0.0, 820, 1180], [1.8, 820, 1260]], size=92,
+                 items=[[0.0, '$100'], [0.22, '$200'], [0.44, '$300'], [0.66, '$400'], [0.94, '$500!', 'deagzzz_money_lime']]),
             dict(kind='wash', at=6.44, dur=0.36, color=G, intensity=0.46),
             dict(kind='poori_zoom', at=6.44, dur=0.30, fromScale=1.0, toScale=1.06, mode='snap', intensity=0.08),
             dict(kind='flash', at=8.10, dur=0.26, color=Y, intensity=0.38, noCamFx=True),
@@ -189,6 +195,7 @@ CAP_OVERRIDES = [
     dict(t0=22.13, t1=23.35, preset='deagzzz_yellow_shine', track=False),          # "YO, WHAT?!"
 ]
 
+UNIQUE = 'count + objglow: $100-$500 tally pops while TJR counts the refused cash, cash flashes green per count'
 # Purposeful deagzzz SFX (every trigger has a clear comedic/visual reason + typing_se.mp3 on every mid-video *ASTERISK*)
 MI = 'public/xs/sfx/mi/'
 SFX = [
@@ -199,6 +206,10 @@ SFX = [
     dict(src=MI + 'bell.mp3', seg=2, off=5.58, len=0.75, vol=0.34),                # couple takes cash & smiles
     dict(src=MI + 'fahh.mp3', seg=3, off=0.80, len=0.80, vol=0.40),                # passerby "I'm good."
     dict(src=MI + 'typing_se.mp3', seg=3, off=1.80, len=0.95, vol=0.34),           # *WALKS RIGHT PAST*
+    dict(src=MI + 'pop_bubble.mp3', seg=3, off=5.50, len=0.30, vol=0.36),           # count $100
+    dict(src=MI + 'pop_bubble.mp3', seg=3, off=5.72, len=0.30, vol=0.36),           # count $200
+    dict(src=MI + 'pop_bubble.mp3', seg=3, off=5.94, len=0.30, vol=0.36),           # count $300
+    dict(src=MI + 'pop_bubble.mp3', seg=3, off=6.16, len=0.30, vol=0.36),           # count $400
     dict(src=MI + 'vine_boom.mp3', seg=3, off=6.42, len=1.00, vol=0.54),           # "500 bucks!" reveal
     dict(src=MI + 'camera_shutter.mp3', seg=3, off=8.10, len=0.45, vol=0.44),      # "Yo, what?!"
     dict(src=MI + 'camera_flash.mp3', seg=4, off=0.00, len=0.45, vol=0.36),        # ending flash + ONE song drop

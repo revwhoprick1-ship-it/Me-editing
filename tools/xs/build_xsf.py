@@ -390,6 +390,19 @@ def main():
                     f1 = min(total, fr(sg['t0'] + a + tdur * 0.5))
             else:
                 f0 = fr(sg['t0'] + a); f1 = sg['f0'] + sg['n'] if d is None else fr(sg['t0'] + a + d)
+            if e.get('kind') == 'snapshot' and 'snap_t' in e:  # "picture effect": still of a source frame, framed like the clip at f0
+                c0 = [x for x in clips if x['f0'] <= f0 < x['f0'] + x['n']][0]
+                st = float(e.pop('snap_t')); scx = float(e.pop('snap_cx', c0['cx'][0])); sz = float(e.pop('snap_zoom', 1.0))
+                k_i = sum(1 for q in os.listdir('public/xs') if q.startswith(f'{P.NAME}_snap')) if os.path.isdir('public/xs') else 0
+                out_rel = f'xs/{P.NAME}_snap{k_i}.jpg'; sc_ = c0['s'] * sz
+                vf = (f"scale=iw*{sc_:.5f}:ih*{sc_:.5f},crop={W}:{min(H, int(SH * sc_))}:{max(0, int(scx * sc_ - W / 2))}:0,"
+                      f"pad={W}:{H}:0:{int(max(0, c0['top']))}:black,eq=contrast=1.06:saturation=1.08")
+                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f'{st:.3f}', '-i', c0.get('srcfile', P.SRC), '-frames:v', '1', '-vf', vf, '-q:v', '2', f'public/{out_rel}'])
+                e['src'] = out_rel
+            if 'okeys' in e:  # output-canvas keyframes [[t_rel, x, y], ...] -> per-frame pts (objglow / count)
+                ok_ = e.pop('okeys'); n_ev = max(1, f1 - f0)
+                e['pts'] = [[round(float(np.interp(j / FPS, [k[0] for k in ok_], [k[1] for k in ok_])), 1),
+                             round(float(np.interp(j / FPS, [k[0] for k in ok_], [k[2] for k in ok_])), 1)] for j in range(n_ev)]
             if 'keys' in e:  # source keyframes -> output px per frame through the clip's (moving) crop (circle/spotlight/arrow/label/action)
                 pts = []
                 for f in range(f0, max(f0 + 1, f1)):

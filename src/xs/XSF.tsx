@@ -116,6 +116,7 @@ type Ev = {
   fromScale?: number; toScale?: number; angle?: number;
   pack?: 'bluegreen' | 'purplegold'; n?: number;
   freq?: number; mag?: number; flicker?: number; objPos?: string;
+  hits?: (number | string)[][]; hold?: number; items?: (number | string)[][]; rings?: (number | string)[][]; presets?: string[];
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -1952,6 +1953,82 @@ const Outro: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+// ===== Unique-moment kit (Neon 19, from deagzzz refs; see analysis/neon19/UNIQUE_MOMENTS.md) =====
+// objglow: the key object itself turns a colour (ref_bird ball goes neon green on each clean touch, red on a miss).
+// keys = tracked source px, rx = object radius (src px), hits = [[t_rel, colour], ...], hold = seconds per hit.
+const ObjGlow: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? H / 2];
+  const x = pt[0], y = pt[1], r = e.rx ?? 60, hold = e.hold ?? 0.28;
+  const hits = (e.hits ?? [[0, e.color ?? '#24FF18']]) as [number, string?][];
+  let a = 0; let col = e.color ?? '#24FF18';
+  for (const [ht, hc] of hits) {
+    if (t >= ht && t < ht + hold + 0.18) { const k = t < ht + hold ? 1 : 1 - (t - ht - hold) / 0.18; if (k > a) { a = k; col = hc ?? col; } }
+  }
+  if (a <= 0.001) return null;
+  const pulse = 1 + 0.08 * Math.sin(t * 30);
+  return (
+    <>
+      <div style={{position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', background: `radial-gradient(circle, ${col} 0%, ${col} 60%, transparent 78%)`, mixBlendMode: 'color', opacity: 0.9 * a}} />
+      <div style={{position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: '50%', mixBlendMode: 'screen', opacity: 0.32 * a,
+        background: `radial-gradient(circle, ${col} 0%, ${col}99 45%, transparent 70%)`}} />
+      <div style={{position: 'absolute', left: x - 2.3 * r * pulse, top: y - 2.3 * r * pulse, width: 4.6 * r * pulse, height: 4.6 * r * pulse, borderRadius: '50%',
+        mixBlendMode: 'screen', opacity: 0.55 * a, filter: 'blur(10px)', background: `radial-gradient(circle, ${col}cc 0%, ${col}55 32%, transparent 62%)`}} />
+    </>
+  );
+};
+
+// count: numbers / tallies pop one by one next to the action, each a new colour (ref_mrbeast juggle 1-2-3-4, then red *FAILED*).
+// items = [[t_rel, text, preset?], ...]; position = keys (follows a person) or x/y; each pops with the 40->150->90->100% bounce.
+const COUNT_PRESETS = ['deagzzz_money_lime', 'deagzzz_pink_italic', 'deagzzz_cyan_italic', 'deagzzz_yellow_shine'];
+const Count: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps;
+  const items = (e.items ?? []) as [number, string, string?][];
+  let i = -1; items.forEach((it, j) => { if (t >= it[0]) i = j; });
+  if (i < 0) return null;
+  const [t0, txt, pr] = items[i]; const lt = t - t0;
+  const presets = e.presets ?? COUNT_PRESETS;
+  const preset = (pr ?? presets[i % presets.length]) as string;
+  const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W / 2, e.y ?? H / 2];
+  const sc = popScale(lt, 1.5); const op = interpolate(lt, [0, 0.04], [0, 1], clamp);
+  if (!isDeagzzzPreset(preset)) return null;
+  const spec = DEAGZZZ_STYLES[preset]; const baseSc = (e.size ?? 96) / (spec.font.size || 80);
+  return (
+    <div style={{position: 'absolute', left: pt[0] - W / 2, width: W, top: pt[1] - (e.size ?? 96) * 0.6, opacity: op,
+      transform: `scale(${sc.toFixed(4)})`, transformOrigin: `${W / 2}px ${(e.size ?? 96) * 0.6}px`}}>
+      <DeagzzzText style={preset} text={String(txt)} durationInSeconds={9} width={W} scale={baseSc} noEntry maxWidthPx={900} />
+    </div>
+  );
+};
+
+// snapshot: "picture effect" - cut to a still photo of the moment (white fade in, slow push), glowing rings pop on the
+// people that matter (red / green), then a warm burn + white flash back to the video (ref_leaked high-school photo 7.0-8.5 s).
+// src = image in public/ (build can make it from a source frame with snap_t); rings = [[x, y, r, colour, t_pop], ...] in output px.
+const Snapshot: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps; const dur = Math.max(0.3, (e.f1 - e.f0) / d.fps);
+  const white = interpolate(t, [0, 0.16], [1, 0], clamp) + interpolate(t, [dur - 0.12, dur], [0, 1], clamp);
+  const burn = interpolate(t, [dur - 0.34, dur - 0.1], [0, 0.85], clamp);
+  const sc = 1.0 + 0.045 * (t / dur);
+  const tilt = e.rot ?? 0;
+  const rings = (e.rings ?? []) as [number, number, number, string, number?][];
+  return (
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+      <Img src={staticFile(e.src!)} style={{position: 'absolute', left: 0, top: 0, width: W, height: H, objectFit: 'cover', objectPosition: e.objPos ?? '50% 50%',
+        transform: `scale(${sc.toFixed(4)}) rotate(${tilt}deg)`, filter: 'contrast(1.05) saturate(1.06)'}} />
+      <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>
+        {rings.map(([x, y, r, c, tp], k) => {
+          const lt = t - (tp ?? 0.18); if (lt < 0) return null;
+          const p = interpolate(lt, [0, 0.12, 0.2], [1.45, 0.94, 1], clamp); const o = interpolate(lt, [0, 0.06], [0, 1], clamp);
+          return <circle key={k} cx={x} cy={y} r={r * p} fill="none" stroke={c} strokeWidth={9} opacity={o}
+            style={{filter: `drop-shadow(0 0 10px ${c}) drop-shadow(0 0 22px ${c})`}} />;
+        })}
+      </svg>
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, rgba(255,190,60,0.9), rgba(255,90,20,0.85))', mixBlendMode: 'screen', opacity: burn}} />
+      <AbsoluteFill style={{background: '#fff', opacity: Math.min(1, white)}} />
+    </AbsoluteFill>
+  );
+};
+
 export const XSF: React.FC<{project: string}> = ({project}) => {
   const ok = useFonts(); const d = FPROJECTS[project];
   if (!ok) return null;
@@ -1986,6 +2063,9 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'se_cc' ? <SeCC e={e} d={d} />
         : k === 'blackflash' ? <BlackFlash e={e} d={d} />
         : k === 'photo' ? <Photo e={e} d={d} />
+        : k === 'objglow' ? <ObjGlow e={e} d={d} />
+        : k === 'count' ? <Count e={e} d={d} />
+        : k === 'snapshot' ? <Snapshot e={e} d={d} />
         : k === 'letterbox' ? <Letterbox e={e} />
         : k === 'barhook' ? <BarHook e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
@@ -2006,8 +2086,10 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         {layer('circle')}
         {layer('vipfx_circle')}
         {layer('arrow')}
+        {layer('objglow')}
       </CamFX>
       {layer('photo')}
+      {layer('snapshot')}
       {layer('poori_cc')}
       {layer('vipfx_cc')}
       {layer('se_cc')}
@@ -2036,6 +2118,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       <Captions d={d} />
       {layer('emoji')}
       {layer('title')}
+      {layer('count')}
       {layer('action')}
       {layer('deagend_text')}
       {layer('barhook')}
