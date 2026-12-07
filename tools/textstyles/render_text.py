@@ -632,6 +632,7 @@ def render_frame_rgba(
     line_height = float(font_cfg.get("line_height", 1.18))
     skew_deg = float(font_cfg.get("skew_deg", 0.0))
     stretch_x = float(font_cfg.get("stretch_x", 1.0))
+    edge_blur_px = float(font_cfg.get("edge_blur_px", 0.0)) * scale_ss
 
     # Animation transform (scale, float, flicker, vertical entry blur)
     anim = style.get("animation", {})
@@ -800,6 +801,8 @@ def render_frame_rgba(
                     [0.0, 1.0, 0.0],
                 ])
                 arr = cv2.warpAffine(arr, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
+            if edge_blur_px > 0.15:
+                arr = gaussian_blur_sigma(arr, edge_blur_px)
             # Per-word blur-in for word_blur_fade (op_q < 0.99 implies word is mid-entry!)
             if (not no_entry) and anim.get("entry") == "word_blur_fade" and op_q < 0.99:
                 wb = float(anim.get("word_blur_px", 12.0)) * scale_ss * (1.0 - op_q)
@@ -870,11 +873,21 @@ def render_frame_rgba(
             dx = float(sh.get("dx", 0.0)) * scale_ss * fit_scale
             dy = float(sh.get("dy", 0.0)) * scale_ss * fit_scale
             blur = float(sh.get("blur", 6.0)) * scale_ss * fit_scale
+            spread = float(sh.get("spread", 0.0)) * scale_ss * fit_scale
             op = float(sh.get("opacity", 0.75))
             col = hex_to_rgb01(sh.get("color", "#000000"))
             if op <= 0.001:
                 continue
-            sh_a = union_alpha
+            sh_slot = sh.get("slot")
+            if sh_slot is not None:
+                if sh_slot not in slot_alphas:
+                    continue
+                sh_a = slot_stroke_alphas[sh_slot] if slot_stroke_alphas[sh_slot] is not None else slot_alphas[sh_slot]
+            else:
+                sh_a = union_alpha
+            if spread > 0.5:
+                ks = max(3, int(round(spread * 2.0)) | 1)
+                sh_a = cv2.dilate(sh_a, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks)))
             if abs(dx) > 0.05 or abs(dy) > 0.05:
                 M = np.float32([[1.0, 0.0, dx], [0.0, 1.0, dy]])
                 sh_a = cv2.warpAffine(sh_a, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
