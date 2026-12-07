@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "*GIVES MONEY*",
-    "cx": 715.0,
-    "cy": 154.0,
-    "ref_rot_deg": -0.35
+    "cx": 715.045,
+    "cy": 153.5,
+    "ref_rot_deg": -0.321
   },
   "reference_width": 1440,
   "font": {
@@ -23,12 +23,14 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 80.5,
-    "tracking_em": 0.072,
-    "word_gap_em": 0.02,
+    "size": 80.167,
+    "tracking_em": 0.0735,
+    "word_gap_em": 0.0152,
     "line_height": 1.18,
     "skew_deg": 0.0,
-    "uppercase": true
+    "uppercase": true,
+    "stretch_x": 1.0006,
+    "edge_blur_px": 0.62
   },
   "layout": {
     "align": "center",
@@ -44,34 +46,44 @@
       "stops": [
         [
           0.0,
-          "#c8fe02"
+          "#fbfd00"
         ],
         [
-          0.35,
-          "#94fd00"
+          0.25,
+          "#a1fe00"
+        ],
+        [
+          0.5,
+          "#86fd00"
         ],
         [
           0.75,
-          "#7cf800"
+          "#85fd00"
         ],
         [
           1.0,
-          "#5ae800"
+          "#78fe00"
         ]
       ]
     },
-    "glow_color": "#41af00",
+    "glow_color": "#d69a00",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 3.0,
-    "angle_deg": 115,
-    "highlight_color": "#ffff78",
-    "highlight_strength": 0.14,
-    "shadow_color": "#064800",
-    "shadow_strength": 0.12,
-    "specular_power": 2.0
+    "radius": 4.69,
+    "angle_deg": 56.4,
+    "bevel_profile": "round",
+    "highlight_color": "#fef82a",
+    "highlight_strength": 0.715,
+    "highlight_blend": "normal",
+    "shadow_color": "#19adb1",
+    "shadow_strength": 0.102,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#fef82a",
+    "inner_rim_strength": 0.183
   },
   "stroke": {
     "enabled": false,
@@ -82,34 +94,51 @@
   },
   "shadow": [
     {
-      "dx": 0,
-      "dy": 4,
-      "blur": 33.0,
-      "color": "#000000",
-      "opacity": 1.0,
+      "dx": 15.34,
+      "dy": 14.86,
+      "blur": 20.89,
+      "spread": 1.33,
+      "color": "#022200",
+      "opacity": 1.62,
       "layer": "back"
     },
     {
-      "dx": 4,
-      "dy": 6,
-      "blur": 12.0,
+      "dx": 13.21,
+      "dy": 13.57,
+      "blur": 4.27,
+      "spread": 1.9,
+      "color": "#082500",
+      "opacity": 1.057,
+      "layer": "back"
+    },
+    {
+      "dx": 3.25,
+      "dy": 3.37,
+      "blur": 7.51,
       "color": "#000000",
-      "opacity": 0.77,
-      "layer": "under_fill"
+      "opacity": 0.634,
+      "layer": "under_fill",
+      "attenuate_glow": 0.647
     }
   ],
   "glow": [
     {
-      "radius": 13.0,
-      "opacity": 1.0,
-      "color": "#41af00",
+      "radius": 10.1,
+      "opacity": 0.807,
+      "color": "#d69a00",
       "blend": "normal"
     },
     {
-      "radius": 16.0,
-      "opacity": 0.9,
-      "color": "#41af00",
+      "radius": 21.58,
+      "opacity": 0.966,
+      "color": "#407b00",
       "blend": "normal"
+    },
+    {
+      "radius": 8.36,
+      "opacity": 0.295,
+      "color": "#1ab800",
+      "blend": "add"
     }
   ],
   "texture": {

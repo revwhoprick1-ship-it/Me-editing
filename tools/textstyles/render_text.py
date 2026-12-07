@@ -612,6 +612,7 @@ def render_frame_rgba(
     rot_deg: float = 0.0,
     no_entry: bool = False,
     ss: int = 2,
+    auto_fit: bool = True,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Render a single frame as (premul_rgb_01, alpha_01) of shape (height, width, 3) and (height, width).
@@ -633,6 +634,7 @@ def render_frame_rgba(
     skew_deg = float(font_cfg.get("skew_deg", 0.0))
     stretch_x = float(font_cfg.get("stretch_x", 1.0))
     edge_blur_px = float(font_cfg.get("edge_blur_px", 0.0)) * scale_ss
+    alpha_gamma = float(font_cfg.get("alpha_gamma", 1.0))
 
     # Animation transform (scale, float, flicker, vertical entry blur)
     anim = style.get("animation", {})
@@ -734,7 +736,7 @@ def render_frame_rgba(
     # Auto-fit horizontally only if text exceeds 94% of canvas width
     max_lw = max((lw for lw, _ in line_layouts), default=1.0)
     fit_scale = 1.0
-    if max_lw > W_ss * 0.94:
+    if auto_fit and max_lw > W_ss * 0.94:
         fit_scale = (W_ss * 0.94) / max_lw
         base_size_ss *= fit_scale
         font_size_int = max(8, int(round(base_size_ss)))
@@ -803,6 +805,8 @@ def render_frame_rgba(
                 arr = cv2.warpAffine(arr, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
             if edge_blur_px > 0.15:
                 arr = gaussian_blur_sigma(arr, edge_blur_px)
+            if abs(alpha_gamma - 1.0) > 0.01:
+                arr = np.power(np.clip(arr, 0.0, 1.0), alpha_gamma)
             # Per-word blur-in for word_blur_fade (op_q < 0.99 implies word is mid-entry!)
             if (not no_entry) and anim.get("entry") == "word_blur_fade" and op_q < 0.99:
                 wb = float(anim.get("word_blur_px", 12.0)) * scale_ss * (1.0 - op_q)
