@@ -1,0 +1,1 @@
+2026-12-07T01:58:07Z Step 1 done: inspected codebase (clear_cc.py, cnn.py, fit4.py, build_xsf.py), 35 AE pairs in scratchpad, CPU=4x Xeon (AVX-512/BF16/FP16/AMX), torch 2.15, cv2 5.1, onnxruntime 1.29, numba 0.68. Starting Step 2 baseline benchmarks.
