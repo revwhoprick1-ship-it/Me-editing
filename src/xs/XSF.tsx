@@ -802,10 +802,11 @@ const Flash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const t = f / d.fps;
   const col = parseToken(e.color ?? '#ff1f14').col;
   const isRed = col.toLowerCase().startsWith('#ff1') || col.toLowerCase().startsWith('#ff2');
-  const k = isRed ? 4.2 : 4.8;
-  const aSolid = 0.78 * Math.exp(-k * 1.45 * t);
-  const aCol = 0.95 * Math.exp(-k * t);
-  const aScr = 0.62 * Math.exp(-k * 1.15 * t);
+  const k = isRed ? 4.8 : 5.4;
+  const inten = e.intensity ?? 1.0;
+  const aSolid = 0.36 * inten * Math.exp(-k * 1.6 * t);
+  const aCol = 0.72 * inten * Math.exp(-k * t);
+  const aScr = 0.42 * inten * Math.exp(-k * 1.25 * t);
   return (
     <>
       <AbsoluteFill style={{background: col, opacity: aSolid}} />
@@ -1037,7 +1038,7 @@ const Rewind: React.FC = () => {
 // Meme / snow / optical video overlay (keyed .webm or black-bg screen-blended; supports e.opacity and mode='deagend' 0.75s black fade sync)
 const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
-  const fadeOutN = e.mode === 'deagend' ? Math.max(4, Math.round(0.75 * d.fps)) : 4;
+  const fadeOutN = e.mode === 'deagend' ? Math.max(4, Math.round(0.38 * d.fps)) : 4;
   const endF = e.mode === 'deagend' ? Math.max(5, n - 2) : Math.max(5, n);
   const o = interpolate(f, [0, 3, Math.max(4, endF - fadeOutN), endF], [0, 1, 1, 0], clamp) * (e.opacity ?? 1.0);
   const alpha = e.src!.endsWith('.webm');
@@ -1757,11 +1758,11 @@ const SpeedLines: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 // deagzzz ending (neon10 SPEC 1.1): warm sepia-bronze high-contrast CC + highlight bloom + heavy vignette + 1-frame flash + fade to black
 const DeagEndCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
-  const fade = interpolate(t, [dur - 0.80, Math.max(0.1, dur - 0.06)], [0, 1], clamp);
+  const fade = interpolate(t, [dur - 0.38, Math.max(0.1, dur - 0.04)], [0, 1], clamp);
   return (
     <>
-      <AbsoluteFill style={{backdropFilter: 'saturate(0.58) sepia(0.34) contrast(1.22) brightness(0.97)'}} />
-      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 34%, rgba(10,6,3,0.45) 70%, rgba(0,0,0,0.82) 100%)'}} />
+      <AbsoluteFill style={{backdropFilter: 'saturate(0.62) sepia(0.30) contrast(1.18) brightness(1.02)'}} />
+      <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 38%, rgba(10,6,3,0.36) 74%, rgba(0,0,0,0.68) 100%)'}} />
       {f === 0 && <AbsoluteFill style={{background: '#FEFEF3'}} />}
       <AbsoluteFill style={{background: '#000', opacity: fade}} />
     </>
@@ -1772,7 +1773,7 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
   if (t < 0.14) return null;
   const k = interpolate(t, [0.14, 0.25], [0, 1], clamp);
-  const fade = 1 - interpolate(t, [dur - 0.80, Math.max(0.1, dur - 0.06)], [0, 1], clamp);
+  const fade = 1 - interpolate(t, [dur - 0.38, Math.max(0.1, dur - 0.04)], [0, 1], clamp);
   const m = evalDeagEndMotion(t);
   const z = m.z / 1.05;
   const col = e.color ?? '#EE0006';

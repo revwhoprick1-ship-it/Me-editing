@@ -69,10 +69,10 @@ CAP_TRACK_RANGE = (420, 1540)
 # Dialogue ends at t = 26.35s -> start = 83.00 - 26.35 = 56.65s so the exact same song drops on frame 0 of seg 7!
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/FUNK ABNORMAL (Slowed) - DJ V12.mp3',
-    start=56.71,
+    start=57.09,
     rate=1.0,
     rel_db=-7.5,
-    fade_out=0.60,
+    fade_out=0.45,
     boost=dict(seg=7, off=0.0, db=4.5, bass_db=2.5),
 )
 DUCK = True
@@ -80,19 +80,16 @@ SFX_NORM = True
 
 G, R, Y, C, PK = '#24FF18', '#EE1520', '#FFFF24', '#29FFFD', '#EE21D7'
 Z = 0.76                       # natural medium close-up (faceH ~28-33% of 3:4 frame, shoulders & bleach hair framed cleanly)
-TOPY = 575                     # above-head *ASTERISK* (clears face & mid captions)
+TOPY = 395                     # cleanly above TJR's bleach-white hair (never touches forehead!)
 MIDY = 895                     # optically centered mid-frame *ASTERISK* (captions auto-hide cleanly)
 ENTER = [None]
 
 SEGS = [
-    # Seg 0 (0.00 - 2.21s): Brez asks "What do you think your total gambling P&L is?"
-    # Video: crisp TJR listening in salon chair (bleach hair hook, 0.00-1.45s) -> hard cut to crisp Brez (1.45-2.21s), ZERO blurry pan!
+    # Seg 0 (0.00 - 2.21s): Brez asks O.S. "What do you think your total gambling P&L is?"
+    # Video: 100% razor-sharp TJR listening in salon chair (2610.02..2612.23, sharpness 45-52, ZERO blurry pan/Brez frames!)
     dict(
         aud=[(2611.35, 2613.56)], nosnap=True,
-        v=[
-            (2610.90, 'face', 410, Z, 1.45, 1000),
-            (2613.06, 'face', 385, Z, None, 860),
-        ],
+        v=[(2610.02, 'face', 410, Z, None, 1000)],
         float=False,
         fx=[],
     ),
@@ -102,77 +99,77 @@ SEGS = [
         v=[('sync', 'face', 395, Z, None, 1014)],
         float=False,
         fx=[
-            dict(kind='wash', at=0.52, dur=0.38, color=R, intensity=0.72),
-            dict(kind='poori_zoom', at=0.52, dur=0.38, fromScale=1.0, toScale=1.10, mode='snap'),
+            dict(kind='wash', at=0.52, dur=0.34, color=R, intensity=0.52),
+            dict(kind='poori_zoom', at=0.52, dur=0.36, fromScale=1.0, toScale=1.09, mode='snap'),
         ],
     ),
-    # Seg 2 (4.41 - 5.45s): Brez stunned "No." + 0.70s deadpan stare (video uses crisp locked Brez at 2625.68, zero blurry pan!)
+    # Seg 2 (4.41 - 5.45s): Brez stunned "No." + 0.70s deadpan stare (razor-sharp locked Brez 2625.88..2626.92, sharpness 50+, NO blurry shake!)
     dict(
         aud=[(2624.84, 2625.88)], nosnap=True,
-        v=[(2625.68, 1055, 390, Z, None, 1055)],
+        v=[(2625.88, 1055, 385, Z, None, 1055)],
         float=False,
         fx=[
-            dict(kind='vipfx_shake1', at=0.05, dur=0.36, intensity=0.35),
-            dict(kind='action', at=0.34, dur=0.70, text='*SOUL LEFT HIS BODY*', preset='vipfx_text_realization', anim='type', size=58, y=MIDY),
+            dict(kind='poori_zoom', at=0.04, dur=0.32, fromScale=1.0, toScale=1.07, mode='snap'),
+            dict(kind='action', at=0.34, dur=0.70, text='*SPEECHLESS*', preset='vipfx_text_realization', anim='se', size=62, y=MIDY),
         ],
     ),
-    # Seg 3 (5.45 - 11.31s): TJR "This is going to sound crazy. I think gambling overall has been a positive in my life." / Brez: "Why is that?"
+    # Seg 3 (5.45 - 11.11s): TJR "This is going to sound crazy. I think gambling overall has been a positive in my life." / Brez: "Why is that?"
+    # Trimmed internal gap between "life." (2647.74) and "Why" (2647.94) to 200ms (zero dead air!)
     dict(
-        aud=[(2642.80, 2648.66)], nosnap=True,
+        aud=[(2642.80, 2647.76), (2647.96, 2648.66)], nosnap=True,
         v=[('sync', 'face', 402, Z, None, 1004)],
         float=False,
         fx=[
-            dict(kind='flash', at=1.05, dur=0.30, color=Y, intensity=0.45),
-            dict(kind='flash', at=3.78, dur=0.34, color=G, intensity=0.58),
-            dict(kind='action', at=3.95, dur=1.45, text='*ULTIMATE COPE*', preset='se_text3', anim='type', color=Y, size=56, y=TOPY),
+            dict(kind='flash', at=1.05, dur=0.28, color=Y, intensity=0.45),
+            dict(kind='wash', at=3.78, dur=0.32, color=G, intensity=0.42),
+            dict(kind='action', at=3.85, dur=1.45, text='*DIFFERENT MINDSET*', preset='se_text3', anim='se', color=Y, size=56, y=TOPY),
         ],
     ),
-    # Seg 4 (11.31 - 15.04s): TJR "I can turn 800 into zero in two minutes."
+    # Seg 4 (11.11 - 14.84s): TJR "I can turn 800 into zero in two minutes."
     dict(
         aud=[(2665.55, 2669.28)], nosnap=True,
         v=[('sync', 'face', 405, Z, None, 1003)],
         float=False,
         fx=[
-            dict(kind='wash', at=1.62, dur=0.40, color=R, intensity=0.75),
-            dict(kind='vipfx_shake2', at=1.62, dur=0.40, intensity=0.38),
-            dict(kind='poori_zoom', at=1.62, dur=0.36, fromScale=1.0, toScale=1.09, mode='snap'),
+            dict(kind='wash', at=1.62, dur=0.36, color=R, intensity=0.52),
+            dict(kind='poori_zoom', at=1.62, dur=0.36, fromScale=1.0, toScale=1.08, mode='snap'),
         ],
     ),
-    # Seg 5 (15.10 - 24.55s): TJR "Oh damn, I really think about all the things that I could have spent 800,000 on. [laughs] And I'm like, oh yeah, that could have been towards something a little bit more beneficial."
+    # Seg 5 (14.84 - 24.19s): TJR "Oh damn, I really think about all the things that I could have spent 800,000 on. [laughs] And I'm like, oh yeah, that could have been towards something a little bit more beneficial."
     dict(
-        aud=[(2671.65, 2681.10)], nosnap=True,
+        aud=[(2671.65, 2681.00)], nosnap=True,
         v=[('sync', 'face', 399, Z, None, 1005)],
         float=False,
         fx=[
-            dict(kind='flash', at=3.15, dur=0.32, color=Y, intensity=0.50),
-            dict(kind='whiteflash', at=4.22, dur=0.12),
-            dict(kind='action', at=4.25, dur=1.25, text='*BRO IS ACTUALLY LAUGHING*', preset='vipfx_text_realization', anim='type', size=54, y=TOPY),
-            dict(kind='flash', at=8.75, dur=0.30, color=G, intensity=0.48),
+            dict(kind='flash', at=3.15, dur=0.28, color=Y, intensity=0.42),
+            dict(kind='poori_zoom', at=4.22, dur=0.34, fromScale=1.0, toScale=1.07, mode='snap'),
+            dict(kind='action', at=4.22, dur=1.25, text='*PURE PERSPECTIVE*', preset='vipfx_text_realization', anim='se', size=56, y=TOPY),
+            dict(kind='wash', at=8.70, dur=0.30, color=G, intensity=0.40),
         ],
     ),
-    # Seg 6 (24.55 - 26.35s): TJR "It's like a lesson." (180ms tight gap) "That's all."
+    # Seg 6 (24.19 - 25.91s): TJR "It's like a lesson." (180ms tight gap) "That's all."
     dict(
-        aud=[(2686.62, 2687.58), (2687.98, 2688.82)], nosnap=True,
+        aud=[(2686.72, 2687.58), (2687.98, 2688.84)], nosnap=True,
         v=[('sync', 'face', 405, Z, None, 996)],
         float=False,
         fx=[
-            dict(kind='wash', at=0.42, dur=0.36, color=R, intensity=0.68),
-            dict(kind='flash', at=1.35, dur=0.32, color=Y, intensity=0.55),
+            dict(kind='wash', at=0.32, dur=0.32, color=R, intensity=0.48),
+            dict(kind='flash', at=1.28, dur=0.28, color=Y, intensity=0.42),
         ],
     ),
-    # Seg 7 (26.35 - 28.70s): deagzzz ENDING (SAME song hits its natural +52 dB beat drop at 83.00s!)
-    # Slow-mo on TJR's deadpan shrug + warm sepia-bronze CC + snow + 6.7/7.5Hz shake + 😭 + se_text4 crimson *PUNCHLINE* + fade to black
+    # Seg 7 (25.91 - 28.26s): deagzzz ENDING (SAME song hits its natural +52 dB beat drop at 83.00s!)
+    # Slow-mo on TJR's calm deadpan nod + warm sepia-bronze CC + snow + 6.7/7.5Hz shake + 🤯 + bold se_text4 *ELITE MINDSET* + clean final 0.38s fade to black
     dict(
         aud=[], tail=2.35,
         v=[(2688.58, 'face', 405, Z, None, 992)],
         slowmo=6.2, nocaps=True,
         fx=[
             dict(kind='deagend', at=0.0, dur=2.35),
-            dict(kind='overlay', at=0.0, dur=2.35, src='xs/overlays/snow.mp4', opacity=0.30, mode='deagend'),
+            dict(kind='overlay', at=0.0, dur=2.35, src='xs/overlays/snow.mp4', opacity=0.28, mode='deagend'),
             dict(kind='deagend_text', at=0.0, dur=2.35,
-                 src='xs/emoji/loudly-crying-face_1f62d.png',
-                 text='*MOST EXPENSIVE LESSON*',
-                 preset='se_text4', color='#be000a', italic=True, size=56, y=925, echo=True),
+                 src='xs/emoji/exploding-head_1f92f.png',
+                 text='*ELITE MINDSET*',
+                 preset='se_text4', color='#be000a', italic=True, size=72, y=925, echo=True),
         ],
     ),
 ]
@@ -185,18 +182,18 @@ GLOBAL_FX = [
 # Rule 2 + Rule 3: per-beat preset diversity (ONLY se_text3, se_text4, and non-rainbow vipfx_text_*; 100% Lemon Milk)
 # + ID-locked tracking on Brez's "NO." (locked to center/left person so it never jumps to guy on right)
 CAP_OVERRIDES = [
-    dict(t0=0.00, t1=2.20, track=False),                               # clean centered hook across Seg 0 cut
+    dict(t0=0.00, t1=2.20, track=False),                               # clean centered hook
     dict(t0=2.20, t1=4.40, preset='vipfx_text_money'),                 # "MINUS $1.5M." slam-down elastic!
     dict(t0=4.40, t1=5.45, preset='se_text4', track='left'),           # Brez's "NO." crimson white-stroke, ID-locked to Brez!
     dict(t0=5.45, t1=6.90, preset='vipfx_text_popup'),                 # "THIS IS GOING TO SOUND CRAZY"
     dict(t0=8.60, t1=10.30, preset='se_text3'),                        # "A POSITIVE IN MY LIFE." metallic ridges shimmer
-    dict(t0=10.30, t1=11.35, preset='se_text3', quote=True),           # Brez O.S. "WHY IS THAT?" cyan quotes
-    dict(t0=11.35, t1=12.80, preset='vipfx_text_money'),               # "I CAN TURN $800K"
-    dict(t0=12.80, t1=15.05, preset='se_text4'),                       # "INTO ZERO IN TWO MINUTES." crimson white-stroke!
-    dict(t0=17.95, t1=19.60, preset='vipfx_text_money'),               # "$800,000 ON." slam-down elastic!
-    dict(t0=23.20, t1=24.50, preset='se_text3'),                       # "MORE BENEFICIAL." metallic shimmer
-    dict(t0=24.50, t1=25.55, preset='se_text4'),                       # "IT'S LIKE A LESSON." crimson white-stroke!
-    dict(t0=25.55, t1=26.35, preset='se_text3'),                       # "THAT'S ALL." metallic shimmer
+    dict(t0=10.30, t1=11.15, preset='se_text3', quote=True),           # Brez O.S. "WHY IS THAT?" cyan quotes
+    dict(t0=11.15, t1=12.60, preset='vipfx_text_money'),               # "I CAN TURN $800K"
+    dict(t0=12.60, t1=14.85, preset='se_text4'),                       # "INTO ZERO IN TWO MINUTES." crimson white-stroke!
+    dict(t0=17.70, t1=19.40, preset='vipfx_text_money'),               # "$800,000 ON." slam-down elastic!
+    dict(t0=22.90, t1=24.20, preset='se_text3'),                       # "MORE BENEFICIAL." metallic shimmer
+    dict(t0=24.20, t1=25.15, preset='se_text4'),                       # "IT'S LIKE A LESSON." crimson white-stroke!
+    dict(t0=25.15, t1=25.95, preset='se_text3'),                       # "THAT'S ALL." metallic shimmer
 ]
 
 # Rule 5: Purposeful deagzzz SFX kit (zero spam, 1-to-1 comedic triggers + typing_se.mp3 on every *ASTERISK*)
@@ -204,14 +201,14 @@ MI = 'public/xs/sfx/mi/'
 SFX = [
     dict(src=MI + 'vine_boom.mp3', seg=1, off=0.50, len=1.0, vol=0.55),                 # "Minus 1.5"
     dict(src=MI + 'fahh.mp3', seg=2, off=0.05, len=0.95, vol=0.46),                     # Brez "No."
-    dict(src=MI + 'typing_se.mp3', seg=2, off=0.34, len=0.68, vol=0.34),                # *SOUL LEFT HIS BODY*
-    dict(src=MI + 'awkward-cricket-sound-effect.mp3', seg=3, off=3.78, len=1.35, vol=0.40),  # "positive in my life"
-    dict(src=MI + 'typing_se.mp3', seg=3, off=3.95, len=0.85, vol=0.32),                # *ULTIMATE COPE*
+    dict(src=MI + 'typing_se.mp3', seg=2, off=0.34, len=0.68, vol=0.34),                # *SPEECHLESS*
+    dict(src=MI + 'awkward-cricket-sound-effect.mp3', seg=3, off=3.78, len=1.30, vol=0.40),  # "positive in my life"
+    dict(src=MI + 'typing_se.mp3', seg=3, off=3.85, len=0.85, vol=0.32),                # *DIFFERENT MINDSET*
     dict(src=MI + 'vine_boom.mp3', seg=4, off=1.60, len=1.0, vol=0.55),                 # "into zero"
     dict(src=MI + 'bell.mp3', seg=5, off=3.15, len=0.85, vol=0.40),                     # "$800,000"
     dict(src=MI + 'camera_shutter.mp3', seg=5, off=4.20, len=0.45, vol=0.48),           # TJR cracks up laughing
-    dict(src=MI + 'typing_se.mp3', seg=5, off=4.25, len=0.85, vol=0.32),                # *BRO IS ACTUALLY LAUGHING*
-    dict(src=MI + 'fahh.mp3', seg=6, off=1.35, len=0.90, vol=0.48),                     # "That's all."
+    dict(src=MI + 'typing_se.mp3', seg=5, off=4.22, len=0.85, vol=0.32),                # *PURE PERSPECTIVE*
+    dict(src=MI + 'fahh.mp3', seg=6, off=1.25, len=0.90, vol=0.48),                     # "That's all."
     dict(src=MI + 'camera_flash.mp3', seg=7, off=0.0, len=0.45, vol=0.35),              # ending 1-frame flash (SAME song drops!)
 ]
 AUTO_FX = False

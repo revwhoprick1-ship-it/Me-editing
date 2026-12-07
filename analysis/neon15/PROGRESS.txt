@@ -1,2 +1,3 @@
 2026-12-07T04:43:27Z Step 1 start: reading STYLE.md, DIFF_v6.md, TEXT_STYLE_GUIDE.md, prowler.py, SE XML, and ref inventory.
 2026-12-07T04:51:00Z PART_A_DONE wrote analysis/neon15/MISSED.md (measured 13 deagzzz refs vs prowler_v6 across all 10 hard rules + USER UPDATE allowing vipfx_text_* non-rainbow + se_text3/se_text4, and documented deagzzz Trigger->Action playbook)
+2026-12-07T05:17:00Z V1_AUDITED out/xs/tjr8_v1.mp4 (28.63s, 16.18Mbps, 97.1% face det, single-song drop +19.3dB bass); wrote DIFF_v1.md; now building tjr8_v2 fixing campaign-positive realizations, sharp Brez/TJR frames, ending 0.38s fade & big se_text4 text, translucent flashes, and >=350ms gaps
