@@ -76,3 +76,25 @@ Write in each style JSON which preset it was based on (`"base_preset"`).
   - S09: money is still yellow-green.
 - Pass bar for every style: fill_med_MAE <= 8 AND glow d4/d10 MAE <= 12. Regenerate compare.jpg after each fix.
 - Write DONE only when all 11 pass, and print the table.
+
+## USER FEEDBACK (08:10Z): NOT EXACT. REDO. Phase 2, same words.
+1. **Same words first.** Render each style with the ref's EXACT words: "WHO ARE YOU?", "YOU HAVE LAST NAME", "RONALDO", "SO YOU MUST BE / ITALIAN RIGHT?", "WHAT ARE THEY FILMING", "WHY THEY FILMING?", "WAIT IS HE SELLING / GREEN APPLES?", "*GRANDPA GOT AURA*", "*GIVES MONEY*", "*CHECKING*", "*SCAMMED HIMSELF*".
+   - Same position and size, overlaid on the SAME ref frame with the text removed. Then compare pixel by pixel. With the same letters, any diff is a style error.
+2. **Shadows:** copy the exact drop shadow of each style: direction/offset, blur, colour, opacity, and any second shadow layer. Measure from the diff below and right of the letters.
+3. **Outline:** copy the exact stroke: width, colour, inner/outer/centre, any second stroke, any gradient or bevel on the stroke. Zoom 4x on single letters (e.g. the "W", "O", "?") and compare edge profiles across the stroke.
+4. **Shine/texture motion is NOT just left to right.** Examine every frame of each moving style at full res. Then copy the motion exactly, frame by frame. For each, find:
+   - the direction/angle and whether it changes
+   - its shape (band / radial / diagonal / sparkle / multiple bands)
+   - speed, start/end timing and loop
+   - blend mode and colour
+   - whether it moves per letter
+5. Deliverables:
+   - `/tmp/neon16/same_words.jpg`: REF | REPLICA | 4x zoom diff, per style.
+   - `/tmp/neon16/zoom_letters.jpg`: 4x zoom crops of the ref vs the replica letters.
+   - `/tmp/neon16/motion_<style>.jpg`: every-frame strips, ref above and replica below.
+6. **Pass bar:**
+   - Per style, on the same words: mean abs diff in the text region (text bbox + 40 px) <= 4/255.
+   - The 4x zoom shows no visible difference in stroke or shadow.
+   - Motion strips match frame for frame.
+7. Then re-render "GAYLORD JORHO" with the final params → `compare.jpg`.
+8. Write DONE only when all of the above pass.
