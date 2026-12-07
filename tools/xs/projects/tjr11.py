@@ -74,10 +74,10 @@ K_SEG2A = [[0.00, 940], [0.58, 990], [0.98, 905], [1.36, 770]]
 K_SEG2B = [[0.00, 1090], [0.46, 1060], [0.92, 980]]
 # Seg 2c (621.60-624.90, 3.30s): full-bleed 2-shot (TJR left + couple right taking cash)
 K_SEG2C = [[0.00, 485], [0.50, 600], [1.00, 780], [1.60, 890], [2.40, 975], [3.30, 970]]
-# Seg 2d (624.92-626.26, 1.34s): full-bleed 2-shot (smiling dad holding cash left + TJR gesturing right)
-K_SEG2D = [[0.00, 1205], [0.60, 1230], [1.10, 1215], [1.34, 1170]]
-# Seg 3a (627.64-629.08, 1.44s): full-bleed 2-shot (TJR full head left + passerby right waving "I'm good")
-K_SEG3A = [[0.00, 970], [0.60, 1020], [1.05, 1135], [1.22, 1145], [1.44, 985]]
+# Seg 2d (624.92-626.26, 1.34s): full-bleed 2-shot (smiling dad holding cash left + TJR gesturing right, zero right-edge clip!)
+K_SEG2D = [[0.00, 1210], [0.55, 1235], [1.05, 1255], [1.34, 1265]]
+# Seg 3a (627.64-629.08, 1.44s): full-bleed 2-shot (TJR full head left with >120px margin + passerby waving right)
+K_SEG3A = [[0.00, 960], [0.60, 990], [0.95, 1020], [1.18, 1060], [1.44, 960]]
 # Seg 3b (629.38-630.95, 1.57s): full-bleed 2-shot (TJR smiling left + stranger walking straight past behind)
 K_SEG3B = [[0.00, 560], [0.60, 700], [1.15, 920], [1.57, 940]]
 # Seg 3c (630.65-635.68, 5.03s): solo TJR counting & fanning $500 bills
