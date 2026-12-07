@@ -65,18 +65,19 @@ G, Y, C = '#24FF18', '#FFFF24', '#29FFFD'
 Z_FULL = 0.75                  # full-bleed 3:4 (1080*1.3333=1440px, vw=810px, ZERO blur borders)
 Z_SOLO = 0.76                  # full-bleed 3:4 medium close-up (vw=800px)
 TOPY = 365                     # upper safe band inside 3:4 (240..1680), cleanly above heads
+ENTER = [None]                 # zero default clip-entry blur/yellow/bw flashes (100% sharp cuts!)
 
 # YuNet-measured camera cx keyframes (verified on miami1080.mp4 1369.5-1401.0s):
-# Seg 0 (1369.72-1371.92, 2.20s): Full-bleed 2-shot — TJR (cx~640) + Interviewer (cx~1090) -> midpoint 855->845
-K_SEG0 = [[0.00, 860], [1.10, 850], [2.20, 840]]
-# Seg 1 (1372.32-1377.09, 4.77s): Solo hero TJR — TJR cx 716->812->865->846->871->890->897 (mic off-screen right)
-K_SEG1 = [[0.00, 760], [0.70, 815], [1.45, 860], [2.65, 875], [3.70, 890], [4.77, 892]]
+# Seg 0 (1369.72-1371.92, 2.20s): Full-bleed 2-shot — TJR (cx 694->617) + Interviewer (cx 1125->1072), zero left-edge face clip!
+K_SEG0 = [[0.00, 785], [1.10, 765], [2.20, 755]]
+# Seg 1 (1372.32-1377.09, 4.77s): Solo hero TJR — TJR cx 716->812->865->846->871->890 (mic off-screen right)
+K_SEG1 = [[0.00, 725], [0.70, 775], [1.45, 810], [2.65, 825], [3.70, 835], [4.77, 838]]
 # Seg 2 (1377.09-1381.63, 4.54s): Smooth 2-shot pan to Tim (cx 322->475->610->517) + TJR (cx 857->916->916->848), mic 100% off-screen right
-K_SEG2 = [[0.00, 880], [0.85, 815], [1.41, 705], [1.95, 695], [2.50, 705], [2.95, 695], [3.60, 725], [4.54, 740]]
-# Seg 3 (1381.63-1386.32, 4.69s): Full-bleed 2-shot keeping Tim (cx 428->568->629->510) + TJR (cx 791->864->892->850)
-K_SEG3 = [[0.00, 745], [1.20, 750], [2.40, 775], [3.50, 795], [4.69, 765]]
-# Seg 4 (1397.60-1398.90, 1.30s): Dreamy purple-lights close-up of TJR (cx 820->860) with Tim behind him
-K_SEG4 = [[0.00, 825], [0.65, 845], [1.30, 860]]
+K_SEG2 = [[0.00, 838], [0.85, 790], [1.41, 705], [1.95, 695], [2.50, 705], [2.95, 695], [3.60, 715], [4.54, 725]]
+# Seg 3 (1381.63-1386.32, 4.69s): Full-bleed 2-shot keeping Tim (cx 428->568->629->510) + TJR (cx 791->864->892->850), mic off-screen right
+K_SEG3 = [[0.00, 725], [1.20, 730], [2.40, 745], [3.50, 755], [4.69, 735]]
+# Seg 4 (1389.10-1390.30, 1.20s): Razor-sharp dap-up handshake (sharp=45-58) — TJR (cx~780) + Interviewer (cx~1180) + Tim behind
+K_SEG4 = [[0.00, 780], [0.60, 830], [1.20, 835]]
 
 SEGS = [
     # Seg 0 (0.00 - 2.20s): Instant hook — Interviewer 2-shot "What is your subathon about? What's your goal, what you working towards?"
@@ -115,23 +116,19 @@ SEGS = [
         aud=[(1381.63, 1386.32)], nosnap=True,
         v=[('sync', K_SEG3, 420, Z_FULL, None)],
         float=False, zoom=0.0,
-        fx=[
-            # Unspoken narrative context asterisk (~2.4s per ASTERISK_STUDY, zero dialogue echo!)
-            dict(kind='action', at=1.10, dur=2.45, text='*ALL FOR HIS BRO*',
-                 preset='deagzzz_money_lime', size=58, y=TOPY),
-        ],
-    ),
-    # Seg 4 (16.20 - 17.40s): Interviewer "That's what's up, bro. I appreciate you." (ends 1387.58s, zero bleed) over dreamy TJR+Tim visual
-    dict(
-        aud=[(1386.38, 1387.58)], nosnap=True,
-        v=[(1397.60, K_SEG4, 400, Z_FULL, None)],
-        float=False, zoom=0.02,
         fx=[],
     ),
-    # Seg 5 (17.50 - 20.30s): Soft heartfelt deagend ending on slow-mo TJR+Tim smiling in purple arena lights
+    # Seg 4 (16.20 - 17.40s): Interviewer "That's what's up, bro. I appreciate you." over razor-sharp dap-up handshake (1389.10-1390.30s, sharp=45-58)
+    dict(
+        aud=[(1386.38, 1387.58)], nosnap=True,
+        v=[(1389.10, K_SEG4, 380, Z_FULL, None)],
+        float=False, zoom=0.0,
+        fx=[],
+    ),
+    # Seg 5 (17.40 - 20.20s): Heartfelt deagend ending on RAZOR-SHARP TJR beaming + Tim smiling behind him (1394.80-1395.35s, sharp=81-86!)
     dict(
         aud=[], tail=2.80,
-        v=[(1399.00, 860, 390, Z_SOLO, None, 860)],
+        v=[(1394.80, 665, 380, Z_FULL, None, 665)],
         slowmo=5.2, nocaps=True,
         fx=[
             dict(kind='deagend', at=0.0, dur=2.80),
@@ -169,7 +166,6 @@ MI = 'public/xs/sfx/mi/'
 SFX = [
     dict(src=MI + 'pop_bubble.mp3', seg=2, off=1.35, len=0.35, vol=0.24),          # TIM ▼ tag pops in
     dict(src=MI + 'camera_shutter.mp3', seg=2, off=2.92, len=0.45, vol=0.34),      # snapshot freeze of Tim smiling
-    dict(src=MI + 'typing_se.mp3', seg=3, off=1.10, len=0.85, vol=0.26),           # *ALL FOR HIS BRO*
     dict(src=MI + 'camera_flash.mp3', seg=5, off=0.00, len=0.45, vol=0.26),        # heartfelt deagend ending
 ]
 AUTO_FX = False
