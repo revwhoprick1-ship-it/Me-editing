@@ -27,7 +27,8 @@ Write `analysis/neon15/MISSED.md`: what we still got wrong vs the refs. At minim
 - No white bars.
 
 ### 2. Text presets
-- ONLY the Speed Edits presets **SE_4 and SE_3** (`se_text4`, `se_text3`). See:
+- USER UPDATE: also use the **vipfx text presets** (`vipfx_text_*`, from `footage/packs/IshowSpeed Editing Pack by @vipfxofficial/Texts like deadzzzshorts by © vipfxofficial .xml`), together with SE_4 / SE_3. Pick per text type what matches the refs. Still NO rainbow / `vipfx_text_colorchange`.
+- Speed Edits presets **SE_4 and SE_3** (`se_text4`, `se_text3`). See:
   - `out/xs/text_presets/TEXT_STYLE_GUIDE.md`
   - `out/xs/presets_used/SE Speed Edits pack/`
 - Use their text animations from the Speed Edits XML `footage/packs/speededits/text_anim.xml`, the way the refs animate text.
