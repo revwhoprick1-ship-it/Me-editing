@@ -95,7 +95,7 @@ type Clip = {
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
 };
 type Word = {t: string; f: number; c: string};
-type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; font?: string; preset?: TextPresetId};
+type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; sk?: number[][]; font?: string; preset?: TextPresetId};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
@@ -201,10 +201,26 @@ const hitsOf = (d: FData) =>
       red: (e.color ?? '').toLowerCase().startsWith('#ff1') || (e.color ?? '').toLowerCase().startsWith('#ff2') || (e.color ?? '').toLowerCase() === 'red',
     }));
 
-type CamSample = {z: number; dx: number; dy: number; rot: number; bright: number; blur: number; rgb: number; glitchStrength: number; glitchSeed: number; mirror: boolean; shutterTune: number; waveAmt: number};
+type CamSample = {z: number; dx: number; dy: number; rot: number; bright: number; blur: number; vBlur: number; rgb: number; glitchStrength: number; glitchSeed: number; mirror: boolean; shutterTune: number; waveAmt: number};
+
+// Shared deagzzz ending camera motion (measured across ref_mrbeast, ref_first_thought, ref_bird, twice_weight):
+// 6.7Hz + 7.5Hz crisp handheld shake + 3.9Hz wobble + 0.85Hz drift + +4.8%/s zoom-in + vertical directional blur entry
+const evalDeagEndMotion = (t: number) => {
+  const dx = 14 * Math.sin(2 * Math.PI * 6.7 * t + 0.4)
+    + 11 * Math.sin(2 * Math.PI * 4.1 * t + 1.7)
+    + 9 * Math.sin(2 * Math.PI * 0.85 * t + 0.9);
+  const dy = 11 * Math.sin(2 * Math.PI * 7.5 * t + 1.9)
+    + 9 * Math.sin(2 * Math.PI * 3.7 * t + 0.5)
+    + 7 * Math.sin(2 * Math.PI * 0.95 * t + 2.3);
+  const rot = 0.55 * Math.sin(2 * Math.PI * 6.7 * t + 1.1)
+    + 0.45 * Math.sin(2 * Math.PI * 3.9 * t + 2.5);
+  const z = 1.05 + 0.048 * t;
+  const vBlur = t < 0.28 ? 44 * Math.exp(-t / 0.068) : 0;
+  return {dx, dy, rot, z, vBlur};
+};
 
 const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): CamSample => {
-  let z = 1, dx = 0, dy = 0, rot = 0, rgb = 0, blur = 0, bright = 1, glitchStrength = 0, glitchSeed = 0;
+  let z = 1, dx = 0, dy = 0, rot = 0, rgb = 0, blur = 0, vBlur = 0, bright = 1, glitchStrength = 0, glitchSeed = 0;
   let mirror = false, shutterTune = 0, waveAmt = 0;
   for (const h of hits) {
     const k = fExact - h.f;
@@ -229,16 +245,15 @@ const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): C
       continue;
     }
     if (h.kind === 'deagend') {
-      // deagzzz ending preset (neon10 SPEC 1.2): S_Shake wiggle + slow linear zoom-in + S_Flicker + vertical blur entry
+      // deagzzz ending preset (neon10 SPEC 1.2 + ref FFT): 6.7/7.5Hz S_Shake + linear zoom-in + S_Flicker + vertical blur entry
       if (k >= h.dur) continue;
-      const sx = 16 * Math.sin(2 * Math.PI * 4.1 * t + 0.7) + 7 * Math.sin(2 * Math.PI * 5.3 * t + 2.1);
-      const sy = 12 * Math.sin(2 * Math.PI * 3.7 * t + 1.9) + 6 * Math.sin(2 * Math.PI * 5.9 * t + 0.4);
-      dx += sx * 1.33; dy += sy * 1.33;                      // 1080x1440 px -> 1080x1920 canvas scale is 1:1 in x; keep generous
-      rot += 0.5 * Math.sin(2 * Math.PI * 4.4 * t + 1.3);
-      z *= 1.04 + 0.042 * t;                                 // 1.04 overscan (mirror edges) + ~4.2%/s push-in
+      const m = evalDeagEndMotion(t);
+      dx += m.dx; dy += m.dy;
+      rot += m.rot;
+      z *= m.z;
       const fl = 1 + 0.055 * Math.sin(2 * Math.PI * 1.0 * t) + 0.045 * Math.sin(2 * Math.PI * 8.0 * t + 1.1) + 0.035 * Math.sin(2 * Math.PI * 17.0 * t + 2.4);
       bright *= Math.min(1.18, Math.max(0.82, fl));
-      blur = Math.max(blur, 9 * Math.exp(-t / 0.07) * (t < 0.28 ? 1 : 0));
+      vBlur = Math.max(vBlur, m.vBlur);
       mirror = true;
       continue;
     }
@@ -370,7 +385,7 @@ const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): C
     }
     if (h.red && t < 0.22) rgb = Math.max(rgb, 14 * h.intensity * (1 - t / 0.22));
   }
-  return {z, dx, dy, rot, bright, blur, rgb, glitchStrength, glitchSeed, mirror, shutterTune, waveAmt};
+  return {z, dx, dy, rot, bright, blur, vBlur, rgb, glitchStrength, glitchSeed, mirror, shutterTune, waveAmt};
 };
 
 const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) => {
@@ -406,8 +421,10 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
   const totalBlur = Math.max(s.blur, motionSoftBlur);
   const tr = `translate(${s.dx.toFixed(1)}px, ${s.dy.toFixed(1)}px) rotate(${s.rot.toFixed(2)}deg) scale(${s.z.toFixed(4)})`;
   const waveId = s.waveAmt > 0.02 ? `camwave-${f}` : undefined;
+  const vBlurId = s.vBlur > 0.5 ? `camvblur-${f}` : undefined;
   const fltParts = [
     totalBlur > 0.25 ? `blur(${totalBlur.toFixed(1)}px)` : '',
+    vBlurId ? `url(#${vBlurId})` : '',
     Math.abs(s.bright - 1) > 0.02 ? `brightness(${s.bright.toFixed(3)})` : '',
     waveId ? `url(#${waveId})` : '',
   ].filter(Boolean);
@@ -431,6 +448,15 @@ const CamFX: React.FC<{d: FData; children: React.ReactNode}> = ({d, children}) =
             <filter id={waveId} x="-10%" y="-10%" width="120%" height="120%">
               <feTurbulence type="fractalNoise" baseFrequency="0.008 0.022" numOctaves={2} seed={f % 97} result="t" />
               <feDisplacementMap in="SourceGraphic" in2="t" scale={18 * s.waveAmt} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+      )}
+      {vBlurId && (
+        <svg width={0} height={0} style={{position: 'absolute', pointerEvents: 'none'}}>
+          <defs>
+            <filter id={vBlurId} x="-5%" y="-25%" width="110%" height="150%">
+              <feGaussianBlur stdDeviation={`0 ${s.vBlur.toFixed(1)}`} />
             </filter>
           </defs>
         </svg>
@@ -531,6 +557,11 @@ const capOffX = (c: Cap, f: number): number => {
   if (!c.xk || !c.xk.length) return 0;
   if (c.xk.length === 1) return c.xk[0][1];
   return interpolate(f, c.xk.map((k) => k[0]), c.xk.map((k) => k[1]), {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+};
+const capScale = (c: Cap, f: number): number => {
+  if (!c.sk || !c.sk.length) return 1;
+  if (c.sk.length === 1) return c.sk[0][1];
+  return interpolate(f, c.sk.map((k) => k[0]), c.sk.map((k) => k[1]), {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
 };
 
 // vipfx / poori preset entrance (scale + opacity) from the pack XML keyframes; shared by Action and Captions
@@ -640,7 +671,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
       style={{
         position: 'absolute', left: 0, width: W, top: capTop(c, f, d.capY), opacity: exitO * pe.op,
         filter: exitBlur > 0.15 ? `blur(${exitBlur.toFixed(1)}px)` : undefined,
-        transform: `translate(${(capOffX(c, f) + fl.x).toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift).toFixed(4)})`,
+        transform: `translate(${(capOffX(c, f) + fl.x).toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(scIn * scDrift * capScale(c, f)).toFixed(4)})`,
         transformOrigin: '50% 45%',
       }}>
       {c.lines.map((l, i) => (
@@ -712,10 +743,12 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const fl = (e.f0 + f) >= d.fps ? floatXYR(t, e.f0 + 19, 2.0, 0.30) : {x: 0, y: 0, r: 0};
   const hueDeg = e.hueShift ? e.hueShift * Math.min(1, t / Math.max(0.2, dur)) : 0;
 
-  // Position: tracked pts (face-tracked Null) or static (x, y)
+  // Position & optional face-size scale: tracked pts ([x, y] or [x, y, scale]) or static (x, y)
   const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : null;
   const posX = pt ? pt[0] - W / 2 : (e.x !== undefined ? e.x - W / 2 : 0);
   const posY = pt ? pt[1] : (e.y ?? d.capY);
+  const trackSc = pt && pt.length >= 3 ? pt[2] : 1;
+  sc *= trackSc;
 
   // Build glyphs (Fade Up Characters for 'type', full words for 'pop'/'fade'/'poori')
   // For L40/L42/L44 texttransform presets, reveal words progressively via XML end curve
@@ -1004,7 +1037,8 @@ const Rewind: React.FC = () => {
 const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = e.f1 - e.f0;
   const fadeOutN = e.mode === 'deagend' ? Math.max(4, Math.round(0.75 * d.fps)) : 4;
-  const o = interpolate(f, [0, 3, Math.max(4, n - fadeOutN), Math.max(5, n)], [0, 1, 1, 0], clamp) * (e.opacity ?? 1.0);
+  const endF = e.mode === 'deagend' ? Math.max(5, n - 2) : Math.max(5, n);
+  const o = interpolate(f, [0, 3, Math.max(4, endF - fadeOutN), endF], [0, 1, 1, 0], clamp) * (e.opacity ?? 1.0);
   const alpha = e.src!.endsWith('.webm');
   return (
     <AbsoluteFill style={{mixBlendMode: alpha ? 'normal' : 'screen', opacity: o, pointerEvents: 'none'}}>
@@ -1196,12 +1230,14 @@ const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const t = f / d.fps;
   const dur = n / d.fps;
   const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : [e.x ?? W * 0.56, e.y ?? 420];
+  const trackSc = pt.length >= 3 ? pt[2] : 1;
   const s = e.size ?? 170;
-  const sc = popScale(t, 1.35);
+  const sc = popScale(t, 1.35) * trackSc;
   const op = interpolate(t, [0, 0.06, Math.max(0.10, dur - 0.10), dur], [0, 1, 1, 0], clamp);
   const wob = Math.sin(t * 7.5 + e.f0) * 3.5;
   if (e.text) {
-    const st: XSStyle = {...resolveFont(e.font ?? 'rubik', XS_DEFAULT), size: e.size ?? 68};
+    const baseSt = resolveFont(e.font, XS_DEFAULT);
+    const st: XSStyle = {...baseSt, size: e.size ?? 68};
     const col = e.color ?? 'yellow';
     return (
       <div
@@ -1210,7 +1246,7 @@ const Alert: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
           transform: `rotate(${((e.rot ?? 0) + wob).toFixed(1)}deg) scale(${sc.toFixed(4)})`,
           transformOrigin: '50% 50%',
         }}>
-        <XSLine t={t} st={st} gs={[{t: e.text, c: col, o: 1}]} seed={e.f0 + 3} italic={e.italic ?? true} />
+        <XSLine t={t} dur={dur} st={st} gs={[{t: e.text, c: col, o: 1}]} seed={e.f0 + 3} italic={e.italic ?? true} preset={e.preset} />
       </div>
     );
   }
@@ -1720,7 +1756,7 @@ const SpeedLines: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 // deagzzz ending (neon10 SPEC 1.1): warm sepia-bronze high-contrast CC + highlight bloom + heavy vignette + 1-frame flash + fade to black
 const DeagEndCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
-  const fade = interpolate(t, [dur - 0.75, dur], [0, 1], clamp);
+  const fade = interpolate(t, [dur - 0.80, Math.max(0.1, dur - 0.06)], [0, 1], clamp);
   return (
     <>
       <AbsoluteFill style={{backdropFilter: 'saturate(0.58) sepia(0.34) contrast(1.22) brightness(0.97)'}} />
@@ -1730,32 +1766,44 @@ const DeagEndCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     </>
   );
 };
-// ending emoji + red *PUNCHLINE* (neon10 SPEC 1.2 table): resolve out of the blur at +0.15 s, ride the shake, fade with the frame
+// ending emoji + vipfx *PUNCHLINE* (neon10 SPEC 1.2 + Rule 6/8): resolves out of vertical blur at +0.15 s, rides exact CamFX shake/zoom, fades with frame
 const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
-  if (t < 0.15) return null;
-  const k = interpolate(t, [0.15, 0.24], [0, 1], clamp);
-  const fade = 1 - interpolate(t, [dur - 0.75, dur], [0, 1], clamp);
-  const sx = 16 * Math.sin(2 * Math.PI * 4.1 * t + 0.7) + 7 * Math.sin(2 * Math.PI * 5.3 * t + 2.1);
-  const sy = 12 * Math.sin(2 * Math.PI * 3.7 * t + 1.9) + 6 * Math.sin(2 * Math.PI * 5.9 * t + 0.4);
-  const z = 1 + 0.042 * t;
+  if (t < 0.14) return null;
+  const k = interpolate(t, [0.14, 0.25], [0, 1], clamp);
+  const fade = 1 - interpolate(t, [dur - 0.80, Math.max(0.1, dur - 0.06)], [0, 1], clamp);
+  const m = evalDeagEndMotion(t);
+  const z = m.z / 1.05;
   const col = e.color ?? '#EE0006';
-  const echoT = t - 0.15;
-  const echoDur = 0.45;
+  const preset: TextPresetId = e.preset ?? 'vipfx_text_scale';
+  const st0: XSStyle = {...resolveFont(e.font, XS_DEFAULT), size: e.size ?? 68, shine: e.shine ?? 0.95};
+  const words = (e.text ?? '').split(' ').map((w) => ({t: w, c: col, o: 1}));
+  const echoT = t - 0.14;
+  const echoDur = 0.48;
   const showEcho = Boolean(e.echo) && Boolean(e.src) && echoT >= 0 && echoT < echoDur;
   const echoP = clamp01(echoT / echoDur);
-  const echoSc = 1.0 + 1.8 * (1 - Math.pow(1 - echoP, 2.2));
-  const echoOp = 0.52 * Math.pow(1 - echoP, 1.6);
+  const echoSc = 1.0 + 1.9 * (1 - Math.pow(1 - echoP, 2.2));
+  const echoOp = 0.55 * Math.pow(1 - echoP, 1.6);
+  const vbId = k < 0.98 ? `deagend-tb-${f}` : undefined;
   return (
-    <AbsoluteFill style={{opacity: fade * k, filter: `blur(${((1 - k) * 8).toFixed(1)}px)`,
-      transform: `translate(${sx.toFixed(1)}px, ${sy.toFixed(1)}px) scale(${z.toFixed(4)}) rotate(${(0.5 * Math.sin(2 * Math.PI * 4.4 * t + 1.3)).toFixed(3)}deg)`}}>
+    <AbsoluteFill style={{opacity: fade * k, filter: vbId ? `url(#${vbId})` : undefined,
+      transform: `translate(${m.dx.toFixed(1)}px, ${m.dy.toFixed(1)}px) rotate(${m.rot.toFixed(3)}deg) scale(${z.toFixed(4)})`}}>
+      {vbId && (
+        <svg width={0} height={0} style={{position: 'absolute', pointerEvents: 'none'}}>
+          <defs>
+            <filter id={vbId} x="-5%" y="-25%" width="110%" height="150%">
+              <feGaussianBlur stdDeviation={`0 ${((1 - k) * 26).toFixed(1)}`} />
+            </filter>
+          </defs>
+        </svg>
+      )}
       {showEcho && <Img src={staticFile(e.src!)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
         opacity: echoOp, transform: `scale(${echoSc.toFixed(4)})`, filter: 'drop-shadow(0 0 24px rgba(255,220,120,0.55))'}} />}
       {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
         filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,220,120,0.35))'}} />}
-      <div style={{position: 'absolute', left: 40, width: W - 80, top: (e.y ?? 952) + 188, transform: 'translateY(-50%)', textAlign: 'center',
-        fontFamily: 'LemonMilkBold', fontWeight: 700, fontStyle: e.italic ? 'italic' : 'normal', fontSize: e.size ?? 68, lineHeight: 1.05, color: col,
-        textShadow: `0 5px 10px rgba(0,0,0,0.88), 0 0 26px ${col}bf, 0 0 48px ${col}66`}}>{e.text}</div>
+      <div style={{position: 'absolute', left: 0, width: W, top: (e.y ?? 952) + 178, transform: 'translateY(-50%)'}}>
+        <XSLine t={t} dur={dur} st={st0} gs={words} seed={e.f0 + 11} italic={Boolean(e.italic)} preset={preset} />
+      </div>
     </AbsoluteFill>
   );
 };

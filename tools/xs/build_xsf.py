@@ -398,33 +398,50 @@ def main():
                 if 'rx' in e: e['rx'] = round(e['rx'] * c0['s'], 1)
                 if 'ry' in e: e['ry'] = round(e['ry'] * c0['s'], 1)
                 del e['keys']
-            elif e.get('track') == 'face':  # auto face-track (x, y) in output space (e.g. deagzzz label/spotlight/action)
+            elif e.get('track') == 'face':  # auto face-track (x, y, face-size scale) in output space (deagzzz label/spotlight/action/alert)
                 c0 = [x for x in clips if x['f0'] <= f0 < x['f0'] + x['n']][0]
                 n_ev = max(1, f1 - f0)
                 ox, oy = e.pop('offset', [0, 0])
                 cap_v = cv2.VideoCapture(c0.get('srcfile', P.SRC))
+                src_fps = cap_v.get(cv2.CAP_PROP_FPS) or FPS
+                step_f = src_fps / FPS
                 cap_v.set(cv2.CAP_PROP_POS_MSEC, (c0['src'] + (f0 - c0['f0']) / FPS) * 1000)
-                fxs, fys = [], []
+                fxs, fys, fhs = [], [], []
                 k_sc = SW / 960; DET.setInputSize((960, int(round(SH / k_sc))))
-                for _ in range(n_ev):
-                    ok, fr_img = cap_v.read()
-                    if not ok: fxs.append(None); fys.append(None); continue
+                last_si, fr_img, ok = -1, None, True
+                for j_i in range(n_ev):
+                    si = int(round(j_i * step_f))
+                    while last_si < si and ok:
+                        ok, fr_img = cap_v.read(); last_si += 1
+                    if not ok or fr_img is None: fxs.append(None); fys.append(None); fhs.append(None); continue
                     _, dets = DET.detect(cv2.resize(fr_img, (960, int(round(SH / k_sc)))))
-                    if dets is None: fxs.append(None); fys.append(None); continue
+                    if dets is None: fxs.append(None); fys.append(None); fhs.append(None); continue
                     b = max(dets, key=lambda r: r[2] * r[3])
-                    fxs.append(float((b[0] + b[2] / 2) * k_sc)); fys.append(float((b[1] + b[3] / 2) * k_sc))
+                    fxs.append(float((b[0] + b[2] / 2) * k_sc))
+                    fys.append(float((b[1] + b[3] / 2) * k_sc))
+                    fhs.append(float(b[3] * k_sc))
                 cap_v.release()
                 idx = np.arange(n_ev); ok_m = np.array([v is not None for v in fxs])
                 if ok_m.sum() >= 2:
-                    tx = gs(np.interp(idx, idx[ok_m], np.array([v for v in fxs if v is not None])), 5)
-                    ty = gs(np.interp(idx, idx[ok_m], np.array([v for v in fys if v is not None])), 5)
+                    tx = gs(np.interp(idx, idx[ok_m], np.array([v for v in fxs if v is not None])), 4)
+                    ty = gs(np.interp(idx, idx[ok_m], np.array([v for v in fys if v is not None])), 4)
+                    th = gs(np.interp(idx, idx[ok_m], np.array([v for v in fhs if v is not None])), 4)
+                elif ok_m.sum() == 1:
+                    tx = np.full(n_ev, [v for v in fxs if v is not None][0])
+                    ty = np.full(n_ev, [v for v in fys if v is not None][0])
+                    th = np.full(n_ev, [v for v in fhs if v is not None][0])
                 else:
-                    tx = np.full(n_ev, SW / 2); ty = np.full(n_ev, SH * 0.4)
+                    tx = np.full(n_ev, SW / 2); ty = np.full(n_ev, SH * 0.4); th = np.full(n_ev, 180.0)
                 pts = []
                 for j_i, f in enumerate(range(f0, f0 + n_ev)):
                     c = [x for x in clips if x['f0'] <= f < x['f0'] + x['n']][0]
                     cxf = c['cx'][f - c['f0']]
-                    pts.append([round(W / 2 + (float(tx[j_i]) - cxf) * c['s'] + ox, 1), round(c['top'] + float(ty[j_i]) * c['s'] + oy, 1)])
+                    topf = c['tops'][f - c['f0']] if c.get('tops') else c['top']
+                    fh_out = float(th[j_i]) * c['s']
+                    sc = float(np.clip((fh_out / 300.0) ** 0.55, 0.72, 1.25))
+                    px = float(np.clip(W / 2 + (float(tx[j_i]) - cxf) * c['s'] + ox * sc, 160, W - 160))
+                    py = float(np.clip(topf + float(ty[j_i]) * c['s'] + oy * sc, CROP_PAD + 60, H - CROP_PAD - 80))
+                    pts.append([round(px, 1), round(py, 1), round(sc, 3)])
                 e['pts'] = pts; del e['track']
             ev.append(dict(e, f0=f0, f1=max(f0 + 1, f1)))
     for e in getattr(P, 'GLOBAL_FX', []):
@@ -703,49 +720,101 @@ def main():
     fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I={tgt_lufs:.1f}:TP=-1.5:LRA=11[o]")
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
 
-    # ---- deagzzz head-tracked captions ("Limes Are Yellow"): each caption sits just under the speaker's face and follows it
+    # ---- deagzzz head-tracked captions & follow=True action text (position + face-size scaling, Rule 7)
+    gap = float(getattr(P, 'CAP_TRACK_GAP', 44)); cap_h = float(getattr(P, 'CAP_TRACK_H', 160))
+    ymin, ymax = getattr(P, 'CAP_TRACK_RANGE', (CROP_PAD + 90, H - CROP_PAD - 120))
+    def face_box_out(f, pick='largest'):
+        """Return (fox, ft, fb, fh, sc) in output canvas coords for frame f, or None."""
+        c = next((c for c in clips if c['f0'] <= f < c['f0'] + c['n']), None)
+        if c is None or c.get('file'): return None
+        t = c['src'] + (f - c['f0']) / FPS
+        cap_v = cv2.VideoCapture(c.get('srcfile', P.SRC)); cap_v.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, img = cap_v.read(); cap_v.release()
+        if not ok: return None
+        k = img.shape[1] / 960; DET.setInputSize((960, int(round(img.shape[0] / k))))
+        _, dd = DET.detect(cv2.resize(img, (960, int(round(img.shape[0] / k)))))
+        if dd is None: return None
+        fi = min(len(c['cx']) - 1, f - c['f0'])
+        cx = c['cx'][fi]; s = c['s']; topf = c['tops'][fi] if c.get('tops') else c['top']
+        boxes = []
+        for b in dd:
+            x0, y0, bw, bh = [v * k for v in b[:4]]
+            ox = W / 2 + (x0 + bw / 2 - cx) * s
+            ft, fb = topf + y0 * s, topf + (y0 + bh) * s
+            if 60 < ox < W - 60 and CROP_PAD - 80 < fb and ft < H - CROP_PAD + 80:
+                boxes.append((bw * bh, ox, ft, fb, bh * s))
+        if not boxes: return None
+        if pick == 'left': _, fox, ft, fb, fh = min(boxes, key=lambda q: q[1])
+        elif pick == 'right': _, fox, ft, fb, fh = max(boxes, key=lambda q: q[1])
+        else: _, fox, ft, fb, fh = max(boxes, key=lambda q: q[0])
+        sc = float(np.clip((fh / 300.0) ** 0.55, 0.72, 1.25))
+        return (fox, ft, fb, fh, sc)
+
+    def track_span(f0, f1, want='below', pick='largest', require_offcenter=False, max_chars=8, font_px=72):
+        """Sample face every ~4 frames across [f0, f1) and return smooth (xk, yk, sk) keyframes, clamped so text never clips off-screen."""
+        n = max(1, f1 - f0)
+        step = max(2, min(4, n // 4)) if n > 8 else max(1, n // 2)
+        fs = sorted(set(list(range(f0, f1, step)) + [f1 - 1]))
+        samples = []
+        for f in fs:
+            bx = face_box_out(f, pick=pick)
+            if bx is None: continue
+            fox, ft, fb, fh, sc = bx
+            if require_offcenter and abs(fox - W / 2) < 0.12 * W: continue
+            if want == 'top':
+                y = float(np.clip(ft - 82 * sc, ymin, ymax - cap_h))
+            else:
+                y = fb + gap * sc
+                if y + cap_h > ymax: y = ft - cap_h - gap * sc
+                y = float(np.clip(y, ymin, ymax - cap_h))
+            half_w = min(W * 0.42, max(150.0, max_chars * font_px * 0.42 * sc))
+            x_lo = min(W / 2, 72.0 + half_w)
+            x_hi = max(W / 2, W - 72.0 - half_w)
+            x = float(np.clip(fox, x_lo, x_hi))
+            samples.append((f, x, y, sc))
+        if not samples: return None
+        # Smooth sampled trajectory if >= 3 points
+        xs = np.array([q[1] for q in samples]); ys = np.array([q[2] for q in samples]); scs = np.array([q[3] for q in samples])
+        if len(samples) >= 3:
+            xs = gs(xs, 1.0); ys = gs(ys, 1.0); scs = gs(scs, 1.0)
+        f_list = [q[0] for q in samples]
+        return (
+            [[f, round(float(v) - W / 2, 1)] for f, v in zip(f_list, xs)],
+            [[f, round(float(v), 1)] for f, v in zip(f_list, ys)],
+            [[f, round(float(v), 3)] for f, v in zip(f_list, scs)],
+            (f_list, xs, ys, scs),
+        )
+
+    # *ACTION* text with follow=True rides above the speaker's head (per-frame position + face-size scale!)
+    for e in ev:
+        if e.get('kind') == 'action' and e.get('follow'):
+            pick = e.pop('follow') if isinstance(e.get('follow'), str) else 'largest'
+            e.pop('follow', None)
+            res = track_span(e['f0'], e['f1'], want='top', pick=pick, require_offcenter=False,
+                             max_chars=len(e.get('text', '')), font_px=float(e.get('size', 64)))
+            if res:
+                _, _, _, (f_list, xs, ys, scs) = res
+                f_all = np.arange(e['f0'], e['f1'])
+                px = np.interp(f_all, f_list, xs)
+                py = np.interp(f_all, f_list, ys)
+                ps = np.interp(f_all, f_list, scs)
+                e['pts'] = [[round(float(x), 1), round(float(y), 1), round(float(s), 3)] for x, y, s in zip(px, py, ps)]
+                e.pop('y', None)
+
+    cap_font_px = float((getattr(P, 'CAP_STYLE', None) or {}).get('size', 72))
     if getattr(P, 'CAP_TRACK', False):
-        gap = float(getattr(P, 'CAP_TRACK_GAP', 34)); cap_h = float(getattr(P, 'CAP_TRACK_H', 190))
-        ymin, ymax = getattr(P, 'CAP_TRACK_RANGE', (300, 1480))
         deag = getattr(P, 'CAP_TRACK', False) == 'deagzzz'
-        def face_out(f, want='below'):
-            c = next((c for c in clips if c['f0'] <= f < c['f0'] + c['n']), None)
-            if c is None or c.get('file'): return None
-            t = c['src'] + (f - c['f0']) / FPS
-            cap_v = cv2.VideoCapture(c.get('srcfile', P.SRC)); cap_v.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, img = cap_v.read(); cap_v.release()
-            if not ok: return None
-            k = img.shape[1] / 960; DET.setInputSize((960, int(round(img.shape[0] / k))))
-            _, dd = DET.detect(cv2.resize(img, (960, int(round(img.shape[0] / k)))))
-            if dd is None: return None
-            cx = c['cx'][min(len(c['cx']) - 1, f - c['f0'])]; s = c['s']
-            boxes = []
-            for b in dd:
-                x0, y0, bw, bh = [v * k for v in b[:4]]
-                ox = W / 2 + (x0 + bw / 2 - cx) * s
-                if 80 < ox < W - 80: boxes.append((bw * bh, c['top'] + y0 * s, c['top'] + (y0 + bh) * s, ox))
-            if not boxes: return None
-            _, ft, fb, fox = max(boxes)
-            if want == 'top': return float(max(ymin, ft - 70))  # *ACTION* text riding just above the head
-            if deag and abs(fox - W / 2) < 0.15 * W: return None  # neon10: centred speaker -> caption stays fixed centre
-            y = fb + gap
-            if y + cap_h > ymax: y = ft - cap_h - gap          # face low in frame: text goes above the head
-            return float(min(ymax - cap_h, max(ymin, y)))
-        for e in ev:   # *ACTION* text with follow=True rides above the speaker's head
-            if e.get('kind') == 'action' and e.get('follow'):
-                yk = [[f, y] for f in sorted({e['f0'], (e['f0'] + e['f1']) // 2, e['f1'] - 1}) for y in [face_out(f, 'top')] if y is not None]
-                if yk: e['y'] = round(sum(y for _, y in yk) / len(yk), 1)
         for cap in caps:
             if deag and sum(len(l) for l in cap['lines']) > 3: continue   # long lines stay fixed centre
-            n = cap['f1'] - cap['f0']
-            fs = sorted({cap['f0'], cap['f0'] + n // 2, cap['f1'] - 1}) if n > 12 else [cap['f0']]
-            yk = [[f, y] for f in fs for y in [face_out(f)] if y is not None]
-            if yk:
-                cap['yk'] = [[f, round(y, 1)] for f, y in yk]
+            mc = max((len(' '.join(w['t'] for w in l)) for l in cap['lines']), default=8)
+            res = track_span(cap['f0'], cap['f1'], want='below', pick='largest', require_offcenter=deag,
+                             max_chars=mc, font_px=cap_font_px)
+            if res:
+                cap['xk'], cap['yk'], cap['sk'], _ = res
         print('tracked caps', sum(1 for c in caps if 'yk' in c), '/', len(caps))
     cp = getattr(P, 'CAP_PRESETS', None)   # a different text preset per caption (list, cycled by caption index)
     if cp:
         for i, cap in enumerate(caps): cap['preset'] = cp[i % len(cp)]
-    for o in getattr(P, 'CAP_OVERRIDES', []):   # per-speaker look: font / whole-line colour / quotes / preset, by timeline seconds
+    for o in getattr(P, 'CAP_OVERRIDES', []):   # per-speaker look: font / whole-line colour / quotes / preset / track / scale, by timeline seconds
         for cap in caps:
             if o['t0'] - 0.05 <= cap['f0'] / FPS < o['t1']:
                 if o.get('font'): cap['font'] = o['font']
@@ -758,8 +827,17 @@ def main():
                         cap['lines'][0][0]['t'] = '"' + cap['lines'][0][0]['t']
                     if not cap['lines'][-1][-1]['t'].endswith('"'):
                         cap['lines'][-1][-1]['t'] = cap['lines'][-1][-1]['t'] + '"'
+                if o.get('track') is False:
+                    cap.pop('xk', None); cap.pop('yk', None); cap.pop('sk', None)
+                elif o.get('track'):
+                    pick = o['track'] if isinstance(o['track'], str) else 'largest'
+                    mc = max((len(' '.join(w['t'] for w in l)) for l in cap['lines']), default=8)
+                    res = track_span(cap['f0'], cap['f1'], want='below', pick=pick, require_offcenter=False,
+                                     max_chars=mc, font_px=cap_font_px)
+                    if res: cap['xk'], cap['yk'], cap['sk'], _ = res
                 if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
                 if o.get('x') is not None: cap['xk'] = [[cap['f0'], float(o['x'])]]
+                if o.get('scale') is not None: cap['sk'] = [[cap['f0'], float(o['scale'])]]
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
     GRADES = dict(clearfast='lut3d=tools/xs/clear/CLEAR_color.cube,unsharp=7:7:1.0',   # colour-only CLEAR (LUT kept local, not in git)
