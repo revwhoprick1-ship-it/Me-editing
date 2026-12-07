@@ -1,0 +1,39 @@
+# Neon task 16: pixel-perfect replicas of the deagzzz text styles + reusable style files
+
+You do the work. Claude checks.
+- Progress: `analysis/neon16/PROGRESS.txt` (append, UTC).
+- When finished: `analysis/neon16/DONE`.
+- Never commit media, credentials or personal details. Do not git push.
+
+## Targets
+- `/tmp/neon16/target_styles.jpg`: 11 styles, one per tile. Grid is 2 columns, tiles 540x127, scaled from 1440x1920 refs.
+- Source frames are in `footage/deag3/npc*.mp4` and `footage/deag3/limes*.mp4`. Use the full-res frames, not the jpg.
+  - Find the exact frames with `/tmp/claude-0/tx/band.py` logic. Bands: (110,430), (800,1140), (1140,1460).
+- Some styles have **moving textures** (shine/gradient sweeps, animated fills, glow pulse). Check frame by frame (every frame, not every 1/3 s) and copy the motion too.
+- Font: Lemon Milk (find it in the repo / resources). Check weight, italic/skew, letter spacing, stroke, glow radius and colour, drop shadow, gradient, texture.
+- Presets that may already match: `out/xs/text_presets/TEXT_STYLE_GUIDE.md`, the vipfx XML in `footage/packs/`, `footage/packs/speededits/text_anim.xml`, and `src/xs/XSF.tsx`.
+
+## Steps
+1. For each style: measure from the ref frame, then make a replica with the text **"GAYLORD JORHO"**.
+   - Keep the same colour logic: a two-colour style keeps its accent on one word, and so on.
+2. Render each replica on the same background crop as the ref, at the same size and position.
+3. Compare the ref text with the replica text on that background:
+   - side by side
+   - a diff heat map
+   - edge/colour metrics
+4. Fix every difference and repeat. **Do not stop until each style matches pixel-perfect**: same font, stroke, glow, colours, gradient, texture and motion. Only the letters differ.
+5. For moving styles, also compare a frame strip over the animation.
+
+## Deliver
+- **Reusable style files, usable anywhere:** `tools/textstyles/`.
+  - One file per style, `deagzzz_<name>.json`. Each holds every parameter: font file, size, tracking, skew, fill/gradient stops, stroke, glow layers, shadow, texture + motion keyframes, entry animation.
+  - Plus `tools/textstyles/render_text.py`: a renderer CLI that renders any text with any style.
+    - `--style --text --out png|mov(alpha) --w --h --dur`
+    - Must output transparent PNG and transparent video (ProRes 4444 / webm alpha).
+  - Plus a Remotion component `src/textstyles/DeagzzzText.tsx` that reads the same JSON.
+  - Plus `tools/textstyles/README.md`: a table with style name, what deagzzz uses it for (caption / accent word / *asterisk* realization / ending) and the usage command.
+- Stills, saved to `/tmp/neon16/` (not git):
+  - `/tmp/neon16/compare.jpg`: rows of REF | REPLICA "GAYLORD JORHO", for all 11 styles.
+  - `/tmp/neon16/replicas.jpg`: all replicas only.
+  - Strips for the moving styles.
+- Write `analysis/neon16/DONE` only when every style passes.
