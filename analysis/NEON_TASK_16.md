@@ -98,3 +98,7 @@ Write in each style JSON which preset it was based on (`"base_preset"`).
    - Motion strips match frame for frame.
 7. Then re-render "GAYLORD JORHO" with the final params → `compare.jpg`.
 8. Write DONE only when all of the above pass.
+
+## Claude note (09:47Z)
+- In calibrate_all11, S05 cyan diverged (12.47 → 28.00; core 64.5). Keep the best-so-far params per style; never accept a worse result. Re-run S05 from its pre-calibration params, with tighter bounds on skew/fill.
+- The remaining error is mostly at the EDGE (13–20) → stroke width, softness and anti-aliasing. Fit the stroke profile on the 4x zoom crops.
