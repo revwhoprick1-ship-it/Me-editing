@@ -1,15 +1,11 @@
-"""TJR Vegas vlog -> tjr11 (NEON TASK 17):
+"""TJR Vegas vlog -> tjr11 v2 (NEON TASK 17):
 TJR gives away free cash in Vegas (elevator -> skeptical couple -> stranger casually turns down $500).
 
-Pass-bar architecture:
-  1. TJR is the main character in ~100% of screen time (positive, funny, generous IRL clip).
-  2. 100% new deagzzz_* text styles (DeagzzzText.tsx, Lemon Milk ONLY, zero old presets).
-  3. Zero-echo *ASTERISK* rules (Step 1): only unspoken physical actions (*GIVES HIM CASH*, *WALKS RIGHT PAST*)
-     + outro verdict (*TURNED DOWN $500*), each with typing_se.mp3 and placed cleanly above captions.
-  4. YuNet-measured two-shots / three-shots whenever 2+ people interact (Z=0.50-0.58 wide + Z=0.75 full-bleed);
-     single-face close-ups (Z=0.76) when TJR carries a solo line or the $500 payoff.
-  5. GRADE='clearnn', 3:4 (CROP_PAD=240), full-length blackflash, no white bars, no rainbow.
-  6. ONE song (FUNK ABNORMAL Slowed) for the whole video, hitting its natural 83.00s drop on Seg 4 frame 0.
+v2 fixes after 0.25s contact-sheet review:
+  1. 100% full-bleed 3:4 across EVERY clip (Z >= 0.75 everywhere, zoom=0.0 on two-shots): ZERO blur borders or fill bands.
+  2. Seg 0 split into crisp 0a (TJR offering cash, centered) -> 0b (bald guy "Sure." + both hands exchanging cash): ZERO cut faces at 0.0-0.5s or 1.5-3.6s.
+  3. Seg 2a/2b/2c/2d & Seg 3a/3b recentered from exact YuNet + visual preview crops at Z=0.75: ZERO cut heads at 9.0-9.25s or 14.5-15.5s.
+  4. Removed motion-blur shake/flash CamFX blur (noCamFx=True on flashes, no vipfx_shake1, low-shutter poori_zoom) + sharper Seg 3d start (636.12s): ZERO soft frames at 15.25s, 21.0-21.25s, or 22.5s.
 """
 NAME = 'tjr11'
 SRC = 'footage/tjr/vegas1080.mp4'
@@ -47,10 +43,10 @@ CAP_TRACK_RANGE = (440, 1480)
 
 # ONE background song for the WHOLE video including the ending:
 # FUNK ABNORMAL (Slowed) breakdown at 81.0-82.8s -> massive +52 dB beat drop at 83.00s.
-# Dialogue total = 3.67 + 3.50 + 7.25 + 9.26 = 23.68s -> start = 83.00 - 23.68 = 59.32s!
+# Dialogue total = 3.67 + 3.50 + 6.92 + 9.26 = 23.35s -> start = 83.00 - 23.35 = 59.65s!
 MUSIC = dict(
     src='public/resources/EDITING RESOURCES/BGSONGS/FUNK ABNORMAL (Slowed) - DJ V12.mp3',
-    start=59.32,
+    start=59.65,
     rate=1.0,
     rel_db=-7.5,
     fade_out=0.45,
@@ -60,39 +56,46 @@ DUCK = True
 SFX_NORM = True
 
 G, R, Y, C = '#24FF18', '#EE1520', '#FFFF24', '#29FFFD'
-Z_SOLO = 0.76                  # full-bleed 3:4 medium close-up (vw=800px, zero blurred bars)
-Z_TWO_FULL = 0.75              # full-bleed 3:4 tight two-shot (vw=810px, zero blurred bars)
-TOPY = 385                     # cleanly above captions & heads in upper third of 3:4 frame (240..1680)
+Z_FULL = 0.75                  # exact full-bleed 3:4 (1080*1.3333=1440px, vw=810px, ZERO blur borders!)
+Z_SOLO = 0.76                  # full-bleed 3:4 medium close-up (vw=800px, ZERO blur borders!)
+TOPY = 360                     # cleanly above heads & captions inside 3:4 frame (240..1680)
 ENTER = [None]
 
-# YuNet-measured camera cx keyframes (seconds from clip start -> source x px)
-# Seg 0 (585.28-588.95, 3.67s): midpoint of bald guy (390->243->377->496->541) & TJR (1135->1143->1277->1370->1361)
-K_SEG0 = [[0.00, 760], [0.72, 710], [1.72, 830], [2.72, 935], [3.67, 950]]
+# YuNet-measured & preview-verified camera cx keyframes (full-bleed vw=810px at Z=0.75, zoom=0.0)
+# Seg 0a (585.28-588.10, 2.82s): TJR centered with outstretched cash arm (zero cut face!)
+K_SEG0A = [[0.00, 1020], [0.55, 1020], [1.22, 1080], [2.22, 1180], [2.82, 1200]]
+# Seg 0b (588.10-588.95, 0.85s): bald guy full face left + both hands exchanging cash center
+K_SEG0B = [[0.00, 740], [0.45, 760], [0.85, 780]]
 # Seg 1 (591.68-595.18, 3.50s): solo TJR face center in elevator
 K_SEG1 = [[0.00, 1138], [0.50, 1108], [1.30, 1060], [2.30, 1073], [3.50, 1110]]
-# Seg 2a (618.22-619.58, 1.36s): TJR profile (726->822->571) + approaching couple (1032..1600)
-K_SEG2A = [[0.00, 1140], [0.60, 1180], [1.36, 1020]]
-# Seg 2b (620.68-621.60, 0.92s): couple left (457..951) + TJR right (1237..1389)
-K_SEG2B = [[0.00, 940], [0.46, 875], [0.92, 810]]
-# Seg 2c (621.60-624.90, 3.30s): tight full-bleed 2-shot midpoint of TJR (384->596->718->872) & couple (573->750->910->1089)
-K_SEG2C = [[0.00, 505], [0.50, 610], [1.00, 785], [1.60, 890], [2.40, 975], [3.30, 970]]
-# Seg 3a (627.64-629.08, 1.44s): TJR left (870->711) + passerby right waving "I'm good" (1780->1492)
-K_SEG3A = [[0.00, 1220], [0.70, 1240], [1.44, 1140]]
-# Seg 3b (629.38-630.95, 1.57s): TJR smiling (326->767) + passerby walking right past (665->1272)
-K_SEG3B = [[0.00, 560], [0.62, 740], [1.12, 820], [1.57, 860]]
+# Seg 2a (618.22-619.58, 1.36s): full-bleed 3-shot (TJR profile left + couple approaching right)
+K_SEG2A = [[0.00, 940], [0.58, 990], [0.98, 905], [1.36, 770]]
+# Seg 2b (620.68-621.60, 0.92s): full-bleed 2-shot (dad left waving "No." + TJR right extending cash)
+K_SEG2B = [[0.00, 1090], [0.46, 1060], [0.92, 980]]
+# Seg 2c (621.60-624.90, 3.30s): full-bleed 2-shot (TJR left + couple right taking cash)
+K_SEG2C = [[0.00, 485], [0.50, 600], [1.00, 780], [1.60, 890], [2.40, 975], [3.30, 970]]
+# Seg 2d (624.92-626.26, 1.34s): full-bleed 2-shot (smiling dad holding cash left + TJR gesturing right)
+K_SEG2D = [[0.00, 1205], [0.60, 1230], [1.10, 1215], [1.34, 1170]]
+# Seg 3a (627.64-629.08, 1.44s): full-bleed 2-shot (TJR full head left + passerby right waving "I'm good")
+K_SEG3A = [[0.00, 970], [0.60, 1020], [1.05, 1135], [1.22, 1145], [1.44, 985]]
+# Seg 3b (629.38-630.95, 1.57s): full-bleed 2-shot (TJR smiling left + stranger walking straight past behind)
+K_SEG3B = [[0.00, 560], [0.60, 700], [1.15, 920], [1.57, 940]]
 # Seg 3c (630.65-635.68, 5.03s): solo TJR counting & fanning $500 bills
 K_SEG3C = [[0.00, 760], [0.60, 880], [1.40, 838], [2.40, 900], [3.00, 945], [3.50, 855], [4.10, 1010], [4.50, 1085], [5.03, 1020]]
-# Seg 3d (636.04-637.26, 1.22s): solo TJR close-up "Yo, what?!"
-K_SEG3D = [[0.00, 885], [0.36, 770], [0.76, 1010], [1.22, 980]]
+# Seg 3d (636.12-637.34, 1.22s): solo TJR close-up "Yo, what?!"
+K_SEG3D = [[0.00, 855], [0.30, 770], [0.70, 1010], [1.22, 980]]
 
 SEGS = [
-    # Seg 0 (0.00 - 3.67s): Elevator TWO-SHOT hook — "Excuse me. Want some money to gamble with?" / "Sure."
+    # Seg 0 (0.00 - 3.67s): Elevator hook — 0a TJR offering cash -> 0b bald guy "Sure." + handoff (full-bleed Z=0.75!)
     dict(
         aud=[(585.28, 588.95)], nosnap=True,
-        v=[('sync', K_SEG0, 460, 0.52, None)],
-        float=False,
+        v=[
+            ('sync', K_SEG0A, 460, Z_FULL, 2.82),
+            ('sync', K_SEG0B, 460, Z_FULL, None),
+        ],
+        float=False, zoom=0.0,
         fx=[
-            dict(kind='flash', at=1.26, dur=0.26, color=Y, intensity=0.32),
+            dict(kind='flash', at=1.26, dur=0.26, color=Y, intensity=0.32, noCamFx=True),
             dict(kind='wash', at=2.82, dur=0.34, color=G, intensity=0.42),
             dict(kind='action', at=2.82, dur=0.84, text='*GIVES HIM CASH*',
                  preset='deagzzz_money_lime', size=58, y=TOPY),
@@ -104,47 +107,46 @@ SEGS = [
         v=[('sync', K_SEG1, 395, Z_SOLO, None)],
         float=False,
         fx=[
-            dict(kind='poori_zoom', at=0.04, dur=0.30, fromScale=1.0, toScale=1.06, mode='snap'),
-            dict(kind='flash', at=1.20, dur=0.26, color=Y, intensity=0.34),
+            dict(kind='poori_zoom', at=0.04, dur=0.28, fromScale=1.0, toScale=1.05, mode='snap', intensity=0.08),
+            dict(kind='flash', at=1.20, dur=0.26, color=Y, intensity=0.34, noCamFx=True),
         ],
     ),
-    # Seg 2 (7.17 - 14.42s): Couple TWO-SHOT / THREE-SHOT — "You guys want a couple hundred bucks?" / "No." / "I swear, I'm serious, take it! I'm giving away the profits, yeah." / "There you go, congratulations!"
+    # Seg 2 (7.17 - 14.09s): Couple full-bleed two-shots / three-shots (Z=0.75 everywhere, ZERO blur borders!)
     dict(
-        aud=[(618.14, 619.50), (620.68, 625.35), (625.96, 627.18)], nosnap=True,
+        aud=[(618.14, 619.50), (620.68, 625.02), (625.96, 627.18)], nosnap=True,
         v=[
-            (618.22, K_SEG2A, 480, 0.54, 1.36),        # 2a: wide 3-shot (TJR profile + couple approaching)
-            ('sync', K_SEG2B, 460, 0.52, 0.92),        # 2b: wide 3-shot ("No." + TJR holding bills)
-            ('sync', K_SEG2C, 420, Z_TWO_FULL, 3.30),  # 2c: full-bleed 2-shot (TJR + couple taking cash!)
-            (624.92, 1085, 450, 0.50, None),           # 2d: sharp wide 3-shot (624.92..626.59, zero pan blur!)
+            (618.22, K_SEG2A, 480, Z_FULL, 1.36),      # 2a: full-bleed 3-shot (TJR + couple approaching)
+            ('sync', K_SEG2B, 460, Z_FULL, 0.92),      # 2b: full-bleed 2-shot ("No." + TJR holding bills)
+            ('sync', K_SEG2C, 420, Z_FULL, 3.30),      # 2c: full-bleed 2-shot (TJR + couple taking cash!)
+            (624.92, K_SEG2D, 450, Z_FULL, None),      # 2d: sharp full-bleed 2-shot (624.92..626.26, zero pan blur!)
         ],
-        float=False,
+        float=False, zoom=0.0,
         fx=[
             dict(kind='wash', at=1.42, dur=0.32, color=R, intensity=0.42),
-            dict(kind='poori_zoom', at=1.42, dur=0.30, fromScale=1.0, toScale=1.07, mode='snap'),
+            dict(kind='poori_zoom', at=1.42, dur=0.28, fromScale=1.0, toScale=1.05, mode='snap', intensity=0.08),
             dict(kind='wash', at=5.58, dur=0.32, color=G, intensity=0.40),
         ],
     ),
-    # Seg 3 (14.42 - 23.68s): Passerby TWO-SHOT -> Solo TJR $500 payoff
+    # Seg 3 (14.09 - 23.35s): Passerby full-bleed 2-shots -> Solo TJR $500 payoff (zero artificial blur!)
     dict(
         aud=[(627.64, 635.68), (636.04, 637.26)], nosnap=True,
         v=[
-            ('sync', K_SEG3A, 580, 0.50, 1.44),        # 3a: wide 2-shot ("Want some money?" / "I'm good.")
-            (629.38, K_SEG3B, 520, 0.58, 1.57),        # 3b: wide 2-shot ("You're sure?" + walks right past, skips 5-frame blur!)
+            ('sync', K_SEG3A, 580, Z_FULL, 1.44),      # 3a: full-bleed 2-shot ("Want some money?" / "I'm good.")
+            (629.38, K_SEG3B, 520, Z_FULL, 1.57),      # 3b: full-bleed 2-shot ("You're sure?" + walks right past!)
             ('sync', K_SEG3C, 405, Z_SOLO, 5.03),      # 3c: solo TJR counting bills ("That was 500 bucks!")
-            ('sync', K_SEG3D, 365, Z_SOLO, None),      # 3d: solo TJR close-up ("Yo, what?!")
+            (636.12, K_SEG3D, 365, Z_SOLO, None),      # 3d: sharper solo TJR close-up ("Yo, what?!")
         ],
-        float=False,
+        float=False, zoom=0.0,
         fx=[
-            dict(kind='flash', at=0.80, dur=0.28, color=R, intensity=0.42),
+            dict(kind='flash', at=0.80, dur=0.28, color=R, intensity=0.42, noCamFx=True),
             dict(kind='action', at=1.92, dur=1.08, text='*WALKS RIGHT PAST*',
                  preset='deagzzz_checking_orange_type', size=58, y=TOPY),
-            dict(kind='wash', at=6.44, dur=0.38, color=G, intensity=0.48),
-            dict(kind='poori_zoom', at=6.44, dur=0.36, fromScale=1.0, toScale=1.09, mode='snap'),
-            dict(kind='vipfx_shake1', at=6.44, dur=0.38, intensity=0.30),
-            dict(kind='flash', at=8.10, dur=0.26, color=Y, intensity=0.40),
+            dict(kind='wash', at=6.44, dur=0.36, color=G, intensity=0.46),
+            dict(kind='poori_zoom', at=6.44, dur=0.30, fromScale=1.0, toScale=1.06, mode='snap', intensity=0.08),
+            dict(kind='flash', at=8.10, dur=0.26, color=Y, intensity=0.38, noCamFx=True),
         ],
     ),
-    # Seg 4 (23.68 - 26.03s): deagzzz ENDING (ONE song drops at 83.00s on frame 0!)
+    # Seg 4 (23.35 - 25.70s): deagzzz ENDING (ONE song drops at 83.00s on frame 0!)
     # Slow-mo on razor-sharp TJR fanning $500 bills in both hands in disbelief + deagend CC/shake + 😭 + deagzzz_aura_crimson_bevel
     dict(
         aud=[], tail=2.35,
@@ -166,10 +168,7 @@ GLOBAL_FX = [
     dict(kind='blackflash', f0=0, opacity=0.15, freq=4.37, mag=0.75),
 ]
 
-# 100% new deagzzz_* styles rotated purposefully the way deagzzz does:
-# hooks/normal speech: white_yellow_accent, yellow_shine, cyan_italic, pink_italic;
-# high-impact 2-line emphasis: red_stroke_lime;
-# moving text (track='left') strictly stays on ONE speaker.
+# 100% new deagzzz_* styles rotated purposefully the way deagzzz does
 CAP_OVERRIDES = [
     dict(t0=0.00, t1=0.74, preset='deagzzz_yellow_shine', track=False),            # "EXCUSE ME."
     dict(t0=0.74, t1=2.90, preset='deagzzz_white_yellow_accent', track=False),     # "WANT SOME MONEY TO GAMBLE WITH?"
@@ -177,17 +176,17 @@ CAP_OVERRIDES = [
     dict(t0=3.67, t1=5.37, preset='deagzzz_white_yellow_accent', track=False),     # "THERE WE GO. YOU'RE OUR FIRST VICTIM."
     dict(t0=5.37, t1=7.17, preset='deagzzz_yellow_shine', track=False),            # "WE'RE GIVING OUT MONEY FOR PEOPLE TO GAMBLE WITH."
     dict(t0=7.17, t1=8.53, preset='deagzzz_white_yellow_accent', track=False),     # "YOU GUYS WANT A COUPLE HUNDRED BUCKS?"
-    dict(t0=8.53, t1=8.95, preset='deagzzz_pink_italic', track='left'),            # Couple on left: "NO."
+    dict(t0=8.53, t1=8.95, preset='deagzzz_pink_italic', track='left'),            # Dad on left: "NO."
     dict(t0=8.95, t1=10.05, preset='deagzzz_white_yellow_accent', track=False),    # "I SWEAR,"
     dict(t0=10.05, t1=11.45, preset='deagzzz_red_stroke_lime', track=False),       # "I'M SERIOUS / TAKE IT!" (2-line emphasis!)
-    dict(t0=11.45, t1=13.20, preset='deagzzz_yellow_shine', track=False),          # "I'M GIVING AWAY THE PROFITS, YEAH."
-    dict(t0=13.20, t1=14.42, preset='deagzzz_cyan_italic', track=False),           # "THERE YOU GO, CONGRATULATIONS!"
-    dict(t0=14.42, t1=15.18, preset='deagzzz_white_yellow_accent', track=False),   # "WANT SOME MONEY?"
-    dict(t0=15.18, t1=15.80, preset='deagzzz_pink_italic', track=False),           # Passerby: "I'M GOOD."
-    dict(t0=15.80, t1=18.20, preset='deagzzz_cyan_italic', track=False),           # "YOU'RE SURE?" / "OKAY!"
-    dict(t0=18.20, t1=20.35, preset='deagzzz_white_yellow_accent', track=False),   # "HE JUST— WAIT, ONE, TWO..."
-    dict(t0=20.35, t1=22.46, preset='deagzzz_red_stroke_lime', track=False),       # "THAT WAS 500 BUCKS!" (2-line emphasis!)
-    dict(t0=22.46, t1=23.68, preset='deagzzz_yellow_shine', track=False),          # "YO, WHAT?!"
+    dict(t0=11.45, t1=12.87, preset='deagzzz_yellow_shine', track=False),          # "I'M GIVING AWAY THE PROFITS"
+    dict(t0=12.87, t1=14.09, preset='deagzzz_cyan_italic', track=False),           # "THERE YOU GO, CONGRATULATIONS!"
+    dict(t0=14.09, t1=14.85, preset='deagzzz_white_yellow_accent', track=False),   # "WANT SOME MONEY?"
+    dict(t0=14.85, t1=15.48, preset='deagzzz_pink_italic', track=False),           # Passerby: "I'M GOOD."
+    dict(t0=15.48, t1=17.90, preset='deagzzz_cyan_italic', track=False),           # "YOU'RE SURE?" / "OKAY!"
+    dict(t0=17.90, t1=20.02, preset='deagzzz_white_yellow_accent', track=False),   # "HE JUST— WAIT, ONE, TWO..."
+    dict(t0=20.02, t1=22.13, preset='deagzzz_red_stroke_lime', track=False),       # "THAT WAS / 500 BUCKS!" (2-line emphasis!)
+    dict(t0=22.13, t1=23.35, preset='deagzzz_yellow_shine', track=False),          # "YO, WHAT?!"
 ]
 
 # Purposeful deagzzz SFX (every trigger has a clear comedic/visual reason + typing_se.mp3 on every mid-video *ASTERISK*)
