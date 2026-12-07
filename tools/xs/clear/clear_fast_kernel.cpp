@@ -18,6 +18,16 @@ static inline float bf16_to_f32(uint16_t h) {
     return f;
 }
 
+// Exact OpenCV BORDER_REFLECT_101 index reflection (matches cv2.GaussianBlur default!)
+static inline int reflect101(int p, int len) {
+    if (len <= 1) return 0;
+    while (p < 0 || p >= len) {
+        if (p < 0) p = -p;
+        if (p >= len) p = 2 * len - 2 - p;
+    }
+    return p;
+}
+
 // Zero-spin persistent std::thread pool (zero contention with PyTorch or ffmpeg!)
 class ThreadPool {
 public:
@@ -91,7 +101,6 @@ static ThreadPool& get_pool() {
     return pool;
 }
 
-// Fast exact separable Gaussian blur (1ch or 3ch float32, BORDER_REPLICATE, matches OpenCV!)
 static void make_gauss_kernel(float sigma, int forced_ksize, std::vector<float>& k) {
     int ks = forced_ksize;
     if (ks <= 0) {
@@ -110,21 +119,20 @@ static void make_gauss_kernel(float sigma, int forced_ksize, std::vector<float>&
     for (int i = 0; i < ks; ++i) k[i] /= sum;
 }
 
-static void gauss_blur_1ch(const float* src, float* dst, float* tmp, int H, int W, float sigma, int ksize, int nthreads) {
+static void gauss_blur_1ch_reflect(const float* src, float* dst, float* tmp, int H, int W, float sigma, int ksize, int nthreads) {
     std::vector<float> ker;
     make_gauss_kernel(sigma, ksize, ker);
     int rad = (int)ker.size() / 2;
     const float* kp = ker.data();
 
     get_pool().parallel_for(H, nthreads, [&](int y0, int y1) {
-        auto clx = [W](int x) { return x < 0 ? 0 : (x >= W ? W - 1 : x); };
         for (int y = y0; y < y1; ++y) {
             const float* r = src + (size_t)y * W;
             float* t = tmp + (size_t)y * W;
-            int x_end_l = std::min(rad, W);
-            for (int x = 0; x < x_end_l; ++x) {
+            int xl = std::min(rad, W);
+            for (int x = 0; x < xl; ++x) {
                 float s = 0.0f;
-                for (int d = -rad; d <= rad; ++d) s += kp[d + rad] * r[clx(x + d)];
+                for (int d = -rad; d <= rad; ++d) s += kp[d + rad] * r[reflect101(x + d, W)];
                 t[x] = s;
             }
             for (int x = rad; x < W - rad; ++x) {
@@ -134,37 +142,38 @@ static void gauss_blur_1ch(const float* src, float* dst, float* tmp, int H, int 
             }
             for (int x = std::max(rad, W - rad); x < W; ++x) {
                 float s = 0.0f;
-                for (int d = -rad; d <= rad; ++d) s += kp[d + rad] * r[clx(x + d)];
+                for (int d = -rad; d <= rad; ++d) s += kp[d + rad] * r[reflect101(x + d, W)];
                 t[x] = s;
             }
         }
     });
     get_pool().parallel_for(H, nthreads, [&](int y0, int y1) {
-        auto cly = [H](int y) { return y < 0 ? 0 : (y >= H ? H - 1 : y); };
         for (int y = y0; y < y1; ++y) {
             float* d = dst + (size_t)y * W;
-            for (int x = 0; x < W; ++x) d[x] = kp[rad] * tmp[(size_t)y * W + x];
+            const float* r0 = tmp + (size_t)y * W;
+            float w0 = kp[rad];
+            for (int x = 0; x < W; ++x) d[x] = w0 * r0[x];
             for (int k = 1; k <= rad; ++k) {
                 float wk = kp[rad + k];
-                const float* rm = tmp + (size_t)cly(y - k) * W;
-                const float* rp = tmp + (size_t)cly(y + k) * W;
+                const float* rm = tmp + (size_t)reflect101(y - k, H) * W;
+                const float* rp = tmp + (size_t)reflect101(y + k, H) * W;
                 for (int x = 0; x < W; ++x) d[x] += wk * (rm[x] + rp[x]);
             }
         }
     });
 }
 
-static void gauss_blur_3ch(const float* src, float* dst, std::vector<float>& tmp, int H, int W, float sigma, int nthreads) {
+static void gauss_blur_3ch_reflect(const float* src, float* dst, std::vector<float>& tmp, int H, int W, float sigma, int nthreads) {
     std::vector<float> ker;
     make_gauss_kernel(sigma, 0, ker);
     int rad = (int)ker.size() / 2;
     const float* kp = ker.data();
-    tmp.resize((size_t)H * W * 3);
+    size_t tot = (size_t)H * W * 3;
+    if (tmp.size() < tot) tmp.resize(tot);
     float* tp = tmp.data();
-    int nt = (H * W < 20000) ? 1 : nthreads;
+    int nt = (H * W < 24000) ? 1 : nthreads;
 
     get_pool().parallel_for(H, nt, [&](int y0, int y1) {
-        auto clx = [W](int x) { return x < 0 ? 0 : (x >= W ? W - 1 : x); };
         for (int y = y0; y < y1; ++y) {
             const float* r = src + (size_t)y * W * 3;
             float* t = tp + (size_t)y * W * 3;
@@ -183,7 +192,7 @@ static void gauss_blur_3ch(const float* src, float* dst, std::vector<float>& tmp
                 } else {
                     for (int d = -rad; d <= rad; ++d) {
                         float wd = kp[rad + d];
-                        int xi = 3 * clx(x + d);
+                        int xi = 3 * reflect101(x + d, W);
                         s0 += wd * r[xi]; s1 += wd * r[xi+1]; s2 += wd * r[xi+2];
                     }
                 }
@@ -192,7 +201,6 @@ static void gauss_blur_3ch(const float* src, float* dst, std::vector<float>& tmp
         }
     });
     get_pool().parallel_for(H, nt, [&](int y0, int y1) {
-        auto cly = [H](int y) { return y < 0 ? 0 : (y >= H ? H - 1 : y); };
         int W3 = W * 3;
         for (int y = y0; y < y1; ++y) {
             float* d = dst + (size_t)y * W3;
@@ -201,14 +209,15 @@ static void gauss_blur_3ch(const float* src, float* dst, std::vector<float>& tmp
             for (int x = 0; x < W3; ++x) d[x] = w0 * r0[x];
             for (int k = 1; k <= rad; ++k) {
                 float wk = kp[rad + k];
-                const float* rm = tp + (size_t)cly(y - k) * W3;
-                const float* rp = tp + (size_t)cly(y + k) * W3;
+                const float* rm = tp + (size_t)reflect101(y - k, H) * W3;
+                const float* rp = tp + (size_t)reflect101(y + k, H) * W3;
                 for (int x = 0; x < W3; ++x) d[x] += wk * (rm[x] + rp[x]);
             }
         }
     });
 }
 
+// Exact fractional-overlap INTER_AREA resize matching cv2.resize(..., INTER_AREA)
 static void resize_area_3ch(const float* src, int sh, int sw, float* dst, int dh, int dw) {
     if (sh == 2 * dh && sw == 2 * dw) {
         for (int y = 0; y < dh; ++y) {
@@ -225,29 +234,32 @@ static void resize_area_3ch(const float* src, int sh, int sw, float* dst, int dh
         return;
     }
     float sy = (float)sh / dh, sx = (float)sw / dw;
+    float inv_area = 1.0f / (sy * sx);
     for (int y = 0; y < dh; ++y) {
-        int ys0 = (int)(y * sy), ys1 = std::min(sh, std::max(ys0 + 1, (int)ceilf((y + 1) * sy)));
+        float fy0 = y * sy, fy1 = (y + 1) * sy;
+        int iy0 = (int)floorf(fy0), iy1 = std::min(sh, (int)ceilf(fy1));
         for (int x = 0; x < dw; ++x) {
-            int xs0 = (int)(x * sx), xs1 = std::min(sw, std::max(xs0 + 1, (int)ceilf((x + 1) * sx)));
-            float s0 = 0, s1 = 0, s2 = 0; int cnt = 0;
-            for (int yy = ys0; yy < ys1; ++yy) {
+            float fx0 = x * sx, fx1 = (x + 1) * sx;
+            int ix0 = (int)floorf(fx0), ix1 = std::min(sw, (int)ceilf(fx1));
+            float s0 = 0, s1 = 0, s2 = 0;
+            for (int yy = iy0; yy < iy1; ++yy) {
+                float wy = std::min((float)(yy + 1), fy1) - std::max((float)yy, fy0);
                 const float* r = src + (size_t)yy * sw * 3;
-                for (int xx = xs0; xx < xs1; ++xx) {
-                    s0 += r[3*xx]; s1 += r[3*xx+1]; s2 += r[3*xx+2]; ++cnt;
+                for (int xx = ix0; xx < ix1; ++xx) {
+                    float wx = std::min((float)(xx + 1), fx1) - std::max((float)xx, fx0);
+                    float w = wy * wx;
+                    s0 += w * r[3*xx]; s1 += w * r[3*xx+1]; s2 += w * r[3*xx+2];
                 }
             }
-            float inv = 1.0f / cnt;
             float* o = dst + ((size_t)y * dw + x) * 3;
-            o[0] = s0 * inv; o[1] = s1 * inv; o[2] = s2 * inv;
+            o[0] = s0 * inv_area; o[1] = s1 * inv_area; o[2] = s2 * inv_area;
         }
     }
 }
 
-static inline void sample_bilinear_3ch(const float* src, int sh, int sw, float fy, float fx, float& r, float& g, float& b) {
-    if (fy < 0) fy = 0; if (fy > sh - 1.0001f) fy = sh - 1.0001f;
+static inline void sample_bilinear_3ch(const float* src, int sh, int sw, int y0, float wy0, float wy1, float fx, float& r, float& g, float& b) {
     if (fx < 0) fx = 0; if (fx > sw - 1.0001f) fx = sw - 1.0001f;
-    int y0 = (int)fy, x0 = (int)fx;
-    float wy1 = fy - y0, wy0 = 1.0f - wy1;
+    int x0 = (int)fx;
     float wx1 = fx - x0, wx0 = 1.0f - wx1;
     const float* p00 = src + ((size_t)y0 * sw + x0) * 3;
     const float* p01 = p00 + 3;
@@ -259,31 +271,33 @@ static inline void sample_bilinear_3ch(const float* src, int sh, int sw, float f
     b = w00*p00[2] + w01*p01[2] + w10*p10[2] + w11*p11[2];
 }
 
-// =========================================================================
-// V9 ALL-IN-ONE ZERO-OPENCV PREPARE:
-// From src_u8 (H, W, 3), computes EVERYTHING needed before CNN + Apply:
-//   - ly (H, W), g0 (H, W, sigma=0.7), g1 (H, W, sigma=1.5)
-//   - g2_h2 (h2, w2, sigma=1.5), g3_h2 (h2, w2, sigma=3.0)
-//   - mb4_planar (12, h4, w4) from BL=(4,12,40,120,300) + r2
-//   - x8_nhwc (h8, w8, 20) from [a8, p8, BLC8(6,20,60,180), yy8-.5, xx8-.5]
-// ZERO OpenCV calls -> zero thread contention -> ~5-6 ms total!
-// =========================================================================
+// Reusable scratch struct to avoid per-frame malloc/free!
+struct PrepScratch {
+    std::vector<float> a4, a8, a16, a32;
+    std::vector<float> b4, b12, b40, b120, b300;
+    std::vector<float> c0, c1, c2, c3, btmp;
+};
+static PrepScratch& get_prep_scratch() {
+    static PrepScratch s;
+    return s;
+}
+
 extern "C" void clear_v9_prepare(
     const uint8_t* __restrict__ src,
-    float* __restrict__ ly,            // H*W
-    float* __restrict__ g0,            // H*W
-    float* __restrict__ g1,            // H*W
-    float* __restrict__ tmp0,          // H*W
-    float* __restrict__ tmp1,          // H*W
-    float* __restrict__ ly2,           // h2*w2
-    float* __restrict__ g2_h2,         // h2*w2
-    float* __restrict__ g3_h2,         // h2*w2
-    float* __restrict__ mb4_planar,    // 12*h4*w4
-    float* __restrict__ x8_nhwc,       // h8*w8*20
-    const float* __restrict__ mb4_r2,  // h4*w4*12
-    const float* __restrict__ coords8, // h8*w8*2
-    const float* __restrict__ W_bl,    // 35*3
-    const float* __restrict__ W_poly_T,// 3*20
+    float* __restrict__ ly,
+    float* __restrict__ g0,
+    float* __restrict__ g1,
+    float* __restrict__ tmp0,
+    float* __restrict__ tmp1,
+    float* __restrict__ ly2,
+    float* __restrict__ g2_h2,
+    float* __restrict__ g3_h2,
+    float* __restrict__ mb4_planar,
+    float* __restrict__ x8_nhwc,
+    const float* __restrict__ mb4_r2,
+    const float* __restrict__ coords8,
+    const float* __restrict__ W_bl,
+    const float* __restrict__ W_poly_T,
     int H, int W, int h2, int w2, int h4, int w4, int h8, int w8,
     float scale_s, int nthreads
 ) {
@@ -293,10 +307,20 @@ extern "C" void clear_v9_prepare(
     const float w1_0 = 0.26656f, w1_1 = 0.21346f, w1_2 = 0.10963f, w1_3 = 0.03609f, w1_4 = 0.00754f;
     const bool exact4 = (H == 4 * h4 && W == 4 * w4 && H == 2 * h2 && W == 2 * w2);
 
-    std::vector<float> a4((size_t)h4 * w4 * 3);
-    float* a4p = a4.data();
+    auto& sc = get_prep_scratch();
+    int h16 = std::max(16, h8 / 2), w16 = std::max(16, w8 / 2);
+    int h32 = std::max(16, h16 / 2), w32 = std::max(16, w16 / 2);
+    auto ensure = [](std::vector<float>& v, size_t n) { if (v.size() < n) v.resize(n); };
+    ensure(sc.a4,   (size_t)h4*w4*3);   ensure(sc.a8,   (size_t)h8*w8*3);
+    ensure(sc.a16,  (size_t)h16*w16*3); ensure(sc.a32,  (size_t)h32*w32*3);
+    ensure(sc.b4,   (size_t)h4*w4*3);   ensure(sc.b12,  (size_t)h8*w8*3);
+    ensure(sc.b40,  (size_t)h16*w16*3); ensure(sc.b120, (size_t)h32*w32*3);
+    ensure(sc.b300, (size_t)h32*w32*3);
+    ensure(sc.c0,   (size_t)h8*w8*3);   ensure(sc.c1,   (size_t)h8*w8*3);
+    ensure(sc.c2,   (size_t)h16*w16*3); ensure(sc.c3,   (size_t)h32*w32*3);
+    float* a4p = sc.a4.data();
 
-    // 1. Single-pass over src_u8: compute ly, tmp0, tmp1, ly2, AND a4 (exact 4x4 box average, zero a2 buffer!)
+    // 1. Single-pass over src_u8: ly, tmp0, tmp1, ly2, a4
     int nblocks = exact4 ? h4 : H;
     get_pool().parallel_for(nblocks, nthreads, [&](int b0, int b1) {
         auto clx = [W](int x) { return x < 0 ? 0 : (x >= W ? W - 1 : x); };
@@ -326,7 +350,6 @@ extern "C" void clear_v9_prepare(
             for (int y4 = b0; y4 < b1; ++y4) {
                 int y = y4 * 4;
                 do_ly_row(y); do_ly_row(y + 1); do_ly_row(y + 2); do_ly_row(y + 3);
-                // 2x2 ly2 for rows 2*y4 and 2*y4+1
                 for (int dy = 0; dy < 2; ++dy) {
                     const float* r0 = ly + (size_t)(y + 2*dy) * W;
                     const float* r1 = r0 + W;
@@ -336,7 +359,6 @@ extern "C" void clear_v9_prepare(
                         d2[x2] = 0.25f * (r0[x] + r0[x+1] + r1[x] + r1[x+1]);
                     }
                 }
-                // 4x4 a4 straight from src_u8 while rows stay hot in L1/L2!
                 const uint8_t* s0 = src + (size_t)y * W * 3;
                 const uint8_t* s1 = s0 + W * 3;
                 const uint8_t* s2 = s1 + W * 3;
@@ -358,7 +380,6 @@ extern "C" void clear_v9_prepare(
         }
     });
     if (!exact4) {
-        // General fallback for non-multiple-of-4 dimensions
         std::vector<float> a_full((size_t)H * W * 3);
         for (size_t i = 0; i < (size_t)H * W * 3; ++i) a_full[i] = src[i] * (1.0f / 255.0f);
         resize_area_3ch(a_full.data(), H, W, a4p, h4, w4);
@@ -372,7 +393,7 @@ extern "C" void clear_v9_prepare(
         }
     }
 
-    // 2. Vertical passes for g0 (sigma=0.7) and g1 (sigma=1.5)
+    // 2. Vertical passes for g0, g1 (BORDER_REPLICATE matching K0/K1 sepFilter2D!)
     get_pool().parallel_for(H, nthreads, [&](int y0, int y1) {
         auto cly = [H](int v) { return v < 0 ? 0 : (v >= H ? H - 1 : v); };
         for (int y = y0; y < y1; ++y) {
@@ -395,43 +416,47 @@ extern "C" void clear_v9_prepare(
         }
     });
 
-    // 3. 1/2-res ly2 blurs: g2_h2 (9x9 sigma=1.5), g3_h2 (15x15 sigma=3.0) reusing tmp0 as scratch!
-    gauss_blur_1ch(ly2, g2_h2, tmp0, h2, w2, 1.5f, 9, nthreads);
-    gauss_blur_1ch(ly2, g3_h2, tmp0, h2, w2, 3.0f, 15, nthreads);
+    // 3. 1/2-res ly2 blurs (BORDER_REFLECT_101 matching cv2.GaussianBlur!)
+    gauss_blur_1ch_reflect(ly2, g2_h2, tmp0, h2, w2, 1.5f, 9, nthreads);
+    gauss_blur_1ch_reflect(ly2, g3_h2, tmp0, h2, w2, 3.0f, 15, nthreads);
 
-    // 4. Shared low-res RGB pyramid: a4 -> a8 -> a16 -> a32
-    int h16 = std::max(16, h8 / 2), w16 = std::max(16, w8 / 2);
-    int h32 = std::max(16, h16 / 2), w32 = std::max(16, w16 / 2);
-    std::vector<float> a8((size_t)h8*w8*3), a16((size_t)h16*w16*3), a32((size_t)h32*w32*3);
-    resize_area_3ch(a4p, h4, w4, a8.data(), h8, w8);
-    resize_area_3ch(a8.data(), h8, w8, a16.data(), h16, w16);
-    resize_area_3ch(a16.data(), h16, w16, a32.data(), h32, w32);
+    // 4. Shared low-res RGB pyramid (exact fractional INTER_AREA + BORDER_REFLECT_101 Gaussian!)
+    resize_area_3ch(a4p,          h4,  w4,  sc.a8.data(),  h8,  w8);
+    resize_area_3ch(sc.a8.data(), h8,  w8,  sc.a16.data(), h16, w16);
+    resize_area_3ch(sc.a16.data(),h16, w16, sc.a32.data(), h32, w32);
 
-    // Exact pyramid blurs (all tiny arrays -> < 1 ms total!)
-    std::vector<float> b4((size_t)h4*w4*3), b12((size_t)h8*w8*3), b40((size_t)h16*w16*3), b120((size_t)h32*w32*3), b300((size_t)h32*w32*3);
-    std::vector<float> c0((size_t)h8*w8*3), c1((size_t)h8*w8*3), c2((size_t)h16*w16*3), c3((size_t)h32*w32*3);
-    std::vector<float> btmp;
-    gauss_blur_3ch(a4p,        b4.data(),   btmp, h4,  w4,  4.0f   * scale_s * ((float)h4  / H), nthreads);
-    gauss_blur_3ch(a8.data(),  b12.data(),  btmp, h8,  w8,  12.0f  * scale_s * ((float)h8  / H), nthreads);
-    gauss_blur_3ch(a16.data(), b40.data(),  btmp, h16, w16, 40.0f  * scale_s * ((float)h16 / H), 1);
-    gauss_blur_3ch(a32.data(), b120.data(), btmp, h32, w32, 120.0f * scale_s * ((float)h32 / H), 1);
-    gauss_blur_3ch(a32.data(), b300.data(), btmp, h32, w32, 300.0f * scale_s * ((float)h32 / H), 1);
+    gauss_blur_3ch_reflect(a4p,           sc.b4.data(),   sc.btmp, h4,  w4,  4.0f   * scale_s * ((float)h4  / H), nthreads);
+    gauss_blur_3ch_reflect(sc.a8.data(),  sc.b12.data(),  sc.btmp, h8,  w8,  12.0f  * scale_s * ((float)h8  / H), nthreads);
+    gauss_blur_3ch_reflect(sc.a16.data(), sc.b40.data(),  sc.btmp, h16, w16, 40.0f  * scale_s * ((float)h16 / H), 1);
+    gauss_blur_3ch_reflect(sc.a32.data(), sc.b120.data(), sc.btmp, h32, w32, 120.0f * scale_s * ((float)h32 / H), 1);
+    gauss_blur_3ch_reflect(sc.a32.data(), sc.b300.data(), sc.btmp, h32, w32, 300.0f * scale_s * ((float)h32 / H), 1);
 
-    gauss_blur_3ch(a8.data(),  c0.data(),   btmp, h8,  w8,  6.0f   * scale_s * ((float)h8  / H), nthreads);
-    gauss_blur_3ch(a8.data(),  c1.data(),   btmp, h8,  w8,  20.0f  * scale_s * ((float)h8  / H), nthreads);
-    gauss_blur_3ch(a16.data(), c2.data(),   btmp, h16, w16, 60.0f  * scale_s * ((float)h16 / H), 1);
-    gauss_blur_3ch(a32.data(), c3.data(),   btmp, h32, w32, 180.0f * scale_s * ((float)h32 / H), 1);
+    gauss_blur_3ch_reflect(sc.a8.data(),  sc.c0.data(),   sc.btmp, h8,  w8,  6.0f   * scale_s * ((float)h8  / H), nthreads);
+    gauss_blur_3ch_reflect(sc.a8.data(),  sc.c1.data(),   sc.btmp, h8,  w8,  20.0f  * scale_s * ((float)h8  / H), nthreads);
+    gauss_blur_3ch_reflect(sc.a16.data(), sc.c2.data(),   sc.btmp, h16, w16, 60.0f  * scale_s * ((float)h16 / H), 1);
+    gauss_blur_3ch_reflect(sc.a32.data(), sc.c3.data(),   sc.btmp, h32, w32, 180.0f * scale_s * ((float)h32 / H), 1);
 
-    // 5. Accumulate mb4_planar (12, h4, w4) from BL[0..4] + r2 (sampling b12/b40/b120/b300 inline!)
+    // 5. Accumulate mb4_planar (12, h4, w4)
     const size_t plane4 = (size_t)h4 * w4;
     const float sy8 = (float)h8 / h4,   sx8 = (float)w8 / w4;
     const float sy16 = (float)h16 / h4, sx16 = (float)w16 / w4;
     const float sy32 = (float)h32 / h4, sx32 = (float)w32 / w4;
+    const float* b4d = sc.b4.data();
+    const float* b12d = sc.b12.data();
+    const float* b40d = sc.b40.data();
+    const float* b120d = sc.b120.data();
+    const float* b300d = sc.b300.data();
+
     get_pool().parallel_for(h4, nthreads, [&](int y0, int y1) {
+        auto prep_y = [](float fy, int lim, int& iy, float& wy0, float& wy1) {
+            if (fy < 0) fy = 0; if (fy > lim - 1.0001f) fy = lim - 1.0001f;
+            iy = (int)fy; wy1 = fy - iy; wy0 = 1.0f - wy1;
+        };
         for (int y = y0; y < y1; ++y) {
-            float fy8 = (y + 0.5f) * sy8 - 0.5f;
-            float fy16 = (y + 0.5f) * sy16 - 0.5f;
-            float fy32 = (y + 0.5f) * sy32 - 0.5f;
+            int iy8, iy16, iy32; float wy80, wy81, wy160, wy161, wy320, wy321;
+            prep_y((y + 0.5f) * sy8  - 0.5f, h8,  iy8,  wy80,  wy81);
+            prep_y((y + 0.5f) * sy16 - 0.5f, h16, iy16, wy160, wy161);
+            prep_y((y + 0.5f) * sy32 - 0.5f, h32, iy32, wy320, wy321);
             for (int x = 0; x < w4; ++x) {
                 size_t idx = (size_t)y * w4 + x;
                 const float* r2p = mb4_r2 + idx * 12;
@@ -439,16 +464,12 @@ extern "C" void clear_v9_prepare(
                 for (int k = 0; k < 9; ++k) m[k] = r2p[k];
                 for (int k = 0; k < 3; ++k) b[k] = r2p[9 + k];
 
-                float fx8 = (x + 0.5f) * sx8 - 0.5f;
-                float fx16 = (x + 0.5f) * sx16 - 0.5f;
-                float fx32 = (x + 0.5f) * sx32 - 0.5f;
-
                 float gr[5], gg[5], gb[5];
-                gr[0] = b4[idx*3]; gg[0] = b4[idx*3+1]; gb[0] = b4[idx*3+2];
-                sample_bilinear_3ch(b12.data(),  h8,  w8,  fy8,  fx8,  gr[1], gg[1], gb[1]);
-                sample_bilinear_3ch(b40.data(),  h16, w16, fy16, fx16, gr[2], gg[2], gb[2]);
-                sample_bilinear_3ch(b120.data(), h32, w32, fy32, fx32, gr[3], gg[3], gb[3]);
-                sample_bilinear_3ch(b300.data(), h32, w32, fy32, fx32, gr[4], gg[4], gb[4]);
+                gr[0] = b4d[idx*3]; gg[0] = b4d[idx*3+1]; gb[0] = b4d[idx*3+2];
+                sample_bilinear_3ch(b12d,  h8,  w8,  iy8,  wy80,  wy81,  (x + 0.5f)*sx8  - 0.5f, gr[1], gg[1], gb[1]);
+                sample_bilinear_3ch(b40d,  h16, w16, iy16, wy160, wy161, (x + 0.5f)*sx16 - 0.5f, gr[2], gg[2], gb[2]);
+                sample_bilinear_3ch(b120d, h32, w32, iy32, wy320, wy321, (x + 0.5f)*sx32 - 0.5f, gr[3], gg[3], gb[3]);
+                sample_bilinear_3ch(b300d, h32, w32, iy32, wy320, wy321, (x + 0.5f)*sx32 - 0.5f, gr[4], gg[4], gb[4]);
 
                 for (int s = 0; s < 5; ++s) {
                     float gm = (gr[s] + gg[s] + gb[s]) * 0.33333334f;
@@ -469,15 +490,23 @@ extern "C" void clear_v9_prepare(
         }
     });
 
-    // 6. Compute p8 + pack x8_nhwc (h8, w8, 20) — ONLY 32k pixels (< 0.2 ms)!
+    // 6. Compute p8 + pack x8_nhwc (h8, w8, 20)
     const float* wp = W_poly_T;
     const float sy16_8 = (float)h16 / h8, sx16_8 = (float)w16 / w8;
     const float sy32_8 = (float)h32 / h8, sx32_8 = (float)w32 / w8;
+    const float* a8d = sc.a8.data();
+    const float* c0d = sc.c0.data(); const float* c1d = sc.c1.data();
+    const float* c2d = sc.c2.data(); const float* c3d = sc.c3.data();
     get_pool().parallel_for(h8, nthreads, [&](int y0, int y1) {
+        auto prep_y = [](float fy, int lim, int& iy, float& wy0, float& wy1) {
+            if (fy < 0) fy = 0; if (fy > lim - 1.0001f) fy = lim - 1.0001f;
+            iy = (int)fy; wy1 = fy - iy; wy0 = 1.0f - wy1;
+        };
         for (int y = y0; y < y1; ++y) {
             int y4a = std::min(h4 - 1, y * 2), y4b = std::min(h4 - 1, y * 2 + 1);
-            float fy16 = (y + 0.5f) * sy16_8 - 0.5f;
-            float fy32 = (y + 0.5f) * sy32_8 - 0.5f;
+            int iy16, iy32; float wy160, wy161, wy320, wy321;
+            prep_y((y + 0.5f) * sy16_8 - 0.5f, h16, iy16, wy160, wy161);
+            prep_y((y + 0.5f) * sy32_8 - 0.5f, h32, iy32, wy320, wy321);
             for (int x = 0; x < w8; ++x) {
                 int x4a = std::min(w4 - 1, x * 2), x4b = std::min(w4 - 1, x * 2 + 1);
                 size_t i00 = (size_t)y4a*w4 + x4a, i01 = (size_t)y4a*w4 + x4b;
@@ -488,7 +517,7 @@ extern "C" void clear_v9_prepare(
                     m[k] = 0.25f * (pl[i00] + pl[i01] + pl[i10] + pl[i11]);
                 }
                 size_t pos = (size_t)y * w8 + x;
-                float r = a8[pos*3], g = a8[pos*3+1], b = a8[pos*3+2];
+                float r = a8d[pos*3], g = a8d[pos*3+1], b = a8d[pos*3+2];
                 float rr = r*r, rg = r*g, rb = r*b, gg = g*g, gb = g*b, bb = b*b;
                 float f[20] = {1.0f, r, g, b, rr, rg, rb, gg, gb, bb,
                                rr*r, rr*g, rr*b, rg*g, rg*b, rb*b, gg*g, gg*b, gb*b, bb*b};
@@ -500,19 +529,17 @@ extern "C" void clear_v9_prepare(
                 p1 += m[1]*r + m[4]*g + m[7]*b + m[10];
                 p2 += m[2]*r + m[5]*g + m[8]*b + m[11];
 
-                float fx16 = (x + 0.5f) * sx16_8 - 0.5f;
-                float fx32 = (x + 0.5f) * sx32_8 - 0.5f;
                 float c2r, c2g, c2b, c3r, c3g, c3b;
-                sample_bilinear_3ch(c2.data(), h16, w16, fy16, fx16, c2r, c2g, c2b);
-                sample_bilinear_3ch(c3.data(), h32, w32, fy32, fx32, c3r, c3g, c3b);
+                sample_bilinear_3ch(c2d, h16, w16, iy16, wy160, wy161, (x + 0.5f)*sx16_8 - 0.5f, c2r, c2g, c2b);
+                sample_bilinear_3ch(c3d, h32, w32, iy32, wy320, wy321, (x + 0.5f)*sx32_8 - 0.5f, c3r, c3g, c3b);
 
                 float* o = x8_nhwc + pos * 20;
                 o[0] = r; o[1] = g; o[2] = b;
                 o[3] = clamp01(p0); o[4] = clamp01(p1); o[5] = clamp01(p2);
-                o[6]  = c0[pos*3]; o[7]  = c0[pos*3+1]; o[8]  = c0[pos*3+2];
-                o[9]  = c1[pos*3]; o[10] = c1[pos*3+1]; o[11] = c1[pos*3+2];
-                o[12] = c2r;       o[13] = c2g;         o[14] = c2b;
-                o[15] = c3r;       o[16] = c3g;         o[17] = c3b;
+                o[6]  = c0d[pos*3]; o[7]  = c0d[pos*3+1]; o[8]  = c0d[pos*3+2];
+                o[9]  = c1d[pos*3]; o[10] = c1d[pos*3+1]; o[11] = c1d[pos*3+2];
+                o[12] = c2r;        o[13] = c2g;          o[14] = c2b;
+                o[15] = c3r;        o[16] = c3g;          o[17] = c3b;
                 o[18] = coords8[pos*2];
                 o[19] = coords8[pos*2+1];
             }
@@ -562,12 +589,6 @@ static inline void upsample_8x_row(const float* __restrict__ in, float* __restri
     out[tail] = fn; out[tail+1] = fn; out[tail+2] = fn; out[tail+3] = fn;
 }
 
-// =========================================================================
-// V9 ULTRA-FAST APPLY:
-//   - mb4_planar (12, h4, w4) upsampled 4x gather-free
-//   - grid19_u16 (h8, w8, 19) zero-copy BF16 upsampled 8x gather-free!
-//   - 100% contiguous 64-wide AVX-512 SIMD pixel math!
-// =========================================================================
 extern "C" void clear_v9_apply_bf16(
     const uint8_t* __restrict__ src,
     const float* __restrict__ ly,
@@ -575,12 +596,12 @@ extern "C" void clear_v9_apply_bf16(
     const float* __restrict__ g1,
     const float* __restrict__ g2_h2,
     const float* __restrict__ g3_h2,
-    const float* __restrict__ mb4_planar,    // 12 * h4 * w4
-    const uint16_t* __restrict__ grid19_u16, // h8 * w8 * 19 bf16
-    const float* __restrict__ W_poly,        // 3 * 20
-    const float* __restrict__ W_sig,         // 4 * 12
-    const float* __restrict__ detW,          // 4 * 12
-    const float* __restrict__ alphas,        // 4
+    const float* __restrict__ mb4_planar,
+    const uint16_t* __restrict__ grid19_u16,
+    const float* __restrict__ W_poly,
+    const float* __restrict__ W_sig,
+    const float* __restrict__ detW,
+    const float* __restrict__ alphas,
     uint8_t* __restrict__ dst,
     int H, int W, int h2, int w2, int h4, int w4, int h8, int w8, float mix, int nthreads
 ) {
@@ -613,15 +634,19 @@ extern "C" void clear_v9_apply_bf16(
     if (!fast8) build_x(w8, sx8, x8_i, x8_w);
 
     get_pool().parallel_for(H, nthreads, [&](int y_start, int y_end) {
-        std::vector<float> r_mb_lo(12 * w4), r_g2_lo(w2), r_g3_lo(w2), r_g_lo(19 * w8);
-        std::vector<float> r_mb_hi(12 * W),  r_g2_hi(W),  r_g3_hi(W),  r_g_hi(19 * W);
+        thread_local std::vector<float> r_mb_lo, r_g2_lo, r_g3_lo, r_g_lo;
+        thread_local std::vector<float> r_mb_hi, r_g2_hi, r_g3_hi, r_g_hi;
+        auto ensure = [](std::vector<float>& v, size_t n) { if (v.size() < n) v.resize(n); };
+        ensure(r_mb_lo, (size_t)12 * w4); ensure(r_mb_hi, (size_t)12 * W);
+        ensure(r_g2_lo, (size_t)w2);      ensure(r_g2_hi, (size_t)W);
+        ensure(r_g3_lo, (size_t)w2);      ensure(r_g3_hi, (size_t)W);
+        ensure(r_g_lo,  (size_t)19 * w8); ensure(r_g_hi,  (size_t)19 * W);
         float* rmb_lo = r_mb_lo.data(); float* rmb_hi = r_mb_hi.data();
         float* rg2_lo = r_g2_lo.data(); float* rg2_hi = r_g2_hi.data();
         float* rg3_lo = r_g3_lo.data(); float* rg3_hi = r_g3_hi.data();
         float* rg_lo  = r_g_lo.data();  float* rg_hi  = r_g_hi.data();
 
         for (int y = y_start; y < y_end; ++y) {
-            // 1. g2, g3 at 1/2 res -> 2x row upsample
             float fy2 = (y + 0.5f) * sy2 - 0.5f;
             if (fy2 < 0.0f) fy2 = 0.0f; if (fy2 > h2 - 1.0001f) fy2 = h2 - 1.0001f;
             int y20 = (int)fy2; float wy21 = fy2 - y20, wy20 = 1.0f - wy21;
@@ -642,7 +667,6 @@ extern "C" void clear_v9_apply_bf16(
                 }
             }
 
-            // 2. mb4 (12ch) at 1/4 res -> 4x row upsample
             float fy4 = (y + 0.5f) * sy4 - 0.5f;
             if (fy4 < 0.0f) fy4 = 0.0f; if (fy4 > h4 - 1.0001f) fy4 = h4 - 1.0001f;
             int y40 = (int)fy4; float wy41 = fy4 - y40, wy40 = 1.0f - wy41;
@@ -657,7 +681,6 @@ extern "C" void clear_v9_apply_bf16(
                 else for (int x = 0; x < W; ++x) hi[x] = lo[x4_i[x]] + x4_w[x] * (lo[x4_i[x] + 1] - lo[x4_i[x]]);
             }
 
-            // 3. grid19 (19ch BF16) at 1/8 res -> 8x row upsample!
             float fy8 = (y + 0.5f) * sy8 - 0.5f;
             if (fy8 < 0.0f) fy8 = 0.0f; if (fy8 > h8 - 1.0001f) fy8 = h8 - 1.0001f;
             int y80 = (int)fy8; float wy81 = fy8 - y80, wy80 = 1.0f - wy81;
@@ -676,7 +699,6 @@ extern "C" void clear_v9_apply_bf16(
                 else for (int x = 0; x < W; ++x) hi[x] = lo[x8_i[x]] + x8_w[x] * (lo[x8_i[x] + 1] - lo[x8_i[x]]);
             }
 
-            // 4. Contiguous 64-wide AVX-512 SIMD pixel loop!
             const uint8_t* srow = src + (size_t)y * W * 3;
             uint8_t* drow = dst + (size_t)y * W * 3;
             const size_t ro = (size_t)y * W;
@@ -777,6 +799,246 @@ extern "C" void clear_v9_apply_bf16(
                     drow[3*x]   = (uint8_t)oy0[i];
                     drow[3*x+1] = (uint8_t)oy1[i];
                     drow[3*x+2] = (uint8_t)oy2[i];
+                }
+            }
+        }
+    });
+}
+
+// Same exact math as clear_v9_apply_bf16, but writes BT.601 studio-range YUV420p directly
+// (saves ~12 core-s of swscale rgb24->yuv420p in ffmpeg encode + halves pipe bandwidth!).
+extern "C" void clear_v9_apply_bf16_yuv420(
+    const uint8_t* __restrict__ src,
+    const float* __restrict__ ly,
+    const float* __restrict__ g0,
+    const float* __restrict__ g1,
+    const float* __restrict__ g2_h2,
+    const float* __restrict__ g3_h2,
+    const float* __restrict__ mb4_planar,
+    const uint16_t* __restrict__ grid19_u16,
+    const float* __restrict__ W_poly,
+    const float* __restrict__ W_sig,
+    const float* __restrict__ detW,
+    const float* __restrict__ alphas,
+    uint8_t* __restrict__ dst_yuv, // H*W + (H/2)*(W/2)*2 bytes
+    int H, int W, int h2, int w2, int h4, int w4, int h8, int w8, float mix, int nthreads
+) {
+    const float inv255 = 1.0f / 255.0f;
+    const float sy2 = (float)h2 / H, sx2 = (float)w2 / W;
+    const float sy4 = (float)h4 / H, sx4 = (float)w4 / W;
+    const float sy8 = (float)h8 / H, sx8 = (float)w8 / W;
+    const size_t plane4 = (size_t)h4 * w4;
+    const bool fast2 = (W == 2 * w2);
+    const bool fast4 = (W == 4 * w4);
+    const bool fast8 = (W == 8 * w8);
+
+    float wp[60], ws[48], dw[48], al[4];
+    for (int i = 0; i < 60; ++i) wp[i] = W_poly[i];
+    for (int i = 0; i < 48; ++i) { ws[i] = W_sig[i]; dw[i] = detW[i]; }
+    for (int i = 0; i < 4; ++i)  al[i] = alphas[i];
+
+    std::vector<int> x2_i, x4_i, x8_i;
+    std::vector<float> x2_w, x4_w, x8_w;
+    auto build_x = [W](int ws_dim, float sx, std::vector<int>& xi, std::vector<float>& xw) {
+        xi.resize(W); xw.resize(W);
+        for (int x = 0; x < W; ++x) {
+            float fx = (x + 0.5f) * sx - 0.5f;
+            if (fx < 0.0f) fx = 0.0f; if (fx > ws_dim - 1.0001f) fx = ws_dim - 1.0001f;
+            xi[x] = (int)fx; xw[x] = fx - xi[x];
+        }
+    };
+    if (!fast2) build_x(w2, sx2, x2_i, x2_w);
+    if (!fast4) build_x(w4, sx4, x4_i, x4_w);
+    if (!fast8) build_x(w8, sx8, x8_i, x8_w);
+
+    uint8_t* dst_y = dst_yuv;
+    uint8_t* dst_u = dst_yuv + (size_t)H * W;
+    uint8_t* dst_v = dst_u + (size_t)(H / 2) * (W / 2);
+    const int H2 = H / 2, W2 = W / 2;
+
+    get_pool().parallel_for(H2, nthreads, [&](int yp_start, int yp_end) {
+        thread_local std::vector<float> r_mb_lo, r_g2_lo, r_g3_lo, r_g_lo;
+        thread_local std::vector<float> r_mb_hi, r_g2_hi, r_g3_hi, r_g_hi;
+        thread_local std::vector<float> row_u0, row_v0;
+        auto ensure = [](std::vector<float>& v, size_t n) { if (v.size() < n) v.resize(n); };
+        ensure(r_mb_lo, (size_t)12 * w4); ensure(r_mb_hi, (size_t)12 * W);
+        ensure(r_g2_lo, (size_t)w2);      ensure(r_g2_hi, (size_t)W);
+        ensure(r_g3_lo, (size_t)w2);      ensure(r_g3_hi, (size_t)W);
+        ensure(r_g_lo,  (size_t)19 * w8); ensure(r_g_hi,  (size_t)19 * W);
+        ensure(row_u0, (size_t)W2);       ensure(row_v0, (size_t)W2);
+        float* rmb_lo = r_mb_lo.data(); float* rmb_hi = r_mb_hi.data();
+        float* rg2_lo = r_g2_lo.data(); float* rg2_hi = r_g2_hi.data();
+        float* rg3_lo = r_g3_lo.data(); float* rg3_hi = r_g3_hi.data();
+        float* rg_lo  = r_g_lo.data();  float* rg_hi  = r_g_hi.data();
+        float* ru0 = row_u0.data();     float* rv0 = row_v0.data();
+
+        for (int yp = yp_start; yp < yp_end; ++yp) {
+            uint8_t* urow = dst_u + (size_t)yp * W2;
+            uint8_t* vrow = dst_v + (size_t)yp * W2;
+            for (int dy = 0; dy < 2; ++dy) {
+                int y = yp * 2 + dy;
+                float fy2 = (y + 0.5f) * sy2 - 0.5f;
+                if (fy2 < 0.0f) fy2 = 0.0f; if (fy2 > h2 - 1.0001f) fy2 = h2 - 1.0001f;
+                int y20 = (int)fy2; float wy21 = fy2 - y20, wy20 = 1.0f - wy21;
+                size_t o2 = (size_t)y20 * w2;
+                const float* p0 = g2_h2 + o2; const float* p1 = p0 + w2;
+                const float* q0 = g3_h2 + o2; const float* q1 = q0 + w2;
+                for (int x = 0; x < w2; ++x) {
+                    rg2_lo[x] = wy20 * p0[x] + wy21 * p1[x];
+                    rg3_lo[x] = wy20 * q0[x] + wy21 * q1[x];
+                }
+                if (fast2) {
+                    upsample_2x_row(rg2_lo, rg2_hi, w2);
+                    upsample_2x_row(rg3_lo, rg3_hi, w2);
+                } else {
+                    for (int x = 0; x < W; ++x) {
+                        rg2_hi[x] = rg2_lo[x2_i[x]] + x2_w[x] * (rg2_lo[x2_i[x] + 1] - rg2_lo[x2_i[x]]);
+                        rg3_hi[x] = rg3_lo[x2_i[x]] + x2_w[x] * (rg3_lo[x2_i[x] + 1] - rg3_lo[x2_i[x]]);
+                    }
+                }
+
+                float fy4 = (y + 0.5f) * sy4 - 0.5f;
+                if (fy4 < 0.0f) fy4 = 0.0f; if (fy4 > h4 - 1.0001f) fy4 = h4 - 1.0001f;
+                int y40 = (int)fy4; float wy41 = fy4 - y40, wy40 = 1.0f - wy41;
+                size_t o4 = (size_t)y40 * w4;
+                for (int k = 0; k < 12; ++k) {
+                    const float* m0 = mb4_planar + k * plane4 + o4;
+                    const float* m1 = m0 + w4;
+                    float* lo = rmb_lo + k * w4;
+                    for (int x = 0; x < w4; ++x) lo[x] = wy40 * m0[x] + wy41 * m1[x];
+                    float* hi = rmb_hi + k * W;
+                    if (fast4) upsample_4x_row(lo, hi, w4);
+                    else for (int x = 0; x < W; ++x) hi[x] = lo[x4_i[x]] + x4_w[x] * (lo[x4_i[x] + 1] - lo[x4_i[x]]);
+                }
+
+                float fy8 = (y + 0.5f) * sy8 - 0.5f;
+                if (fy8 < 0.0f) fy8 = 0.0f; if (fy8 > h8 - 1.0001f) fy8 = h8 - 1.0001f;
+                int y80 = (int)fy8; float wy81 = fy8 - y80, wy80 = 1.0f - wy81;
+                const uint16_t* g0_row = grid19_u16 + (size_t)y80 * w8 * 19;
+                const uint16_t* g1_row = g0_row + (size_t)w8 * 19;
+                for (int x = 0; x < w8; ++x) {
+                    const uint16_t* a = g0_row + x * 19;
+                    const uint16_t* b = g1_row + x * 19;
+                    for (int k = 0; k < 19; ++k)
+                        rg_lo[k * w8 + x] = wy80 * bf16_to_f32(a[k]) + wy81 * bf16_to_f32(b[k]);
+                }
+                for (int k = 0; k < 19; ++k) {
+                    const float* lo = rg_lo + k * w8;
+                    float* hi = rg_hi + k * W;
+                    if (fast8) upsample_8x_row(lo, hi, w8);
+                    else for (int x = 0; x < W; ++x) hi[x] = lo[x8_i[x]] + x8_w[x] * (lo[x8_i[x] + 1] - lo[x8_i[x]]);
+                }
+
+                const uint8_t* srow = src + (size_t)y * W * 3;
+                uint8_t* yrow = dst_y + (size_t)y * W;
+                const size_t ro = (size_t)y * W;
+                const float* rly = ly + ro;
+                const float* rg0 = g0 + ro;
+                const float* rg1 = g1 + ro;
+
+                for (int xb = 0; xb < W; xb += 64) {
+                    int cnt = (xb + 64 <= W) ? 64 : (W - xb);
+                    alignas(64) float vr[64], vg[64], vb[64];
+                    for (int i = 0; i < cnt; ++i) {
+                        int x = xb + i;
+                        vr[i] = srow[3*x] * inv255;
+                        vg[i] = srow[3*x+1] * inv255;
+                        vb[i] = srow[3*x+2] * inv255;
+                    }
+                    const float* pm0  = rmb_hi + 0*W + xb;  const float* pm1  = rmb_hi + 1*W + xb;
+                    const float* pm2  = rmb_hi + 2*W + xb;  const float* pm3  = rmb_hi + 3*W + xb;
+                    const float* pm4  = rmb_hi + 4*W + xb;  const float* pm5  = rmb_hi + 5*W + xb;
+                    const float* pm6  = rmb_hi + 6*W + xb;  const float* pm7  = rmb_hi + 7*W + xb;
+                    const float* pm8  = rmb_hi + 8*W + xb;  const float* pm9  = rmb_hi + 9*W + xb;
+                    const float* pm10 = rmb_hi + 10*W + xb; const float* pm11 = rmb_hi + 11*W + xb;
+
+                    const float* pc0  = rg_hi + 0*W + xb;  const float* pc1  = rg_hi + 1*W + xb;  const float* pc2  = rg_hi + 2*W + xb;
+                    const float* pc3  = rg_hi + 3*W + xb;  const float* pc4  = rg_hi + 4*W + xb;  const float* pc5  = rg_hi + 5*W + xb;
+                    const float* pc6  = rg_hi + 6*W + xb;  const float* pc7  = rg_hi + 7*W + xb;  const float* pc8  = rg_hi + 8*W + xb;
+                    const float* pc9  = rg_hi + 9*W + xb;  const float* pc10 = rg_hi + 10*W + xb; const float* pc11 = rg_hi + 11*W + xb;
+                    const float* pc12 = rg_hi + 12*W + xb; const float* pc13 = rg_hi + 13*W + xb; const float* pc14 = rg_hi + 14*W + xb;
+                    const float* pc15 = rg_hi + 15*W + xb; const float* pc16 = rg_hi + 16*W + xb; const float* pc17 = rg_hi + 17*W + xb; const float* pc18 = rg_hi + 18*W + xb;
+
+                    const float* ply = rly + xb; const float* pg0 = rg0 + xb; const float* pg1 = rg1 + xb;
+                    const float* pg2 = rg2_hi + xb; const float* pg3 = rg3_hi + xb;
+
+                    alignas(64) float oyf[64], ouf[64], ovf[64];
+                    for (int i = 0; i < cnt; ++i) {
+                        float r = vr[i], g = vg[i], b = vb[i];
+                        float rr = r*r, rg_ = r*g, rb = r*b, gg = g*g, gb = g*b, bb = b*b;
+                        float r3 = rr*r, r2g = rr*g, r2b = rr*b, rg2_ = rg_*g, rgb = rg_*b, rb2 = rb*b;
+                        float g3_ = gg*g, g2b = gg*b, gb2 = gb*b, b3 = bb*b;
+
+                        float p0 = wp[0] + wp[1]*r + wp[2]*g + wp[3]*b + wp[4]*rr + wp[5]*rg_ + wp[6]*rb + wp[7]*gg + wp[8]*gb + wp[9]*bb
+                                 + wp[10]*r3 + wp[11]*r2g + wp[12]*r2b + wp[13]*rg2_ + wp[14]*rgb + wp[15]*rb2 + wp[16]*g3_ + wp[17]*g2b + wp[18]*gb2 + wp[19]*b3;
+                        float p1 = wp[20] + wp[21]*r + wp[22]*g + wp[23]*b + wp[24]*rr + wp[25]*rg_ + wp[26]*rb + wp[27]*gg + wp[28]*gb + wp[29]*bb
+                                 + wp[30]*r3 + wp[31]*r2g + wp[32]*r2b + wp[33]*rg2_ + wp[34]*rgb + wp[35]*rb2 + wp[36]*g3_ + wp[37]*g2b + wp[38]*gb2 + wp[39]*b3;
+                        float p2 = wp[40] + wp[41]*r + wp[42]*g + wp[43]*b + wp[44]*rr + wp[45]*rg_ + wp[46]*rb + wp[47]*gg + wp[48]*gb + wp[49]*bb
+                                 + wp[50]*r3 + wp[51]*r2g + wp[52]*r2b + wp[53]*rg2_ + wp[54]*rgb + wp[55]*rb2 + wp[56]*g3_ + wp[57]*g2b + wp[58]*gb2 + wp[59]*b3;
+
+                        p0 += pm0[i]*r + pm3[i]*g + pm6[i]*b + pm9[i];
+                        p1 += pm1[i]*r + pm4[i]*g + pm7[i]*b + pm10[i];
+                        p2 += pm2[i]*r + pm5[i]*g + pm8[i]*b + pm11[i];
+
+                        float d0 = ply[i] - pg0[i];
+                        float d1 = pg0[i] - pg1[i];
+                        float d2 = pg1[i] - pg2[i];
+                        float d3 = pg2[i] - pg3[i];
+
+                        p0 += d0*(ws[0]+r*ws[3]+g*ws[6]+b*ws[9])  + d1*(ws[12]+r*ws[15]+g*ws[18]+b*ws[21])
+                            + d2*(ws[24]+r*ws[27]+g*ws[30]+b*ws[33]) + d3*(ws[36]+r*ws[39]+g*ws[42]+b*ws[45]);
+                        p1 += d0*(ws[1]+r*ws[4]+g*ws[7]+b*ws[10]) + d1*(ws[13]+r*ws[16]+g*ws[19]+b*ws[22])
+                            + d2*(ws[25]+r*ws[28]+g*ws[31]+b*ws[34]) + d3*(ws[37]+r*ws[40]+g*ws[43]+b*ws[46]);
+                        p2 += d0*(ws[2]+r*ws[5]+g*ws[8]+b*ws[11]) + d1*(ws[14]+r*ws[17]+g*ws[20]+b*ws[23])
+                            + d2*(ws[26]+r*ws[29]+g*ws[32]+b*ws[35]) + d3*(ws[38]+r*ws[41]+g*ws[44]+b*ws[47]);
+
+                        p0 = clamp01(p0); p1 = clamp01(p1); p2 = clamp01(p2);
+                        float q0 = p0*(1.0f-p0), q1 = p1*(1.0f-p1), q2 = p2*(1.0f-p2);
+
+                        float y0 = p0 + 0.3f*(pc0[i]*p0 + pc1[i]*p1 + pc2[i]*p2 + pc9[i]*q0  + pc12[i]);
+                        float y1 = p1 + 0.3f*(pc3[i]*p0 + pc4[i]*p1 + pc5[i]*p2 + pc10[i]*q1 + pc13[i]);
+                        float y2 = p2 + 0.3f*(pc6[i]*p0 + pc7[i]*p1 + pc8[i]*p2 + pc11[i]*q2 + pc14[i]);
+
+                        float ad0 = fabsf(d0), ad1 = fabsf(d1), ad2 = fabsf(d2), ad3 = fabsf(d3);
+                        float sc0 = d0/(1.0f+al[0]*ad0), sc1 = d1/(1.0f+al[1]*ad1), sc2 = d2/(1.0f+al[2]*ad2), sc3 = d3/(1.0f+al[3]*ad3);
+                        float ms0 = 0.3f*pc15[i], ms1 = 0.3f*pc16[i], ms2 = 0.3f*pc17[i], ms3 = 0.3f*pc18[i];
+
+                        y0 += d0*dw[0]+sc0*(dw[1]+ms0)+d0*p0*dw[2]+ad0*dw[3]
+                            + d1*dw[12]+sc1*(dw[13]+ms1)+d1*p0*dw[14]+ad1*dw[15]
+                            + d2*dw[24]+sc2*(dw[25]+ms2)+d2*p0*dw[26]+ad2*dw[27]
+                            + d3*dw[36]+sc3*(dw[37]+ms3)+d3*p0*dw[38]+ad3*dw[39];
+                        y1 += d0*dw[4]+sc0*(dw[5]+ms0)+d0*p1*dw[6]+ad0*dw[7]
+                            + d1*dw[16]+sc1*(dw[17]+ms1)+d1*p1*dw[18]+ad1*dw[19]
+                            + d2*dw[28]+sc2*(dw[29]+ms2)+d2*p1*dw[30]+ad2*dw[31]
+                            + d3*dw[40]+sc3*(dw[41]+ms3)+d3*p1*dw[42]+ad3*dw[43];
+                        y2 += d0*dw[8]+sc0*(dw[9]+ms0)+d0*p2*dw[10]+ad0*dw[11]
+                            + d1*dw[20]+sc1*(dw[21]+ms1)+d1*p2*dw[22]+ad1*dw[23]
+                            + d2*dw[32]+sc2*(dw[33]+ms2)+d2*p2*dw[34]+ad2*dw[35]
+                            + d3*dw[44]+sc3*(dw[45]+ms3)+d3*p2*dw[46]+ad3*dw[47];
+
+                        y0 = clamp01(y0); y1 = clamp01(y1); y2 = clamp01(y2);
+                        if (mix < 1.0f) {
+                            y0 = r + (y0 - r) * mix; y1 = g + (y1 - g) * mix; y2 = b + (y2 - b) * mix;
+                        }
+                        oyf[i] = 16.5f + 65.481f * y0 + 128.553f * y1 + 24.966f * y2;
+                        ouf[i] = -37.797f * y0 - 74.203f * y1 + 112.000f * y2;
+                        ovf[i] =  112.000f * y0 - 93.786f * y1 - 18.214f * y2;
+                    }
+                    uint8_t* oyy = yrow + xb;
+                    for (int i = 0; i < cnt; ++i) oyy[i] = (uint8_t)oyf[i];
+                    int x2b = xb >> 1;
+                    int cnt2 = cnt >> 1;
+                    if (dy == 0) {
+                        for (int i = 0; i < cnt2; ++i) {
+                            ru0[x2b + i] = ouf[2*i] + ouf[2*i + 1];
+                            rv0[x2b + i] = ovf[2*i] + ovf[2*i + 1];
+                        }
+                    } else {
+                        for (int i = 0; i < cnt2; ++i) {
+                            urow[x2b + i] = (uint8_t)(128.5f + 0.25f * (ru0[x2b + i] + ouf[2*i] + ouf[2*i + 1]));
+                            vrow[x2b + i] = (uint8_t)(128.5f + 0.25f * (rv0[x2b + i] + ovf[2*i] + ovf[2*i + 1]));
+                        }
+                    }
                 }
             }
         }

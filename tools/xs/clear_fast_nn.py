@@ -54,7 +54,7 @@ def _load_cpp_kernel():
     if not os.path.exists(so_path):
         tmp_so = f'{so_path}.{os.getpid()}.tmp'
         subprocess.run(
-            ['g++', '-O3', '-march=native', '-ffast-math', '-pthread', '-shared', '-fPIC', src_path, '-o', tmp_so],
+            ['g++', '-O3', '-march=native', '-ffast-math', '-mrecip=all', '-pthread', '-shared', '-fPIC', src_path, '-o', tmp_so],
             check=True,
         )
         os.replace(tmp_so, so_path)
@@ -62,6 +62,7 @@ def _load_cpp_kernel():
     fp = ctypes.c_void_p
     lib.clear_v9_prepare.argtypes = [fp] * 15 + [ctypes.c_int] * 8 + [ctypes.c_float, ctypes.c_int]
     lib.clear_v9_apply_bf16.argtypes = [fp] * 13 + [ctypes.c_int] * 8 + [ctypes.c_float, ctypes.c_int]
+    lib.clear_v9_apply_bf16_yuv420.argtypes = [fp] * 13 + [ctypes.c_int] * 8 + [ctypes.c_float, ctypes.c_int]
     return lib
 
 
@@ -169,6 +170,36 @@ class FastClearGrader:
         )
         return dst.copy() if out is None else dst
 
+    @torch.no_grad()
+    def grade_u8_to_yuv420(self, a_u8, out_yuv, mix=1.0):
+        a_u8 = np.ascontiguousarray(a_u8, dtype=np.uint8)
+        H, W = a_u8.shape[:2]
+        st = self._get_state(H, W)
+        h2, w2, h4, w4, h8, w8 = st['h2'], st['w2'], st['h4'], st['w4'], st['h8'], st['w8']
+
+        self.lib.clear_v9_prepare(
+            a_u8.ctypes.data, st['ly'].ctypes.data, st['g0'].ctypes.data, st['g1'].ctypes.data,
+            st['tmp0'].ctypes.data, st['tmp1'].ctypes.data, st['ly2'].ctypes.data,
+            st['g2_h2'].ctypes.data, st['g3_h2'].ctypes.data,
+            st['mb4_planar'].ctypes.data, st['x8_nhwc'].ctypes.data,
+            st['mb4_r2'].ctypes.data, st['coords8'].ctypes.data,
+            self.W_bl.ctypes.data, self.W_poly_T.ctypes.data,
+            H, W, h2, w2, h4, w4, h8, w8, float(st['scale_s']), self.nthreads,
+        )
+
+        x8_t = torch.from_numpy(st['x8_nhwc']).to(torch.bfloat16).permute(0, 3, 1, 2)
+        g19_u16 = self.net(x8_t).permute(0, 2, 3, 1).view(torch.uint16).numpy()
+
+        self.lib.clear_v9_apply_bf16_yuv420(
+            a_u8.ctypes.data, st['ly'].ctypes.data, st['g0'].ctypes.data, st['g1'].ctypes.data,
+            st['g2_h2'].ctypes.data, st['g3_h2'].ctypes.data,
+            st['mb4_planar'].ctypes.data, g19_u16.ctypes.data,
+            self.W_poly_T.ctypes.data, self.W_sig_flat.ctypes.data,
+            self.det_w.ctypes.data, self.alphas.ctypes.data, out_yuv.ctypes.data,
+            H, W, h2, w2, h4, w4, h8, w8, float(mix), self.nthreads,
+        )
+        return out_yuv
+
     def grade(self, a, mix=1.0):
         a_u8 = (np.clip(a, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
         return self.grade_u8(a_u8, mix=mix).astype(np.float32) * (1.0 / 255.0)
@@ -229,9 +260,9 @@ def main():
     else:
         W, H = 1920, 1080
 
-    # Default CLI thread split tuned for 4 cores: 3 grade + 1 dec + 2 enc (zero spin-wait)
+    # Default CLI thread split tuned for 4 cores: 4 grade + 2 dec + 2 enc (zero spin-wait)
     if 'CLEAR_THREADS' not in os.environ:
-        os.environ['CLEAR_THREADS'] = str(max(1, (os.cpu_count() or 4) - 1))
+        os.environ['CLEAR_THREADS'] = str(os.cpu_count() or 4)
     grader = get_grader()
 
     vf_parts = []
@@ -240,7 +271,7 @@ def main():
     if pre or src_w != W or src_h != H:
         vf_parts.append(f'scale={W}:{H}')
 
-    dec_threads = os.environ.get('CLEAR_DEC_THREADS', '1')
+    dec_threads = os.environ.get('CLEAR_DEC_THREADS', '2')
     enc_threads = os.environ.get('CLEAR_ENC_THREADS', '2')
 
     dec_cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-threads', dec_threads, '-ss', ss, '-i', src, '-t', dur, '-an']
@@ -248,17 +279,18 @@ def main():
         dec_cmd += ['-vf', ','.join(vf_parts)]
     dec_cmd += ['-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
 
-    enc_cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+    enc_cmd = ['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'yuv420p',
                '-s', f'{W}x{H}', '-r', fps, '-i', '-',
                '-threads', enc_threads, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out]
 
     dec = subprocess.Popen(dec_cmd, stdout=subprocess.PIPE, bufsize=0)
     enc = subprocess.Popen(enc_cmd, stdin=subprocess.PIPE, bufsize=0)
 
-    # Zero-copy 4-slot ring buffers for reader -> grader -> writer
-    SLOTS = 4
+    # Zero-copy 5-slot ring buffers (keep prev_in pinned; write yuv420p directly to libx264!)
+    SLOTS = 5
+    yuv_bytes = H * W * 3 // 2
     in_bufs = [np.empty((H, W, 3), dtype=np.uint8) for _ in range(SLOTS)]
-    out_bufs = [np.empty((H, W, 3), dtype=np.uint8) for _ in range(SLOTS)]
+    out_bufs = [np.empty(yuv_bytes, dtype=np.uint8) for _ in range(SLOTS)]
     in_mvs = [memoryview(b).cast('B') for b in in_bufs]
     out_mvs = [memoryview(b).cast('B') for b in out_bufs]
 
@@ -305,26 +337,37 @@ def main():
     rt.start()
     wt.start()
 
-    prev_in = None
-    prev_out = None
+    prev_in_idx = None
+    prev_out_copy = None
     while True:
         in_idx = in_ready.get()
         if in_idx is None:
             break
-        out_idx = out_free.get()
         frame = in_bufs[in_idx]
-        if prev_in is not None and np.array_equal(frame, prev_in):
-            np.copyto(out_bufs[out_idx], prev_out)
-        else:
-            grader.grade_u8(frame, mix=mix, out=out_bufs[out_idx])
-            if prev_in is None:
-                prev_in = frame.copy()
-                prev_out = out_bufs[out_idx].copy()
+        is_static = False
+        if prev_in_idx is not None:
+            pframe = in_bufs[prev_in_idx]
+            if np.array_equal(frame[::64, ::64], pframe[::64, ::64]) and np.array_equal(frame, pframe):
+                is_static = True
+
+        out_idx = out_free.get()
+        if is_static:
+            if prev_out_copy is None:
+                grader.grade_u8_to_yuv420(frame, out_bufs[out_idx], mix=mix)
+                prev_out_copy = out_bufs[out_idx].copy()
             else:
-                np.copyto(prev_in, frame)
-                np.copyto(prev_out, out_bufs[out_idx])
-        in_free.put(in_idx)
+                np.copyto(out_bufs[out_idx], prev_out_copy)
+            in_free.put(in_idx)
+        else:
+            grader.grade_u8_to_yuv420(frame, out_bufs[out_idx], mix=mix)
+            prev_out_copy = None
+            if prev_in_idx is not None:
+                in_free.put(prev_in_idx)
+            prev_in_idx = in_idx
         out_ready.put(out_idx)
+
+    if prev_in_idx is not None:
+        in_free.put(prev_in_idx)
 
     out_ready.put(None)
     rt.join()

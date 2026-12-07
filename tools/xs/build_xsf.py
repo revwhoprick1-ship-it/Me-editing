@@ -841,6 +841,7 @@ def main():
 
     # ---- AE-style quality-fix grade (plus optional freeze / slowmo clip rendering), only on the pieces the edit uses
     GRADES = dict(clearfast='lut3d=tools/xs/clear/CLEAR_color.cube,unsharp=7:7:1.0',   # colour-only CLEAR (LUT kept local, not in git)
+                  clearnn='py:clearnn',                                                # fast neural CLEAR CC (tools/xs/clear_fast_nn.py)
                   deagzzz=DEAGZZZ_GRADE, poori_cc1=POORI_CC1_GRADE, poori_cc2=POORI_CC2_GRADE, vipfx_cc1=VIPFX_CC1_GRADE,
                   vipfx_cc2=VIPFX_CC2_GRADE, se_cc1=SE_CC1_GRADE, se_cc2=SE_CC2_GRADE, se_cc3=SE_CC3_GRADE)
     def resolve_grade(g):
@@ -880,6 +881,11 @@ def main():
                 if os.environ.get('REUSE_GRADE') and os.path.exists(out): c['file'] = out[len('public/'):]; c['src'] = 0.0; return
                 pre = ','.join(vf[:-1]) or None
                 run([sys.executable, 'tools/xs/whdr_cc.py', c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{d:.3f}', out, '--mix', str(getattr(P, 'CC_MIX', 1.0))] + ([pre] if pre else []))
+            elif G.startswith('py:clearnn'):   # Fast neural CLEAR CC (tools/xs/clear_fast_nn.py)
+                if os.environ.get('REUSE_GRADE') and os.path.exists(out): c['file'] = out[len('public/'):]; c['src'] = 0.0; return
+                pre = ','.join(vf[:-1]) or None
+                env = {**os.environ, 'CLEAR_THREADS': os.environ.get('CLEAR_THREADS', '1'), 'CLEAR_DEC_THREADS': '1', 'CLEAR_ENC_THREADS': '1'}
+                subprocess.run([sys.executable, 'tools/xs/clear_fast_nn.py', c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{d:.3f}', out, '--mix', str(getattr(P, 'CC_MIX', 1.0))] + ([pre] if pre else []), check=True, env=env)
             elif G.startswith('py:clear'):   # CLEAR CC (user's AE render model, tools/xs/clear_cc.py)
                 if os.environ.get('REUSE_GRADE') and os.path.exists(out): c['file'] = out[len('public/'):]; c['src'] = 0.0; return
                 pre = ','.join(vf[:-1]) or None
