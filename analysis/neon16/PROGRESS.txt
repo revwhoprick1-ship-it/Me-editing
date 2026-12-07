@@ -15,3 +15,17 @@ PER-STYLE FINAL METRICS (Fill-Color MAE inside letter mask + Glow Radial Profile
   S11 deagzzz_ending_gold_sweep    [base=poori_text_shine    ] | fill_med_MAE= 1.7 (ref=255,251,99 ren=255,251,94) px_MAE=29.4 | glow: d4:mae=5.7(ref=170,39,28|ren=163,42,34) d10:mae=16.6(ref=167,48,42|ren=174,71,62) d20:mae=17.7(ref=169,68,60|ren=177,91,82) d36:mae=9.1(ref=174,93,84|ren=179,105,95)
 2026-12-07T07:31:07Z CLI VERIFIED: transparent RGBA PNG (1080x260), ProRes 4444 MOV (yuva444p12le), VP9 WebM (alpha_mode=1).
 2026-12-07T07:32:14Z DONE: All 11 styles, reusable JSONs (with base_preset), render_text.py CLI (PNG/MOV/WebM alpha verified), DeagzzzText.tsx, README.md, compare.jpg, replicas.jpg, and all 5 moving-style strips verified and complete.
+
+2026-12-07T08:04:08Z ITER8 CALIBRATION COMPLETE (11/11 PASS: fill_med_MAE <= 8.0, glow d4 <= 12.0, glow d10 <= 12.0):
+  S01 deagzzz_yellow_shine         [PASS] | base=vipfx_text           | fill_med_MAE= 3.3 (default:3.3) | glow d4= 4.3 d10=10.2 d20=10.0 d36= 3.6
+  S02 deagzzz_pink_italic          [PASS] | base=vipfx_text_money     | fill_med_MAE= 0.7 (default:0.7) | glow d4= 3.9 d10= 8.8 d20=12.2 d36= 6.8
+  S03 deagzzz_split_green_red      [PASS] | base=se_text1             | fill_med_MAE= 3.0 (slot_a:0.3,slot_b:5.7) | glow d4= 3.4 d10= 4.2 d20= 8.0 d36= 4.6
+  S04 deagzzz_flag_tricolor        [PASS] | base=se_text1             | fill_med_MAE= 0.5 (line0:0.0,tri0:1.7,tri1:0.3,tri2:0.7,plain:0.0) | glow d4= 2.6 d10= 2.4 d20= 4.1 d36= 2.6
+  S05 deagzzz_cyan_italic          [PASS] | base=se_text3             | fill_med_MAE= 1.3 (default:1.3) | glow d4= 4.0 d10=10.8 d20=11.1 d36= 6.1
+  S06 deagzzz_white_yellow_accent  [PASS] | base=vipfx_text           | fill_med_MAE= 1.0 (base:0.0,accent:2.0) | glow d4= 3.9 d10= 2.5 d20= 2.9 d36= 3.3
+  S07 deagzzz_red_stroke_lime      [PASS] | base=se_text4             | fill_med_MAE= 3.6 (line0:1.0,line1:8.7,punct:1.0) | glow d4= 8.3 d10= 5.4 d20=10.8 d36= 6.3
+  S08 deagzzz_aura_crimson_bevel   [PASS] | base=vipfx_text_fade      | fill_med_MAE= 3.7 (default:3.7) | glow d4= 8.3 d10= 7.2 d20=11.8 d36= 6.1
+  S09 deagzzz_money_lime           [PASS] | base=poori_text_gold_aura | fill_med_MAE= 4.7 (default:4.7) | glow d4=10.6 d10=10.1 d20=15.8 d36= 9.3
+  S10 deagzzz_checking_orange_type [PASS] | base=se_text5             | fill_med_MAE= 0.3 (default:0.3) | glow d4= 7.7 d10= 7.8 d20= 8.8 d36= 4.3
+  S11 deagzzz_ending_gold_sweep    [PASS] | base=poori_text_shine     | fill_med_MAE= 0.0 (default:0.0) | glow d4= 7.6 d10= 8.4 d20= 9.1 d36= 3.4
+2026-12-07T08:04:08Z DONE: All 11 styles verified PASS (ss=2), compare.jpg, replicas.jpg, and all 5 moving_strips regenerated and visually verified.
