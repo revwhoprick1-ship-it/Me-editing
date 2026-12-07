@@ -54,11 +54,11 @@ MUSIC = dict(
     src='public/music/blue-yung-kai.mp3',
     start=40.88,               # 'I'd' (chorus, 58.28s) lands on the ending's first frame (seg 5 = 17.40s); 57.3-58.2 silence = breath right before
     rate=1.0,
-    rel_db=-6.5,
+    rel_db=-3.5,
     fade_out=0.55,
-    boost=dict(seg=5, off=0.0, db=3.2, bass_db=1.5),
+    boost=dict(seg=5, off=0.0, db=1.5, bass_db=1.0),
 )
-DUCK = True
+DUCK = False                   # user: BGM must be heard the whole video
 SFX_NORM = True
 
 G, Y, C = '#24FF18', '#FFFF24', '#29FFFD'
