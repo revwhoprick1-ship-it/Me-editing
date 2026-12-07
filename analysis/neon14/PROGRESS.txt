@@ -1,2 +1,13 @@
 2026-12-07T01:58:07Z Step 1 done: inspected codebase (clear_cc.py, cnn.py, fit4.py, build_xsf.py), 35 AE pairs in scratchpad, CPU=4x Xeon (AVX-512/BF16/FP16/AMX), torch 2.15, cv2 5.1, onnxruntime 1.29, numba 0.68. Starting Step 2 baseline benchmarks.
 2026-12-07T02:15:07Z Step 2 done: baselines measured — OLD FULL MAE=2.5259/255 (30.32s/frame, ~27288s/30s clip), OLD grade_fast MAE=3.6463/255 (2.61s/frame), clearfast MAE=6.6999/255 (43.74s/30s clip), raw ffmpeg noop pipe=20.31s/30s clip. AMX-BF16 runs 270x480 C=32 L=5 in 4.36ms. Moving to Step 3.
+2026-12-07T03:20:09Z WIP summary (while V8 trains):
+  - Baseline OLD FULL (clear_cc.grade): held-out MAE=2.5259/255, est 30s(900f)=~27288s (30.32s/fr)
+  - Baseline clear_cc.grade_fast:       held-out MAE=3.6463/255, est 30s(900f)=~2353s (2.61s/fr)
+  - Baseline clearfast (lut3d+unsharp): held-out MAE=6.6999/255, measured 30s(900f)=43.74s
+  - v1/v2 (LUT17+BGrid D=4 at 1/8 res): held-out MAE=4.94/255 (stopped early at 1250; 1/8 grid oracle floor 4.69/255), est 30s=54s
+  - v3 (LUT17+UNet270 16ch+3-band det): held-out MAE=4.8880/255 (unseen 12-23/255; UNet lacked sigma=300 prior), est 30s=42s grading
+  - v4 (exact fast-W4 + c=24 4L GELU 1/4-res affine+3-band): held-out MAE=2.9947/255 (unseen 3.0-5.4/255), est 30s=~29s grading (~38-45s wall)
+  - v5 (fast-W4 + c=32 6L plain ReLU zero-init, 4-band+Q): held-out MAE=4.3103/255 (dead-ReLU collapse), est 30s=~28s grading
+  - v6 (fast-W4 + c=32 6L Conv+BN+ReLU folded, 4-band+Q): held-out MAE=3.0943/255 (BN hurt absolute exposure), est 30s=~30s grading
+  - v7 (fast-W4 + c=32 6L plain GELU d=1,1,2,4,1 patch64): held-out MAE=3.757/255 @step3300 (killed; vanishing grad w/o skips + small patch), est 30s=~31s grading
+  - v8 (fast-W4 + c=32 4L ResGELU d=1,2,4,1 full-frame dense, NO aspire teacher): WIP @step1000 AE_val=2.883/255 (still dropping fast! BF16 CNN=10.38ms/fr, est 30s=~30s grading / ~40-45s wall). Saved /tmp/neon14/wip_compare.jpg.
