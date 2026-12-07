@@ -53,15 +53,15 @@
         "stops": [
           [
             0.0,
-            "#fefa0c"
+            "#fffb01"
           ],
           [
             0.5,
-            "#4f4722"
+            "#fffb02"
           ],
           [
             1.0,
-            "#719e61"
+            "#fffc09"
           ]
         ]
       },
@@ -75,15 +75,15 @@
         "stops": [
           [
             0.0,
-            "#554a0b"
+            "#14fd02"
           ],
           [
             0.5,
-            "#4a3714"
+            "#0efd06"
           ],
           [
             1.0,
-            "#94352a"
+            "#0cfd07"
           ]
         ]
       },
@@ -97,15 +97,15 @@
         "stops": [
           [
             0.0,
-            "#483907"
+            "#fffdfd"
           ],
           [
             0.5,
-            "#483311"
+            "#ffffff"
           ],
           [
             1.0,
-            "#5b210c"
+            "#fffffd"
           ]
         ]
       },
@@ -119,15 +119,15 @@
         "stops": [
           [
             0.0,
-            "#5b5206"
+            "#ff1807"
           ],
           [
             0.5,
-            "#4a3714"
+            "#fe0e06"
           ],
           [
             1.0,
-            "#85240c"
+            "#fe0b07"
           ]
         ]
       },
@@ -141,15 +141,15 @@
         "stops": [
           [
             0.0,
-            "#bcb40b"
+            "#f2f1ef"
           ],
           [
             0.5,
-            "#4f3f1e"
+            "#f2f1f1"
           ],
           [
             1.0,
-            "#5e362c"
+            "#f3f2f1"
           ]
         ]
       },
@@ -178,42 +178,44 @@
     {
       "dx": 0,
       "dy": 4,
-      "blur": 18.0,
+      "blur": 33.6,
       "color": "#000000",
-      "opacity": 0.55,
+      "opacity": 0.877,
+      "layer": "back"
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "blur": 14.1,
+      "color": "#000000",
+      "opacity": 0.74545,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 2.5,
+      "blur": 11.9,
       "color": "#000000",
-      "opacity": 0.3,
+      "opacity": 0.25,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 12.0,
-      "opacity": 0.8,
+      "radius": 8.625,
+      "opacity": 0.736,
       "color": "inherit",
       "blend": "normal"
     },
     {
-      "radius": 25.2,
-      "opacity": 0.496,
+      "radius": 18.1,
+      "opacity": 0.412,
       "color": "inherit",
       "blend": "normal"
     },
     {
-      "radius": 18.0,
-      "opacity": 0.36,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 36.0,
-      "opacity": 0.198,
+      "radius": 12.9,
+      "opacity": 0.05,
       "color": "inherit",
       "blend": "add"
     }

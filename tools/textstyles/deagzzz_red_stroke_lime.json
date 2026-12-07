@@ -53,15 +53,15 @@
         "stops": [
           [
             0.0,
-            "#f6575c"
+            "#fd5f66"
           ],
           [
             0.5,
-            "#51483f"
+            "#fc4f56"
           ],
           [
             1.0,
-            "#7a8039"
+            "#fa5057"
           ]
         ]
       },
@@ -92,15 +92,15 @@
           ],
           [
             0.4,
-            "#74ec0a"
+            "#70ec0a"
           ],
           [
             0.78,
-            "#54de06"
+            "#4ede04"
           ],
           [
             1.0,
-            "#38cc04"
+            "#32c802"
           ]
         ]
       },
@@ -143,15 +143,15 @@
         "stops": [
           [
             0.0,
-            "#f64c51"
+            "#ddd2d1"
           ],
           [
             0.5,
-            "#5a4f49"
+            "#ddd2d0"
           ],
           [
             1.0,
-            "#858b62"
+            "#ddd4d4"
           ]
         ]
       },
@@ -182,21 +182,48 @@
     {
       "dx": 0,
       "dy": 4,
-      "blur": 26.0,
+      "blur": 33.6,
       "color": "#000000",
-      "opacity": 0.47000000000000003,
+      "opacity": 0.536,
+      "layer": "back"
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "blur": 14.1,
+      "color": "#000000",
+      "opacity": 0.4556,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 5.5,
+      "blur": 12.8,
       "color": "#000000",
-      "opacity": 0.3,
+      "opacity": 0.25,
       "layer": "under_fill"
     }
   ],
-  "glow": [],
+  "glow": [
+    {
+      "radius": 4.0,
+      "opacity": 0.5479999999999999,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 8.4,
+      "opacity": 0.307,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 6.0,
+      "opacity": 0.19,
+      "color": "inherit",
+      "blend": "add"
+    }
+  ],
   "texture": {
     "shine_sweep": {
       "enabled": false

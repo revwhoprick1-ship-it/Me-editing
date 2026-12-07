@@ -13,9 +13,9 @@
       1460
     ],
     "ref_text": "*SCAMMED HIMSELF*",
-    "cx": 701,
-    "cy": 134,
-    "ref_rot_deg": 0.0
+    "cx": 701.0,
+    "cy": 134.0,
+    "ref_rot_deg": -0.2
   },
   "reference_width": 1440,
   "font": {
@@ -23,7 +23,7 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 81,
+    "size": 81.0,
     "tracking_em": 0.072,
     "word_gap_em": 0.0,
     "line_height": 1.18,
@@ -44,19 +44,15 @@
       "stops": [
         [
           0.0,
-          "#ffffec"
+          "#fffc8d"
         ],
         [
-          0.35,
-          "#fffc7c"
-        ],
-        [
-          0.75,
-          "#fffa32"
+          0.5,
+          "#fffd69"
         ],
         [
           1.0,
-          "#fff018"
+          "#fffc64"
         ]
       ]
     },
@@ -68,7 +64,7 @@
     "radius": 2.8,
     "angle_deg": 120,
     "highlight_color": "#ffffff",
-    "highlight_strength": 0.32,
+    "highlight_strength": 0.14,
     "shadow_color": "#d8b800",
     "shadow_strength": 0.06,
     "specular_power": 2.0
@@ -84,37 +80,43 @@
     {
       "dx": 0,
       "dy": 4,
-      "blur": 26,
+      "blur": 33.6,
       "color": "#380200",
-      "opacity": 0.8,
+      "opacity": 0.964,
       "layer": "back"
     },
     {
-      "dx": 3,
-      "dy": 5,
-      "blur": 5,
-      "color": "#480400",
-      "opacity": 0.9,
+      "dx": 4,
+      "dy": 6,
+      "blur": 9.850000000000001,
+      "color": "#380200",
+      "opacity": 0.68,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 10,
-      "opacity": 0.96,
-      "color": "#cc0800",
+      "radius": 20.700000000000003,
+      "opacity": 0.9900000000000001,
+      "color": "#cc0a00",
       "blend": "normal"
     },
     {
-      "radius": 24,
-      "opacity": 0.78,
-      "color": "#b40600",
+      "radius": 43.5,
+      "opacity": 0.614,
+      "color": "#cc0a00",
       "blend": "normal"
     },
     {
-      "radius": 44,
-      "opacity": 0.28,
-      "color": "#dc1802",
+      "radius": 8.2,
+      "opacity": 0.29400000000000004,
+      "color": "#cc0a00",
+      "blend": "add"
+    },
+    {
+      "radius": 16.4,
+      "opacity": 0.162,
+      "color": "#cc0a00",
       "blend": "add"
     }
   ],

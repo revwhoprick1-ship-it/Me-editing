@@ -44,19 +44,19 @@
       "stops": [
         [
           0.0,
-          "#ea2406"
+          "#ec2606"
         ],
         [
           0.45,
-          "#d81402"
+          "#da1402"
         ],
         [
           1.0,
-          "#b80800"
+          "#ba0800"
         ]
       ]
     },
-    "glow_color": "#ff2400",
+    "glow_color": "#bf1c00",
     "glow_scale": 1.18
   },
   "bevel": {
@@ -80,32 +80,46 @@
     {
       "dx": 0,
       "dy": 4,
-      "blur": 27.8,
+      "blur": 33.6,
       "color": "#000000",
-      "opacity": 0.8679999999999999,
+      "opacity": 0.8729999999999999,
+      "layer": "back"
+    },
+    {
+      "dx": 0,
+      "dy": 2,
+      "blur": 14.1,
+      "color": "#000000",
+      "opacity": 0.7420499999999999,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 9.850000000000001,
+      "blur": 12.8,
       "color": "#000000",
-      "opacity": 0.535,
+      "opacity": 0.2,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 5.0,
-      "opacity": 0.495,
+      "radius": 7.5,
+      "opacity": 1.0,
       "color": "inherit",
       "blend": "normal"
     },
     {
-      "radius": 10.5,
-      "opacity": 0.307,
+      "radius": 15.8,
+      "opacity": 0.56,
       "color": "inherit",
       "blend": "normal"
+    },
+    {
+      "radius": 11.2,
+      "opacity": 0.05,
+      "color": "inherit",
+      "blend": "add"
     }
   ],
   "texture": {
