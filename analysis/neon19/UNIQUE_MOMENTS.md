@@ -48,3 +48,4 @@ Studied: `short1`–`short7`, `limes`, `ref_bird`, `ref_first_thought`, `ref_lea
 
 ## Used so far
 - `tjr11`: **count + objglow** — `$100 → $500` pop by TJR's hands while he counts the refused cash, cash flashes green per count.
+- `tjr12`: **name tag ▼ + snapshot** — `TIM ▼` tag on the blue chorus drop, then a freeze photo of Tim with a green ring.
