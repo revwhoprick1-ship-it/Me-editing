@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "SO YOU MUST BE\nITALIAN RIGHT?",
-    "cx": 718,
-    "cy": 155,
-    "ref_rot_deg": 0.0
+    "cx": 720.5,
+    "cy": 154.0,
+    "ref_rot_deg": 0.5
   },
   "reference_width": 1440,
   "font": {
@@ -23,10 +23,10 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 80,
-    "tracking_em": 0.082,
-    "word_gap_em": 0.0,
-    "line_height": 1.18,
+    "size": 79.5,
+    "tracking_em": 0.112,
+    "word_gap_em": -0.038,
+    "line_height": 1.16,
     "skew_deg": 0.0,
     "uppercase": true
   },
@@ -53,15 +53,15 @@
         "stops": [
           [
             0.0,
-            "#fffd1c"
+            "#fefa0c"
           ],
           [
-            0.55,
-            "#fffa02"
+            0.5,
+            "#4f4722"
           ],
           [
             1.0,
-            "#f2e600"
+            "#719e61"
           ]
         ]
       },
@@ -75,15 +75,15 @@
         "stops": [
           [
             0.0,
-            "#20ff0c"
+            "#554a0b"
           ],
           [
-            0.55,
-            "#0cfc00"
+            0.5,
+            "#4a3714"
           ],
           [
             1.0,
-            "#08e400"
+            "#94352a"
           ]
         ]
       },
@@ -97,15 +97,15 @@
         "stops": [
           [
             0.0,
-            "#ffffff"
+            "#483907"
           ],
           [
-            0.8,
-            "#f6f6f4"
+            0.5,
+            "#483311"
           ],
           [
             1.0,
-            "#e6e8ec"
+            "#5b210c"
           ]
         ]
       },
@@ -119,15 +119,15 @@
         "stops": [
           [
             0.0,
-            "#ff1e0e"
+            "#5b5206"
           ],
           [
-            0.55,
-            "#ff0c02"
+            0.5,
+            "#4a3714"
           ],
           [
             1.0,
-            "#e60400"
+            "#85240c"
           ]
         ]
       },
@@ -141,15 +141,15 @@
         "stops": [
           [
             0.0,
-            "#ffffff"
+            "#bcb40b"
           ],
           [
-            0.8,
-            "#f6f6f4"
+            0.5,
+            "#4f3f1e"
           ],
           [
             1.0,
-            "#e6e8ec"
+            "#5e362c"
           ]
         ]
       },
@@ -177,37 +177,43 @@
   "shadow": [
     {
       "dx": 0,
-      "dy": 5,
-      "blur": 20,
+      "dy": 4,
+      "blur": 18.0,
       "color": "#000000",
-      "opacity": 0.92,
+      "opacity": 0.55,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 6,
+      "blur": 2.5,
       "color": "#000000",
-      "opacity": 0.98,
+      "opacity": 0.3,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.32,
+      "radius": 12.0,
+      "opacity": 0.8,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 25.2,
+      "opacity": 0.496,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 18.0,
+      "opacity": 0.36,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 20,
-      "opacity": 0.3,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 38,
-      "opacity": 0.2,
+      "radius": 36.0,
+      "opacity": 0.198,
       "color": "inherit",
       "blend": "add"
     }

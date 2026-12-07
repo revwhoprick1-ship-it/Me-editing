@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "RONALDO",
-    "cx": 760,
-    "cy": 139,
-    "ref_rot_deg": 0.0
+    "cx": 760.0,
+    "cy": 139.0,
+    "ref_rot_deg": -0.2
   },
   "reference_width": 1440,
   "font": {
@@ -23,7 +23,7 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 75,
+    "size": 75.0,
     "tracking_em": 0.068,
     "word_gap_em": 0.0,
     "line_height": 1.18,
@@ -54,15 +54,15 @@
         "stops": [
           [
             0.0,
-            "#20ff0c"
+            "#167003"
           ],
           [
             0.5,
-            "#0afc00"
+            "#0c5c00"
           ],
           [
             1.0,
-            "#08e200"
+            "#0b5400"
           ]
         ]
       },
@@ -76,15 +76,15 @@
         "stops": [
           [
             0.0,
-            "#ff2c0a"
+            "#ff2204"
           ],
           [
-            0.45,
-            "#ff1604"
+            0.5,
+            "#ff0e00"
           ],
           [
             1.0,
-            "#ec0a00"
+            "#eb0600"
           ]
         ]
       },
@@ -99,7 +99,7 @@
     "highlight_color": "#ffffff",
     "highlight_strength": 0.1,
     "shadow_color": "#000000",
-    "shadow_strength": 0.14,
+    "shadow_strength": 0.12,
     "specular_power": 2.0
   },
   "stroke": {
@@ -113,42 +113,42 @@
     {
       "dx": 0,
       "dy": 4,
-      "blur": 24,
+      "blur": 30.0,
       "color": "#000000",
-      "opacity": 0.74,
+      "opacity": 1.0,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 5,
+      "blur": 9.850000000000001,
       "color": "#000000",
-      "opacity": 0.94,
+      "opacity": 0.9650000000000001,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.36,
+      "radius": 16.35,
+      "opacity": 1.0,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 34.3,
+      "opacity": 0.62,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 8.2,
+      "opacity": 0.207,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 20,
-      "opacity": 0.36,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 38,
-      "opacity": 0.24,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 60,
-      "opacity": 0.12,
+      "radius": 16.4,
+      "opacity": 0.114,
       "color": "inherit",
       "blend": "add"
     }

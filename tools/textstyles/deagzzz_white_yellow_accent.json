@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "WHY THEY FILMING?",
-    "cx": 711,
-    "cy": 168,
-    "ref_rot_deg": 0.45
+    "cx": 713.5,
+    "cy": 168.0,
+    "ref_rot_deg": 0.75
   },
   "reference_width": 1440,
   "font": {
@@ -23,9 +23,9 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 81,
-    "tracking_em": 0.082,
-    "word_gap_em": 0.0,
+    "size": 81.0,
+    "tracking_em": 0.112,
+    "word_gap_em": -0.08,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -53,15 +53,15 @@
         "stops": [
           [
             0.0,
-            "#ffffff"
+            "#f8f55e"
           ],
           [
-            0.8,
-            "#f8f8f6"
+            0.5,
+            "#5f564f"
           ],
           [
             1.0,
-            "#e8eaee"
+            "#5d5445"
           ]
         ]
       },
@@ -75,15 +75,15 @@
         "stops": [
           [
             0.0,
-            "#fffd28"
+            "#989233"
           ],
           [
-            0.45,
-            "#fefa0c"
+            0.5,
+            "#f9f70b"
           ],
           [
             1.0,
-            "#ecd800"
+            "#968e0a"
           ]
         ]
       },
@@ -111,37 +111,43 @@
   "shadow": [
     {
       "dx": 0,
-      "dy": 5,
-      "blur": 20,
+      "dy": 4,
+      "blur": 30.0,
       "color": "#000000",
-      "opacity": 0.92,
+      "opacity": 0.664,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 6,
+      "blur": 5.5,
       "color": "#000000",
-      "opacity": 0.98,
+      "opacity": 0.3,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.32,
+      "radius": 10.65,
+      "opacity": 0.35,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 22.4,
+      "opacity": 0.217,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 14.0,
+      "opacity": 0.42,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 20,
-      "opacity": 0.3,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 38,
-      "opacity": 0.2,
+      "radius": 28.0,
+      "opacity": 0.231,
       "color": "inherit",
       "blend": "add"
     }

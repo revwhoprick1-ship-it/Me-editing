@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "WHAT ARE THEY FILMING",
-    "cx": 710,
-    "cy": 168,
-    "ref_rot_deg": 0.55
+    "cx": 705.0,
+    "cy": 169.0,
+    "ref_rot_deg": 0.85
   },
   "reference_width": 1440,
   "font": {
@@ -23,11 +23,11 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": true,
-    "size": 81,
-    "tracking_em": 0.072,
-    "word_gap_em": 0.0,
+    "size": 83.5,
+    "tracking_em": 0.09,
+    "word_gap_em": -0.05,
     "line_height": 1.18,
-    "skew_deg": -5.0,
+    "skew_deg": -3.0,
     "uppercase": true
   },
   "layout": {
@@ -44,19 +44,15 @@
       "stops": [
         [
           0.0,
-          "#1cf8ff"
+          "#2bfdfd"
         ],
         [
-          0.4,
-          "#0ae4f8"
-        ],
-        [
-          0.8,
-          "#08bee8"
+          0.5,
+          "#0bf1fd"
         ],
         [
           1.0,
-          "#069cd4"
+          "#0fd9fb"
         ]
       ]
     },
@@ -68,9 +64,9 @@
     "radius": 3.2,
     "angle_deg": 120,
     "highlight_color": "#9cfcff",
-    "highlight_strength": 0.24,
+    "highlight_strength": 0.14,
     "shadow_color": "#003c64",
-    "shadow_strength": 0.24,
+    "shadow_strength": 0.12,
     "specular_power": 2.0
   },
   "stroke": {
@@ -83,39 +79,33 @@
   "shadow": [
     {
       "dx": 0,
-      "dy": 5,
-      "blur": 20,
+      "dy": 4,
+      "blur": 31.8,
       "color": "#000000",
-      "opacity": 0.92,
+      "opacity": 1.0,
       "layer": "back"
     },
     {
-      "dx": 5,
-      "dy": 7,
-      "blur": 6,
+      "dx": 4,
+      "dy": 6,
+      "blur": 9.850000000000001,
       "color": "#000000",
-      "opacity": 0.98,
+      "opacity": 0.955,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.34,
+      "radius": 6.0,
+      "opacity": 0.7400000000000001,
       "color": "inherit",
-      "blend": "add"
+      "blend": "normal"
     },
     {
-      "radius": 22,
-      "opacity": 0.32,
+      "radius": 12.6,
+      "opacity": 0.459,
       "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 42,
-      "opacity": 0.2,
-      "color": "inherit",
-      "blend": "add"
+      "blend": "normal"
     }
   ],
   "texture": {

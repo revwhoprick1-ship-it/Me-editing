@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "YOU HAVE LAST NAME",
-    "cx": 709,
-    "cy": 105,
-    "ref_rot_deg": 0.45
+    "cx": 706.5,
+    "cy": 105.0,
+    "ref_rot_deg": 0.55
   },
   "reference_width": 1440,
   "font": {
@@ -23,11 +23,11 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": true,
-    "size": 80,
-    "tracking_em": 0.068,
-    "word_gap_em": 0.0,
+    "size": 80.5,
+    "tracking_em": 0.094,
+    "word_gap_em": 0.03,
     "line_height": 1.18,
-    "skew_deg": -2.5,
+    "skew_deg": -1.5,
     "uppercase": true
   },
   "layout": {
@@ -44,19 +44,15 @@
       "stops": [
         [
           0.0,
-          "#ff28ee"
+          "#fb0fe6"
         ],
         [
-          0.28,
-          "#f60ce4"
-        ],
-        [
-          0.78,
-          "#e406d2"
+          0.5,
+          "#fc0ce8"
         ],
         [
           1.0,
-          "#c804b8"
+          "#fc0ae7"
         ]
       ]
     },
@@ -68,9 +64,9 @@
     "radius": 4.0,
     "angle_deg": 115,
     "highlight_color": "#ffa8fa",
-    "highlight_strength": 0.34,
+    "highlight_strength": 0.14,
     "shadow_color": "#580052",
-    "shadow_strength": 0.28,
+    "shadow_strength": 0.12,
     "specular_power": 2.2
   },
   "stroke": {
@@ -82,38 +78,44 @@
   },
   "shadow": [
     {
-      "dx": 2,
-      "dy": 6,
-      "blur": 20,
+      "dx": 0,
+      "dy": 4,
+      "blur": 27.8,
       "color": "#000000",
-      "opacity": 0.94,
+      "opacity": 1.0,
       "layer": "back"
     },
     {
-      "dx": 5,
-      "dy": 7,
-      "blur": 6,
+      "dx": 4,
+      "dy": 6,
+      "blur": 9.850000000000001,
       "color": "#000000",
-      "opacity": 0.98,
+      "opacity": 1.0,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 9,
-      "opacity": 0.34,
+      "radius": 5.0,
+      "opacity": 0.495,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 10.5,
+      "opacity": 0.307,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 10.399999999999999,
+      "opacity": 0.06,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 22,
-      "opacity": 0.3,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 42,
-      "opacity": 0.18,
+      "radius": 20.8,
+      "opacity": 0.033,
       "color": "inherit",
       "blend": "add"
     }
@@ -123,7 +125,7 @@
       "enabled": true,
       "angle_deg": 116,
       "color": "#ffbcf8",
-      "opacity": 0.2,
+      "opacity": 0.1,
       "width_px": 70,
       "feather_px": 110,
       "period_s": 1.15,
