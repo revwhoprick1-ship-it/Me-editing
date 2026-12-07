@@ -1,0 +1,146 @@
+{
+  "name": "deagzzz_pink_italic",
+  "display_name": "Pink Italic Caption",
+  "usage": "caption",
+  "description": "BoldItalic saturated hot magenta caption with glossy pink-white specular bevel, subtle diagonal glint, tight jet-black drop shadow, and magenta glow.",
+  "ref": {
+    "video": "npc.mp4",
+    "frame": 400,
+    "full_frame": 400,
+    "band": [
+      800,
+      1140
+    ],
+    "ref_text": "YOU HAVE LAST NAME",
+    "cx": 706,
+    "cy": 105,
+    "ref_rot_deg": 0.45
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-BoldItalic.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": true,
+    "size": 80,
+    "tracking_em": 0.105,
+    "word_gap_em": 0.0,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 1,
+    "asterisk_wrap": false,
+    "default_y_ratio": 0.5
+  },
+  "color_mode": "uniform",
+  "palette": {
+    "fill": {
+      "type": "linear_gradient",
+      "angle_deg": 180,
+      "stops": [
+        [
+          0.0,
+          "#ff22ec"
+        ],
+        [
+          0.28,
+          "#f50ae2"
+        ],
+        [
+          0.78,
+          "#e606d4"
+        ],
+        [
+          1.0,
+          "#cc04bc"
+        ]
+      ]
+    },
+    "glow_color": "#ee08dc",
+    "glow_scale": 1.0
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 4.2,
+    "angle_deg": 115,
+    "highlight_color": "#ff9cf8",
+    "highlight_strength": 0.34,
+    "shadow_color": "#580052",
+    "shadow_strength": 0.28,
+    "specular_power": 2.2
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 2,
+      "dy": 6,
+      "blur": 26,
+      "color": "#000000",
+      "opacity": 0.84,
+      "layer": "back"
+    },
+    {
+      "dx": 5,
+      "dy": 7,
+      "blur": 6,
+      "color": "#000000",
+      "opacity": 0.96,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 11,
+      "opacity": 0.56,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 26,
+      "opacity": 0.4,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 48,
+      "opacity": 0.18,
+      "color": "inherit",
+      "blend": "screen"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": true,
+      "angle_deg": 116,
+      "color": "#ffb4fa",
+      "opacity": 0.2,
+      "width_px": 70,
+      "feather_px": 110,
+      "period_s": 1.15,
+      "phase_offset": 0.12,
+      "blend": "screen"
+    },
+    "flicker": {
+      "enabled": false
+    }
+  },
+  "animation": {
+    "entry": "word_fade",
+    "word_stagger_s": 0.13,
+    "word_fade_s": 0.11,
+    "exit_fade_s": 0.14,
+    "scale_start": 0.99,
+    "scale_end": 1.02,
+    "float_amp_px": 1.5,
+    "float_rot_deg": 0.12
+  }
+}

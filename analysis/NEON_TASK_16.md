@@ -37,3 +37,10 @@ You do the work. Claude checks.
   - `/tmp/neon16/replicas.jpg`: all replicas only.
   - Strips for the moving styles.
 - Write `analysis/neon16/DONE` only when every style passes.
+
+## Claude review of iter2 (fix all of these)
+- Letter spacing too wide in most styles. Match the ref tracking.
+- Cyan style: the ref is ITALIC/skewed; the replica is upright.
+- Glow and outer bloom are weaker than the refs, especially green/red split, red aura and yellow shine.
+- Background cleaning leaves smeared white/blurred blocks where the old text was (rows 4, 5, 7). Use a clean frame from a moment without text, or a better inpaint.
+- Aura crimson: the ref has a darker red bevel/outline and a heavier shadow.

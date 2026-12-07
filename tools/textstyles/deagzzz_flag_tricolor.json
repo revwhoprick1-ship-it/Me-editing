@@ -1,0 +1,232 @@
+{
+  "name": "deagzzz_flag_tricolor",
+  "display_name": "Yellow + Flag Tricolor Caption",
+  "usage": "caption / accent word",
+  "description": "Two-line Upright Bold caption: bright yellow top line over a green/white/red tricolor accent word + white text, with matching glows and crisp dark shadow.",
+  "ref": {
+    "video": "npc.mp4",
+    "frame": 660,
+    "full_frame": 660,
+    "band": [
+      800,
+      1140
+    ],
+    "ref_text": "SO YOU MUST BE\nITALIAN RIGHT?",
+    "cx": 718,
+    "cy": 155,
+    "ref_rot_deg": 0.0
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": false,
+    "size": 80,
+    "tracking_em": 0.098,
+    "word_gap_em": 0.02,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 2,
+    "asterisk_wrap": false,
+    "default_y_ratio": 0.5
+  },
+  "color_mode": "flag_tricolor_two_line",
+  "palette": {
+    "fill": {
+      "type": "solid",
+      "color": "#fffb06"
+    },
+    "glow_color": "#fff406",
+    "glow_scale": 1.0
+  },
+  "slots": {
+    "line0": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#fffd1c"
+          ],
+          [
+            0.55,
+            "#fffa02"
+          ],
+          [
+            1.0,
+            "#f2e600"
+          ]
+        ]
+      },
+      "glow_color": "#ffee04",
+      "glow_scale": 0.92
+    },
+    "tri0": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#20ff0c"
+          ],
+          [
+            0.55,
+            "#0cfc00"
+          ],
+          [
+            1.0,
+            "#08e400"
+          ]
+        ]
+      },
+      "glow_color": "#10ff06",
+      "glow_scale": 0.95
+    },
+    "tri1": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#ffffff"
+          ],
+          [
+            0.8,
+            "#f6f6f4"
+          ],
+          [
+            1.0,
+            "#e6e8ec"
+          ]
+        ]
+      },
+      "glow_color": "#ffffff",
+      "glow_scale": 0.36
+    },
+    "tri2": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#ff1e0e"
+          ],
+          [
+            0.55,
+            "#ff0c02"
+          ],
+          [
+            1.0,
+            "#e60400"
+          ]
+        ]
+      },
+      "glow_color": "#ff1408",
+      "glow_scale": 0.95
+    },
+    "plain": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#ffffff"
+          ],
+          [
+            0.8,
+            "#f6f6f4"
+          ],
+          [
+            1.0,
+            "#e6e8ec"
+          ]
+        ]
+      },
+      "glow_color": "#ffffff",
+      "glow_scale": 0.36
+    }
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 2.8,
+    "angle_deg": 120,
+    "highlight_color": "#ffffff",
+    "highlight_strength": 0.12,
+    "shadow_color": "#000000",
+    "shadow_strength": 0.12,
+    "specular_power": 2.0
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 0,
+      "dy": 5,
+      "blur": 26,
+      "color": "#000000",
+      "opacity": 0.8,
+      "layer": "back"
+    },
+    {
+      "dx": 4,
+      "dy": 6,
+      "blur": 6,
+      "color": "#000000",
+      "opacity": 0.95,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 10,
+      "opacity": 0.48,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 24,
+      "opacity": 0.36,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 44,
+      "opacity": 0.18,
+      "color": "inherit",
+      "blend": "screen"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": false
+    },
+    "flicker": {
+      "enabled": false
+    }
+  },
+  "animation": {
+    "entry": "word_fade",
+    "word_stagger_s": 0.12,
+    "word_fade_s": 0.1,
+    "exit_fade_s": 0.12,
+    "scale_start": 1.0,
+    "scale_end": 1.01,
+    "float_amp_px": 1.0,
+    "float_rot_deg": 0.1
+  }
+}

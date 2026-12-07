@@ -1,0 +1,138 @@
+{
+  "name": "deagzzz_yellow_shine",
+  "display_name": "Yellow Shine Caption",
+  "usage": "caption",
+  "description": "Upright Bold caption with creamy white-to-yellow vertical gradient, warm yellow bloom, and crisp dark drop shadow.",
+  "ref": {
+    "video": "npc.mp4",
+    "frame": 40,
+    "full_frame": 40,
+    "band": [
+      800,
+      1140
+    ],
+    "ref_text": "WHO ARE YOU?",
+    "cx": 727,
+    "cy": 152,
+    "ref_rot_deg": -0.4
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": false,
+    "size": 80,
+    "tracking_em": 0.11,
+    "word_gap_em": 0.02,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 1,
+    "asterisk_wrap": false,
+    "default_y_ratio": 0.5
+  },
+  "color_mode": "uniform",
+  "palette": {
+    "fill": {
+      "type": "linear_gradient",
+      "angle_deg": 180,
+      "stops": [
+        [
+          0.0,
+          "#fffff6"
+        ],
+        [
+          0.34,
+          "#fefcb8"
+        ],
+        [
+          0.68,
+          "#fefc28"
+        ],
+        [
+          1.0,
+          "#f2ea06"
+        ]
+      ]
+    },
+    "glow_color": "#f4e60a",
+    "glow_scale": 1.0
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 3.0,
+    "angle_deg": 120,
+    "highlight_color": "#ffffff",
+    "highlight_strength": 0.22,
+    "shadow_color": "#9a8800",
+    "shadow_strength": 0.14,
+    "specular_power": 2.0
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 0,
+      "dy": 5,
+      "blur": 26,
+      "color": "#000000",
+      "opacity": 0.62,
+      "layer": "back"
+    },
+    {
+      "dx": 4,
+      "dy": 6,
+      "blur": 6,
+      "color": "#000000",
+      "opacity": 0.86,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 10,
+      "opacity": 0.52,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 26,
+      "opacity": 0.44,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 50,
+      "opacity": 0.22,
+      "color": "inherit",
+      "blend": "screen"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": false
+    },
+    "flicker": {
+      "enabled": false
+    }
+  },
+  "animation": {
+    "entry": "word_fade",
+    "word_stagger_s": 0.14,
+    "word_fade_s": 0.12,
+    "exit_fade_s": 0.16,
+    "scale_start": 0.99,
+    "scale_end": 1.02,
+    "float_amp_px": 1.5,
+    "float_rot_deg": 0.12
+  }
+}

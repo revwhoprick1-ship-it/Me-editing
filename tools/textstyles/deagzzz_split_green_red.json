@@ -1,0 +1,164 @@
+{
+  "name": "deagzzz_split_green_red",
+  "display_name": "Two-Color Green/Red Accent",
+  "usage": "accent word",
+  "description": "Upright Bold 2-color split (neon green + vivid red, e.g. Portugal flag) with matching per-color glow and dark drop shadow.",
+  "ref": {
+    "video": "npc.mp4",
+    "frame": 440,
+    "full_frame": 440,
+    "band": [
+      800,
+      1140
+    ],
+    "ref_text": "RONALDO",
+    "cx": 760,
+    "cy": 139,
+    "ref_rot_deg": 0.0
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": false,
+    "size": 75,
+    "tracking_em": 0.068,
+    "word_gap_em": 0.04,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 1,
+    "asterisk_wrap": false,
+    "default_y_ratio": 0.5
+  },
+  "color_mode": "split_two",
+  "split_ratio": 0.57,
+  "palette": {
+    "fill": {
+      "type": "solid",
+      "color": "#0dfd04"
+    },
+    "glow_color": "#0dfd04",
+    "glow_scale": 1.0
+  },
+  "slots": {
+    "slot_a": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#1eff0c"
+          ],
+          [
+            0.5,
+            "#0afc00"
+          ],
+          [
+            1.0,
+            "#08e200"
+          ]
+        ]
+      },
+      "glow_color": "#0ef604"
+    },
+    "slot_b": {
+      "fill": {
+        "type": "linear_gradient",
+        "angle_deg": 180,
+        "stops": [
+          [
+            0.0,
+            "#ff1e0e"
+          ],
+          [
+            0.5,
+            "#ff0e02"
+          ],
+          [
+            1.0,
+            "#e40600"
+          ]
+        ]
+      },
+      "glow_color": "#ff1406"
+    }
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 2.8,
+    "angle_deg": 120,
+    "highlight_color": "#ffffff",
+    "highlight_strength": 0.1,
+    "shadow_color": "#000000",
+    "shadow_strength": 0.14,
+    "specular_power": 2.0
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 0,
+      "dy": 4,
+      "blur": 24,
+      "color": "#000000",
+      "opacity": 0.7,
+      "layer": "back"
+    },
+    {
+      "dx": 4,
+      "dy": 6,
+      "blur": 6,
+      "color": "#000000",
+      "opacity": 0.92,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 10,
+      "opacity": 0.52,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 24,
+      "opacity": 0.42,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 46,
+      "opacity": 0.2,
+      "color": "inherit",
+      "blend": "screen"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": false
+    },
+    "flicker": {
+      "enabled": false
+    }
+  },
+  "animation": {
+    "entry": "fade",
+    "fade_in_s": 0.13,
+    "exit_fade_s": 0.16,
+    "scale_start": 0.98,
+    "scale_end": 1.02,
+    "float_amp_px": 2.0,
+    "float_rot_deg": 0.15
+  }
+}

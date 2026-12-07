@@ -707,24 +707,30 @@ def render_frame_rgba(
     canvas_rgb = np.zeros((H_ss, W_ss, 3), dtype=np.float32)
     canvas_a = np.zeros((H_ss, W_ss), dtype=np.float32)
 
-    # 1. SHADOWS (back-to-front)
-    for sh in style.get("shadow", []):
-        dx = float(sh.get("dx", 0.0)) * scale_ss * fit_scale
-        dy = float(sh.get("dy", 0.0)) * scale_ss * fit_scale
-        blur = float(sh.get("blur", 6.0)) * scale_ss * fit_scale
-        op = float(sh.get("opacity", 0.75))
-        col = hex_to_rgb01(sh.get("color", "#000000"))
-        if op <= 0.001:
-            continue
-        sh_a = union_alpha
-        if abs(dx) > 0.05 or abs(dy) > 0.05:
-            M = np.float32([[1.0, 0.0, dx], [0.0, 1.0, dy]])
-            sh_a = cv2.warpAffine(sh_a, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
-        if blur > 0.2:
-            sh_a = gaussian_blur_sigma(sh_a, blur)
-        sh_a = np.clip(sh_a * op, 0.0, 1.0)
-        col_img = np.broadcast_to(col, (H_ss, W_ss, 3))
-        canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, sh_a)
+    def composite_shadows(target_layer: str) -> None:
+        nonlocal canvas_rgb, canvas_a
+        for sh in style.get("shadow", []):
+            if sh.get("layer", "back") != target_layer:
+                continue
+            dx = float(sh.get("dx", 0.0)) * scale_ss * fit_scale
+            dy = float(sh.get("dy", 0.0)) * scale_ss * fit_scale
+            blur = float(sh.get("blur", 6.0)) * scale_ss * fit_scale
+            op = float(sh.get("opacity", 0.75))
+            col = hex_to_rgb01(sh.get("color", "#000000"))
+            if op <= 0.001:
+                continue
+            sh_a = union_alpha
+            if abs(dx) > 0.05 or abs(dy) > 0.05:
+                M = np.float32([[1.0, 0.0, dx], [0.0, 1.0, dy]])
+                sh_a = cv2.warpAffine(sh_a, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
+            if blur > 0.2:
+                sh_a = gaussian_blur_sigma(sh_a, blur)
+            sh_a = np.clip(sh_a * op, 0.0, 1.0)
+            col_img = np.broadcast_to(col, (H_ss, W_ss, 3))
+            canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, sh_a)
+
+    # 1. BACK SHADOWS (wide ambient dark backing halo behind glow)
+    composite_shadows("back")
 
     # 2. GLOWS (per-slot so multi-color words radiate their own glow color!)
     glow_list = style.get("glow", [])
@@ -753,6 +759,9 @@ def render_frame_rgba(
                 canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, ga)
             else:
                 canvas_rgb, canvas_a = screen_premul(canvas_rgb, canvas_a, col_img, ga)
+
+    # 2b. TIGHT UNDER-FILL DROP SHADOWS (matches Alight Motion dropshadow placed after deepglow2!)
+    composite_shadows("under_fill")
 
     # 3. STROKES (behind fill)
     for sl, st_a in slot_stroke_alphas.items():

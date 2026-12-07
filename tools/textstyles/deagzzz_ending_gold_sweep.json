@@ -1,0 +1,149 @@
+{
+  "name": "deagzzz_ending_gold_sweep",
+  "display_name": "Gold White-Sweep Red-Glow Ending",
+  "usage": "ending",
+  "description": "Upright Bold ending punchline: bright creamy lemon-yellow letters with fast diagonal white shine stripe (0.80s cycle), deep crimson-red outer glow, vertical blur slam-in, and ending float.",
+  "ref": {
+    "video": "limes.mp4",
+    "frame": 2560,
+    "full_frame": 2560,
+    "band": [
+      1140,
+      1460
+    ],
+    "ref_text": "*SCAMMED HIMSELF*",
+    "cx": 701,
+    "cy": 134,
+    "ref_rot_deg": 0.0
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": false,
+    "size": 81,
+    "tracking_em": 0.072,
+    "word_gap_em": 0.0,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 1,
+    "asterisk_wrap": true,
+    "default_y_ratio": 0.42
+  },
+  "color_mode": "uniform",
+  "palette": {
+    "fill": {
+      "type": "linear_gradient",
+      "angle_deg": 180,
+      "stops": [
+        [
+          0.0,
+          "#ffffe8"
+        ],
+        [
+          0.35,
+          "#fffc74"
+        ],
+        [
+          0.75,
+          "#fffa30"
+        ],
+        [
+          1.0,
+          "#ffef14"
+        ]
+      ]
+    },
+    "glow_color": "#c81000",
+    "glow_scale": 1.0
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 3.0,
+    "angle_deg": 120,
+    "highlight_color": "#ffffff",
+    "highlight_strength": 0.3,
+    "shadow_color": "#d8b400",
+    "shadow_strength": 0.08,
+    "specular_power": 2.0
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 0,
+      "dy": 4,
+      "blur": 26,
+      "color": "#380200",
+      "opacity": 0.72,
+      "layer": "back"
+    },
+    {
+      "dx": 3,
+      "dy": 5,
+      "blur": 6,
+      "color": "#480400",
+      "opacity": 0.88,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 9,
+      "opacity": 0.9,
+      "color": "#c61000",
+      "blend": "normal"
+    },
+    {
+      "radius": 22,
+      "opacity": 0.7,
+      "color": "#b81000",
+      "blend": "normal"
+    },
+    {
+      "radius": 44,
+      "opacity": 0.3,
+      "color": "#d81e04",
+      "blend": "normal"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": true,
+      "angle_deg": 118,
+      "color": "#ffffff",
+      "opacity": 0.95,
+      "width_px": 75,
+      "feather_px": 115,
+      "period_s": 0.8,
+      "phase_offset": 0.28,
+      "blend": "normal"
+    },
+    "flicker": {
+      "enabled": true,
+      "freq_hz": 4.5,
+      "depth": 0.14
+    }
+  },
+  "animation": {
+    "entry": "ending_slam",
+    "fade_in_s": 0.06,
+    "exit_fade_s": 0.25,
+    "scale_start": 1.0,
+    "scale_end": 1.05,
+    "float_amp_px": 7.0,
+    "float_rot_deg": 0.35,
+    "entry_blur_y": 28.0,
+    "entry_blur_dur_s": 0.22
+  }
+}

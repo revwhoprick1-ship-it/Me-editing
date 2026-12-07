@@ -1,0 +1,137 @@
+{
+  "name": "deagzzz_checking_orange_type",
+  "display_name": "Fiery Orange Typed Realization",
+  "usage": "*asterisk* realization / action",
+  "description": "BoldItalic blazing crimson-red action text with narrow orange-gold smooth bevel & glowing rim, intense red-orange Deep Glow, and letter-by-letter typewriter reveal.",
+  "ref": {
+    "video": "limes.mp4",
+    "frame": 640,
+    "full_frame": 640,
+    "band": [
+      110,
+      430
+    ],
+    "ref_text": "*CHECKING*",
+    "cx": 744,
+    "cy": 142,
+    "ref_rot_deg": 0.0
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-BoldItalic.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": true,
+    "size": 81,
+    "tracking_em": 0.105,
+    "word_gap_em": 0.08,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 1,
+    "asterisk_wrap": true,
+    "default_y_ratio": 0.44
+  },
+  "color_mode": "uniform",
+  "palette": {
+    "fill": {
+      "type": "linear_gradient",
+      "angle_deg": 180,
+      "stops": [
+        [
+          0.0,
+          "#ff2600"
+        ],
+        [
+          0.35,
+          "#fa0e00"
+        ],
+        [
+          1.0,
+          "#e40600"
+        ]
+      ]
+    },
+    "glow_color": "#ff1e00",
+    "glow_scale": 1.0
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 4.5,
+    "angle_deg": 115,
+    "highlight_color": "#ff9610",
+    "highlight_strength": 0.48,
+    "shadow_color": "#680200",
+    "shadow_strength": 0.3,
+    "specular_power": 2.0,
+    "inner_rim_width": 1.4,
+    "inner_rim_color": "#ff6a08",
+    "inner_rim_strength": 0.22
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 0,
+      "dy": 4,
+      "blur": 22,
+      "color": "#000000",
+      "opacity": 0.62,
+      "layer": "back"
+    },
+    {
+      "dx": 4,
+      "dy": 5,
+      "blur": 5,
+      "color": "#000000",
+      "opacity": 0.88,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 8,
+      "opacity": 0.72,
+      "color": "inherit",
+      "blend": "normal"
+    },
+    {
+      "radius": 22,
+      "opacity": 0.56,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 44,
+      "opacity": 0.28,
+      "color": "inherit",
+      "blend": "screen"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": false
+    },
+    "flicker": {
+      "enabled": false
+    }
+  },
+  "animation": {
+    "entry": "typewriter",
+    "char_stagger_s": 0.055,
+    "char_fade_s": 0.065,
+    "exit_fade_s": 0.06,
+    "scale_start": 1.0,
+    "scale_end": 1.0,
+    "float_amp_px": 1.0,
+    "float_rot_deg": 0.08
+  }
+}

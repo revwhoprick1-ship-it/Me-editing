@@ -1,0 +1,137 @@
+{
+  "name": "deagzzz_money_lime",
+  "display_name": "Lime Money Action Popup",
+  "usage": "*asterisk* realization / action",
+  "description": "Upright Bold neon lime-yellow to vivid green vertical gradient with lush neon green glow, crisp jet-black drop shadow, and snappy pop + slow zoom-in.",
+  "ref": {
+    "video": "limes.mp4",
+    "frame": 320,
+    "full_frame": 320,
+    "band": [
+      800,
+      1140
+    ],
+    "ref_text": "*GIVES MONEY*",
+    "cx": 715,
+    "cy": 152,
+    "ref_rot_deg": -0.25
+  },
+  "reference_width": 1440,
+  "font": {
+    "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+    "family": "LemonMilkBold",
+    "weight": 700,
+    "italic": false,
+    "size": 79,
+    "tracking_em": 0.08,
+    "word_gap_em": 0.05,
+    "line_height": 1.18,
+    "skew_deg": 0.0,
+    "uppercase": true
+  },
+  "layout": {
+    "align": "center",
+    "auto_split_lines": 1,
+    "asterisk_wrap": true,
+    "default_y_ratio": 0.5
+  },
+  "color_mode": "uniform",
+  "palette": {
+    "fill": {
+      "type": "linear_gradient",
+      "angle_deg": 180,
+      "stops": [
+        [
+          0.0,
+          "#e8ff06"
+        ],
+        [
+          0.28,
+          "#b2fc00"
+        ],
+        [
+          0.66,
+          "#5ef400"
+        ],
+        [
+          1.0,
+          "#24e800"
+        ]
+      ]
+    },
+    "glow_color": "#38f604",
+    "glow_scale": 1.0
+  },
+  "bevel": {
+    "enabled": true,
+    "radius": 3.0,
+    "angle_deg": 115,
+    "highlight_color": "#ffff60",
+    "highlight_strength": 0.24,
+    "shadow_color": "#064800",
+    "shadow_strength": 0.18,
+    "specular_power": 2.0
+  },
+  "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+  },
+  "shadow": [
+    {
+      "dx": 0,
+      "dy": 5,
+      "blur": 26,
+      "color": "#000000",
+      "opacity": 0.8,
+      "layer": "back"
+    },
+    {
+      "dx": 4,
+      "dy": 6,
+      "blur": 6,
+      "color": "#000000",
+      "opacity": 0.94,
+      "layer": "under_fill"
+    }
+  ],
+  "glow": [
+    {
+      "radius": 10,
+      "opacity": 0.58,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 26,
+      "opacity": 0.46,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 48,
+      "opacity": 0.22,
+      "color": "inherit",
+      "blend": "screen"
+    }
+  ],
+  "texture": {
+    "shine_sweep": {
+      "enabled": false
+    },
+    "flicker": {
+      "enabled": false
+    }
+  },
+  "animation": {
+    "entry": "pop_scale",
+    "fade_in_s": 0.05,
+    "exit_fade_s": 0.14,
+    "scale_start": 0.92,
+    "scale_end": 1.06,
+    "float_amp_px": 1.2,
+    "float_rot_deg": 0.1
+  }
+}
