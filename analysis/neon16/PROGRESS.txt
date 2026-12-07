@@ -1,1 +1,2 @@
 2026-12-07T06:45:05Z START: Inspecting target_styles.jpg, packs, and locating exact full-res frames in npc.mp4 and limes.mp4
+2026-12-07T06:54:38Z ANALYSIS DONE: All 11 styles matched to exact full-res 1440x1920 frames; all use LEMONMILK-Bold / BoldItalic (75-83px @ 1440w); kymographs & full-span strips identified moving shine sweeps (S07 lime, S11 gold/white, subtle S02), 3D smooth bevels (S08, S10), typewriter reveal (S10), scale drift (S09), and ending flicker/float (S08, S11).
