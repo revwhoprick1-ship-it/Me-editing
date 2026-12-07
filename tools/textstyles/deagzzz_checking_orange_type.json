@@ -3,7 +3,7 @@
   "display_name": "Fiery Orange Typed Realization",
   "base_preset": "se_text5",
   "usage": "*asterisk* realization / action",
-  "description": "BoldItalic blazing crimson-red action text based on se_text5 + vipfx_text_fade: narrow orange-gold smooth bevel & glowing rim, intense 6x red-orange Deep Glow, and letter-by-letter typewriter reveal.",
+  "description": "BoldItalic blazing crimson-red action text based on se_text5 + vipfx_text_fade: narrow orange-gold smooth bevel & glowing rim, intense red-orange Deep Glow, and letter-by-letter typewriter reveal.",
   "ref": {
     "video": "limes.mp4",
     "frame": 640,
@@ -24,10 +24,10 @@
     "weight": 700,
     "italic": true,
     "size": 81,
-    "tracking_em": 0.072,
+    "tracking_em": 0.095,
     "word_gap_em": 0.04,
     "line_height": 1.18,
-    "skew_deg": -2.5,
+    "skew_deg": -2.0,
     "uppercase": true
   },
   "layout": {
@@ -57,7 +57,7 @@
       ]
     },
     "glow_color": "#ff2200",
-    "glow_scale": 1.22
+    "glow_scale": 1.05
   },
   "bevel": {
     "enabled": true,
@@ -85,7 +85,7 @@
       "dy": 4,
       "blur": 22,
       "color": "#000000",
-      "opacity": 0.66,
+      "opacity": 0.68,
       "layer": "back"
     },
     {
@@ -100,25 +100,25 @@
   "glow": [
     {
       "radius": 7,
-      "opacity": 0.78,
+      "opacity": 0.48,
       "color": "inherit",
       "blend": "add"
     },
     {
       "radius": 18,
-      "opacity": 0.66,
+      "opacity": 0.44,
       "color": "inherit",
       "blend": "add"
     },
     {
       "radius": 38,
-      "opacity": 0.42,
+      "opacity": 0.28,
       "color": "inherit",
       "blend": "add"
     },
     {
       "radius": 62,
-      "opacity": 0.2,
+      "opacity": 0.14,
       "color": "inherit",
       "blend": "add"
     }

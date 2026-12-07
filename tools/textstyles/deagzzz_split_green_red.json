@@ -3,7 +3,7 @@
   "display_name": "Two-Color Green/Red Accent",
   "base_preset": "se_text1",
   "usage": "accent word",
-  "description": "Upright Bold 2-color split based on se_text1 (6x deepglow2): neon green + vivid red (e.g. Portugal flag) with intense own-color bloom and dark drop shadow.",
+  "description": "Upright Bold 2-color split based on se_text1 (6x deepglow2): neon green + vivid red (e.g. Portugal flag) with strong own-color bloom and crisp dark drop shadow.",
   "ref": {
     "video": "npc.mp4",
     "frame": 440,
@@ -23,9 +23,9 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 76,
-    "tracking_em": 0.052,
-    "word_gap_em": 0.02,
+    "size": 75,
+    "tracking_em": 0.068,
+    "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -44,7 +44,7 @@
       "color": "#0dfd04"
     },
     "glow_color": "#0dfd04",
-    "glow_scale": 1.25
+    "glow_scale": 1.1
   },
   "slots": {
     "slot_a": {
@@ -54,20 +54,20 @@
         "stops": [
           [
             0.0,
-            "#24ff10"
+            "#20ff0c"
           ],
           [
             0.5,
-            "#0cfd00"
+            "#0afc00"
           ],
           [
             1.0,
-            "#08e400"
+            "#08e200"
           ]
         ]
       },
       "glow_color": "#10ff06",
-      "glow_scale": 1.25
+      "glow_scale": 1.1
     },
     "slot_b": {
       "fill": {
@@ -76,7 +76,7 @@
         "stops": [
           [
             0.0,
-            "#ff2210"
+            "#ff200e"
           ],
           [
             0.5,
@@ -84,20 +84,20 @@
           ],
           [
             1.0,
-            "#e60600"
+            "#e40600"
           ]
         ]
       },
-      "glow_color": "#ff1808",
-      "glow_scale": 1.25
+      "glow_color": "#ff1608",
+      "glow_scale": 1.1
     }
   },
   "bevel": {
     "enabled": true,
-    "radius": 2.8,
+    "radius": 2.6,
     "angle_deg": 120,
     "highlight_color": "#ffffff",
-    "highlight_strength": 0.12,
+    "highlight_strength": 0.1,
     "shadow_color": "#000000",
     "shadow_strength": 0.14,
     "specular_power": 2.0
@@ -113,42 +113,42 @@
     {
       "dx": 0,
       "dy": 4,
-      "blur": 26,
+      "blur": 24,
       "color": "#000000",
-      "opacity": 0.76,
+      "opacity": 0.74,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 6,
+      "blur": 5,
       "color": "#000000",
-      "opacity": 0.92,
+      "opacity": 0.94,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 6,
-      "opacity": 0.68,
+      "radius": 8,
+      "opacity": 0.36,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 16,
-      "opacity": 0.64,
+      "radius": 20,
+      "opacity": 0.36,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 32,
-      "opacity": 0.44,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 58,
+      "radius": 38,
       "opacity": 0.24,
+      "color": "inherit",
+      "blend": "add"
+    },
+    {
+      "radius": 60,
+      "opacity": 0.12,
       "color": "inherit",
       "blend": "add"
     }

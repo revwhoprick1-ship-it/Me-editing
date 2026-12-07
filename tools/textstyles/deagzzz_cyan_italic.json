@@ -3,7 +3,7 @@
   "display_name": "Cyan Italic Caption",
   "base_preset": "se_text3",
   "usage": "caption",
-  "description": "BoldItalic + forward-skewed electric cyan caption based on se_text3 cyan: saturated cyan-to-sky gradient, strong cyan Deep Glow bloom, and crisp jet-black drop shadow.",
+  "description": "BoldItalic + forward-skewed electric cyan caption based on se_text3 cyan: saturated cyan-to-sky gradient, cyan Deep Glow bloom, and crisp jet-black drop shadow.",
   "ref": {
     "video": "npc.mp4",
     "frame": 980,
@@ -24,10 +24,10 @@
     "weight": 700,
     "italic": true,
     "size": 81,
-    "tracking_em": 0.056,
+    "tracking_em": 0.072,
     "word_gap_em": 0.0,
     "line_height": 1.18,
-    "skew_deg": -6.0,
+    "skew_deg": -5.0,
     "uppercase": true
   },
   "layout": {
@@ -44,31 +44,31 @@
       "stops": [
         [
           0.0,
-          "#24fbff"
+          "#1cf8ff"
         ],
         [
           0.4,
-          "#0ce8fa"
+          "#0ae4f8"
         ],
         [
           0.8,
-          "#08c2ea"
+          "#08bee8"
         ],
         [
           1.0,
-          "#069ed6"
+          "#069cd4"
         ]
       ]
     },
-    "glow_color": "#0ceeff",
-    "glow_scale": 1.15
+    "glow_color": "#0ce6fa",
+    "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 3.5,
+    "radius": 3.2,
     "angle_deg": 120,
-    "highlight_color": "#b0ffff",
-    "highlight_strength": 0.28,
+    "highlight_color": "#9cfcff",
+    "highlight_strength": 0.24,
     "shadow_color": "#003c64",
     "shadow_strength": 0.24,
     "specular_power": 2.0
@@ -84,9 +84,9 @@
     {
       "dx": 0,
       "dy": 5,
-      "blur": 26,
+      "blur": 20,
       "color": "#000000",
-      "opacity": 0.88,
+      "opacity": 0.92,
       "layer": "back"
     },
     {
@@ -94,32 +94,26 @@
       "dy": 7,
       "blur": 6,
       "color": "#000000",
-      "opacity": 0.96,
+      "opacity": 0.98,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 7,
-      "opacity": 0.62,
+      "radius": 8,
+      "opacity": 0.34,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 18,
-      "opacity": 0.56,
+      "radius": 22,
+      "opacity": 0.32,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 36,
-      "opacity": 0.36,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 60,
-      "opacity": 0.18,
+      "radius": 42,
+      "opacity": 0.2,
       "color": "inherit",
       "blend": "add"
     }

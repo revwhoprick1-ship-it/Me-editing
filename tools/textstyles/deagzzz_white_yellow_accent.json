@@ -24,7 +24,7 @@
     "weight": 700,
     "italic": false,
     "size": 81,
-    "tracking_em": 0.058,
+    "tracking_em": 0.082,
     "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
@@ -43,7 +43,7 @@
       "color": "#ffffff"
     },
     "glow_color": "#ffffff",
-    "glow_scale": 0.42
+    "glow_scale": 0.36
   },
   "slots": {
     "base": {
@@ -66,7 +66,7 @@
         ]
       },
       "glow_color": "#ffffff",
-      "glow_scale": 0.44
+      "glow_scale": 0.34
     },
     "accent": {
       "fill": {
@@ -88,15 +88,15 @@
         ]
       },
       "glow_color": "#fdf208",
-      "glow_scale": 1.15
+      "glow_scale": 1.0
     }
   },
   "bevel": {
     "enabled": true,
-    "radius": 2.8,
+    "radius": 2.6,
     "angle_deg": 120,
     "highlight_color": "#ffffff",
-    "highlight_strength": 0.14,
+    "highlight_strength": 0.12,
     "shadow_color": "#000000",
     "shadow_strength": 0.12,
     "specular_power": 2.0
@@ -112,9 +112,9 @@
     {
       "dx": 0,
       "dy": 5,
-      "blur": 26,
+      "blur": 20,
       "color": "#000000",
-      "opacity": 0.84,
+      "opacity": 0.92,
       "layer": "back"
     },
     {
@@ -122,32 +122,26 @@
       "dy": 6,
       "blur": 6,
       "color": "#000000",
-      "opacity": 0.95,
+      "opacity": 0.98,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 7,
-      "opacity": 0.56,
+      "radius": 8,
+      "opacity": 0.32,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 18,
-      "opacity": 0.48,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 36,
+      "radius": 20,
       "opacity": 0.3,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 58,
-      "opacity": 0.16,
+      "radius": 38,
+      "opacity": 0.2,
       "color": "inherit",
       "blend": "add"
     }

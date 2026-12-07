@@ -542,10 +542,10 @@ def render_frame_rgba(
         amp_px = float(anim.get("float_amp_px", 0.0)) * scale_ss
         amp_rot = float(anim.get("float_rot_deg", 0.0))
         if amp_px > 0.0:
-            dx_anim = amp_px * (0.65 * math.sin(2 * math.PI * 1.45 * t + 0.4) + 0.35 * math.cos(2 * math.PI * 3.1 * t))
-            dy_anim = amp_px * (0.65 * math.cos(2 * math.PI * 1.25 * t + 1.1) + 0.35 * math.sin(2 * math.PI * 2.8 * t))
+            dx_anim = amp_px * (0.65 * math.sin(2 * math.pi * 1.45 * t + 0.4) + 0.35 * math.cos(2 * math.pi * 3.1 * t))
+            dy_anim = amp_px * (0.65 * math.cos(2 * math.pi * 1.25 * t + 1.1) + 0.35 * math.sin(2 * math.pi * 2.8 * t))
         if amp_rot > 0.0:
-            rot_anim = amp_rot * math.sin(2 * math.PI * 1.6 * t + 0.7)
+            rot_anim = amp_rot * math.sin(2 * math.pi * 1.6 * t + 0.7)
 
         eb_y = float(anim.get("entry_blur_y", 0.0)) * scale_ss
         eb_dur = float(anim.get("entry_blur_dur_s", 0.20))
@@ -558,7 +558,7 @@ def render_frame_rgba(
     if flick_cfg.get("enabled", False) and not no_entry:
         ff = float(flick_cfg.get("freq_hz", 4.5))
         fd = float(flick_cfg.get("depth", 0.20))
-        wave = 0.55 * math.sin(2 * math.PI * ff * t) + 0.30 * math.sin(2 * math.PI * ff * 1.73 * t + 1.1) + 0.15 * math.cos(2 * math.PI * ff * 0.45 * t)
+        wave = 0.55 * math.sin(2 * math.pi * ff * t) + 0.30 * math.sin(2 * math.pi * ff * 1.73 * t + 1.1) + 0.15 * math.cos(2 * math.pi * ff * 0.45 * t)
         flicker_mult = max(0.55, 1.0 - fd * (0.5 - 0.5 * wave))
 
     lines = split_lines_for_style(text, style)
@@ -725,7 +725,7 @@ def render_frame_rgba(
             canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, sh_a)
             if target_layer == "under_fill":
                 # Tight drop shadow sits ABOVE outer glow (exact Alight Motion dropshadow-after-deepglow2 stack!)
-                bloom_rgb = bloom_rgb * (1.0 - sh_a[..., None] * 0.92)
+                bloom_rgb = bloom_rgb * (1.0 - sh_a[..., None] * 0.98)
 
     bloom_rgb = np.zeros((H_ss, W_ss, 3), dtype=np.float32)
 

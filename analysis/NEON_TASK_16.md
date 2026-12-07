@@ -60,3 +60,9 @@ Write in each style JSON which preset it was based on (`"base_preset"`).
 - Green/red split and white/yellow accent: the fill is lost and the letters look like neon outlines. Make the fill solid.
 - Lime JORHO (style 7): the fill is too faint. The ref is solid bright lime with a darker green bottom gradient.
 - Measure per style: fill-colour MAE inside the letter mask, and glow profile vs distance from the edge. Report both in PROGRESS.
+
+## Claude review of iter4 (much better; keep it)
+- Row 7, lime JORHO: the fill is still too faint/transparent. Make it solid lime like "GREEN APPLES".
+- Row 9, money lime: the replica is yellow-green; the ref is purer green. Match the hue.
+- Row 3, split: the red half in the ref is slightly orange-red with a soft glow. Close; check the hue.
+- Then do the motion check (shine sweeps, typewriter, flicker) and write the strips.

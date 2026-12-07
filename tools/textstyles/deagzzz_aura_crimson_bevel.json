@@ -3,7 +3,7 @@
   "display_name": "Crimson 3D Bevel Ending",
   "base_preset": "vipfx_text_fade",
   "usage": "ending / *asterisk* realization",
-  "description": "Upright Bold fiery crimson ending callout based on vipfx_text_fade / se_text2: darker crimson outer bevel/outline, deep 3D sculpted smooth bevel, heavy black drop shadow, and blazing fiery red Deep Glow.",
+  "description": "Upright Bold fiery crimson ending callout based on vipfx_text_fade: darker crimson outer bevel/outline, deep 3D sculpted smooth bevel, heavy black drop shadow, and blazing fiery red Deep Glow.",
   "ref": {
     "video": "npc.mp4",
     "frame": 2260,
@@ -23,8 +23,8 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 85,
-    "tracking_em": 0.046,
+    "size": 84,
+    "tracking_em": 0.056,
     "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
@@ -44,35 +44,35 @@
       "stops": [
         [
           0.0,
-          "#f22606"
+          "#fb2e08"
         ],
         [
           0.42,
-          "#d81200"
+          "#e41602"
         ],
         [
           1.0,
-          "#a80600"
+          "#b40800"
         ]
       ]
     },
     "glow_color": "#ff2400",
-    "glow_scale": 1.3
+    "glow_scale": 1.18
   },
   "bevel": {
     "enabled": true,
     "radius": 6.2,
     "angle_deg": 122,
-    "highlight_color": "#ff8a28",
-    "highlight_strength": 0.64,
+    "highlight_color": "#ff8824",
+    "highlight_strength": 0.62,
     "shadow_color": "#260000",
-    "shadow_strength": 0.82,
+    "shadow_strength": 0.84,
     "specular_power": 1.85
   },
   "stroke": {
     "enabled": true,
-    "width": 2.4,
-    "color": "#4e0300",
+    "width": 2.2,
+    "color": "#4a0200",
     "position": "outside",
     "softness": 0.8
   },
@@ -80,7 +80,7 @@
     {
       "dx": 2,
       "dy": 7,
-      "blur": 32,
+      "blur": 30,
       "color": "#000000",
       "opacity": 0.9,
       "layer": "back"
@@ -88,7 +88,7 @@
     {
       "dx": 5,
       "dy": 8,
-      "blur": 7,
+      "blur": 6,
       "color": "#000000",
       "opacity": 0.98,
       "layer": "under_fill"
@@ -96,26 +96,26 @@
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.72,
+      "radius": 9,
+      "opacity": 0.42,
       "color": "#ff2600",
       "blend": "add"
     },
     {
-      "radius": 20,
-      "opacity": 0.68,
+      "radius": 22,
+      "opacity": 0.4,
       "color": "#ff1e00",
       "blend": "add"
     },
     {
-      "radius": 40,
-      "opacity": 0.46,
+      "radius": 44,
+      "opacity": 0.28,
       "color": "#e81800",
       "blend": "add"
     },
     {
-      "radius": 68,
-      "opacity": 0.24,
+      "radius": 70,
+      "opacity": 0.14,
       "color": "#c81000",
       "blend": "add"
     }
@@ -125,7 +125,7 @@
       "enabled": true,
       "angle_deg": 124,
       "color": "#ff7818",
-      "opacity": 0.24,
+      "opacity": 0.22,
       "width_px": 95,
       "feather_px": 130,
       "period_s": 1.35,

@@ -24,7 +24,7 @@
     "weight": 700,
     "italic": false,
     "size": 81,
-    "tracking_em": 0.052,
+    "tracking_em": 0.072,
     "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
@@ -61,7 +61,7 @@
       ]
     },
     "glow_color": "#cc0800",
-    "glow_scale": 1.15
+    "glow_scale": 1.05
   },
   "bevel": {
     "enabled": true,
@@ -92,7 +92,7 @@
     {
       "dx": 3,
       "dy": 5,
-      "blur": 6,
+      "blur": 5,
       "color": "#480400",
       "opacity": 0.9,
       "layer": "under_fill"
@@ -113,7 +113,7 @@
     },
     {
       "radius": 44,
-      "opacity": 0.38,
+      "opacity": 0.28,
       "color": "#dc1802",
       "blend": "add"
     }

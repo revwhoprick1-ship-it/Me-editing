@@ -24,10 +24,10 @@
     "weight": 700,
     "italic": true,
     "size": 80,
-    "tracking_em": 0.056,
+    "tracking_em": 0.068,
     "word_gap_em": 0.0,
     "line_height": 1.18,
-    "skew_deg": -3.0,
+    "skew_deg": -2.5,
     "uppercase": true
   },
   "layout": {
@@ -44,31 +44,31 @@
       "stops": [
         [
           0.0,
-          "#ff2cf0"
+          "#ff28ee"
         ],
         [
           0.28,
-          "#f80ee6"
+          "#f60ce4"
         ],
         [
           0.78,
-          "#e606d4"
+          "#e406d2"
         ],
         [
           1.0,
-          "#cc04bc"
+          "#c804b8"
         ]
       ]
     },
-    "glow_color": "#ff14ec",
-    "glow_scale": 1.1
+    "glow_color": "#f610e4",
+    "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 4.2,
+    "radius": 4.0,
     "angle_deg": 115,
     "highlight_color": "#ffa8fa",
-    "highlight_strength": 0.36,
+    "highlight_strength": 0.34,
     "shadow_color": "#580052",
     "shadow_strength": 0.28,
     "specular_power": 2.2
@@ -84,9 +84,9 @@
     {
       "dx": 2,
       "dy": 6,
-      "blur": 24,
+      "blur": 20,
       "color": "#000000",
-      "opacity": 0.9,
+      "opacity": 0.94,
       "layer": "back"
     },
     {
@@ -100,26 +100,20 @@
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.56,
+      "radius": 9,
+      "opacity": 0.34,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 20,
-      "opacity": 0.48,
+      "radius": 22,
+      "opacity": 0.3,
       "color": "inherit",
       "blend": "add"
     },
     {
-      "radius": 40,
-      "opacity": 0.28,
-      "color": "inherit",
-      "blend": "add"
-    },
-    {
-      "radius": 60,
-      "opacity": 0.14,
+      "radius": 42,
+      "opacity": 0.18,
       "color": "inherit",
       "blend": "add"
     }
@@ -129,7 +123,7 @@
       "enabled": true,
       "angle_deg": 116,
       "color": "#ffbcf8",
-      "opacity": 0.22,
+      "opacity": 0.2,
       "width_px": 70,
       "feather_px": 110,
       "period_s": 1.15,
