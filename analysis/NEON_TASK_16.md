@@ -102,3 +102,13 @@ Write in each style JSON which preset it was based on (`"base_preset"`).
 ## Claude note (09:47Z)
 - In calibrate_all11, S05 cyan diverged (12.47 → 28.00; core 64.5). Keep the best-so-far params per style; never accept a worse result. Re-run S05 from its pre-calibration params, with tighter bounds on skew/fill.
 - The remaining error is mostly at the EDGE (13–20) → stroke width, softness and anti-aliasing. Fit the stroke profile on the 4x zoom crops.
+
+## Claude note (10:40Z): tuning has plateaued (gains ~0.01). Change approach.
+- Even background with no text ("far") differs by 4–8, so MAE ≤ 4 against the real frame is limited by the background and compression, not the style. For the pass check, also measure on a background-only control: MAE(text region) minus MAE(far region) ≤ 4.
+- The edge error comes from the ref's video softness. Add an optional `"finish": {"edge_soften_px", "chroma_bleed"}` to each style and fit it, then re-measure.
+- Visible gaps still left (4x zoom):
+  - S11: the ref fill is a white core → yellow edge gradient.
+  - S09: the ref has a darker green inner rim.
+  - S08: the bevel is lighter on the top-left of the letters.
+  - S07: the lime G has a dark green bottom gradient.
+- Then go on to step 6: the motion strips. The shine is NOT just left → right; measure it per frame.

@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "WHAT ARE THEY FILMING",
-    "cx": 705.016,
-    "cy": 168.271,
-    "ref_rot_deg": 0.847
+    "cx": 705.212,
+    "cy": 169.004,
+    "ref_rot_deg": 0.841
   },
   "reference_width": 1440,
   "font": {
@@ -23,15 +23,15 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": true,
-    "size": 84.01,
-    "tracking_em": 0.0905,
-    "word_gap_em": -0.037,
+    "size": 83.73,
+    "tracking_em": 0.0954,
+    "word_gap_em": -0.028,
     "line_height": 1.176,
-    "skew_deg": -0.379,
+    "skew_deg": -0.066,
     "uppercase": true,
-    "stretch_x": 0.9929,
-    "edge_blur_px": 0.824,
-    "alpha_gamma": 1.309
+    "stretch_x": 0.9898,
+    "edge_blur_px": 0.639,
+    "alpha_gamma": 1.338
   },
   "layout": {
     "align": "center",
@@ -47,11 +47,11 @@
       "stops": [
         [
           0.0,
-          "#4affff"
+          "#43ffff"
         ],
         [
           0.25,
-          "#13fcfd"
+          "#12fcfd"
         ],
         [
           0.5,
@@ -67,7 +67,7 @@
         ]
       ]
     },
-    "glow_color": "#00aea9",
+    "glow_color": "#00a997",
     "glow_scale": 1.0
   },
   "bevel": {
@@ -95,50 +95,50 @@
   },
   "shadow": [
     {
-      "dx": 13.58,
-      "dy": 15.92,
-      "blur": 11.14,
-      "spread": 2.83,
-      "color": "#000006",
-      "opacity": 0.999,
+      "dx": 12.2,
+      "dy": 14.55,
+      "blur": 12.27,
+      "spread": 3.17,
+      "color": "#00000f",
+      "opacity": 0.991,
       "layer": "back"
     },
     {
-      "dx": -3.9,
-      "dy": -4.72,
-      "blur": 10.2,
-      "spread": 3.06,
+      "dx": 6.96,
+      "dy": 0.11,
+      "blur": 14.38,
+      "spread": 1.82,
       "color": "#000000",
-      "opacity": 0.385,
+      "opacity": 0.381,
       "layer": "back"
     },
     {
-      "dx": 9.44,
-      "dy": 7.42,
-      "blur": 9.67,
+      "dx": 8.74,
+      "dy": 8.12,
+      "blur": 8.28,
       "color": "#000000",
-      "opacity": 0.537,
+      "opacity": 0.517,
       "layer": "under_fill",
-      "attenuate_glow": 0.483
+      "attenuate_glow": 0.432
     }
   ],
   "glow": [
     {
-      "radius": 6.42,
-      "opacity": 0.526,
-      "color": "#00aea9",
+      "radius": 3.78,
+      "opacity": 0.541,
+      "color": "#00a997",
       "blend": "normal"
     },
     {
-      "radius": 15.4,
-      "opacity": 1.181,
-      "color": "#006a6e",
+      "radius": 14.19,
+      "opacity": 1.189,
+      "color": "#006f6b",
       "blend": "normal"
     },
     {
-      "radius": 16.43,
-      "opacity": 0.317,
-      "color": "#00a4ff",
+      "radius": 14.96,
+      "opacity": 0.327,
+      "color": "#00a3ff",
       "blend": "add"
     }
   ],

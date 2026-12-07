@@ -67,7 +67,7 @@
         ]
       ]
     },
-    "glow_color": "#fe2a04",
+    "glow_color": "#ff2d04",
     "glow_scale": 1.0
   },
   "bevel": {
@@ -95,29 +95,29 @@
   },
   "shadow": [
     {
-      "dx": 28.35,
-      "dy": 17.33,
-      "blur": 19.54,
-      "spread": 2.83,
+      "dx": 28.6,
+      "dy": 16.67,
+      "blur": 20.19,
+      "spread": 2.85,
       "color": "#4a0000",
-      "opacity": 0.887,
+      "opacity": 0.889,
       "layer": "back"
     },
     {
-      "dx": 12.03,
-      "dy": 10.74,
-      "blur": 4.69,
+      "dx": 12.47,
+      "dy": 11.12,
+      "blur": 4.79,
       "spread": 3.06,
-      "color": "#400b08",
-      "opacity": 0.842,
+      "color": "#3f0807",
+      "opacity": 0.844,
       "layer": "back"
     },
     {
-      "dx": -4.0,
-      "dy": 0.69,
+      "dx": -3.79,
+      "dy": 0.59,
       "blur": 1.0,
       "color": "#000000",
-      "opacity": 0.173,
+      "opacity": 0.185,
       "layer": "under_fill",
       "attenuate_glow": 1.0
     }
@@ -125,20 +125,20 @@
   "glow": [
     {
       "radius": 18.0,
-      "opacity": 1.221,
-      "color": "#fe2a04",
+      "opacity": 1.189,
+      "color": "#ff2d04",
       "blend": "normal"
     },
     {
-      "radius": 27.49,
-      "opacity": 1.124,
-      "color": "#a90000",
+      "radius": 27.54,
+      "opacity": 1.129,
+      "color": "#ac0000",
       "blend": "normal"
     },
     {
       "radius": 2.0,
-      "opacity": 0.796,
-      "color": "#648f1c",
+      "opacity": 0.793,
+      "color": "#688216",
       "blend": "add"
     }
   ],

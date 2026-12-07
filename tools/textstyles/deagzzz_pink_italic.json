@@ -67,7 +67,7 @@
         ]
       ]
     },
-    "glow_color": "#120000",
+    "glow_color": "#250000",
     "glow_scale": 1.0
   },
   "bevel": {
@@ -95,50 +95,50 @@
   },
   "shadow": [
     {
-      "dx": 8.61,
-      "dy": 7.42,
-      "blur": 20.45,
-      "spread": 1.47,
-      "color": "#030000",
-      "opacity": 1.537,
-      "layer": "back"
-    },
-    {
-      "dx": 12.52,
-      "dy": 14.29,
-      "blur": 3.37,
+      "dx": 8.55,
+      "dy": 7.97,
+      "blur": 20.29,
       "spread": 0.93,
-      "color": "#350223",
-      "opacity": 0.994,
+      "color": "#040000",
+      "opacity": 1.492,
       "layer": "back"
     },
     {
-      "dx": 7.99,
-      "dy": 6.69,
-      "blur": 10.08,
+      "dx": 12.49,
+      "dy": 14.07,
+      "blur": 3.33,
+      "spread": 0.86,
+      "color": "#310421",
+      "opacity": 1.069,
+      "layer": "back"
+    },
+    {
+      "dx": 7.26,
+      "dy": 5.86,
+      "blur": 10.35,
       "color": "#000000",
-      "opacity": 0.888,
+      "opacity": 0.901,
       "layer": "under_fill",
-      "attenuate_glow": 0.448
+      "attenuate_glow": 0.461
     }
   ],
   "glow": [
     {
-      "radius": 16.18,
-      "opacity": 0.153,
-      "color": "#120000",
+      "radius": 18.0,
+      "opacity": 0.184,
+      "color": "#250000",
       "blend": "normal"
     },
     {
-      "radius": 6.0,
-      "opacity": 0.759,
-      "color": "#ac0081",
+      "radius": 8.0,
+      "opacity": 0.607,
+      "color": "#a60083",
       "blend": "normal"
     },
     {
-      "radius": 15.73,
-      "opacity": 0.452,
-      "color": "#ff00ec",
+      "radius": 14.72,
+      "opacity": 0.466,
+      "color": "#ff00e6",
       "blend": "add"
     }
   ],
