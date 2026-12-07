@@ -30,8 +30,8 @@
     "skew_deg": 0.0,
     "uppercase": true,
     "stretch_x": 1.0016,
-    "edge_blur_px": 0.727,
-    "alpha_gamma": 0.652
+    "edge_blur_px": 0.735,
+    "alpha_gamma": 0.923
   },
   "layout": {
     "align": "center",
@@ -47,23 +47,15 @@
       "stops": [
         [
           0.0,
-          "#fffda5"
-        ],
-        [
-          0.25,
-          "#fffd7a"
+          "#fffd9a"
         ],
         [
           0.5,
-          "#fffd66"
-        ],
-        [
-          0.75,
-          "#fffe62"
+          "#fffd72"
         ],
         [
           1.0,
-          "#fffa4e"
+          "#fffc52"
         ]
       ]
     },
@@ -72,19 +64,20 @@
   },
   "bevel": {
     "enabled": true,
-    "radius": 4.02,
-    "angle_deg": 131.8,
+    "radius": 3.5,
+    "angle_deg": 128.0,
     "bevel_profile": "round",
-    "highlight_color": "#fec0e0",
-    "highlight_strength": 0.34,
+    "highlight_color": "#ffffff",
+    "highlight_strength": 0.2,
     "highlight_blend": "normal",
-    "shadow_color": "#b20201",
-    "shadow_strength": 0.372,
+    "shadow_color": "#ff9610",
+    "shadow_strength": 0.15,
     "shadow_blend": "normal",
     "specular_power": 1.6,
-    "inner_rim_width": 2.2,
-    "inner_rim_color": "#fec0e0",
-    "inner_rim_strength": 0.004
+    "inner_rim_width": 1.5,
+    "inner_rim_color": "#ffe220",
+    "inner_rim_strength": 0.69,
+    "inner_rim_power": 1.5
   },
   "stroke": {
     "enabled": false,
@@ -124,42 +117,45 @@
   ],
   "glow": [
     {
-      "radius": 18.0,
-      "opacity": 1.189,
+      "radius": 24.0,
+      "opacity": 0.817,
       "color": "#ff2d04",
       "blend": "normal"
     },
     {
-      "radius": 27.54,
-      "opacity": 1.129,
+      "radius": 31.08,
+      "opacity": 1.15,
       "color": "#ac0000",
       "blend": "normal"
     },
     {
-      "radius": 2.0,
-      "opacity": 0.793,
-      "color": "#688216",
+      "radius": 4.5,
+      "opacity": 0.65,
+      "color": "#ff8814",
       "blend": "add"
     }
   ],
   "texture": {
     "shine_sweep": {
-      "enabled": true,
-      "angle_deg": 261.7,
-      "color": "#ffffff",
-      "opacity": 0.114,
-      "width_px": 300.0,
-      "feather_px": 213.2,
-      "period_s": 1.25,
-      "phase_offset": 0.32,
-      "span_px": 959.1,
-      "blend": "normal"
+      "enabled": false
     },
     "flicker": {
       "enabled": false
     },
     "turbulence": {
-      "enabled": false
+      "enabled": true,
+      "scale_px": 237.6,
+      "octaves": 2,
+      "evolution_hz": 0.55,
+      "phase_offset": 4.756,
+      "drift_vx": -85.0,
+      "drift_vy": -10.0,
+      "seed": 35,
+      "strength": 0.867,
+      "bias": 0.022,
+      "color_hi": "#ffffff",
+      "color_lo": "#fffa14",
+      "blend": "normal"
     }
   },
   "animation": {
@@ -174,7 +170,7 @@
     "entry_blur_dur_s": 0.22
   },
   "finish": {
-    "edge_soften_px": 0.23,
-    "chroma_bleed": 1.37
+    "edge_soften_px": 0.35,
+    "chroma_bleed": 1.35
   }
 }
