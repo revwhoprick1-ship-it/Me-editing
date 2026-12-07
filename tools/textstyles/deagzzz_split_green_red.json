@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "RONALDO",
-    "cx": 760.0,
-    "cy": 139.0,
-    "ref_rot_deg": -0.2
+    "cx": 759.712,
+    "cy": 138.846,
+    "ref_rot_deg": -0.096
   },
   "reference_width": 1440,
   "font": {
@@ -23,12 +23,14 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 75.0,
-    "tracking_em": 0.068,
-    "word_gap_em": 0.0,
+    "size": 75.01,
+    "tracking_em": 0.0666,
+    "word_gap_em": 0.0999,
     "line_height": 1.18,
     "skew_deg": 0.0,
-    "uppercase": true
+    "uppercase": true,
+    "stretch_x": 1.0034,
+    "edge_blur_px": 0.999
   },
   "layout": {
     "align": "center",
@@ -57,17 +59,25 @@
             "#00fe00"
           ],
           [
+            0.25,
+            "#00fe00"
+          ],
+          [
             0.5,
             "#00fe00"
           ],
           [
+            0.75,
+            "#00fe00"
+          ],
+          [
             1.0,
-            "#05fd00"
+            "#03fd00"
           ]
         ]
       },
       "glow_color": "#0ba300",
-      "glow_scale": 1.1
+      "glow_scale": 1.129
     },
     "slot_b": {
       "fill": {
@@ -76,31 +86,45 @@
         "stops": [
           [
             0.0,
-            "#ff2404"
+            "#ff0000"
+          ],
+          [
+            0.25,
+            "#fe0000"
           ],
           [
             0.5,
-            "#ff0c00"
+            "#ff0000"
+          ],
+          [
+            0.75,
+            "#ff0000"
           ],
           [
             1.0,
-            "#eb0400"
+            "#ff0301"
           ]
         ]
       },
       "glow_color": "#ad1a03",
-      "glow_scale": 1.05
+      "glow_scale": 1.088
     }
   },
   "bevel": {
     "enabled": true,
-    "radius": 2.6,
-    "angle_deg": 120,
-    "highlight_color": "#ffffff",
-    "highlight_strength": 0.1,
-    "shadow_color": "#000000",
-    "shadow_strength": 0.12,
-    "specular_power": 2.0
+    "radius": 3.13,
+    "angle_deg": 127.0,
+    "bevel_profile": "round",
+    "highlight_color": "#864048",
+    "highlight_strength": 0.12,
+    "highlight_blend": "normal",
+    "shadow_color": "#68442b",
+    "shadow_strength": 0.222,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#864048",
+    "inner_rim_strength": 0.117
   },
   "stroke": {
     "enabled": false,
@@ -111,46 +135,49 @@
   },
   "shadow": [
     {
-      "dx": 0,
-      "dy": 4,
-      "blur": 31.6,
-      "color": "#000000",
-      "opacity": 1.0,
+      "dx": 0.85,
+      "dy": 5.17,
+      "blur": 21.47,
+      "spread": 2.1,
+      "color": "#0a0000",
+      "opacity": 1.728,
       "layer": "back"
     },
     {
-      "dx": 0,
-      "dy": 2,
-      "blur": 14.2,
-      "color": "#000000",
-      "opacity": 0.92,
+      "dx": 12.86,
+      "dy": 12.2,
+      "blur": 4.35,
+      "spread": 0.84,
+      "color": "#050000",
+      "opacity": 1.17,
       "layer": "back"
     },
     {
-      "dx": 4,
-      "dy": 6,
-      "blur": 10.350000000000001,
+      "dx": 6.75,
+      "dy": 5.3,
+      "blur": 9.2,
       "color": "#000000",
-      "opacity": 0.6200000000000001,
-      "layer": "under_fill"
+      "opacity": 0.728,
+      "layer": "under_fill",
+      "attenuate_glow": 0.748
     }
   ],
   "glow": [
     {
-      "radius": 12.0,
-      "opacity": 1.0,
+      "radius": 18.0,
+      "opacity": 0.805,
       "color": "inherit",
       "blend": "normal"
     },
     {
-      "radius": 26.4,
-      "opacity": 0.58,
+      "radius": 28.51,
+      "opacity": 1.049,
       "color": "inherit",
       "blend": "normal"
     },
     {
-      "radius": 16.8,
-      "opacity": 0.06,
+      "radius": 6.3,
+      "opacity": 0.472,
       "color": "inherit",
       "blend": "add"
     }
