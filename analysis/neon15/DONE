@@ -1,0 +1,7 @@
+DONE
+final_video: out/xs/tjr8_v3.mp4
+still_sheet: /tmp/neon15/still.jpg
+ref_compare: /tmp/neon15/v3_vs_refs.jpg
+diff_report: analysis/neon15/DIFF_v3.md
+caption: analysis/neon15/CAPTION.md
+rules_passed: 10/10

@@ -161,7 +161,7 @@ SEGS = [
     # Slow-mo on TJR's calm deadpan nod + warm sepia-bronze CC + snow + 6.7/7.5Hz shake + 🤯 + bold se_text4 *ELITE MINDSET* + clean final 0.38s fade to black
     dict(
         aud=[], tail=2.35,
-        v=[(2688.58, 992, 405, Z, None, 992)],
+        v=[(2688.58, 988, 590, Z, None, 988)],
         slowmo=6.2, nocaps=True,
         fx=[
             dict(kind='deagend', at=0.0, dur=2.35),
