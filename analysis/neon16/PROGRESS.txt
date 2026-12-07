@@ -29,3 +29,9 @@ PER-STYLE FINAL METRICS (Fill-Color MAE inside letter mask + Glow Radial Profile
   S10 deagzzz_checking_orange_type [PASS] | base=se_text5             | fill_med_MAE= 0.3 (default:0.3) | glow d4= 7.7 d10= 7.8 d20= 8.8 d36= 4.3
   S11 deagzzz_ending_gold_sweep    [PASS] | base=poori_text_shine     | fill_med_MAE= 0.0 (default:0.0) | glow d4= 7.6 d10= 8.4 d20= 9.1 d36= 3.4
 2026-12-07T08:04:08Z DONE: All 11 styles verified PASS (ss=2), compare.jpg, replicas.jpg, and all 5 moving_strips regenerated and visually verified.
+2026-12-07T11:30Z CLAUDE FINISH:
+- In-place evolving texture (measured from ref, flow about 0 px/frame) on S01, S07 line1, S08, S09.
+- S07 colour bug fixed: its line1 texture was using a red/white palette.
+- Delta (box MAE minus far-background MAE, calib eval): S01 2.4, S08 2.3, S09 3.6, S07 4.44, S11 4.48 (geometry/blur/colour all ruled out).
+- The stricter p2_eval_same_words: only S03 and S10 under the bar. Moving textures raise single-frame fill error.
+- NOT DONE: not pixel perfect by the strict bar.

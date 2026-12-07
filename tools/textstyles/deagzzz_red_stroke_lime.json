@@ -136,7 +136,7 @@
         "highlight_color": "#fdda24",
         "highlight_strength": 0.9,
         "highlight_blend": "normal",
-        "shadow_color": "#073248",
+        "shadow_color": "#1f6a00",
         "shadow_strength": 0.404,
         "shadow_blend": "normal",
         "specular_power": 1.6,
@@ -155,12 +155,12 @@
         "phase_offset": 4.71,
         "drift_vx": 0.0,
         "drift_vy": 0.0,
-        "seed": 6,
-        "strength": 0.4,
+        "seed": 1,
+        "strength": 0.35,
         "bias": 0.0,
-        "color_hi": "#ffffff",
-        "color_lo": "#f43e46",
-        "blend": "normal"
+        "color_hi": "#f0ff10",
+        "color_lo": "#58c800",
+        "blend": "two_tone"
       }
     },
     "punct": {
