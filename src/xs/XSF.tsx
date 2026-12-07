@@ -6,6 +6,10 @@ import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, Img, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {loadFont} from '@remotion/fonts';
 import {XSLine, xsFontFaces, XS_DEFAULT, XSStyle, lineFit, measureLineWidth, parseToken, resolveFont, resolvePooriStyle, TextPresetId, POORI_TEXT_PRESETS} from './textStyle';
+import {DeagzzzText, DEAGZZZ_STYLES, DeagzzzStyleName} from '../textstyles/DeagzzzText';
+
+type AnyTextPresetId = TextPresetId | DeagzzzStyleName;
+const isDeagzzzPreset = (p?: string): p is DeagzzzStyleName => Boolean(p && p in DEAGZZZ_STYLES);
 import {
   clamp01,
   cyclicEase,
@@ -98,7 +102,7 @@ type Clip = {
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
 };
 type Word = {t: string; f: number; c: string};
-type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; sk?: number[][]; font?: string; preset?: TextPresetId};
+type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; sk?: number[][]; font?: string; preset?: AnyTextPresetId};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
@@ -107,7 +111,7 @@ type Ev = {
   glowColor?: string; noCamFx?: boolean; minY?: number;
   font?: string; shine?: number; width?: number; opacity?: number; count?: number; drain?: boolean; boost?: boolean;
   echo?: boolean; intensity?: number;
-  preset?: TextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
+  preset?: AnyTextPresetId; dir?: 'down' | 'up' | 'left' | 'right';
   fromScale?: number; toScale?: number; angle?: number;
   pack?: 'bluegreen' | 'purplegold'; n?: number;
   freq?: number; mag?: number; flicker?: number; objPos?: string;
@@ -115,7 +119,7 @@ type Ev = {
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
   clips: Clip[]; caps: Cap[]; ev: Ev[]; capY: number;
-  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number; preset?: TextPresetId};
+  capStyle?: {italic?: boolean; size?: number; font?: string; shine?: number; preset?: AnyTextPresetId};
 };
 export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
@@ -529,6 +533,13 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
   const tSec = f / d.fps;
   const whiteSolidA = c.enter === 'white' && tSec < 0.30 ? Math.pow(1 - tSec / 0.30, 2.4) * 0.96 : 0;
 
+  const sw = c.sw ?? 1920;
+  const sh = c.sh ?? 1080;
+  const isWide = sh * c.s < 1435;
+  const bgScale = 1480 / sh;
+  const bgCx = Math.min(sw - W / (2 * bgScale), Math.max(W / (2 * bgScale), cx));
+  const vidTop = c.tops ? c.tops[Math.min(c.tops.length - 1, Math.max(0, f))] : c.top;
+
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
       <AbsoluteFill
@@ -536,11 +547,36 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
           filter: (base + fx).trim() || undefined,
           transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(zEnter * zPush * floatScale).toFixed(4)})`,
         }}>
+        {isWide && (
+          <OffthreadVideo
+            src={staticFile(c.file ?? d.src)}
+            startFrom={c.file ? 0 : Math.round(c.src * d.fps)}
+            muted
+            style={{
+              position: 'absolute',
+              left: W / 2 - bgCx * bgScale,
+              top: (H - sh * bgScale) / 2,
+              width: sw * bgScale,
+              height: sh * bgScale,
+              maxWidth: 'none',
+              filter: 'blur(26px) brightness(0.76) saturate(1.06)',
+            }}
+          />
+        )}
         <OffthreadVideo
           src={staticFile(c.file ?? d.src)}
           startFrom={c.file ? 0 : Math.round(c.src * d.fps)}
           muted
-          style={{position: 'absolute', left: W / 2 - cx * c.s, top: c.tops ? c.tops[Math.min(c.tops.length - 1, Math.max(0, f))] : c.top, width: (c.sw ?? 1920) * c.s, height: (c.sh ?? 1080) * c.s, maxWidth: 'none'}}
+          style={{
+            position: 'absolute',
+            left: W / 2 - cx * c.s,
+            top: vidTop,
+            width: sw * c.s,
+            height: sh * c.s,
+            maxWidth: 'none',
+            WebkitMaskImage: isWide ? 'linear-gradient(180deg, transparent 0%, black 3.5%, black 96.5%, transparent 100%)' : undefined,
+            maskImage: isWide ? 'linear-gradient(180deg, transparent 0%, black 3.5%, black 96.5%, transparent 100%)' : undefined,
+          }}
         />
       </AbsoluteFill>
       {whiteSolidA > 0.01 && <AbsoluteFill style={{background: '#ffffff', opacity: whiteSolidA}} />}
@@ -637,7 +673,37 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
   if (!c || d.ev.some((e) => e.kind === 'action' && (e.y === undefined || Math.abs(e.y - d.capY) < 90) && f >= e.f0 && f < e.f1)) return null;
-  const preset = c.preset ?? d.capStyle?.preset;
+  const rawPreset = c.preset ?? d.capStyle?.preset;
+  if (isDeagzzzPreset(rawPreset)) {
+    const dur = Math.max(0.05, (c.f1 - c.f0) / d.fps);
+    const fullText = c.lines.map((l) => l.map((w) => w.t).join(' ')).join('\n');
+    const wordStarts = c.lines.flatMap((l) => l.map((w) => Math.max(0, (w.f - c.f0) / d.fps)));
+    const spec = DEAGZZZ_STYLES[rawPreset];
+    const baseSc = d.capStyle?.size ? d.capStyle.size / (spec.font.size || 80) : W / (spec.reference_width || 1440);
+    const offX = capOffX(c, f);
+    const maxW = Math.max(540, 940 - Math.abs(offX) * 1.6);
+    return (
+      <Sequence from={c.f0} durationInFrames={Math.max(1, c.f1 - c.f0)} layout="none">
+        <div
+          style={{
+            position: 'absolute', left: 0, width: W, top: capTop(c, f, d.capY),
+            transform: `translate(${offX.toFixed(1)}px, 0px) scale(${capScale(c, f).toFixed(4)})`,
+            transformOrigin: '50% 45%',
+          }}>
+          <DeagzzzText
+            style={rawPreset}
+            text={fullText}
+            durationInSeconds={dur}
+            width={W}
+            scale={baseSc}
+            wordStartTimes={wordStarts}
+            maxWidthPx={maxW}
+          />
+        </div>
+      </Sequence>
+    );
+  }
+  const preset = rawPreset as TextPresetId | undefined;
   const baseSt = resolveFont(c.font ?? d.capStyle?.font, XS_DEFAULT);
   const st0: XSStyle = {
     ...baseSt,
@@ -697,7 +763,33 @@ const Action: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const t = f / d.fps;
   const dur = n / d.fps;
   const rem = (n - f) / d.fps;
-  const preset = e.preset;
+  const rawPreset = e.preset;
+  if (isDeagzzzPreset(rawPreset)) {
+    const pt = e.pts ? e.pts[Math.min(e.pts.length - 1, f)] : null;
+    const posX = pt ? pt[0] - W / 2 : (e.x !== undefined ? e.x - W / 2 : 0);
+    const posY = pt ? pt[1] : (e.y ?? d.capY);
+    const trackSc = pt && pt.length >= 3 ? pt[2] : 1;
+    const spec = DEAGZZZ_STYLES[rawPreset];
+    const baseSc = e.size ? e.size / (spec.font.size || 80) : W / (spec.reference_width || 1440);
+    return (
+      <div
+        style={{
+          position: 'absolute', left: 0, width: W, top: posY,
+          transform: `translate(${posX.toFixed(1)}px, 0px) scale(${trackSc.toFixed(4)})`,
+          transformOrigin: '50% 45%',
+        }}>
+        <DeagzzzText
+          style={rawPreset}
+          text={e.text ?? ''}
+          durationInSeconds={dur}
+          width={W}
+          scale={baseSc}
+          maxWidthPx={940}
+        />
+      </div>
+    );
+  }
+  const preset = rawPreset as TextPresetId | undefined;
   const sp = preset ? POORI_TEXT_PRESETS[preset] : undefined;
   const anim = e.anim ?? (preset ? (preset.startsWith('se_text') ? 'se' : preset.startsWith('vipfx_') ? 'vipfx' : 'poori') : 'type');
   const italic = e.italic ?? (sp ? sp.italic : true);
@@ -1055,7 +1147,19 @@ const Overlay: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
   const t = f / d.fps;
-  const preset = e.preset;
+  const rawPreset = e.preset;
+  if (isDeagzzzPreset(rawPreset)) {
+    const dur = Math.max(0.1, (e.f1 - e.f0) / d.fps);
+    const spec = DEAGZZZ_STYLES[rawPreset];
+    const baseSc = e.size ? e.size / (spec.font.size || 80) : W / (spec.reference_width || 1440);
+    const cleanText = (e.text ?? '').replace(/\|/g, '\n').replace(/[~^_]/g, '');
+    return (
+      <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 200}}>
+        <DeagzzzText style={rawPreset} text={cleanText} durationInSeconds={dur} width={W} scale={baseSc} maxWidthPx={940} noEntry={t < 1.0} />
+      </div>
+    );
+  }
+  const preset = rawPreset as TextPresetId | undefined;
   const baseSt = resolveFont(e.font, XS_DEFAULT);
   const st0: XSStyle = {...baseSt, size: e.size ?? 64, shine: e.shine ?? baseSt.shine};
   const st = preset ? resolvePooriStyle(preset, st0, 0, 2.0) : st0;
@@ -1779,7 +1883,9 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const m = evalDeagEndMotion(t);
   const z = m.z / 1.05;
   const col = e.color ?? '#EE0006';
-  const preset: TextPresetId = e.preset ?? 'vipfx_text_scale';
+  const rawPreset = e.preset;
+  const useDeagzzz = isDeagzzzPreset(rawPreset);
+  const preset: TextPresetId = (useDeagzzz ? 'vipfx_text_scale' : (rawPreset ?? 'vipfx_text_scale')) as TextPresetId;
   const st0: XSStyle = {...resolveFont(e.font, XS_DEFAULT), size: e.size ?? 68, shine: e.shine ?? 0.95};
   const words = (e.text ?? '').split(' ').map((w) => ({t: w, c: col, o: 1}));
   const echoT = t - 0.14;
@@ -1806,7 +1912,18 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
       {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
         filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,220,120,0.35))'}} />}
       <div style={{position: 'absolute', left: 0, width: W, top: (e.y ?? 952) + 178, transform: 'translateY(-50%)'}}>
-        <XSLine t={t} dur={dur} st={st0} gs={words} seed={e.f0 + 11} italic={Boolean(e.italic)} preset={preset} />
+        {useDeagzzz ? (
+          <DeagzzzText
+            style={rawPreset}
+            text={e.text ?? ''}
+            durationInSeconds={dur}
+            width={W}
+            scale={e.size ? e.size / (DEAGZZZ_STYLES[rawPreset].font.size || 80) : W / (DEAGZZZ_STYLES[rawPreset].reference_width || 1440)}
+            maxWidthPx={940}
+          />
+        ) : (
+          <XSLine t={t} dur={dur} st={st0} gs={words} seed={e.f0 + 11} italic={Boolean(e.italic)} preset={preset} />
+        )}
       </div>
     </AbsoluteFill>
   );

@@ -215,7 +215,10 @@ def face_track_shots(src, n, fallback, path=None):
 def place(cx, cy, z):
     s = H / VH * z; vw = W / s
     cx = min(SW - vw / 2, max(vw / 2, cx))
-    top = min(CROP_PAD, max(H - VH * s - CROP_PAD, H / 2 - cy * s))
+    if VH * s < H - 2 * CROP_PAD:
+        top = (H - VH * s) / 2.0
+    else:
+        top = min(CROP_PAD, max(H - VH * s - CROP_PAD, H / 2 - cy * s))
     return s, cx, top
 
 def main():

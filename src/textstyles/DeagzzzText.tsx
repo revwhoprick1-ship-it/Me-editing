@@ -341,6 +341,7 @@ const computeCharOpacities = (
   dur: number,
   style: DeagzzzStyleJson,
   noEntry: boolean,
+  wordStartTimes?: number[],
 ): number[][] => {
   if (noEntry) return lines.map((ln) => Array.from(ln, () => 1));
   const anim = style.animation ?? {};
@@ -348,7 +349,7 @@ const computeCharOpacities = (
   const exitFade = anim.exit_fade_s ?? 0;
   const exitOp = exitFade > 0 && dur > exitFade ? clamp01((dur - t) / exitFade) : 1;
 
-  if (entry === 'word_fade' || entry === 'word_blur_fade') {
+  if (entry === 'word_fade' || entry === 'word_blur_fade' || (wordStartTimes && wordStartTimes.length > 0 && entry !== 'typewriter')) {
     const stagger = anim.word_stagger_s ?? 0.14;
     const fade = Math.max(0.02, anim.word_fade_s ?? 0.12);
     let wi = 0;
@@ -357,7 +358,8 @@ const computeCharOpacities = (
       for (const m of ln.matchAll(/\S+/g)) {
         const s = m.index ?? 0;
         const e = s + m[0].length;
-        const op = clamp01((t - wi * stagger) / fade) * exitOp;
+        const wStart = wordStartTimes && wi < wordStartTimes.length ? wordStartTimes[wi] : wi * stagger;
+        const op = clamp01((t - wStart) / fade) * exitOp;
         for (let i = s; i < e; i++) ops[i] = op;
         wi++;
       }
@@ -393,7 +395,21 @@ const resolveSlot = (style: DeagzzzStyleJson, slot: string) => {
     bevel: {...(style.bevel ?? {}), ...(ov?.bevel ?? {})},
     stroke: {...(style.stroke ?? {}), ...(ov?.stroke ?? {})},
     shine_sweep: {...(style.texture?.shine_sweep ?? {}), ...(ov?.shine_sweep ?? {})},
+    turbulence: {...(style.texture?.turbulence ?? {}), ...(ov?.turbulence ?? {})},
   };
+};
+
+const estLineWidthEm = (ln: string, trackingEm: number): number => {
+  let w = 0;
+  for (const ch of ln) {
+    if (ch === ' ') w += 0.38;
+    else if ('I1!|.,:;\'"'.includes(ch)) w += 0.42;
+    else if ('MW@'.includes(ch)) w += 1.02;
+    else if ('*?$%'.includes(ch)) w += 0.72;
+    else w += 0.80;
+    w += trackingEm;
+  }
+  return Math.max(0.5, w);
 };
 
 const fillToCssBackground = (fill: FillSpec): string => {
@@ -414,6 +430,8 @@ export interface DeagzzzTextProps {
   scale?: number;
   noEntry?: boolean;
   className?: string;
+  wordStartTimes?: number[];
+  maxWidthPx?: number;
 }
 
 export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
@@ -425,6 +443,8 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
   scale: scaleOverride,
   noEntry = false,
   className,
+  wordStartTimes,
+  maxWidthPx,
 }) => {
   useDeagzzzFonts();
   const frame = useCurrentFrame();
@@ -434,7 +454,15 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     typeof styleProp === 'string' ? DEAGZZZ_STYLES[styleProp] : styleProp;
 
   const targetW = widthProp ?? videoW;
-  const sc = scaleOverride ?? targetW / (spec.reference_width || 1440);
+  const rawSc = scaleOverride ?? targetW / (spec.reference_width || 1440);
+  const lines = splitLines(text, spec);
+  const stretchX0 = (spec.font as {stretch_x?: number}).stretch_x ?? 1;
+  const estMaxW = Math.max(
+    1,
+    ...lines.map((ln) => estLineWidthEm(ln, spec.font.tracking_em ?? 0.05) * spec.font.size * rawSc * stretchX0),
+  );
+  const fitK = maxWidthPx && estMaxW > maxWidthPx ? maxWidthPx / estMaxW : 1;
+  const sc = rawSc * fitK;
   const t = frame / Math.max(1, fps);
   const dur = durationInSeconds ?? durationInFrames / Math.max(1, fps);
 
@@ -487,9 +515,8 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     flickerMult = Math.max(0.55, 1 - fd * (0.5 - 0.5 * wave));
   }
 
-  const lines = splitLines(text, spec);
   const charSlots = assignCharSlots(lines, spec);
-  const charOps = computeCharOpacities(lines, t, dur, spec, noEntry);
+  const charOps = computeCharOpacities(lines, t, dur, spec, noEntry, wordStartTimes);
 
   const fontSizePx = spec.font.size * sc;
   const trackingEm = (spec.font.tracking_em ?? 0.05) + (!noEntry ? (anim.tracking_grow_em ?? 0) * pDur : 0);
@@ -559,6 +586,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
       return Boolean(s.enabled && (s.width ?? 0) > 0);
     });
     const hasAnyShine = runs.some((r) => Boolean(resolveSlot(spec, r.slot).shine_sweep.enabled));
+    const hasAnyTurb = runs.some((r) => Boolean(resolveSlot(spec, r.slot).turbulence.enabled));
     const runBlur = (op: number): string | undefined => {
       if (noEntry || anim.entry !== 'word_blur_fade' || op >= 0.99) return undefined;
       const b = (anim.word_blur_px ?? 12) * sc * (1 - op);
@@ -691,6 +719,53 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
                     WebkitMaskPosition: `${posX}px 0`,
                     maskPosition: `${posX}px 0`,
                     mixBlendMode: sh.blend === 'screen' ? 'screen' : 'normal',
+                  }}>
+                  {r.text}
+                </span>
+              );
+            })}
+          </div>
+        )}
+        {/* Layer 4b: In-Place Evolving Cloud Turbulence Texture strictly masked to glyphs */}
+        {hasAnyTurb && (
+          <div style={overStyle}>
+            {runs.map((r, ri) => {
+              const sl = resolveSlot(spec, r.slot);
+              const tb = sl.turbulence;
+              if (!tb.enabled) {
+                return (
+                  <span key={ri} style={{...baseFontStyle, color: 'transparent'}}>
+                    {r.text}
+                  </span>
+                );
+              }
+              const hz = tb.evolution_hz ?? 3.0;
+              const ph = (tb.phase_offset ?? 0) + (tb.seed ?? 1) * 0.7;
+              const w1 = 0.5 + 0.5 * Math.sin(2 * Math.PI * hz * 0.35 * t + ph);
+              const w2 = 0.5 + 0.5 * Math.cos(2 * Math.PI * hz * 0.27 * t + ph * 1.7);
+              const w3 = 0.5 + 0.5 * Math.sin(2 * Math.PI * hz * 0.43 * t + ph * 2.3);
+              const driftX = (tb.drift_vx ?? 0) * t * 0.08;
+              const cHi = tb.color_hi ?? '#ffffff';
+              const str = clamp01((tb.strength ?? 0.5) * 0.65);
+              const p1 = (((22 + driftX) % 100) + 100) % 100;
+              const p2 = (((54 + driftX) % 100) + 100) % 100;
+              const p3 = (((82 + driftX) % 100) + 100) % 100;
+              const cloudBg = [
+                `radial-gradient(ellipse 34% 72% at ${p1.toFixed(1)}% ${(36 + 18 * w1).toFixed(1)}%, ${rgba(cHi, str * (0.35 + 0.65 * w1))} 0%, transparent 72%)`,
+                `radial-gradient(ellipse 30% 68% at ${p2.toFixed(1)}% ${(44 + 18 * w2).toFixed(1)}%, ${rgba(cHi, str * (0.35 + 0.65 * w2))} 0%, transparent 72%)`,
+                `radial-gradient(ellipse 32% 70% at ${p3.toFixed(1)}% ${(38 + 18 * w3).toFixed(1)}%, ${rgba(cHi, str * (0.35 + 0.65 * w3))} 0%, transparent 72%)`,
+              ].join(', ');
+              return (
+                <span
+                  key={ri}
+                  style={{
+                    ...baseFontStyle,
+                    opacity: r.op,
+                    color: 'transparent',
+                    WebkitBackgroundClip: 'text',
+                    backgroundClip: 'text',
+                    backgroundImage: cloudBg,
+                    mixBlendMode: tb.blend === 'add' || tb.blend === 'screen' ? 'screen' : 'normal',
                   }}>
                   {r.text}
                 </span>
