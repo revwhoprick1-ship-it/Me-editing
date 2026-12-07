@@ -1,8 +1,9 @@
 {
   "name": "deagzzz_pink_italic",
   "display_name": "Pink Italic Caption",
+  "base_preset": "vipfx_text_money",
   "usage": "caption",
-  "description": "BoldItalic saturated hot magenta caption with glossy pink-white specular bevel, subtle diagonal glint, heavy jet-black drop shadow, and magenta glow.",
+  "description": "BoldItalic hot magenta caption based on vipfx_text_money: glossy pink-white specular bevel, subtle diagonal glint, heavy jet-black drop shadow, and vivid magenta bloom.",
   "ref": {
     "video": "npc.mp4",
     "frame": 400,
@@ -22,11 +23,11 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": true,
-    "size": 79,
-    "tracking_em": 0.072,
-    "word_gap_em": -0.02,
+    "size": 80,
+    "tracking_em": 0.056,
+    "word_gap_em": 0.0,
     "line_height": 1.18,
-    "skew_deg": 0.0,
+    "skew_deg": -3.0,
     "uppercase": true
   },
   "layout": {
@@ -43,11 +44,11 @@
       "stops": [
         [
           0.0,
-          "#ff22ec"
+          "#ff2cf0"
         ],
         [
           0.28,
-          "#f50ae2"
+          "#f80ee6"
         ],
         [
           0.78,
@@ -59,15 +60,15 @@
         ]
       ]
     },
-    "glow_color": "#f40ee2",
-    "glow_scale": 1.0
+    "glow_color": "#ff14ec",
+    "glow_scale": 1.1
   },
   "bevel": {
     "enabled": true,
     "radius": 4.2,
     "angle_deg": 115,
-    "highlight_color": "#ff9ef8",
-    "highlight_strength": 0.34,
+    "highlight_color": "#ffa8fa",
+    "highlight_strength": 0.36,
     "shadow_color": "#580052",
     "shadow_strength": 0.28,
     "specular_power": 2.2
@@ -83,7 +84,7 @@
     {
       "dx": 2,
       "dy": 6,
-      "blur": 22,
+      "blur": 24,
       "color": "#000000",
       "opacity": 0.9,
       "layer": "back"
@@ -99,30 +100,36 @@
   ],
   "glow": [
     {
-      "radius": 11,
-      "opacity": 0.54,
+      "radius": 8,
+      "opacity": 0.56,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 26,
-      "opacity": 0.44,
+      "radius": 20,
+      "opacity": 0.48,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 48,
-      "opacity": 0.22,
+      "radius": 40,
+      "opacity": 0.28,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
+    },
+    {
+      "radius": 60,
+      "opacity": 0.14,
+      "color": "inherit",
+      "blend": "add"
     }
   ],
   "texture": {
     "shine_sweep": {
       "enabled": true,
       "angle_deg": 116,
-      "color": "#ffb4fa",
-      "opacity": 0.2,
+      "color": "#ffbcf8",
+      "opacity": 0.22,
       "width_px": 70,
       "feather_px": 110,
       "period_s": 1.15,

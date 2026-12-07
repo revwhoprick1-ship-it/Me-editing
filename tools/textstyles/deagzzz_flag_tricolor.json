@@ -1,8 +1,9 @@
 {
   "name": "deagzzz_flag_tricolor",
   "display_name": "Yellow + Flag Tricolor Caption",
+  "base_preset": "se_text1",
   "usage": "caption / accent word",
-  "description": "Two-line Upright Bold caption: bright yellow top line over a green/white/red tricolor accent word + white text, with matching glows and crisp dark shadow.",
+  "description": "Two-line Upright Bold caption based on se_text1: bright yellow top line over a green/white/red tricolor accent word + white text, with intense matching glows and crisp dark shadow.",
   "ref": {
     "video": "npc.mp4",
     "frame": 660,
@@ -22,8 +23,8 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 80,
-    "tracking_em": 0.095,
+    "size": 81,
+    "tracking_em": 0.056,
     "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
@@ -52,20 +53,20 @@
         "stops": [
           [
             0.0,
-            "#fffd1c"
+            "#fffd20"
           ],
           [
             0.55,
-            "#fffa02"
+            "#fffa04"
           ],
           [
             1.0,
-            "#f2e600"
+            "#f4e800"
           ]
         ]
       },
-      "glow_color": "#ffee04",
-      "glow_scale": 0.92
+      "glow_color": "#fff004",
+      "glow_scale": 1.12
     },
     "tri0": {
       "fill": {
@@ -74,7 +75,7 @@
         "stops": [
           [
             0.0,
-            "#20ff0c"
+            "#24ff10"
           ],
           [
             0.55,
@@ -87,7 +88,7 @@
         ]
       },
       "glow_color": "#10ff06",
-      "glow_scale": 0.95
+      "glow_scale": 1.2
     },
     "tri1": {
       "fill": {
@@ -109,7 +110,7 @@
         ]
       },
       "glow_color": "#ffffff",
-      "glow_scale": 0.36
+      "glow_scale": 0.42
     },
     "tri2": {
       "fill": {
@@ -118,7 +119,7 @@
         "stops": [
           [
             0.0,
-            "#ff1e0e"
+            "#ff2210"
           ],
           [
             0.55,
@@ -131,7 +132,7 @@
         ]
       },
       "glow_color": "#ff1408",
-      "glow_scale": 0.95
+      "glow_scale": 1.2
     },
     "plain": {
       "fill": {
@@ -153,7 +154,7 @@
         ]
       },
       "glow_color": "#ffffff",
-      "glow_scale": 0.36
+      "glow_scale": 0.42
     }
   },
   "bevel": {
@@ -179,7 +180,7 @@
       "dy": 5,
       "blur": 26,
       "color": "#000000",
-      "opacity": 0.82,
+      "opacity": 0.84,
       "layer": "back"
     },
     {
@@ -193,22 +194,28 @@
   ],
   "glow": [
     {
-      "radius": 10,
-      "opacity": 0.48,
+      "radius": 7,
+      "opacity": 0.58,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 24,
-      "opacity": 0.36,
+      "radius": 18,
+      "opacity": 0.5,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 44,
-      "opacity": 0.18,
+      "radius": 36,
+      "opacity": 0.32,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
+    },
+    {
+      "radius": 58,
+      "opacity": 0.16,
+      "color": "inherit",
+      "blend": "add"
     }
   ],
   "texture": {

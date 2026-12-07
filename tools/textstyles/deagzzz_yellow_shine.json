@@ -1,8 +1,9 @@
 {
   "name": "deagzzz_yellow_shine",
   "display_name": "Yellow Shine Caption",
+  "base_preset": "vipfx_text",
   "usage": "caption",
-  "description": "Upright Bold caption with creamy white-to-yellow vertical gradient, warm yellow bloom, and crisp dark drop shadow.",
+  "description": "Upright Bold caption based on vipfx_text / poori_text_shine: creamy white-to-yellow vertical gradient, strong luminous yellow outer bloom, and crisp dark drop shadow.",
   "ref": {
     "video": "npc.mp4",
     "frame": 40,
@@ -22,8 +23,8 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 80,
-    "tracking_em": 0.088,
+    "size": 81,
+    "tracking_em": 0.058,
     "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
@@ -46,28 +47,28 @@
           "#fffffa"
         ],
         [
-          0.32,
-          "#fefec0"
+          0.34,
+          "#fefec2"
         ],
         [
-          0.66,
-          "#fefb30"
+          0.68,
+          "#fefc28"
         ],
         [
           1.0,
-          "#f2ec08"
+          "#f4ec08"
         ]
       ]
     },
-    "glow_color": "#f6ea0c",
-    "glow_scale": 1.0
+    "glow_color": "#fdf414",
+    "glow_scale": 1.15
   },
   "bevel": {
     "enabled": true,
-    "radius": 2.8,
+    "radius": 3.0,
     "angle_deg": 120,
     "highlight_color": "#ffffff",
-    "highlight_strength": 0.22,
+    "highlight_strength": 0.24,
     "shadow_color": "#9a8800",
     "shadow_strength": 0.12,
     "specular_power": 2.0
@@ -83,9 +84,9 @@
     {
       "dx": 0,
       "dy": 5,
-      "blur": 26,
+      "blur": 28,
       "color": "#000000",
-      "opacity": 0.65,
+      "opacity": 0.74,
       "layer": "back"
     },
     {
@@ -93,28 +94,34 @@
       "dy": 6,
       "blur": 6,
       "color": "#000000",
-      "opacity": 0.88,
+      "opacity": 0.9,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 10,
-      "opacity": 0.52,
+      "radius": 7,
+      "opacity": 0.62,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 26,
-      "opacity": 0.44,
+      "radius": 18,
+      "opacity": 0.58,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 50,
-      "opacity": 0.22,
+      "radius": 36,
+      "opacity": 0.38,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
+    },
+    {
+      "radius": 62,
+      "opacity": 0.18,
+      "color": "inherit",
+      "blend": "add"
     }
   ],
   "texture": {

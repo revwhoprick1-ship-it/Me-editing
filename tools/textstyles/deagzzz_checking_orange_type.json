@@ -1,8 +1,9 @@
 {
   "name": "deagzzz_checking_orange_type",
   "display_name": "Fiery Orange Typed Realization",
+  "base_preset": "se_text5",
   "usage": "*asterisk* realization / action",
-  "description": "BoldItalic blazing crimson-red action text with narrow orange-gold smooth bevel & glowing rim, intense red-orange Deep Glow, and letter-by-letter typewriter reveal.",
+  "description": "BoldItalic blazing crimson-red action text based on se_text5 + vipfx_text_fade: narrow orange-gold smooth bevel & glowing rim, intense 6x red-orange Deep Glow, and letter-by-letter typewriter reveal.",
   "ref": {
     "video": "limes.mp4",
     "frame": 640,
@@ -23,10 +24,10 @@
     "weight": 700,
     "italic": true,
     "size": 81,
-    "tracking_em": 0.105,
-    "word_gap_em": 0.08,
+    "tracking_em": 0.072,
+    "word_gap_em": 0.04,
     "line_height": 1.18,
-    "skew_deg": 0.0,
+    "skew_deg": -2.5,
     "uppercase": true
   },
   "layout": {
@@ -43,7 +44,7 @@
       "stops": [
         [
           0.0,
-          "#ff2600"
+          "#ff2800"
         ],
         [
           0.35,
@@ -55,21 +56,21 @@
         ]
       ]
     },
-    "glow_color": "#ff1e00",
-    "glow_scale": 1.0
+    "glow_color": "#ff2200",
+    "glow_scale": 1.22
   },
   "bevel": {
     "enabled": true,
     "radius": 4.5,
     "angle_deg": 115,
     "highlight_color": "#ff9610",
-    "highlight_strength": 0.48,
+    "highlight_strength": 0.5,
     "shadow_color": "#680200",
     "shadow_strength": 0.3,
     "specular_power": 2.0,
     "inner_rim_width": 1.4,
     "inner_rim_color": "#ff6a08",
-    "inner_rim_strength": 0.22
+    "inner_rim_strength": 0.24
   },
   "stroke": {
     "enabled": false,
@@ -84,7 +85,7 @@
       "dy": 4,
       "blur": 22,
       "color": "#000000",
-      "opacity": 0.62,
+      "opacity": 0.66,
       "layer": "back"
     },
     {
@@ -92,28 +93,34 @@
       "dy": 5,
       "blur": 5,
       "color": "#000000",
-      "opacity": 0.88,
+      "opacity": 0.9,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 8,
-      "opacity": 0.72,
+      "radius": 7,
+      "opacity": 0.78,
       "color": "inherit",
-      "blend": "normal"
+      "blend": "add"
     },
     {
-      "radius": 22,
-      "opacity": 0.56,
+      "radius": 18,
+      "opacity": 0.66,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 44,
-      "opacity": 0.28,
+      "radius": 38,
+      "opacity": 0.42,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
+    },
+    {
+      "radius": 62,
+      "opacity": 0.2,
+      "color": "inherit",
+      "blend": "add"
     }
   ],
   "texture": {

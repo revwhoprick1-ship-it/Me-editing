@@ -1,8 +1,9 @@
 {
   "name": "deagzzz_money_lime",
   "display_name": "Lime Money Action Popup",
+  "base_preset": "poori_text_gold_aura",
   "usage": "*asterisk* realization / action",
-  "description": "Upright Bold neon lime-yellow to vivid green vertical gradient with lush neon green glow, crisp jet-black drop shadow, and snappy pop + slow zoom-in.",
+  "description": "Upright Bold neon lime-yellow to vivid green callout based on poori_text_gold_aura: strong 2-tier green Deep Glow, heavy dark drop shadow, and snappy pop + slow zoom-in.",
   "ref": {
     "video": "limes.mp4",
     "frame": 320,
@@ -22,9 +23,9 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 79,
-    "tracking_em": 0.08,
-    "word_gap_em": 0.04,
+    "size": 80,
+    "tracking_em": 0.052,
+    "word_gap_em": 0.02,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -60,7 +61,7 @@
       ]
     },
     "glow_color": "#48ff06",
-    "glow_scale": 1.0
+    "glow_scale": 1.18
   },
   "bevel": {
     "enabled": true,
@@ -85,7 +86,7 @@
       "dy": 5,
       "blur": 26,
       "color": "#000000",
-      "opacity": 0.8,
+      "opacity": 0.84,
       "layer": "back"
     },
     {
@@ -93,28 +94,34 @@
       "dy": 6,
       "blur": 6,
       "color": "#000000",
-      "opacity": 0.94,
+      "opacity": 0.96,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 10,
-      "opacity": 0.58,
+      "radius": 7,
+      "opacity": 0.64,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 26,
-      "opacity": 0.46,
+      "radius": 18,
+      "opacity": 0.56,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 48,
-      "opacity": 0.22,
+      "radius": 36,
+      "opacity": 0.36,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
+    },
+    {
+      "radius": 58,
+      "opacity": 0.18,
+      "color": "inherit",
+      "blend": "add"
     }
   ],
   "texture": {

@@ -54,3 +54,9 @@ We already have text presets that look similar. Start each style from the closes
 - the presets in `src/xs/XSF.tsx`
 
 Write in each style JSON which preset it was based on (`"base_preset"`).
+
+## Claude review of iter3 (it got WORSE; fix)
+- The glow is now overblown and the letter fill is washed out and blurry. The refs have a crisp, solid fill with a sharp edge, and the glow sits only outside the letters. Keep the iter2 sharpness and raise only the outer glow.
+- Green/red split and white/yellow accent: the fill is lost and the letters look like neon outlines. Make the fill solid.
+- Lime JORHO (style 7): the fill is too faint. The ref is solid bright lime with a darker green bottom gradient.
+- Measure per style: fill-colour MAE inside the letter mask, and glow profile vs distance from the edge. Report both in PROGRESS.

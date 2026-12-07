@@ -1,8 +1,9 @@
 {
   "name": "deagzzz_red_stroke_lime",
   "display_name": "Red White-Stroke + Moving Lime",
+  "base_preset": "se_text4",
   "usage": "caption / accent word",
-  "description": "Two-line Upright Bold caption: coral-red letters with thick crisp white outer stroke on top, moving diagonal lime-yellow shine over neon green on bottom.",
+  "description": "Two-line Upright Bold caption based on se_text4 + poori_text_shine: coral-red letters with thick crisp white outer stroke on top, moving diagonal lime-yellow shine over neon green with lush green bloom on bottom.",
   "ref": {
     "video": "limes.mp4",
     "frame": 60,
@@ -22,8 +23,8 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 78,
-    "tracking_em": 0.078,
+    "size": 79,
+    "tracking_em": 0.056,
     "word_gap_em": 0.02,
     "line_height": 1.2,
     "skew_deg": 0.0,
@@ -39,7 +40,7 @@
   "palette": {
     "fill": {
       "type": "solid",
-      "color": "#f6424a"
+      "color": "#f43e46"
     },
     "glow_color": "#ffffff",
     "glow_scale": 0.25
@@ -64,11 +65,11 @@
           ]
         ]
       },
-      "glow_color": "#ff7878",
-      "glow_scale": 0.18,
+      "glow_color": "#ff6868",
+      "glow_scale": 0.24,
       "stroke": {
         "enabled": true,
-        "width": 6.4,
+        "width": 6.6,
         "color": "#ffffff",
         "position": "outside",
         "softness": 0.65
@@ -99,8 +100,8 @@
           ]
         ]
       },
-      "glow_color": "#30ec06",
-      "glow_scale": 1.05,
+      "glow_color": "#34f606",
+      "glow_scale": 1.22,
       "stroke": {
         "enabled": false
       },
@@ -143,7 +144,7 @@
         ]
       },
       "glow_color": "#ffffff",
-      "glow_scale": 0.28,
+      "glow_scale": 0.3,
       "stroke": {
         "enabled": false
       },
@@ -171,7 +172,7 @@
       "dy": 5,
       "blur": 26,
       "color": "#000000",
-      "opacity": 0.8,
+      "opacity": 0.82,
       "layer": "back"
     },
     {
@@ -179,28 +180,34 @@
       "dy": 6,
       "blur": 7,
       "color": "#000000",
-      "opacity": 0.9,
+      "opacity": 0.92,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
-      "radius": 10,
+      "radius": 7,
+      "opacity": 0.62,
+      "color": "inherit",
+      "blend": "add"
+    },
+    {
+      "radius": 18,
       "opacity": 0.54,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 26,
-      "opacity": 0.42,
+      "radius": 36,
+      "opacity": 0.36,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     },
     {
-      "radius": 46,
-      "opacity": 0.2,
+      "radius": 58,
+      "opacity": 0.18,
       "color": "inherit",
-      "blend": "screen"
+      "blend": "add"
     }
   ],
   "texture": {

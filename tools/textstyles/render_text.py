@@ -578,19 +578,24 @@ def render_frame_rgba(
     cap_top_off = float(ys_h.min() - 10) if len(ys_h) else font_size_int * 0.15
     cap_h = float(ys_h.max() - ys_h.min() + 1) if len(ys_h) else font_size_int * 0.72
 
-    # Measure each line width and character x positions
-    line_layouts = []
-    for ln in lines:
+    # Measure each line width and character x positions WITH FreeType pair kerning!
+    def measure_line(ln: str) -> Tuple[float, List[float]]:
         x = 0.0
-        xs = []
+        xs: List[float] = []
         for idx_c, ch in enumerate(ln):
+            if idx_c > 0:
+                prev = ln[idx_c - 1]
+                kern = font.getlength(prev + ch) - font.getlength(prev) - font.getlength(ch)
+                x += kern
             xs.append(x)
             adv = font.getlength(ch)
             if idx_c < len(ln) - 1:
                 x += adv + tr_px + (wg_px if ch == " " else 0.0)
             else:
                 x += adv
-        line_layouts.append((x, xs))
+        return x, xs
+
+    line_layouts = [measure_line(ln) for ln in lines]
 
     # Auto-fit horizontally only if text exceeds 94% of canvas width
     max_lw = max((lw for lw, _ in line_layouts), default=1.0)
@@ -608,18 +613,7 @@ def render_frame_rgba(
         ys_h = np.where(arr_h > 128)[0]
         cap_top_off = float(ys_h.min() - 10) if len(ys_h) else font_size_int * 0.15
         cap_h = float(ys_h.max() - ys_h.min() + 1) if len(ys_h) else font_size_int * 0.72
-        line_layouts = []
-        for ln in lines:
-            x = 0.0
-            xs = []
-            for idx_c, ch in enumerate(ln):
-                xs.append(x)
-                adv = font.getlength(ch)
-                if idx_c < len(ln) - 1:
-                    x += adv + tr_px + (wg_px if ch == " " else 0.0)
-                else:
-                    x += adv
-            line_layouts.append((x, xs))
+        line_layouts = [measure_line(ln) for ln in lines]
 
     center_x = (cx * ss) if cx is not None else (W_ss * 0.5)
     default_y_ratio = float(style.get("layout", {}).get("default_y_ratio", 0.50))
@@ -665,7 +659,8 @@ def render_frame_rgba(
                 dr.text((px, draw_y), ch, font=font, fill=255)
             arr = np.array(img_ch, dtype=np.float32) / 255.0
             if abs(skew_deg) > 0.05:
-                sh = math.tan(math.radians(skew_deg))
+                # CSS convention: negative skew_deg (e.g. -6) leans top-right (more italic)
+                sh = math.tan(math.radians(-skew_deg))
                 M = np.float32([[1.0, -sh, sh * center_y], [0.0, 1.0, 0.0]])
                 arr = cv2.warpAffine(arr, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
             arr *= op_q
@@ -708,7 +703,7 @@ def render_frame_rgba(
     canvas_a = np.zeros((H_ss, W_ss), dtype=np.float32)
 
     def composite_shadows(target_layer: str) -> None:
-        nonlocal canvas_rgb, canvas_a
+        nonlocal canvas_rgb, canvas_a, bloom_rgb
         for sh in style.get("shadow", []):
             if sh.get("layer", "back") != target_layer:
                 continue
@@ -728,11 +723,17 @@ def render_frame_rgba(
             sh_a = np.clip(sh_a * op, 0.0, 1.0)
             col_img = np.broadcast_to(col, (H_ss, W_ss, 3))
             canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, sh_a)
+            if target_layer == "under_fill":
+                # Tight drop shadow sits ABOVE outer glow (exact Alight Motion dropshadow-after-deepglow2 stack!)
+                bloom_rgb = bloom_rgb * (1.0 - sh_a[..., None] * 0.92)
+
+    bloom_rgb = np.zeros((H_ss, W_ss, 3), dtype=np.float32)
 
     # 1. BACK SHADOWS (wide ambient dark backing halo behind glow)
     composite_shadows("back")
 
     # 2. GLOWS (per-slot so multi-color words radiate their own glow color!)
+    # Supports true luminous Deep Glow ("add" / "screen") AND pigmented halo ("normal").
     glow_list = style.get("glow", [])
     for sl, a in slot_alphas.items():
         sp = slot_specs[sl]
@@ -753,12 +754,19 @@ def render_frame_rgba(
                 ks = max(3, int(round(spread * 2.0)) | 1)
                 ga = cv2.dilate(ga, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ks, ks)))
             ga = gaussian_blur_sigma(ga, rad)
-            ga = np.clip(ga * op, 0.0, 1.0)
-            col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
-            if g.get("blend", "screen") == "normal":
-                canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, ga)
+            ga = np.clip(ga * op, 0.0, 1.5)
+            blend_mode = g.get("blend", "screen")
+            if blend_mode == "normal":
+                col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
+                canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, np.clip(ga, 0.0, 1.0))
+            elif blend_mode == "add":
+                # Pure additive/screen Deep Glow (Alight Motion deepglow2 bmode=2): radiates light without dimming bg!
+                bloom_rgb += g_col * ga[..., None]
             else:
-                canvas_rgb, canvas_a = screen_premul(canvas_rgb, canvas_a, col_img, ga)
+                # Hybrid luminous screen glow: gentle alpha backing + strong emissive radiance
+                col_img = np.broadcast_to(g_col, (H_ss, W_ss, 3))
+                canvas_rgb, canvas_a = screen_premul(canvas_rgb, canvas_a, col_img, np.clip(ga * 0.45, 0.0, 1.0))
+                bloom_rgb += g_col * (ga[..., None] * 0.85)
 
     # 2b. TIGHT UNDER-FILL DROP SHADOWS (matches Alight Motion dropshadow placed after deepglow2!)
     composite_shadows("under_fill")
@@ -807,6 +815,14 @@ def render_frame_rgba(
         col_img = np.broadcast_to(st_col, (H_ss, W_ss, 3))
         canvas_rgb, canvas_a = over_premul(canvas_rgb, canvas_a, col_img, st_a)
 
+    # Merge emissive Deep Glow bloom cleanly into premultiplied RGBA!
+    # Emissive premultiplied alpha: adds luminous RGB directly while keeping alpha strictly low outside the shadow/fill,
+    # so `premul_rgb + bg * (1 - alpha)` produces authentic AE/AM Deep Glow radiation over ANY background!
+    bloom_clipped = np.clip(bloom_rgb, 0.0, 1.35)
+    # Apply bloom ONLY outside the opaque fill (and soft rim overlap) so the letter interior stays crisp
+    outside_fill = np.clip(1.0 - union_alpha * 0.92, 0.0, 1.0)[..., None]
+    canvas_rgb = canvas_rgb + bloom_clipped * outside_fill
+
     # 6. Global animation transform (scale / float / rotation / vertical entry blur)
     if abs(anim_scale - 1.0) > 1e-4 or abs(dx_anim) > 0.05 or abs(dy_anim) > 0.05 or abs(rot_anim) > 0.01:
         M = cv2.getRotationMatrix2D((center_x, center_y), -rot_anim, anim_scale)
@@ -824,11 +840,13 @@ def render_frame_rgba(
         canvas_rgb = cv2.resize(canvas_rgb, (width, height), interpolation=cv2.INTER_AREA)
         canvas_a = cv2.resize(canvas_a, (width, height), interpolation=cv2.INTER_AREA)
 
-    return np.clip(canvas_rgb, 0.0, 1.0), np.clip(canvas_a, 0.0, 1.0)
+    return np.clip(canvas_rgb, 0.0, 1.35), np.clip(canvas_a, 0.0, 1.0)
 
 
 def premul_to_straight_rgba_u8(premul_rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    a = np.clip(alpha, 0.0, 1.0)
+    # Ensure straight RGBA preserves emissive bloom cleanly for transparent PNG/MOV viewers
+    bloom_a = np.max(np.clip(premul_rgb, 0.0, 1.0), axis=-1)
+    a = np.clip(np.maximum(alpha, bloom_a), 0.0, 1.0)
     rgb = np.zeros_like(premul_rgb)
     m = a > 1e-4
     rgb[m] = np.clip(premul_rgb[m] / a[m, None], 0.0, 1.0)
@@ -837,9 +855,14 @@ def premul_to_straight_rgba_u8(premul_rgb: np.ndarray, alpha: np.ndarray) -> np.
 
 
 def composite_over_bg(bg_bgr_u8: np.ndarray, premul_rgb: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    """Composite premultiplied RGB + alpha over a BGR uint8 background image; returns BGR uint8."""
+    """Composite emissive premultiplied RGB + alpha over a BGR uint8 background image; returns BGR uint8."""
     bg_rgb = cv2.cvtColor(bg_bgr_u8, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-    out_rgb = np.clip(premul_rgb + bg_rgb * (1.0 - alpha[..., None]), 0.0, 1.0)
+    # Split base premultiplied color (<= alpha) and pure additive bloom (> alpha) for silky screen-like highlight rolloff
+    base_rgb = np.minimum(premul_rgb, alpha[..., None])
+    add_rgb = np.maximum(0.0, premul_rgb - base_rgb)
+    comp = base_rgb + bg_rgb * (1.0 - alpha[..., None])
+    # Screen-add luminous bloom so bright glows never harsh-clip on white shirts while radiating vibrantly on dark bg!
+    out_rgb = np.clip(1.0 - (1.0 - np.clip(comp, 0.0, 1.0)) * (1.0 - np.clip(add_rgb, 0.0, 1.0)), 0.0, 1.0)
     out_u8 = np.round(out_rgb * 255.0).clip(0, 255).astype(np.uint8)
     return cv2.cvtColor(out_u8, cv2.COLOR_RGB2BGR)
 
