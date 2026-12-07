@@ -631,6 +631,7 @@ def render_frame_rgba(
     word_gap_em = float(font_cfg.get("word_gap_em", 0.0))
     line_height = float(font_cfg.get("line_height", 1.18))
     skew_deg = float(font_cfg.get("skew_deg", 0.0))
+    stretch_x = float(font_cfg.get("stretch_x", 1.0))
 
     # Animation transform (scale, float, flicker, vertical entry blur)
     anim = style.get("animation", {})
@@ -790,10 +791,14 @@ def render_frame_rgba(
             for px, ch in items:
                 dr.text((px, draw_y), ch, font=font, fill=255)
             arr = np.array(img_ch, dtype=np.float32) / 255.0
-            if abs(skew_deg) > 0.05:
-                # CSS convention: negative skew_deg (e.g. -6) leans top-right (more italic)
-                sh = math.tan(math.radians(-skew_deg))
-                M = np.float32([[1.0, -sh, sh * center_y], [0.0, 1.0, 0.0]])
+            if abs(skew_deg) > 0.05 or abs(stretch_x - 1.0) > 1e-4:
+                # CSS convention: negative skew_deg (e.g. -6) leans top-right; stretch_x scales around center_x
+                sh = math.tan(math.radians(-skew_deg)) if abs(skew_deg) > 0.05 else 0.0
+                sx = stretch_x
+                M = np.float32([
+                    [sx, -sh * sx, center_x * (1.0 - sx) + sh * sx * center_y],
+                    [0.0, 1.0, 0.0],
+                ])
                 arr = cv2.warpAffine(arr, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)
             # Per-word blur-in for word_blur_fade (op_q < 0.99 implies word is mid-entry!)
             if (not no_entry) and anim.get("entry") == "word_blur_fade" and op_q < 0.99:

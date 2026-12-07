@@ -13,9 +13,9 @@
       1140
     ],
     "ref_text": "WHO ARE YOU?",
-    "cx": 726.6300888683518,
-    "cy": 151.5944893820127,
-    "ref_rot_deg": -0.5
+    "cx": 725.95,
+    "cy": 152.5,
+    "ref_rot_deg": -0.437
   },
   "reference_width": 1440,
   "font": {
@@ -23,10 +23,10 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 80.84820318136823,
-    "tracking_em": 0.12182972575847664,
-    "word_gap_em": -0.1123345864770284,
-    "line_height": 1.1913095844178074,
+    "size": 81.5,
+    "tracking_em": 0.0962,
+    "word_gap_em": -0.0039,
+    "line_height": 1.1835,
     "skew_deg": 0.0,
     "uppercase": true
   },
@@ -44,30 +44,38 @@
       "stops": [
         [
           0.0,
-          "#fefefa"
+          "#fefffe"
+        ],
+        [
+          0.25,
+          "#fdfef4"
         ],
         [
           0.5,
-          "#fefcc4"
+          "#fefcbb"
+        ],
+        [
+          0.75,
+          "#fdfc3f"
         ],
         [
           1.0,
-          "#fefc2f"
+          "#fefd1c"
         ]
       ]
     },
-    "glow_color": "#edf700",
+    "glow_color": "#e8f000",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 1.5,
-    "angle_deg": 123.145898,
+    "radius": 2.145204173149726,
+    "angle_deg": 96.82733363009692,
     "highlight_color": "#ffffff",
     "highlight_strength": 0.0,
     "highlight_blend": "screen",
     "shadow_color": "#000000",
-    "shadow_strength": 0.21533722906902597,
+    "shadow_strength": 0.25968507574022326,
     "shadow_blend": "normal",
     "specular_power": 2.0
   },
@@ -81,32 +89,32 @@
   "shadow": [
     {
       "dx": 18.0,
-      "dy": 9.071260634661328,
-      "blur": 26.52623388200312,
+      "dy": 9.29,
+      "blur": 27.95,
       "color": "#000000",
       "opacity": 1.0,
       "layer": "back"
     },
     {
-      "dx": 8.57316133365852,
-      "dy": 9.67301664901128,
-      "blur": 11.748805860273126,
+      "dx": 7.26,
+      "dy": 7.8,
+      "blur": 11.77,
       "color": "#000000",
-      "opacity": 0.7680004208626637,
+      "opacity": 1.0,
       "layer": "under_fill",
-      "attenuate_glow": 0.9
+      "attenuate_glow": 0.0
     }
   ],
   "glow": [
     {
-      "radius": 10.0,
-      "opacity": 0.6164334358549955,
+      "radius": 7.98,
+      "opacity": 0.303,
       "color": "inherit",
-      "blend": "normal"
+      "blend": "screen"
     },
     {
-      "radius": 24.843595156240738,
-      "opacity": 0.35284319910122575,
+      "radius": 22.16,
+      "opacity": 0.541,
       "color": "inherit",
       "blend": "normal"
     }

@@ -22,11 +22,15 @@ export type BevelSpec = {
   enabled?: boolean;
   radius?: number;
   angle_deg?: number;
+  spec_angle_deg?: number;
   highlight_color?: string;
   highlight_strength?: number;
+  highlight_blend?: 'screen' | 'normal' | 'add';
   shadow_color?: string;
   shadow_strength?: number;
+  shadow_blend?: 'normal' | 'multiply';
   specular_power?: number;
+  bevel_profile?: 'smooth' | 'round' | 'linear';
   inner_rim_width?: number;
   inner_rim_color?: string;
   inner_rim_strength?: number;
@@ -36,7 +40,7 @@ export type StrokeSpec = {
   enabled?: boolean;
   width?: number;
   color?: string;
-  position?: 'outside' | 'over';
+  position?: 'outside' | 'center' | 'inner' | 'over';
   softness?: number;
 };
 
@@ -46,7 +50,8 @@ export type ShadowLayerSpec = {
   blur?: number;
   color?: string;
   opacity?: number;
-  layer?: 'back' | 'under_fill';
+  layer?: 'back' | 'mid' | 'under_fill';
+  attenuate_glow?: number;
 };
 
 export type GlowLayerSpec = {
@@ -70,13 +75,32 @@ export type ShineSweepSpec = {
   blend?: 'normal' | 'screen' | 'add';
 };
 
+export type TurbulenceSpec = {
+  enabled?: boolean;
+  scale_px?: number;
+  octaves?: number;
+  evolution_hz?: number;
+  phase_offset?: number;
+  drift_vx?: number;
+  drift_vy?: number;
+  seed?: number;
+  color_hi?: string;
+  color_lo?: string;
+  strength?: number;
+  bias?: number;
+  blend?: 'normal' | 'two_tone' | 'screen' | 'add';
+};
+
 export type SlotOverrideSpec = {
   fill?: FillSpec;
   glow_color?: string;
   glow_scale?: number;
   bevel?: BevelSpec;
+  bevel2?: BevelSpec;
   stroke?: StrokeSpec;
+  stroke2?: StrokeSpec;
   shine_sweep?: ShineSweepSpec;
+  turbulence?: TurbulenceSpec;
 };
 
 export type DeagzzzStyleJson = {
@@ -113,24 +137,34 @@ export type DeagzzzStyleJson = {
   };
   slots?: Record<string, SlotOverrideSpec>;
   bevel?: BevelSpec;
+  bevel2?: BevelSpec;
   stroke?: StrokeSpec;
+  stroke2?: StrokeSpec;
   shadow?: ShadowLayerSpec[];
   glow?: GlowLayerSpec[];
   texture?: {
     shine_sweep?: ShineSweepSpec;
+    turbulence?: TurbulenceSpec;
     flicker?: {enabled?: boolean; freq_hz?: number; depth?: number};
   };
   animation?: {
-    entry?: 'none' | 'fade' | 'word_fade' | 'typewriter' | 'pop_scale' | 'ending_slam';
+    entry?: 'none' | 'fade' | 'blur_fade' | 'word_fade' | 'word_blur_fade' | 'typewriter' | 'pop_scale' | 'ending_slam';
     fade_in_s?: number;
+    entry_blur_px?: number;
     word_stagger_s?: number;
     word_fade_s?: number;
+    word_blur_px?: number;
     char_stagger_s?: number;
     char_fade_s?: number;
     exit_fade_s?: number;
+    exit_blur_px?: number;
+    tracking_grow_em?: number;
     scale_start?: number;
     scale_end?: number;
     float_amp_px?: number;
+    float_amp_x?: number;
+    float_amp_y?: number;
+    float_freq_hz?: number;
     float_rot_deg?: number;
     entry_blur_y?: number;
     entry_blur_dur_s?: number;
@@ -314,7 +348,7 @@ const computeCharOpacities = (
   const exitFade = anim.exit_fade_s ?? 0;
   const exitOp = exitFade > 0 && dur > exitFade ? clamp01((dur - t) / exitFade) : 1;
 
-  if (entry === 'word_fade') {
+  if (entry === 'word_fade' || entry === 'word_blur_fade') {
     const stagger = anim.word_stagger_s ?? 0.14;
     const fade = Math.max(0.02, anim.word_fade_s ?? 0.12);
     let wi = 0;
@@ -342,8 +376,8 @@ const computeCharOpacities = (
       }),
     );
   }
-  if (entry === 'fade' || entry === 'pop_scale' || entry === 'ending_slam') {
-    const fade = Math.max(0.02, anim.fade_in_s ?? (entry === 'fade' ? 0.14 : 0.06));
+  if (entry === 'fade' || entry === 'blur_fade' || entry === 'pop_scale' || entry === 'ending_slam') {
+    const fade = Math.max(0.02, anim.fade_in_s ?? (entry === 'fade' || entry === 'blur_fade' ? 0.14 : 0.06));
     const op = clamp01(t / fade) * exitOp;
     return lines.map((ln) => Array.from(ln, () => op));
   }
@@ -421,14 +455,18 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     } else {
       animScale = sc0 + (sc1 - sc0) * pDur;
     }
-    const ampPx = (anim.float_amp_px ?? 0) * sc;
+    const ampX = (anim.float_amp_x ?? anim.float_amp_px ?? 0) * sc;
+    const ampY = (anim.float_amp_y ?? anim.float_amp_px ?? 0) * sc;
+    const fHz = anim.float_freq_hz ?? 1.45;
     const ampRot = anim.float_rot_deg ?? 0;
-    if (ampPx > 0) {
-      dxAnim = ampPx * (0.65 * Math.sin(2 * Math.PI * 1.45 * t + 0.4) + 0.35 * Math.cos(2 * Math.PI * 3.1 * t));
-      dyAnim = ampPx * (0.65 * Math.cos(2 * Math.PI * 1.25 * t + 1.1) + 0.35 * Math.sin(2 * Math.PI * 2.8 * t));
+    if (ampX > 0) {
+      dxAnim = ampX * (0.65 * Math.sin(2 * Math.PI * fHz * t + 0.4) + 0.35 * Math.cos(2 * Math.PI * fHz * 2.13 * t));
+    }
+    if (ampY > 0) {
+      dyAnim = ampY * (0.65 * Math.cos(2 * Math.PI * fHz * 0.86 * t + 1.1) + 0.35 * Math.sin(2 * Math.PI * fHz * 1.93 * t));
     }
     if (ampRot > 0) {
-      rotAnim = ampRot * Math.sin(2 * Math.PI * 1.6 * t + 0.7);
+      rotAnim = ampRot * Math.sin(2 * Math.PI * fHz * 1.1 * t + 0.7);
     }
     const ebY = (anim.entry_blur_y ?? 0) * sc;
     const ebDur = anim.entry_blur_dur_s ?? 0.2;
@@ -454,7 +492,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
   const charOps = computeCharOpacities(lines, t, dur, spec, noEntry);
 
   const fontSizePx = spec.font.size * sc;
-  const trackingEm = spec.font.tracking_em ?? 0.05;
+  const trackingEm = (spec.font.tracking_em ?? 0.05) + (!noEntry ? (anim.tracking_grow_em ?? 0) * pDur : 0);
   const lineHeight = spec.font.line_height ?? 1.18;
   const skewDeg = spec.font.skew_deg ?? 0;
 
@@ -521,6 +559,11 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
       return Boolean(s.enabled && (s.width ?? 0) > 0);
     });
     const hasAnyShine = runs.some((r) => Boolean(resolveSlot(spec, r.slot).shine_sweep.enabled));
+    const runBlur = (op: number): string | undefined => {
+      if (noEntry || anim.entry !== 'word_blur_fade' || op >= 0.99) return undefined;
+      const b = (anim.word_blur_px ?? 12) * sc * (1 - op);
+      return b > 0.3 ? `blur(${b.toFixed(1)}px)` : undefined;
+    };
 
     const rowStyle: React.CSSProperties = {
       display: 'flex',
@@ -660,10 +703,13 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
   };
 
   const blurId = entryBlurY > 0.5 ? `deagzzz-vblur-${spec.name}-${frame}` : undefined;
+  const stretchX = (spec.font as {stretch_x?: number}).stretch_x ?? 1;
   const transformParts = [
     `translate(${dxAnim.toFixed(1)}px, ${dyAnim.toFixed(1)}px)`,
     Math.abs(rotAnim) > 0.01 ? `rotate(${rotAnim.toFixed(2)}deg)` : '',
-    Math.abs(animScale - 1) > 0.001 ? `scale(${animScale.toFixed(4)})` : '',
+    Math.abs(animScale - 1) > 0.001 || Math.abs(stretchX - 1) > 0.001
+      ? `scale(${(animScale * stretchX).toFixed(4)}, ${animScale.toFixed(4)})`
+      : '',
     Math.abs(skewDeg) > 0.05 ? `skewX(${skewDeg.toFixed(1)}deg)` : '',
   ]
     .filter(Boolean)
