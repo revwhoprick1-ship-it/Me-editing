@@ -199,5 +199,9 @@
     "scale_end": 1.02,
     "float_amp_px": 2.0,
     "float_rot_deg": 0.15
+  },
+  "finish": {
+    "edge_soften_px": 0.25,
+    "chroma_bleed": 1.27
   }
 }

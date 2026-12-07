@@ -172,5 +172,9 @@
     "float_rot_deg": 0.35,
     "entry_blur_y": 28.0,
     "entry_blur_dur_s": 0.22
+  },
+  "finish": {
+    "edge_soften_px": 0.23,
+    "chroma_bleed": 1.37
   }
 }

@@ -420,8 +420,9 @@ def apply_smooth_bevel(
             screened = 1.0 - (1.0 - out) * (1.0 - hi_col)
             out = out * (1.0 - hi_w) + screened * hi_w
     if rim_str > 0:
-        rim_m = (1.0 - smoothstep(rim_w * 0.35, rim_w * 1.35, dist)) * (alpha > 0.25)
-        rim_k = np.clip(rim_m * rim_str, 0.0, 0.95)[..., None]
+        rim_pow = float(bevel.get("inner_rim_power", 1.0))
+        rim_m = np.power(np.clip(1.0 - smoothstep(0.0, rim_w, dist), 0.0, 1.0), rim_pow) * (alpha > 0.15)
+        rim_k = np.clip(rim_m * rim_str, 0.0, 0.98)[..., None]
         out = out * (1.0 - rim_k) + rim_col * rim_k
 
     return np.clip(out, 0.0, 1.0)
@@ -1036,6 +1037,20 @@ def render_frame_rgba(
     if ss > 1:
         canvas_rgb = cv2.resize(canvas_rgb, (width, height), interpolation=cv2.INTER_AREA)
         canvas_a = cv2.resize(canvas_a, (width, height), interpolation=cv2.INTER_AREA)
+
+    # Optional video finish pass: edge_soften_px + chroma_bleed (matches 1080p->1440p & YUV420p video softness)
+    finish_cfg = style.get("finish") or {}
+    edge_soften = float(finish_cfg.get("edge_soften_px", 0.0)) * scale
+    chroma_bleed = float(finish_cfg.get("chroma_bleed", 0.0)) * scale
+    if edge_soften > 0.08:
+        canvas_rgb = gaussian_blur_sigma(canvas_rgb, edge_soften)
+        canvas_a = gaussian_blur_sigma(canvas_a, edge_soften)
+    if chroma_bleed > 0.08:
+        # Blur chroma (RGB - Y) while preserving razor-sharp luma Y and exact alpha
+        y_luma = (0.299 * canvas_rgb[..., 0] + 0.587 * canvas_rgb[..., 1] + 0.114 * canvas_rgb[..., 2])[..., None]
+        chroma = canvas_rgb - y_luma
+        chroma_bl = gaussian_blur_sigma(chroma, chroma_bleed)
+        canvas_rgb = y_luma + chroma_bl
 
     return np.clip(canvas_rgb, 0.0, 1.35), np.clip(canvas_a, 0.0, 1.0)
 
