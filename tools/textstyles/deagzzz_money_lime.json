@@ -148,6 +148,21 @@
     },
     "flicker": {
       "enabled": false
+    },
+    "turbulence": {
+      "enabled": true,
+      "scale_px": 110.0,
+      "octaves": 2,
+      "evolution_hz": 8.0,
+      "phase_offset": 4.71,
+      "drift_vx": 0.0,
+      "drift_vy": 0.0,
+      "seed": 2,
+      "strength": 1.0,
+      "bias": 0.0,
+      "color_hi": "#e8ff40",
+      "color_lo": "#5ad000",
+      "blend": "two_tone"
     }
   },
   "animation": {
