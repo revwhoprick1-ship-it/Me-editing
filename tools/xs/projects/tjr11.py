@@ -32,11 +32,11 @@ COLORS = {}                    # colors come 100% from deagzzz_* JSON style pale
 LINE_CHARS = 16
 MAX_WORDS = 4
 BREAK_BEFORE = [
-    'WANT SOME', 'TO GAMBLE', 'SURE', 'THERE WE', "YOU'RE OUR", "WE'RE GIVING",
+    'WANT SOME', 'TO GAMBLE', 'THERE WE', "YOU'RE OUR", "WE'RE GIVING",
     'FOR PEOPLE', 'YOU GUYS', 'A COUPLE', 'NO', 'I SWEAR', "I'M SERIOUS",
-    'TAKE IT', "I'M GIVING", 'THE PROFITS', 'THERE YOU', 'CONGRATULATIONS',
-    'WANT SOME', "I'M GOOD", "YOU'RE SURE", 'OKAY', 'HE JUST', 'WAIT',
-    'ONE', 'THAT WAS', '500', 'YO',
+    "I'M GIVING", 'THE PROFITS', 'THERE YOU', 'CONGRATULATIONS',
+    "I'M GOOD", "YOU'RE SURE", 'OKAY', 'HE JUST', 'WAIT',
+    'ONE', 'THAT WAS', 'YO',
 ]
 
 CAP_Y = 935                    # optical center of 3:4 frame (y=240..1680 -> ~48% height)
@@ -178,7 +178,8 @@ CAP_OVERRIDES = [
     dict(t0=5.37, t1=7.17, preset='deagzzz_yellow_shine', track=False),            # "WE'RE GIVING OUT MONEY FOR PEOPLE TO GAMBLE WITH."
     dict(t0=7.17, t1=8.53, preset='deagzzz_white_yellow_accent', track=False),     # "YOU GUYS WANT A COUPLE HUNDRED BUCKS?"
     dict(t0=8.53, t1=8.95, preset='deagzzz_pink_italic', track='left'),            # Couple on left: "NO."
-    dict(t0=8.95, t1=11.45, preset='deagzzz_red_stroke_lime', track=False),        # "I SWEAR, I'M SERIOUS, TAKE IT!"
+    dict(t0=8.95, t1=10.05, preset='deagzzz_white_yellow_accent', track=False),    # "I SWEAR,"
+    dict(t0=10.05, t1=11.45, preset='deagzzz_red_stroke_lime', track=False),       # "I'M SERIOUS / TAKE IT!" (2-line emphasis!)
     dict(t0=11.45, t1=13.20, preset='deagzzz_yellow_shine', track=False),          # "I'M GIVING AWAY THE PROFITS, YEAH."
     dict(t0=13.20, t1=14.42, preset='deagzzz_cyan_italic', track=False),           # "THERE YOU GO, CONGRATULATIONS!"
     dict(t0=14.42, t1=15.18, preset='deagzzz_white_yellow_accent', track=False),   # "WANT SOME MONEY?"
