@@ -88,40 +88,48 @@
         "stops": [
           [
             0.0,
-            "#d4ff08"
+            "#a8fa10"
           ],
           [
-            0.42,
-            "#5ee404"
+            0.35,
+            "#60e806"
+          ],
+          [
+            0.75,
+            "#32d404"
           ],
           [
             1.0,
-            "#18c802"
+            "#1ac002"
           ]
         ]
       },
-      "glow_color": "#30f206",
-      "glow_scale": 1.05,
+      "glow_color": "#24e804",
+      "glow_scale": 1.12,
       "stroke": {
-        "enabled": false
+        "enabled": true,
+        "width": 1.2,
+        "color": "#0c5a00",
+        "position": "outside",
+        "softness": 0.9
       },
       "bevel": {
         "enabled": true,
-        "radius": 3.0,
+        "radius": 2.8,
         "angle_deg": 120,
-        "highlight_color": "#f0ff40",
-        "highlight_strength": 0.26,
+        "highlight_color": "#d8ff30",
+        "highlight_strength": 0.22,
         "shadow_color": "#064800",
-        "shadow_strength": 0.2,
+        "shadow_strength": 0.22,
         "specular_power": 2.0
       },
       "shine_sweep": {
         "enabled": true,
         "angle_deg": 126,
-        "color": "#ecff14",
-        "opacity": 0.82,
-        "width_px": 115,
-        "feather_px": 140,
+        "color": "#dcff18",
+        "opacity": 0.56,
+        "width_px": 80,
+        "feather_px": 100,
         "period_s": 0.68,
         "phase_offset": 0.08,
         "span_px": 520,

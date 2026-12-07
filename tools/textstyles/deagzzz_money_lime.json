@@ -44,24 +44,24 @@
       "stops": [
         [
           0.0,
-          "#f6ff0a"
+          "#c8ff06"
         ],
         [
-          0.36,
-          "#dcfe04"
+          0.22,
+          "#80fc00"
         ],
         [
-          0.72,
-          "#8cfc02"
+          0.65,
+          "#3ef000"
         ],
         [
           1.0,
-          "#3cf002"
+          "#1ce000"
         ]
       ]
     },
-    "glow_color": "#42ff06",
-    "glow_scale": 1.0
+    "glow_color": "#20f404",
+    "glow_scale": 1.05
   },
   "bevel": {
     "enabled": true,

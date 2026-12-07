@@ -76,20 +76,20 @@
         "stops": [
           [
             0.0,
-            "#ff200e"
+            "#ff2c0a"
           ],
           [
-            0.5,
-            "#ff0e02"
+            0.45,
+            "#ff1604"
           ],
           [
             1.0,
-            "#e40600"
+            "#ec0a00"
           ]
         ]
       },
-      "glow_color": "#ff1608",
-      "glow_scale": 1.1
+      "glow_color": "#ff320a",
+      "glow_scale": 1.05
     }
   },
   "bevel": {
