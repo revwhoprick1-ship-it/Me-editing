@@ -3,7 +3,7 @@
   "display_name": "Pink Italic Caption",
   "base_preset": "vipfx_text_money",
   "usage": "caption",
-  "description": "BoldItalic hot magenta caption based on vipfx_text_money: glossy pink-white specular bevel, subtle diagonal glint, heavy jet-black drop shadow, and vivid magenta bloom.",
+  "description": "BoldItalic hot magenta caption based on vipfx_text_money: glossy pink-white specular bevel, heavy jet-black drop shadow, and vivid magenta bloom.",
   "ref": {
     "video": "npc.mp4",
     "frame": 400,

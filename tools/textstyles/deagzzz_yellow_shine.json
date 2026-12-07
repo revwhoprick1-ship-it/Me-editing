@@ -3,7 +3,7 @@
   "display_name": "Yellow Shine Caption",
   "base_preset": "vipfx_text",
   "usage": "caption",
-  "description": "Upright Bold caption based on vipfx_text / poori_text_shine: creamy white-to-yellow vertical gradient, warm luminous yellow outer bloom, and crisp dark drop shadow.",
+  "description": "Upright Bold caption based on vipfx_text / poori_text_shine: creamy white-to-yellow vertical gradient, warm luminous yellow outer bloom, and crisp dark drop shadow. Moving texture: fractal cloud noise that evolves in place (no sweep).",
   "ref": {
     "video": "npc.mp4",
     "frame": 40,

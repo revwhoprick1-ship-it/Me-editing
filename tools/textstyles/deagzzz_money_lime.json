@@ -3,7 +3,7 @@
   "display_name": "Lime Money Action Popup",
   "base_preset": "poori_text_gold_aura",
   "usage": "*asterisk* realization / action",
-  "description": "Upright Bold neon lime-yellow to vivid green callout based on poori_text_gold_aura: strong green Deep Glow, crisp jet-black drop shadow, and snappy pop + slow zoom-in.",
+  "description": "Upright Bold neon lime-yellow to vivid green callout based on poori_text_gold_aura: strong green Deep Glow, crisp jet-black drop shadow, and snappy pop + slow zoom-in. Moving texture: fractal cloud noise that evolves in place (no sweep).",
   "ref": {
     "video": "limes.mp4",
     "frame": 320,

@@ -3,7 +3,7 @@
   "display_name": "Red White-Stroke + Moving Lime",
   "base_preset": "se_text4",
   "usage": "caption / accent word",
-  "description": "Two-line Upright Bold caption based on se_text4 + poori_text_shine: coral-red letters with thick crisp white outer stroke on top, moving diagonal lime-yellow shine over neon green with green bloom on bottom.",
+  "description": "Two-line Upright Bold caption based on se_text4 + poori_text_shine: coral-red letters with thick crisp white outer stroke on top, in-place evolving lime-yellow cloud shine over neon green with green bloom on bottom. Moving texture: fractal cloud noise that evolves in place (no sweep).",
   "ref": {
     "video": "limes.mp4",
     "frame": 60,

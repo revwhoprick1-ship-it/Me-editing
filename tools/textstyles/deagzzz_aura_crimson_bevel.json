@@ -3,7 +3,7 @@
   "display_name": "Crimson 3D Bevel Ending",
   "base_preset": "vipfx_text_fade",
   "usage": "ending / *asterisk* realization",
-  "description": "Upright Bold fiery crimson ending callout based on vipfx_text_fade: darker crimson outer bevel/outline, deep 3D sculpted smooth bevel, heavy black drop shadow, and blazing fiery red Deep Glow.",
+  "description": "Upright Bold fiery crimson ending callout based on vipfx_text_fade: darker crimson outer bevel/outline, deep 3D sculpted smooth bevel, heavy black drop shadow, and blazing fiery red Deep Glow. Moving texture: fractal cloud noise that evolves in place (no sweep).",
   "ref": {
     "video": "npc.mp4",
     "frame": 2260,
