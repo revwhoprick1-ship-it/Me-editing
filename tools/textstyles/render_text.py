@@ -609,6 +609,7 @@ def render_frame_rgba(
     cx: Optional[float] = None,
     cy: Optional[float] = None,
     scale_override: Optional[float] = None,
+    rot_deg: float = 0.0,
     no_entry: bool = False,
     ss: int = 2,
 ) -> Tuple[np.ndarray, np.ndarray]:
@@ -993,8 +994,9 @@ def render_frame_rgba(
     canvas_rgb = canvas_rgb + bloom_clipped * outside_fill
 
     # 6. Global animation transform (scale / float / rotation / vertical entry blur / iso blur)
-    if abs(anim_scale - 1.0) > 1e-4 or abs(dx_anim) > 0.05 or abs(dy_anim) > 0.05 or abs(rot_anim) > 0.01:
-        M = cv2.getRotationMatrix2D((center_x, center_y), -rot_anim, anim_scale)
+    total_rot = rot_anim + float(rot_deg)
+    if abs(anim_scale - 1.0) > 1e-4 or abs(dx_anim) > 0.05 or abs(dy_anim) > 0.05 or abs(total_rot) > 0.01:
+        M = cv2.getRotationMatrix2D((center_x, center_y), -total_rot, anim_scale)
         M[0, 2] += dx_anim
         M[1, 2] += dy_anim
         canvas_rgb = cv2.warpAffine(canvas_rgb, M, (W_ss, H_ss), flags=cv2.INTER_LINEAR, borderValue=0)

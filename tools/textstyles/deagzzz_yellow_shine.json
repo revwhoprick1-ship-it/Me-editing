@@ -13,8 +13,8 @@
       1140
     ],
     "ref_text": "WHO ARE YOU?",
-    "cx": 727.0,
-    "cy": 152.0,
+    "cx": 726.6300888683518,
+    "cy": 151.5944893820127,
     "ref_rot_deg": -0.5
   },
   "reference_width": 1440,
@@ -23,10 +23,10 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 81.0,
-    "tracking_em": 0.12,
-    "word_gap_em": -0.11,
-    "line_height": 1.18,
+    "size": 80.84820318136823,
+    "tracking_em": 0.12182972575847664,
+    "word_gap_em": -0.1123345864770284,
+    "line_height": 1.1913095844178074,
     "skew_deg": 0.0,
     "uppercase": true
   },
@@ -48,25 +48,27 @@
         ],
         [
           0.5,
-          "#fdfcc2"
+          "#fefcc4"
         ],
         [
           1.0,
-          "#fefc2e"
+          "#fefc2f"
         ]
       ]
     },
-    "glow_color": "#fdf010",
+    "glow_color": "#edf700",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 2.8,
-    "angle_deg": 120,
+    "radius": 1.5,
+    "angle_deg": 123.145898,
     "highlight_color": "#ffffff",
-    "highlight_strength": 0.14,
-    "shadow_color": "#9a8800",
-    "shadow_strength": 0.12,
+    "highlight_strength": 0.0,
+    "highlight_blend": "screen",
+    "shadow_color": "#000000",
+    "shadow_strength": 0.21533722906902597,
+    "shadow_blend": "normal",
     "specular_power": 2.0
   },
   "stroke": {
@@ -78,32 +80,33 @@
   },
   "shadow": [
     {
-      "dx": 0,
-      "dy": 4,
-      "blur": 30.0,
+      "dx": 18.0,
+      "dy": 9.071260634661328,
+      "blur": 26.52623388200312,
       "color": "#000000",
       "opacity": 1.0,
       "layer": "back"
     },
     {
-      "dx": 4,
-      "dy": 6,
-      "blur": 9.850000000000001,
+      "dx": 8.57316133365852,
+      "dy": 9.67301664901128,
+      "blur": 11.748805860273126,
       "color": "#000000",
-      "opacity": 0.735,
-      "layer": "under_fill"
+      "opacity": 0.7680004208626637,
+      "layer": "under_fill",
+      "attenuate_glow": 0.9
     }
   ],
   "glow": [
     {
-      "radius": 6.0,
-      "opacity": 0.6400000000000001,
+      "radius": 10.0,
+      "opacity": 0.6164334358549955,
       "color": "inherit",
       "blend": "normal"
     },
     {
-      "radius": 12.6,
-      "opacity": 0.397,
+      "radius": 24.843595156240738,
+      "opacity": 0.35284319910122575,
       "color": "inherit",
       "blend": "normal"
     }
@@ -113,6 +116,9 @@
       "enabled": false
     },
     "flicker": {
+      "enabled": false
+    },
+    "turbulence": {
       "enabled": false
     }
   },
