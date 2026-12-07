@@ -288,6 +288,38 @@ def main():
                 if S.get('freeze'): clip_d['_freeze'] = S['freeze']
                 if S.get('slowmo'): clip_d['_slowmo'] = float(S['slowmo'])
                 if S.get('grade'): clip_d['_grade'] = S['grade']
+                if S.get('split'):
+                    sp = S['split']
+                    ratio = float(sp.get('ratio', 0.50))
+                    vis_h = H - 2 * CROP_PAD
+                    top_h = int(round(vis_h * ratio))
+                    bot_h = vis_h - top_h
+                    def _sp_panel(cfg, ph):
+                        x0, y0, x1, y1 = float(cfg['x0']), float(cfg['y0']), float(cfg['x1']), float(cfg['y1'])
+                        bw_, bh_ = max(1.0, x1 - x0), max(1.0, y1 - y0)
+                        zm = float(cfg.get('zoom', 1.0))
+                        sc = max(W / bw_, ph / bh_) * zm
+                        bcx = float(cfg.get('cx', 0.5 * (x0 + x1)))
+                        bcy = float(cfg.get('cy', 0.5 * (y0 + y1)))
+                        hw, hh = W / (2.0 * sc), ph / (2.0 * sc)
+                        if x0 + hw <= x1 - hw: bcx = min(x1 - hw, max(x0 + hw, bcx))
+                        if y0 + hh <= y1 - hh: bcy = min(y1 - hh, max(y0 + hh, bcy))
+                        return dict(
+                            s=round(sc, 5),
+                            left=round(W / 2.0 - bcx * sc, 1),
+                            top=round(ph / 2.0 - bcy * sc, 1),
+                            push=float(cfg.get('push', 0.0)),
+                            bw=bool(cfg.get('bw', False)),
+                        )
+                    clip_d['split'] = dict(
+                        pad=CROP_PAD,
+                        topH=top_h,
+                        botH=bot_h,
+                        bar=int(sp.get('bar', 10)),
+                        barColor=sp.get('barColor', '#ffffff'),
+                        top=_sp_panel(sp['top'], top_h),
+                        bot=_sp_panel(sp['bot'], bot_h),
+                    )
                 clips.append(clip_d)
                 used += pln
         ws, tc = [], t_out

@@ -83,6 +83,8 @@ import tjr9 from './tjr9.json';
 import tjr10 from './tjr10.json';
 import tjr11 from './tjr11.json';
 import tjr13 from './tjr13.json';
+import gm1 from './gm1.json';
+import gm2 from './gm2.json';
 import a19 from './a19.json';
 import a18 from './a18.json';
 import a17 from './a17.json';
@@ -99,9 +101,12 @@ const useFonts = () => {
   return ok;
 };
 
+type SplitPanel = {s: number; left: number; top: number; push?: number; bw?: boolean};
+type SplitSpec = {pad: number; topH: number; botH: number; bar: number; barColor: string; top: SplitPanel; bot: SplitPanel};
 type Clip = {
   f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; tops?: number[];
   bw: boolean; sw?: number; sh?: number; enter: string | null; float?: boolean; zoom?: number;
+  split?: SplitSpec;
 };
 type Word = {t: string; f: number; c: string};
 type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; sk?: number[][]; font?: string; preset?: AnyTextPresetId};
@@ -128,7 +133,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, tjr8: tjr8 as unknown as FData, tjr9: tjr9 as unknown as FData, tjr10: tjr10 as unknown as FData, tjr11: tjr11 as unknown as FData, tjr13: tjr13 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, tjr8: tjr8 as unknown as FData, tjr9: tjr9 as unknown as FData, tjr10: tjr10 as unknown as FData, tjr11: tjr11 as unknown as FData, tjr13: tjr13 as unknown as FData, gm1: gm1 as unknown as FData, gm2: gm2 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -581,6 +586,101 @@ const ClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
             maskImage: isWide ? 'linear-gradient(180deg, transparent 0%, black 3.5%, black 96.5%, transparent 100%)' : undefined,
           }}
         />
+      </AbsoluteFill>
+      {whiteSolidA > 0.01 && <AbsoluteFill style={{background: '#ffffff', opacity: whiteSolidA}} />}
+      {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#f9e504', mixBlendMode: 'color', opacity: 0.85 * (1 - k)}} />}
+      {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#fff3a0', mixBlendMode: 'screen', opacity: 0.35 * (1 - k)}} />}
+    </AbsoluteFill>
+  );
+};
+
+// DeagzGaming 50/50 split-screen view (short4 / short6 / not_expecting): facecam crop on top, gameplay crop below,
+// crisp white horizontal divider bar with subtle drop shadow along the seam, independent panel push-in & optional per-panel B&W.
+const SplitClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
+  const f = useCurrentFrame();
+  const absF = c.f0 + f;
+  const sp = c.split!;
+  const isPunch = c.enter === 'punch';
+  const enterN = Math.max(4, Math.round((isPunch ? 0.24 : 0.46) * d.fps));
+  const k = c.enter ? 1 - Math.pow(1 - Math.min(1, f / enterN), 3) : 1;
+  const zEnter = c.enter ? 1 + (isPunch ? 0.11 : 0.22) * (1 - k) : 1;
+  const blur = c.enter && !isPunch ? 14 * (1 - k) : 0;
+  const zoomAmt = c.zoom ?? 0.0;
+  const progress = Math.min(1, f / Math.max(1, c.n));
+  const zPush = 1 + zoomAmt * (1 - Math.exp(-4.0 * progress));
+  const useFloat = Boolean(c.float) && absF >= d.fps;
+  const fl = useFloat ? floatXYR(f / d.fps, c.f0, 4.0, 0.40) : {x: 0, y: 0, r: 0};
+  const floatScale = useFloat ? 1.024 : 1;
+
+  const base = c.bw ? 'grayscale(1) contrast(1.28) brightness(1.04)' : '';
+  const fx = k < 1 && !isPunch
+    ? (c.enter === 'bw' ? ` grayscale(${(1 - k).toFixed(3)})` : c.enter === 'white' ? ` brightness(${(1 + 1.35 * (1 - k)).toFixed(3)})` : '')
+      + ` blur(${blur.toFixed(1)}px)`
+    : '';
+  const tSec = f / d.fps;
+  const whiteSolidA = c.enter === 'white' && tSec < 0.30 ? Math.pow(1 - tSec / 0.30, 2.4) * 0.96 : 0;
+
+  const sw = c.sw ?? 1920;
+  const sh = c.sh ?? 1080;
+  const vidSrc = staticFile(c.file ?? d.src);
+  const startFrom = c.file ? 0 : Math.round(c.src * d.fps);
+
+  const renderPanel = (panel: SplitPanel, y: number, h: number) => {
+    const pPush = 1 + (panel.push ?? 0) * (1 - Math.exp(-4.0 * progress));
+    const pFilter = panel.bw ? 'grayscale(1) contrast(1.25) brightness(1.02)' : undefined;
+    return (
+      <div style={{position: 'absolute', left: 0, top: y, width: W, height: h, overflow: 'hidden', background: '#000'}}>
+        <div
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: W,
+            height: h,
+            filter: pFilter,
+            transform: pPush !== 1 ? `scale(${pPush.toFixed(4)})` : undefined,
+            transformOrigin: '50% 50%',
+          }}>
+          <OffthreadVideo
+            src={vidSrc}
+            startFrom={startFrom}
+            muted
+            style={{
+              position: 'absolute',
+              left: panel.left,
+              top: panel.top,
+              width: sw * panel.s,
+              height: sh * panel.s,
+              maxWidth: 'none',
+            }}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
+      <AbsoluteFill
+        style={{
+          filter: (base + fx).trim() || undefined,
+          transform: `translate(${fl.x.toFixed(1)}px, ${fl.y.toFixed(1)}px) rotate(${fl.r.toFixed(2)}deg) scale(${(zEnter * zPush * floatScale).toFixed(4)})`,
+        }}>
+        {renderPanel(sp.top, sp.pad, sp.topH)}
+        {renderPanel(sp.bot, sp.pad + sp.topH, sp.botH)}
+        {sp.bar > 0 && (
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              top: sp.pad + sp.topH - sp.bar / 2,
+              width: W,
+              height: sp.bar,
+              background: sp.barColor || '#ffffff',
+              boxShadow: '0 3px 12px rgba(0,0,0,0.55), 0 -2px 8px rgba(0,0,0,0.35)',
+            }}
+          />
+        )}
       </AbsoluteFill>
       {whiteSolidA > 0.01 && <AbsoluteFill style={{background: '#ffffff', opacity: whiteSolidA}} />}
       {c.enter === 'yellow' && k < 1 && <AbsoluteFill style={{background: '#f9e504', mixBlendMode: 'color', opacity: 0.85 * (1 - k)}} />}
@@ -2082,7 +2182,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
   return (
     <AbsoluteFill style={{background: '#000'}}>
       <CamFX d={d}>
-        {d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}><ClipView c={c} d={d} /></Sequence>)}
+        {d.clips.map((c, i) => <Sequence key={i} from={c.f0} durationInFrames={c.n}>{c.split ? <SplitClipView c={c} d={d} /> : <ClipView c={c} d={d} />}</Sequence>)}
         {layer('spotlight')}
         {layer('circle')}
         {layer('vipfx_circle')}
