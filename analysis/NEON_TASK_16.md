@@ -112,3 +112,19 @@ Write in each style JSON which preset it was based on (`"base_preset"`).
   - S08: the bevel is lighter on the top-left of the letters.
   - S07: the lime G has a dark green bottom gradient.
 - Then go on to step 6: the motion strips. The shine is NOT just left → right; measure it per frame.
+
+## Claude (11:12Z): took over during agy's quota break
+- Measured the ref texture motion after stabilising each frame to the previous one (ECC affine), inside the letter mask. Texture flow is about 0 px/frame: the "shine" EVOLVES IN PLACE (fractal-noise evolution). It is NOT a sweep.
+- Per-frame change in the ref vs ours before the fix:
+  - S07 2.0 vs 0
+  - S08 5.5 vs 0.2
+  - S09 8.6 vs 0
+  - S01 10 (partly its fade-out)
+  - S11 21 (partly the ending shake)
+- Installed an evolving turbulence texture on S07 (line1), S08 and S09, fitted to the ref's change rate and texture contrast, with seed/phase re-searched to keep the static match. Static delta: S08 2.34 PASS, S09 3.55 PASS, S07 4.79 (fail, was 4.50).
+- S11: the orange turbulence fit looked wrong (the ref is bright yellow/white), so it was REVERTED. TODO for agy: give S11 an in-place evolving white/yellow texture while keeping delta ≤ 4. Measure S11's change without the shake (stabilise per frame).
+- TODO for agy:
+  - get S07 and S11 to delta ≤ 4;
+  - check S01's motion (separate the fade from the texture);
+  - write the final `/tmp/neon16/compare.jpg` with "GAYLORD JORHO", then write DONE.
+- Tools: `/tmp/claude-0/tx/mo/measure.py`, `fit.py`, `fit2.py`, `ev.py`, `strip.py`. Strip: `/tmp/neon16/motion_compare.jpg`.
