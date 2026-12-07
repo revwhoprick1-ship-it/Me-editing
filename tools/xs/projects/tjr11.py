@@ -97,7 +97,7 @@ SEGS = [
         fx=[
             dict(kind='flash', at=1.26, dur=0.26, color=Y, intensity=0.32, noCamFx=True),
             dict(kind='wash', at=2.82, dur=0.34, color=G, intensity=0.42),
-            dict(kind='action', at=2.82, dur=0.84, text='*GIVES HIM CASH*',
+            dict(kind='action', at=2.60, dur=2.40, text='*GIVES HIM CASH*',
                  preset='deagzzz_money_lime', size=58, y=TOPY),
         ],
     ),
@@ -139,7 +139,7 @@ SEGS = [
         float=False, zoom=0.0,
         fx=[
             dict(kind='flash', at=0.80, dur=0.28, color=R, intensity=0.42, noCamFx=True),
-            dict(kind='action', at=1.92, dur=1.08, text='*WALKS RIGHT PAST*',
+            dict(kind='action', at=1.80, dur=2.50, text='*WALKS RIGHT PAST*',
                  preset='deagzzz_checking_orange_type', size=58, y=TOPY),
             dict(kind='wash', at=6.44, dur=0.36, color=G, intensity=0.46),
             dict(kind='poori_zoom', at=6.44, dur=0.30, fromScale=1.0, toScale=1.06, mode='snap', intensity=0.08),
@@ -192,13 +192,13 @@ CAP_OVERRIDES = [
 # Purposeful deagzzz SFX (every trigger has a clear comedic/visual reason + typing_se.mp3 on every mid-video *ASTERISK*)
 MI = 'public/xs/sfx/mi/'
 SFX = [
-    dict(src=MI + 'typing_se.mp3', seg=0, off=2.82, len=0.78, vol=0.34),           # *GIVES HIM CASH*
+    dict(src=MI + 'typing_se.mp3', seg=0, off=2.60, len=0.78, vol=0.34),           # *GIVES HIM CASH*
     dict(src=MI + 'ding.mp3', seg=0, off=2.85, len=0.55, vol=0.34),                # cash handoff green wash
     dict(src=MI + 'pop_bubble.mp3', seg=1, off=1.20, len=0.40, vol=0.32),          # "first victim"
     dict(src=MI + 'wrong.mp3', seg=2, off=1.42, len=0.55, vol=0.30),               # couple says "No."
     dict(src=MI + 'bell.mp3', seg=2, off=5.58, len=0.75, vol=0.34),                # couple takes cash & smiles
     dict(src=MI + 'fahh.mp3', seg=3, off=0.80, len=0.80, vol=0.40),                # passerby "I'm good."
-    dict(src=MI + 'typing_se.mp3', seg=3, off=1.92, len=0.95, vol=0.34),           # *WALKS RIGHT PAST*
+    dict(src=MI + 'typing_se.mp3', seg=3, off=1.80, len=0.95, vol=0.34),           # *WALKS RIGHT PAST*
     dict(src=MI + 'vine_boom.mp3', seg=3, off=6.42, len=1.00, vol=0.54),           # "500 bucks!" reveal
     dict(src=MI + 'camera_shutter.mp3', seg=3, off=8.10, len=0.45, vol=0.44),      # "Yo, what?!"
     dict(src=MI + 'camera_flash.mp3', seg=4, off=0.00, len=0.45, vol=0.36),        # ending flash + ONE song drop
