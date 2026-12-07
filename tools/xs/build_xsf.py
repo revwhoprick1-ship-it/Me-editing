@@ -299,7 +299,7 @@ def main():
     def clean(t):
         t = t.upper()
         for k, v in getattr(P, 'CENSOR', {}).items(): t = re.sub(rf'\b{k}\b', v, t)
-        return re.sub(r"[^A-Z0-9'?!*,.\-$]", '', t)
+        return re.sub(r"[^A-Z0-9'?!*,.\-$&]", '', t)
     caps = []; brk = [x.split() for x in getattr(P, 'BREAK_BEFORE', [])]; col = getattr(P, 'COLORS', {})
     # Split COLORS into multi-word phrases (longest-match-first) and single-word fallbacks
     phrase_cols = sorted(
@@ -398,10 +398,11 @@ def main():
                 if 'rx' in e: e['rx'] = round(e['rx'] * c0['s'], 1)
                 if 'ry' in e: e['ry'] = round(e['ry'] * c0['s'], 1)
                 del e['keys']
-            elif e.get('track') == 'face':  # auto face-track (x, y, face-size scale) in output space (deagzzz label/spotlight/action/alert)
+            elif e.get('track') == 'face':  # ID-locked face tracking (x, y, face-size scale); never jumps to another person, holds if locked person leaves
                 c0 = [x for x in clips if x['f0'] <= f0 < x['f0'] + x['n']][0]
                 n_ev = max(1, f1 - f0)
                 ox, oy = e.pop('offset', [0, 0])
+                pick_mode = e.pop('pick', 'largest')
                 cap_v = cv2.VideoCapture(c0.get('srcfile', P.SRC))
                 src_fps = cap_v.get(cv2.CAP_PROP_FPS) or FPS
                 step_f = src_fps / FPS
@@ -409,23 +410,51 @@ def main():
                 fxs, fys, fhs = [], [], []
                 k_sc = SW / 960; DET.setInputSize((960, int(round(SH / k_sc))))
                 last_si, fr_img, ok = -1, None, True
+                lock = None  # (cx_src, cy_src, cw_src, ch_src)
+                lost_streak = 0
+                frozen_out = False
                 for j_i in range(n_ev):
                     si = int(round(j_i * step_f))
                     while last_si < si and ok:
                         ok, fr_img = cap_v.read(); last_si += 1
-                    if not ok or fr_img is None: fxs.append(None); fys.append(None); fhs.append(None); continue
+                    if frozen_out or not ok or fr_img is None:
+                        fxs.append(None); fys.append(None); fhs.append(None); continue
                     _, dets = DET.detect(cv2.resize(fr_img, (960, int(round(SH / k_sc)))))
-                    if dets is None: fxs.append(None); fys.append(None); fhs.append(None); continue
-                    b = max(dets, key=lambda r: r[2] * r[3])
-                    fxs.append(float((b[0] + b[2] / 2) * k_sc))
-                    fys.append(float((b[1] + b[3] / 2) * k_sc))
-                    fhs.append(float(b[3] * k_sc))
+                    if dets is None or len(dets) == 0:
+                        lost_streak += 1
+                        if lock is not None and lost_streak >= max(3, int(round(0.18 * FPS))):
+                            frozen_out = True
+                        fxs.append(None); fys.append(None); fhs.append(None); continue
+                    cands = [(float((r[0] + r[2] / 2) * k_sc), float((r[1] + r[3] / 2) * k_sc), float(r[2] * k_sc), float(r[3] * k_sc)) for r in dets]
+                    if lock is None:
+                        if pick_mode == 'left': b = min(cands, key=lambda q: q[0])
+                        elif pick_mode == 'right': b = max(cands, key=lambda q: q[0])
+                        elif pick_mode == 'center': b = min(cands, key=lambda q: abs(q[0] - SW / 2))
+                        else: b = max(cands, key=lambda q: q[2] * q[3])
+                        lock = b; lost_streak = 0
+                    else:
+                        lx, ly, lw, lh = lock
+                        gate = max(140.0, 1.45 * lw)
+                        m = [q for q in cands if np.hypot(q[0] - lx, q[1] - ly) < gate and 0.55 <= q[3] / max(1.0, lh) <= 1.85]
+                        if m:
+                            b = min(m, key=lambda q: np.hypot(q[0] - lx, q[1] - ly))
+                            lock = b; lost_streak = 0
+                        else:
+                            lost_streak += 1
+                            if lost_streak >= max(3, int(round(0.18 * FPS))):
+                                frozen_out = True
+                            fxs.append(None); fys.append(None); fhs.append(None); continue
+                    fxs.append(lock[0]); fys.append(lock[1]); fhs.append(lock[3])
                 cap_v.release()
                 idx = np.arange(n_ev); ok_m = np.array([v is not None for v in fxs])
                 if ok_m.sum() >= 2:
-                    tx = gs(np.interp(idx, idx[ok_m], np.array([v for v in fxs if v is not None])), 4)
-                    ty = gs(np.interp(idx, idx[ok_m], np.array([v for v in fys if v is not None])), 4)
-                    th = gs(np.interp(idx, idx[ok_m], np.array([v for v in fhs if v is not None])), 4)
+                    last_ok = int(np.where(ok_m)[0][-1])
+                    tx = np.interp(idx, idx[ok_m], np.array([v for v in fxs if v is not None]))
+                    ty = np.interp(idx, idx[ok_m], np.array([v for v in fys if v is not None]))
+                    th = np.interp(idx, idx[ok_m], np.array([v for v in fhs if v is not None]))
+                    tx[:last_ok + 1] = gs(tx[:last_ok + 1], 3.5); tx[last_ok:] = tx[last_ok]
+                    ty[:last_ok + 1] = gs(ty[:last_ok + 1], 3.5); ty[last_ok:] = ty[last_ok]
+                    th[:last_ok + 1] = gs(th[:last_ok + 1], 3.5); th[last_ok:] = th[last_ok]
                 elif ok_m.sum() == 1:
                     tx = np.full(n_ev, [v for v in fxs if v is not None][0])
                     ty = np.full(n_ev, [v for v in fys if v is not None][0])
@@ -667,11 +696,17 @@ def main():
         cond = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in mf)
         fl.append(f"[m0]asplit=2[mA][mB];[mA]volume='1-({cond})':eval=frame[mOpen];[mB]lowpass=f=420,lowpass=f=420,volume='1.25*({cond})':eval=frame[mLow];[mOpen][mLow]amix=inputs=2:normalize=0[m1]")
     else: fl.append('[m0]anull[m1]')
-    # music boost (deagzzz endings: source muted, song jumps up on its beat drop)
+    # music boost (deagzzz endings: source muted, SAME song jumps up on its beat drop + optional low-shelf bass lift)
     if M.get('boost'):
         bz = M['boost']; tb = segs[bz['seg']]['t0'] + bz.get('off', 0.0); gb = 10 ** (bz.get('db', 5.0) / 20)
+        bass_db = float(bz.get('bass_db', 0.0))
         fl[-1] = fl[-1][:-len('[m1]')] + '[m1pre]'
-        fl.append(f"[m1pre]volume='if(gte(t,{tb:.3f}),{gb:.4f},1)':eval=frame[m1]")
+        if bass_db > 0.1:
+            fl.append(f"[m1pre]asplit=2[mbA][mbB];[mbA]volume='if(lt(t,{tb:.3f}),1,0)':eval=frame[mbBody];"
+                      f"[mbB]bass=g={bass_db:.1f}:f=110:w=0.6,volume='if(gte(t,{tb:.3f}),{gb:.4f},0)':eval=frame[mbEnd];"
+                      f"[mbBody][mbEnd]amix=inputs=2:normalize=0[m1]")
+        else:
+            fl.append(f"[m1pre]volume='if(gte(t,{tb:.3f}),{gb:.4f},1)':eval=frame[m1]")
     # deagzzz ending: BGM dips out right before the ending drop (M['cut'] = {'seg': k, 'off': s})
     if M.get('cut'):
         tc = segs[M['cut']['seg']]['t0'] + M['cut'].get('off', 0.0) - 0.10
@@ -720,19 +755,24 @@ def main():
     fl.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,atrim=0:{dur:.3f},loudnorm=I={tgt_lufs:.1f}:TP=-1.5:LRA=11[o]")
     run(['ffmpeg', '-nostdin', '-v', 'error', '-y'] + inputs + ['-filter_complex', ';'.join(fl), '-map', '[o]', '-ar', '48000', f'public/xs/{P.NAME}.wav'])
 
-    # ---- deagzzz head-tracked captions & follow=True action text (position + face-size scaling, Rule 7)
+    # ---- deagzzz ID-locked head-tracked captions & follow=True action text (position + face-size scaling, Rule 3)
     gap = float(getattr(P, 'CAP_TRACK_GAP', 44)); cap_h = float(getattr(P, 'CAP_TRACK_H', 160))
     ymin, ymax = getattr(P, 'CAP_TRACK_RANGE', (CROP_PAD + 90, H - CROP_PAD - 120))
-    def face_box_out(f, pick='largest'):
-        """Return (fox, ft, fb, fh, sc) in output canvas coords for frame f, or None."""
+    _cap_cache = {}
+    def _all_faces_out(f):
+        """Return list of (area, ox, ft, fb, fh, bw_out) in output canvas coords for frame f."""
         c = next((c for c in clips if c['f0'] <= f < c['f0'] + c['n']), None)
-        if c is None or c.get('file'): return None
+        if c is None or c.get('file'): return []
         t = c['src'] + (f - c['f0']) / FPS
-        cap_v = cv2.VideoCapture(c.get('srcfile', P.SRC)); cap_v.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, img = cap_v.read(); cap_v.release()
-        if not ok: return None
+        sp = c.get('srcfile', P.SRC)
+        cap_v = _cap_cache.get(sp)
+        if cap_v is None:
+            cap_v = cv2.VideoCapture(sp); _cap_cache[sp] = cap_v
+        cap_v.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, img = cap_v.read()
+        if not ok: return []
         k = img.shape[1] / 960; DET.setInputSize((960, int(round(img.shape[0] / k))))
         _, dd = DET.detect(cv2.resize(img, (960, int(round(img.shape[0] / k)))))
-        if dd is None: return None
+        if dd is None: return []
         fi = min(len(c['cx']) - 1, f - c['f0'])
         cx = c['cx'][fi]; s = c['s']; topf = c['tops'][fi] if c.get('tops') else c['top']
         boxes = []
@@ -741,25 +781,50 @@ def main():
             ox = W / 2 + (x0 + bw / 2 - cx) * s
             ft, fb = topf + y0 * s, topf + (y0 + bh) * s
             if 60 < ox < W - 60 and CROP_PAD - 80 < fb and ft < H - CROP_PAD + 80:
-                boxes.append((bw * bh, ox, ft, fb, bh * s))
-        if not boxes: return None
-        if pick == 'left': _, fox, ft, fb, fh = min(boxes, key=lambda q: q[1])
-        elif pick == 'right': _, fox, ft, fb, fh = max(boxes, key=lambda q: q[1])
-        else: _, fox, ft, fb, fh = max(boxes, key=lambda q: q[0])
-        sc = float(np.clip((fh / 300.0) ** 0.55, 0.72, 1.25))
-        return (fox, ft, fb, fh, sc)
+                boxes.append((bw * bh, ox, ft, fb, bh * s, bw * s))
+        return boxes
 
     def track_span(f0, f1, want='below', pick='largest', require_offcenter=False, max_chars=8, font_px=72):
-        """Sample face every ~4 frames across [f0, f1) and return smooth (xk, yk, sk) keyframes, clamped so text never clips off-screen."""
+        """ID-locked face tracker across [f0, f1): locks onto ONE person, NEVER swaps to another face, and holds last valid position if they leave frame."""
         n = max(1, f1 - f0)
         step = max(2, min(4, n // 4)) if n > 8 else max(1, n // 2)
         fs = sorted(set(list(range(f0, f1, step)) + [f1 - 1]))
-        samples = []
+        lock = None  # (ox, oy, fh, bw_out)
+        lost_steps = 0
+        held = False
+        samples = []  # (f, x, y, sc)
         for f in fs:
-            bx = face_box_out(f, pick=pick)
-            if bx is None: continue
-            fox, ft, fb, fh, sc = bx
-            if require_offcenter and abs(fox - W / 2) < 0.12 * W: continue
+            if held:
+                # Person left frame -> stop following and cleanly hold last valid position
+                samples.append((f, samples[-1][1], samples[-1][2], samples[-1][3]))
+                continue
+            boxes = _all_faces_out(f)
+            chosen = None
+            if boxes:
+                if lock is None:
+                    if pick == 'left': chosen = min(boxes, key=lambda q: q[1])
+                    elif pick == 'right': chosen = max(boxes, key=lambda q: q[1])
+                    elif pick == 'center': chosen = min(boxes, key=lambda q: abs(q[1] - W / 2))
+                    else: chosen = max(boxes, key=lambda q: q[0])
+                else:
+                    lox, loy, lfh, lbw = lock
+                    gate = max(150.0, 1.45 * lbw)
+                    m = [q for q in boxes if np.hypot(q[1] - lox, 0.5 * (q[2] + q[3]) - loy) < gate and 0.55 <= q[4] / max(1.0, lfh) <= 1.85]
+                    if m:
+                        chosen = min(m, key=lambda q: np.hypot(q[1] - lox, 0.5 * (q[2] + q[3]) - loy))
+            if chosen is None:
+                if lock is not None:
+                    lost_steps += 1
+                    if lost_steps >= 2:
+                        held = True
+                        samples.append((f, samples[-1][1], samples[-1][2], samples[-1][3]))
+                continue
+            lost_steps = 0
+            _, fox, ft, fb, fh, bw_out = chosen
+            if lock is None and require_offcenter and abs(fox - W / 2) < 0.12 * W:
+                continue
+            lock = (fox, 0.5 * (ft + fb), fh, bw_out)
+            sc = float(np.clip((fh / 300.0) ** 0.55, 0.72, 1.25))
             if want == 'top':
                 y = float(np.clip(ft - 82 * sc, ymin, ymax - cap_h))
             else:
@@ -772,7 +837,7 @@ def main():
             x = float(np.clip(fox, x_lo, x_hi))
             samples.append((f, x, y, sc))
         if not samples: return None
-        # Smooth sampled trajectory if >= 3 points
+        # Smooth sampled trajectory if >= 3 points (only up to before hold so held tail stays rock steady)
         xs = np.array([q[1] for q in samples]); ys = np.array([q[2] for q in samples]); scs = np.array([q[3] for q in samples])
         if len(samples) >= 3:
             xs = gs(xs, 1.0); ys = gs(ys, 1.0); scs = gs(scs, 1.0)
@@ -872,11 +937,22 @@ def main():
                      '-an', '-vf', vf_str, '-r', f'{FPS:.4f}', '-t', f'{d:.3f}',
                      '-c:v', 'libx264', '-g', '30', '-bf', '0', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             elif slw and slw > 1.0:
+                if os.environ.get('REUSE_GRADE') and os.path.exists(out): c['file'] = out[len('public/'):]; c['src'] = 0.0; return
                 src_d = d / slw + 0.15
-                vf_str = ','.join(vf + [f'setpts={slw:.4f}*PTS', f'fps={FPS:.4f}', 'tblend=all_mode=average'])
-                run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{src_d:.3f}',
-                     '-an', '-vf', vf_str, '-t', f'{d:.3f}',
-                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
+                if G and G.startswith('py:clearnn'):
+                    tmp_g = f'{TMP}/slw_g_{k:02d}.mp4'
+                    pre = ','.join(vf[:-1]) or None
+                    env = {**os.environ, 'CLEAR_THREADS': os.environ.get('CLEAR_THREADS', '1'), 'CLEAR_DEC_THREADS': '1', 'CLEAR_ENC_THREADS': '1'}
+                    subprocess.run([sys.executable, 'tools/xs/clear_fast_nn.py', c.get('srcfile', P.SRC), f"{c['src']:.3f}", f'{src_d + 0.15:.3f}', tmp_g, '--mix', str(getattr(P, 'CC_MIX', 1.0))] + ([pre] if pre else []), check=True, env=env)
+                    vf_str = f'setpts={slw:.4f}*PTS,fps={FPS:.4f},tblend=all_mode=average'
+                    run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-i', tmp_g,
+                         '-an', '-vf', vf_str, '-t', f'{d:.3f}',
+                         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '13', '-pix_fmt', 'yuv420p', out])
+                else:
+                    vf_str = ','.join(vf + [f'setpts={slw:.4f}*PTS', f'fps={FPS:.4f}', 'tblend=all_mode=average'])
+                    run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-ss', f"{c['src']:.3f}", '-i', c.get('srcfile', P.SRC), '-t', f'{src_d:.3f}',
+                         '-an', '-vf', vf_str, '-t', f'{d:.3f}',
+                         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', out])
             elif G.startswith('py:whdr'):   # WHITE HDR CC 1 (Alight Motion preset model, tools/xs/whdr_cc.py)
                 if os.environ.get('REUSE_GRADE') and os.path.exists(out): c['file'] = out[len('public/'):]; c['src'] = 0.0; return
                 pre = ','.join(vf[:-1]) or None

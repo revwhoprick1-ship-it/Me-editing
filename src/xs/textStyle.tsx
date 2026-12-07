@@ -441,8 +441,9 @@ const pooriBackStyle = (
         : resolvedHex;
   const rgbc = rgb(effectiveHex);
   const white = isWhite(effectiveHex);
+  const explicitWhite = c.split(':')[0] === 'white';
   const italic = forceItalic || tok.italic || sp.italic;
-  const outline = forceOutline || tok.outline || Boolean(sp.strokePx);
+  const outline = forceOutline || tok.outline || (Boolean(sp.strokePx) && !(sp.id === 'se_text4' && explicitWhite));
   const hollow = tok.hollow;
   const glowRgb: [number, number, number] = glowOverride
     ? rgb(parseToken(glowOverride, st).col)
@@ -509,8 +510,9 @@ const pooriFillStyle = (
   forceOutline: boolean,
 ): React.CSSProperties => {
   const tok = parseToken(c, st);
+  const explicitWhite = c.split(':')[0] === 'white';
   const italic = forceItalic || tok.italic || sp.italic;
-  const outline = forceOutline || tok.outline || Boolean(sp.strokePx);
+  const outline = forceOutline || tok.outline || (Boolean(sp.strokePx) && !(sp.id === 'se_text4' && explicitWhite));
   if (tok.hollow) {
     return {...base(st, 'rgba(0,0,0,0.34)', italic), color: 'rgba(0,0,0,0.34)'};
   }
@@ -546,6 +548,15 @@ const pooriFillStyle = (
   }
   if (sp.ridges) {
     // Speed Edits text_anim.xml Group 2 ridges2: metallic specular shimmer between white & gold/cyan (or word's color)
+    if (explicitWhite) {
+      return {
+        ...base(st, '#ffffff', italic),
+        color: 'transparent',
+        WebkitBackgroundClip: 'text',
+        backgroundClip: 'text',
+        backgroundImage: 'linear-gradient(180deg, #ffffff 0%, #ffffff 55%, #e6eaf0 100%)',
+      };
+    }
     const {hex: wHex} = pooriColorHex(c, st, sp);
     const c2 = isWhite(wHex) ? sp.ridges[1] : wHex;
     const c2rgb = rgb(c2);
@@ -799,9 +810,10 @@ export const XSLine: React.FC<{
   };
   const over: React.CSSProperties = {...row, position: 'absolute', left: 0, top: 0, width: '100%'};
 
-  const hasSolidOutline = Boolean(sp?.strokePx) || gs.some((x) => {
+  const hasSolidOutline = gs.some((x) => {
     const tok = parseToken(x.c, effSt);
-    return (x.outline || tok.outline) && !tok.hollow;
+    const presetStroke = Boolean(sp?.strokePx) && !(sp?.id === 'se_text4' && x.c.split(':')[0] === 'white');
+    return (x.outline || tok.outline || presetStroke) && !tok.hollow;
   });
   const hasHollowOutline = gs.some((x) => {
     const tok = parseToken(x.c, effSt);
@@ -843,7 +855,8 @@ export const XSLine: React.FC<{
     const tok = parseToken(x.c, effSt);
     const rainbowFilter = tok.rainbow && !sp?.rainbow14 ? `hue-rotate(${((t * 260 + i * 35) % 360).toFixed(1)}deg)` : undefined;
     const wf = wordFontOf(x.c);
-    const s0 = styleFn(x.c, effItalic || Boolean(x.italic) || Boolean(wf?.italic), Boolean(x.outline) || Boolean(sp?.strokePx));
+    const presetStroke = Boolean(sp?.strokePx) && !(sp?.id === 'se_text4' && x.c.split(':')[0] === 'white');
+    const s0 = styleFn(x.c, effItalic || Boolean(x.italic) || Boolean(wf?.italic), Boolean(x.outline) || presetStroke);
     const s = wf ? {...s0, fontFamily: wf.family, fontWeight: wf.weight, letterSpacing: `${wf.tracking ?? 0.04}em`} : s0;
     const combinedFilter = [s.filter, rainbowFilter, blurFilter].filter(Boolean).join(' ') || undefined;
     return (
