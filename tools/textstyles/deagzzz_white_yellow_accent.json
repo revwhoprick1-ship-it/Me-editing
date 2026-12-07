@@ -12,7 +12,7 @@
       1140
     ],
     "ref_text": "WHY THEY FILMING?",
-    "cx": 710,
+    "cx": 711,
     "cy": 168,
     "ref_rot_deg": 0.45
   },
@@ -23,8 +23,8 @@
     "weight": 700,
     "italic": false,
     "size": 80,
-    "tracking_em": 0.11,
-    "word_gap_em": 0.02,
+    "tracking_em": 0.095,
+    "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -113,7 +113,7 @@
       "dy": 5,
       "blur": 26,
       "color": "#000000",
-      "opacity": 0.8,
+      "opacity": 0.82,
       "layer": "back"
     },
     {

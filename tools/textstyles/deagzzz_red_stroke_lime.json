@@ -12,8 +12,8 @@
       1140
     ],
     "ref_text": "WAIT IS HE SELLING\nGREEN APPLES?",
-    "cx": 729,
-    "cy": 155,
+    "cx": 732,
+    "cy": 154,
     "ref_rot_deg": 0.0
   },
   "reference_width": 1440,
@@ -22,9 +22,9 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 79,
-    "tracking_em": 0.108,
-    "word_gap_em": 0.05,
+    "size": 78,
+    "tracking_em": 0.078,
+    "word_gap_em": 0.02,
     "line_height": 1.2,
     "skew_deg": 0.0,
     "uppercase": true
@@ -39,7 +39,7 @@
   "palette": {
     "fill": {
       "type": "solid",
-      "color": "#f44048"
+      "color": "#f6424a"
     },
     "glow_color": "#ffffff",
     "glow_scale": 0.25
@@ -52,15 +52,15 @@
         "stops": [
           [
             0.0,
-            "#f85058"
+            "#fa4c54"
           ],
           [
             0.5,
-            "#f24048"
+            "#f43e46"
           ],
           [
             1.0,
-            "#e2343c"
+            "#e4323a"
           ]
         ]
       },
@@ -68,7 +68,7 @@
       "glow_scale": 0.18,
       "stroke": {
         "enabled": true,
-        "width": 6.6,
+        "width": 6.4,
         "color": "#ffffff",
         "position": "outside",
         "softness": 0.65
@@ -87,38 +87,38 @@
         "stops": [
           [
             0.0,
-            "#6ee40a"
+            "#dcff0c"
           ],
           [
-            0.55,
-            "#36d404"
+            0.42,
+            "#74ee06"
           ],
           [
             1.0,
-            "#1ec002"
+            "#1cd002"
           ]
         ]
       },
-      "glow_color": "#2ee806",
+      "glow_color": "#30ec06",
       "glow_scale": 1.05,
       "stroke": {
         "enabled": false
       },
       "bevel": {
         "enabled": true,
-        "radius": 3.2,
+        "radius": 3.0,
         "angle_deg": 120,
-        "highlight_color": "#e8ff40",
-        "highlight_strength": 0.26,
+        "highlight_color": "#f4ff50",
+        "highlight_strength": 0.28,
         "shadow_color": "#064800",
-        "shadow_strength": 0.18,
+        "shadow_strength": 0.16,
         "specular_power": 2.0
       },
       "shine_sweep": {
         "enabled": true,
         "angle_deg": 126,
-        "color": "#e8ff14",
-        "opacity": 0.88,
+        "color": "#f0ff18",
+        "opacity": 0.85,
         "width_px": 115,
         "feather_px": 140,
         "period_s": 0.68,
@@ -171,15 +171,15 @@
       "dy": 5,
       "blur": 26,
       "color": "#000000",
-      "opacity": 0.78,
+      "opacity": 0.8,
       "layer": "back"
     },
     {
       "dx": 4,
       "dy": 6,
-      "blur": 6,
+      "blur": 7,
       "color": "#000000",
-      "opacity": 0.94,
+      "opacity": 0.9,
       "layer": "under_fill"
     }
   ],

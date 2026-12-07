@@ -12,7 +12,7 @@
       1140
     ],
     "ref_text": "WHO ARE YOU?",
-    "cx": 727,
+    "cx": 726,
     "cy": 152,
     "ref_rot_deg": -0.4
   },
@@ -23,8 +23,8 @@
     "weight": 700,
     "italic": false,
     "size": 80,
-    "tracking_em": 0.11,
-    "word_gap_em": 0.02,
+    "tracking_em": 0.088,
+    "word_gap_em": 0.0,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -43,33 +43,33 @@
       "stops": [
         [
           0.0,
-          "#fffff6"
+          "#fffffa"
         ],
         [
-          0.34,
-          "#fefcb8"
+          0.32,
+          "#fefec0"
         ],
         [
-          0.68,
-          "#fefc28"
+          0.66,
+          "#fefb30"
         ],
         [
           1.0,
-          "#f2ea06"
+          "#f2ec08"
         ]
       ]
     },
-    "glow_color": "#f4e60a",
+    "glow_color": "#f6ea0c",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
-    "radius": 3.0,
+    "radius": 2.8,
     "angle_deg": 120,
     "highlight_color": "#ffffff",
     "highlight_strength": 0.22,
     "shadow_color": "#9a8800",
-    "shadow_strength": 0.14,
+    "shadow_strength": 0.12,
     "specular_power": 2.0
   },
   "stroke": {
@@ -85,7 +85,7 @@
       "dy": 5,
       "blur": 26,
       "color": "#000000",
-      "opacity": 0.62,
+      "opacity": 0.65,
       "layer": "back"
     },
     {
@@ -93,7 +93,7 @@
       "dy": 6,
       "blur": 6,
       "color": "#000000",
-      "opacity": 0.86,
+      "opacity": 0.88,
       "layer": "under_fill"
     }
   ],

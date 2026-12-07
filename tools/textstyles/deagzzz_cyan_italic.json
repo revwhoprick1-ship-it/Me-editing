@@ -12,7 +12,7 @@
       1140
     ],
     "ref_text": "WHAT ARE THEY FILMING",
-    "cx": 706,
+    "cx": 710,
     "cy": 168,
     "ref_rot_deg": 0.55
   },
@@ -22,9 +22,9 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": true,
-    "size": 80,
-    "tracking_em": 0.105,
-    "word_gap_em": 0.02,
+    "size": 81,
+    "tracking_em": 0.082,
+    "word_gap_em": -0.02,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -83,9 +83,9 @@
     {
       "dx": 0,
       "dy": 5,
-      "blur": 26,
+      "blur": 24,
       "color": "#000000",
-      "opacity": 0.84,
+      "opacity": 0.88,
       "layer": "back"
     },
     {
@@ -100,19 +100,19 @@
   "glow": [
     {
       "radius": 10,
-      "opacity": 0.52,
+      "opacity": 0.54,
       "color": "inherit",
-      "blend": "normal"
+      "blend": "screen"
     },
     {
       "radius": 26,
-      "opacity": 0.38,
+      "opacity": 0.42,
       "color": "inherit",
       "blend": "screen"
     },
     {
       "radius": 48,
-      "opacity": 0.18,
+      "opacity": 0.2,
       "color": "inherit",
       "blend": "screen"
     }

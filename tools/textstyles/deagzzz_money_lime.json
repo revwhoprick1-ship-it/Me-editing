@@ -24,7 +24,7 @@
     "italic": false,
     "size": 79,
     "tracking_em": 0.08,
-    "word_gap_em": 0.05,
+    "word_gap_em": 0.04,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -43,33 +43,33 @@
       "stops": [
         [
           0.0,
-          "#e8ff06"
+          "#f6ff0a"
         ],
         [
-          0.28,
-          "#b2fc00"
+          0.36,
+          "#dcfe04"
         ],
         [
-          0.66,
-          "#5ef400"
+          0.72,
+          "#8cfc02"
         ],
         [
           1.0,
-          "#24e800"
+          "#3cf002"
         ]
       ]
     },
-    "glow_color": "#38f604",
+    "glow_color": "#48ff06",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
     "radius": 3.0,
     "angle_deg": 115,
-    "highlight_color": "#ffff60",
-    "highlight_strength": 0.24,
+    "highlight_color": "#ffff78",
+    "highlight_strength": 0.28,
     "shadow_color": "#064800",
-    "shadow_strength": 0.18,
+    "shadow_strength": 0.16,
     "specular_power": 2.0
   },
   "stroke": {

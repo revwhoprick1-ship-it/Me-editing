@@ -2,7 +2,7 @@
   "name": "deagzzz_pink_italic",
   "display_name": "Pink Italic Caption",
   "usage": "caption",
-  "description": "BoldItalic saturated hot magenta caption with glossy pink-white specular bevel, subtle diagonal glint, tight jet-black drop shadow, and magenta glow.",
+  "description": "BoldItalic saturated hot magenta caption with glossy pink-white specular bevel, subtle diagonal glint, heavy jet-black drop shadow, and magenta glow.",
   "ref": {
     "video": "npc.mp4",
     "frame": 400,
@@ -12,7 +12,7 @@
       1140
     ],
     "ref_text": "YOU HAVE LAST NAME",
-    "cx": 706,
+    "cx": 709,
     "cy": 105,
     "ref_rot_deg": 0.45
   },
@@ -22,9 +22,9 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": true,
-    "size": 80,
-    "tracking_em": 0.105,
-    "word_gap_em": 0.0,
+    "size": 79,
+    "tracking_em": 0.072,
+    "word_gap_em": -0.02,
     "line_height": 1.18,
     "skew_deg": 0.0,
     "uppercase": true
@@ -59,14 +59,14 @@
         ]
       ]
     },
-    "glow_color": "#ee08dc",
+    "glow_color": "#f40ee2",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
     "radius": 4.2,
     "angle_deg": 115,
-    "highlight_color": "#ff9cf8",
+    "highlight_color": "#ff9ef8",
     "highlight_strength": 0.34,
     "shadow_color": "#580052",
     "shadow_strength": 0.28,
@@ -83,9 +83,9 @@
     {
       "dx": 2,
       "dy": 6,
-      "blur": 26,
+      "blur": 22,
       "color": "#000000",
-      "opacity": 0.84,
+      "opacity": 0.9,
       "layer": "back"
     },
     {
@@ -93,26 +93,26 @@
       "dy": 7,
       "blur": 6,
       "color": "#000000",
-      "opacity": 0.96,
+      "opacity": 0.98,
       "layer": "under_fill"
     }
   ],
   "glow": [
     {
       "radius": 11,
-      "opacity": 0.56,
+      "opacity": 0.54,
       "color": "inherit",
-      "blend": "normal"
+      "blend": "screen"
     },
     {
       "radius": 26,
-      "opacity": 0.4,
+      "opacity": 0.44,
       "color": "inherit",
       "blend": "screen"
     },
     {
       "radius": 48,
-      "opacity": 0.18,
+      "opacity": 0.22,
       "color": "inherit",
       "blend": "screen"
     }

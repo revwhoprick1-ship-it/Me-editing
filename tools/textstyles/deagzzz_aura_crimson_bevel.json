@@ -22,8 +22,8 @@
     "family": "LemonMilkBold",
     "weight": 700,
     "italic": false,
-    "size": 84,
-    "tracking_em": 0.052,
+    "size": 85,
+    "tracking_em": 0.068,
     "word_gap_em": 0.02,
     "line_height": 1.18,
     "skew_deg": 0.0,
@@ -43,29 +43,29 @@
       "stops": [
         [
           0.0,
-          "#ee2806"
+          "#f82e08"
         ],
         [
           0.45,
-          "#dc1602"
+          "#e41802"
         ],
         [
           1.0,
-          "#bc0800"
+          "#c20a00"
         ]
       ]
     },
-    "glow_color": "#ee2200",
+    "glow_color": "#ff2800",
     "glow_scale": 1.0
   },
   "bevel": {
     "enabled": true,
     "radius": 5.5,
     "angle_deg": 122,
-    "highlight_color": "#ff7820",
-    "highlight_strength": 0.56,
+    "highlight_color": "#ff8824",
+    "highlight_strength": 0.6,
     "shadow_color": "#2c0100",
-    "shadow_strength": 0.72,
+    "shadow_strength": 0.7,
     "specular_power": 1.9
   },
   "stroke": {
@@ -95,20 +95,20 @@
   ],
   "glow": [
     {
-      "radius": 9,
-      "opacity": 0.6,
-      "color": "inherit",
-      "blend": "normal"
-    },
-    {
-      "radius": 24,
-      "opacity": 0.46,
+      "radius": 10,
+      "opacity": 0.65,
       "color": "inherit",
       "blend": "screen"
     },
     {
-      "radius": 50,
-      "opacity": 0.22,
+      "radius": 26,
+      "opacity": 0.5,
+      "color": "inherit",
+      "blend": "screen"
+    },
+    {
+      "radius": 52,
+      "opacity": 0.24,
       "color": "inherit",
       "blend": "screen"
     }
@@ -117,8 +117,8 @@
     "shine_sweep": {
       "enabled": true,
       "angle_deg": 124,
-      "color": "#ff6a14",
-      "opacity": 0.22,
+      "color": "#ff7016",
+      "opacity": 0.24,
       "width_px": 95,
       "feather_px": 130,
       "period_s": 1.35,
