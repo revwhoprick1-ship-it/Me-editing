@@ -31,7 +31,7 @@ Studied: `short1`–`short7`, `limes`, `ref_bird`, `ref_first_thought`, `ref_lea
 ## Built so far (`src/xs/XSF.tsx`, `tools/xs/build_xsf.py`)
 - `count` — items `[[t_rel, text, preset?]]`, position `okeys` (output px) / `keys` (source px) / `x,y`; deagzzz styles cycle; pop-bounce. (#1, also #4/#5 with text)
 - `objglow` — tracked object recolour + halo; `hits=[[t_rel, colour]]`, `hold`, `rx`; `okeys`/`keys`. (#2)
-- `snapshot` — still photo of a source frame (`snap_t`, `snap_cx`) or any `src`; rings `[[x, y, r, colour, t_pop]]`; white in, warm burn out. (#3)
+- `snapshot` — still photo of a source frame (`snap_t`, `snap_cx`) or any `src`; rings `[[x, y, r, colour, t_pop]]`; white in, warm burn out. (#3) — tested on tjr11 (still check OK; photo is not CC-graded, looks like a real photo).
 - Existing: `circle` (#7), `label`/`tag` (#6), `hearts` (#9), `emoji` (#17), seg `freeze` (#10/#16 base).
 
 ## Chooser — "clip has X → use Y"
