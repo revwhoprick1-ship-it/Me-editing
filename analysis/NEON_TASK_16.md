@@ -44,3 +44,13 @@ You do the work. Claude checks.
 - Glow and outer bloom are weaker than the refs, especially green/red split, red aura and yellow shine.
 - Background cleaning leaves smeared white/blurred blocks where the old text was (rows 4, 5, 7). Use a clean frame from a moment without text, or a better inpaint.
 - Aura crimson: the ref has a darker red bevel/outline and a heavier shadow.
+
+## USER SUGGESTION (do this now)
+We already have text presets that look similar. Start each style from the closest existing preset and tweak it until it is pixel perfect; take its layers, glow, stroke, shine and animation. Presets to check:
+- `out/xs/text_presets/`, including TEXT_STYLE_GUIDE.md
+- `out/xs/presets_used/`
+- the vipfx XML (`vipfx_text_*`) in `footage/packs/`
+- SE_3 / SE_4 and `footage/packs/speededits/text_anim.xml`
+- the presets in `src/xs/XSF.tsx`
+
+Write in each style JSON which preset it was based on (`"base_preset"`).
