@@ -9,7 +9,7 @@ FPS = 30
 CROP_PAD = 240
 TRACK = 'shots'
 HEAD_FOLLOW = False
-GRADE = 'null'                 # DeagzGaming: no colour grade
+GRADE = 'unsharp=7:7:1.0:5:5:0'   # no colour grade; light sharpen only (bubble facecam source is soft)
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 
