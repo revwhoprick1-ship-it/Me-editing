@@ -70,6 +70,16 @@ def resolve_font_path(font_file: str) -> str:
     raise FileNotFoundError(f"Font file not found: {font_file}")
 
 
+_FONTS: Dict[Tuple[str, int], Any] = {}
+
+
+def _font_cache(path: str, size: int) -> Any:
+    k = (path, size)
+    if k not in _FONTS:
+        _FONTS[k] = ImageFont.truetype(path, size)
+    return _FONTS[k]
+
+
 def clamp01(x: float) -> float:
     return 0.0 if x < 0.0 else (1.0 if x > 1.0 else x)
 
@@ -732,23 +742,38 @@ def render_frame_rgba(
     cap_h = float(ys_h.max() - ys_h.min() + 1) if len(ys_h) else font_size_int * 0.72
 
     # Measure each line width and character x positions WITH FreeType pair kerning!
-    def measure_line(ln: str) -> Tuple[float, List[float]]:
+    def char_fonts(li: int, ln: str) -> List[Any]:
+        wf = style.get("word_fonts") if style.get("color_mode") == "word_list" else None
+        if not wf or li >= len(wf):
+            return [font] * len(ln)
+        names = wf[li]; out_f = []; wi = 0
+        for ch in ln:
+            nm = names[min(wi, len(names) - 1)]
+            out_f.append(_font_cache(resolve_font_path(nm), font_size_int) if nm else font)
+            if ch == " ":
+                wi += 1
+        return out_f
+
+    def measure_line(ln: str, li: int = 0) -> Tuple[float, List[float]]:
         x = 0.0
         xs: List[float] = []
+        cf = char_fonts(li, ln)
         for idx_c, ch in enumerate(ln):
+            fnt = cf[idx_c]
             if idx_c > 0:
                 prev = ln[idx_c - 1]
-                kern = font.getlength(prev + ch) - font.getlength(prev) - font.getlength(ch)
-                x += kern
+                if cf[idx_c - 1] is fnt:
+                    kern = fnt.getlength(prev + ch) - fnt.getlength(prev) - fnt.getlength(ch)
+                    x += kern
             xs.append(x)
-            adv = font.getlength(ch)
+            adv = fnt.getlength(ch)
             if idx_c < len(ln) - 1:
                 x += adv + tr_px + (wg_px if ch == " " else 0.0)
             else:
                 x += adv
         return x, xs
 
-    line_layouts = [measure_line(ln) for ln in lines]
+    line_layouts = [measure_line(ln, i) for i, ln in enumerate(lines)]
 
     # Auto-fit horizontally only if text exceeds 94% of canvas width
     max_lw = max((lw for lw, _ in line_layouts), default=1.0)
@@ -766,7 +791,7 @@ def render_frame_rgba(
         ys_h = np.where(arr_h > 128)[0]
         cap_top_off = float(ys_h.min() - 10) if len(ys_h) else font_size_int * 0.15
         cap_h = float(ys_h.max() - ys_h.min() + 1) if len(ys_h) else font_size_int * 0.72
-        line_layouts = [measure_line(ln) for ln in lines]
+        line_layouts = [measure_line(ln, i) for i, ln in enumerate(lines)]
 
     center_x = (cx * ss) if cx is not None else (W_ss * 0.5)
     default_y_ratio = float(style.get("layout", {}).get("default_y_ratio", 0.50))
@@ -797,19 +822,20 @@ def render_frame_rgba(
         line_bboxes.append(l_bbox)
 
         # Group chars by (slot, quantized_opacity) for fast drawing
-        by_key: Dict[Tuple[str, float], List[Tuple[float, str]]] = {}
-        for ch, ch_x, sl, op in zip(ln, xs, slots, ops):
+        by_key: Dict[Tuple[str, float], List[Tuple[float, str, Any]]] = {}
+        cf_line = char_fonts(li, ln)
+        for ch, ch_x, sl, op, fnt in zip(ln, xs, slots, ops, cf_line):
             if ch == " " or op <= 0.002:
                 continue
             op_q = round(op, 3)
-            by_key.setdefault((sl, op_q), []).append((line_x0 + ch_x, ch))
+            by_key.setdefault((sl, op_q), []).append((line_x0 + ch_x, ch, fnt))
             slot_line_idx.setdefault(sl, li)
 
         for (sl, op_q), items in by_key.items():
             img_ch = Image.new("L", (W_ss, H_ss), 0)
             dr = ImageDraw.Draw(img_ch)
-            for px, ch in items:
-                dr.text((px, draw_y), ch, font=font, fill=255)
+            for px, ch, fnt in items:
+                dr.text((px, draw_y), ch, font=fnt, fill=255)
             arr = np.array(img_ch, dtype=np.float32) / 255.0
             if abs(skew_deg) > 0.05 or abs(stretch_x - 1.0) > 1e-4:
                 # CSS convention: negative skew_deg (e.g. -6) leans top-right; stretch_x scales around center_x

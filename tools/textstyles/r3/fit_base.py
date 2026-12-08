@@ -147,8 +147,9 @@ class BaseFit:
             words = self.f.lines[li]
             s = copy.deepcopy(st)
             s['word_slots'] = [[self.f.slot_of[k + i] for i in range(len(words))]]
-            fam = g['fonts'][0] if g.get('fonts') else g['font']
-            s['font']['file'] = FONTFILE.get(fam, FONTFILE['bolditalic'])
+            fams = g.get('fonts') or [g['font']] * len(words)
+            s['font']['file'] = FONTFILE.get(fams[0], FONTFILE['bolditalic'])
+            s['word_fonts'] = [[FONTFILE.get(x, FONTFILE['bolditalic']) for x in fams]]
             sc = W / float(s.get('reference_width', 1440))
             s['font']['size'] = g['size'] / sc
             s['font']['tracking_em'] = g['track']
