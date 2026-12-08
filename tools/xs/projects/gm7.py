@@ -13,7 +13,7 @@ GRADE = 'null'                 # DeagzGaming: no colour grade
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 
-UNIQUE = 'deagzz moments: count pops 1-2-3 on each "slam the ground" + *INSTANT REPLAY* of the slam at half speed'
+UNIQUE = 'colour flashes + meme SFX on the real beats: white flash on the lightning, green flash + "to infinity and beyond" on FLY, riser into the slams, red flash + explosion on BANG, full-face cut on "Oh my god"'
 
 STEMS = [('footage/gaming/flying_stem.wav', 0.0, 19.8)]
 WORDS = [('footage/gaming/flying_hand.words.json', 0.0)]   # hand-timed from loudness peaks
@@ -69,18 +69,19 @@ def END(t, cx, cy, emo, text, dur=2.80):
 SEGS = [
     # 0 HOOK: lightning hits -> "Oh crap, well I can F*CKING FLY."
     T(8.05, 12.10, fx=[
-        dict(kind='title', at=0.0, dur=3.20, text='HE HAD NO IDEA WHAT THIS DOES',
+        dict(kind='title', at=0.0, dur=3.20, text='THE NEW ITEM IN FORTNITE CAN DO THIS?',
              src=E + '1f633.png', preset='deagzzz_yellow_shine', size=44, y=264),
+        dict(kind='whiteflash', at=0.12, dur=0.30),                       # [A] lightning hit: white flash + shock
+        dict(kind='wash', at=3.57, dur=0.50, color='#24ff18', intensity=0.80),   # [B] "FLY!" green flash + to infinity and beyond
     ]),
     T(12.10, 16.10),                  # 1 flying -> "What the?" -> "That's me, Caedrel! That's me!"
-    T(16.10, 17.55, fx=[              # 2 "Slam the ground" x3 -> count 1-2-3
-        dict(kind='count', at=0.05, dur=1.50, x=835, y=1240, size=86,
-             items=[[0.00, '1', 'deagzzz_money_lime'], [0.55, '2', 'deagzzz_pink_italic'], [0.94, '3', 'deagzzz_cyan_italic']]),
+    T(16.10, 17.55),                  # 2 "Slam the ground" x3  [C] riser builds under it
+    T(17.55, 18.65, fx=[              # 3 "BANG!"  [D] red flash + explosion + one real shake on the impact
+        dict(kind='wash', at=0.06, dur=0.50, color='#ff1f1f', intensity=0.85),
+        dict(kind='poori_shake', at=0.06, dur=0.45, intensity=0.55),
     ]),
-    T(17.55, 19.50),                  # 3 "BANG!" slam -> "Oh my god."
-    # 4 INSTANT REPLAY of the slam, half speed, no game audio
-    dict(aud=[], tail=2.00, v=[(17.30, 1280, 720, Z_FULL_GAME, None)], slowmo=2.0, split=SPLIT_T, float=False, zoom=0.0,
-         nocaps=True, fx=[dict(kind='action', at=0.0, dur=2.00, text='*INSTANT REPLAY*', color='#ff3b3b', font='rubik', anim='pop', y=1260)]),
+    # 4 [E] "Oh my god." -> cut to his face full screen, slow push-in, vine boom
+    dict(aud=[(18.65, 19.50)], nosnap=True, v=[(18.65, 268, 585, Z_FULL_CAM, None)], float=False, zoom=0.06, fx=[]),
     END(19.50, 268, 585, '1f480.png', 'THIS IS TOO OP!!'),
 ]
 END_SEG = len(SEGS) - 1
@@ -109,7 +110,11 @@ GLOBAL_FX = [
 MI = 'public/xs/sfx/mi/'
 VP = 'public/xs/sfx/vipfx/'
 SFX = [
-    dict(src=MI + 'vine_boom.mp3', seg=3, off=0.06, ss=0.06, len=0.90, vol=0.28),   # BANG (slam)
+    dict(src=MI + 'shock.mp3', seg=0, off=0.12, len=1.00, vol=0.30),                    # [A] lightning hit
+    dict(src=VP + 'to_infinity_and_beyond.mp3', seg=0, off=3.45, len=1.60, vol=0.32),   # [B] takes off
+    dict(src=MI + 'riser.mp3', seg=2, off=0.00, len=1.45, vol=0.22),                    # [C] slam build-up
+    dict(src=VP + 'explosion.mp3', seg=3, off=0.06, len=1.00, vol=0.35),                # [D] BANG
+    dict(src=MI + 'vine_boom.mp3', seg=4, off=0.05, ss=0.06, len=0.80, vol=0.28),       # [E] face cut
     dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False
