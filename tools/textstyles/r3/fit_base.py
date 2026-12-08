@@ -106,6 +106,7 @@ class BaseFit:
         q += [3, 3, 3, 0.8, 4, 6, 16, 0.5, 0.02, 0.0, 0.0]
         q += [1.0, 0.0]   # geometry: size multiplier, tracking delta (em)
         q += [0.3]        # tight (first) glow multiplier
+        q += [3.0, 0.3, 14.0, 0.25]   # glow OVER text: [r1, op1, r2, op2]
         return np.array(q, float)
 
     def bounds(self):
@@ -121,18 +122,21 @@ class BaseFit:
         lo += [-6, -6, 1.5, 0, -12, -12, 4, 0, 0, 0, 0]; hi += [12, 12, 12, 1.2, 20, 20, 45, 1.2, 0.22, 0.22, 0.22]
         lo += [0.9, -0.15]; hi += [1.2, 0.04]
         lo += [0.0]; hi += [1.0]
+        lo += [1.0, 0, 6.0, 0]; hi += [6.0, 1.2, 40.0, 1.0]
         return np.array(lo), np.array(hi)
 
     def style(self, q):
         st = copy.deepcopy(self.st0)
         k_so, k_sb, k_sd, k_go, k_gr, eb, k_bv, dsk = q[:8]
         st['_dskew'] = float(dsk)
-        sh = q[-14:-3]; col = R.rgb2hex(sh[8:11])
-        st['_gsize'] = float(q[-3]); st['_gtrack'] = float(q[-2])
+        sh = q[-18:-7]; col = R.rgb2hex(sh[8:11])
+        st['_gsize'] = float(q[-7]); st['_gtrack'] = float(q[-6])
+        ov = q[-4:]
+        st['glow_over'] = [dict(radius=float(ov[0]), opacity=float(ov[1])), dict(radius=float(ov[2]), opacity=float(ov[3]))]
         st['shadow'] = [dict(dx=float(sh[0]), dy=float(sh[1]), blur=float(sh[2]), spread=0.0, color=col, opacity=float(sh[3]), layer='back'),
                         dict(dx=float(sh[4]), dy=float(sh[5]), blur=float(sh[6]), spread=0.0, color=col, opacity=float(sh[7]), layer='back')]
         for gi, g in enumerate(st.get('glow', [])):
-            g['opacity'] = g['opacity'] * k_go * (float(q[-1]) if gi == 0 else 1.0); g['radius'] = g['radius'] * k_gr
+            g['opacity'] = g['opacity'] * k_go * (float(q[-5]) if gi == 0 else 1.0); g['radius'] = g['radius'] * k_gr
         st['font']['edge_blur_px'] = float(eb)
         st['finish'] = dict(st.get('finish', {}), edge_soften_px=min(0.15, st.get('finish', {}).get('edge_soften_px', 0.1)),
                             chroma_bleed=min(0.5, st.get('finish', {}).get('chroma_bleed', 0.0)))
@@ -211,7 +215,7 @@ class BaseFit:
         return max(2.0, w)
 
     def extent_err(self, q):
-        st = self.style(q); st = copy.deepcopy(st); st['glow'] = []; st['shadow'] = []
+        st = self.style(q); st = copy.deepcopy(st); st['glow'] = []; st['shadow'] = []; st['glow_over'] = []
         for k in st['slots']: st['slots'][k]['glow_scale'] = 0
         bg = self.f.bg; self.f.bg = np.zeros_like(bg)
         a = self.render(st).max(2); self.f.bg = bg
@@ -260,12 +264,12 @@ class BaseFit:
         bg_ = None
         for gs in (0.95, 1.0, 1.05, 1.1, 1.15):
             for gt in (-0.12, -0.09, -0.06, -0.03, 0.0, 0.03):
-                qq = q.copy(); qq[-3] = gs; qq[-2] = gt
+                qq = q.copy(); qq[-7] = gs; qq[-6] = gt
                 if self.extent_err(qq) > 6:   # line width must stay matched to the ref (px)
                     continue
                 l = float(np.mean(self.resid(qq) ** 2))
                 if bg_ is None or l < bg_[0]: bg_ = (l, gs, gt)
-        q[-3], q[-2] = bg_[1], bg_[2]
+        q[-7], q[-6] = bg_[1], bg_[2]
         print('GEO size x%.2f track %+.2f' % (bg_[1], bg_[2]), flush=True)
         bs = None
         for dk in (-8, -6, -4, -2, 0, 2, 4, 6, 8):

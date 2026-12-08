@@ -1053,6 +1053,25 @@ def render_frame_rgba(
         draw_stroke_layer(sl, slot_stroke_alphas[sl], slot_specs[sl]["stroke"], over_fill=True)
         draw_stroke_layer(sl, slot_stroke2_alphas[sl], slot_specs[sl]["stroke2"], over_fill=True)
 
+    # 5b. Optional glow OVER the text (Deep Glow on the layer itself): blurred copy of the finished
+    # text (fill + strokes) screened on top, so light blooms across the letters, not only behind them.
+    over_list = style.get("glow_over") or []
+    if over_list:
+        txt_mask = union_alpha.copy()
+        for sl in slot_alphas:
+            for sa in (slot_stroke_alphas[sl], slot_stroke2_alphas[sl]):
+                if sa is not None:
+                    txt_mask = np.maximum(txt_mask, sa)
+        txt = canvas_rgb * np.clip(txt_mask, 0.0, 1.0)[..., None]
+        for g in over_list:
+            op = float(g.get("opacity", 0.0)) * flicker_mult
+            if op <= 0.001:
+                continue
+            rad = float(g.get("radius", 6.0)) * scale_ss * fit_scale
+            gl = np.clip(gaussian_blur_sigma(txt, rad) * op, 0.0, 1.0)
+            canvas_rgb = 1.0 - (1.0 - np.clip(canvas_rgb, 0.0, 1.0)) * (1.0 - gl)
+            canvas_a = np.maximum(canvas_a, gl.max(axis=-1))
+
     # Merge emissive Deep Glow bloom cleanly into premultiplied RGBA!
     bloom_clipped = np.clip(bloom_rgb, 0.0, 1.35)
     outside_fill = np.clip(1.0 - union_alpha * 0.92, 0.0, 1.0)[..., None]
