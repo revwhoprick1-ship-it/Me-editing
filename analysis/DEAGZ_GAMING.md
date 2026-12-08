@@ -108,9 +108,5 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 ## Grade
 - **No colour grade for DeagzGaming** (user rule). Use `GRADE = 'null'` (a pass-through filter, so the clips still get cut). Do not use `None`: then the pre-cut clips are not made and the render fails.
 
-## Tone (user rule, v3 was rejected)
-- SUSSY clips stay in the deagzz style: funny because of the line, not a brainrot meme pile.
-- No floating emoji pops. Only the emoji inside the deagend ending text.
-- 2–3 SFX gags max. One unique moment.
-- deagzz-style songs only (chess, phonk, slowed, funk). No library meme tracks (Sneaky Snitch, Monkeys Spinning Monkeys, Curb).
-- Normal deagend ending.
+## Approved base (user)
+- gm1_v2 / gm2_v2 are the closest to the user's style. v3 (meme pile) and v4 (stripped down) both looked "AI". Start new gaming edits from the v2 project files (`git show 6172416:tools/xs/projects/gm1.py`). Endings: a short funny verdict plus one emoji, e.g. 😭 `*NO CONTEXT*` or 🤣 `*CHAT HEARD EVERYTHING*`.
