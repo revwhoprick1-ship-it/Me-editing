@@ -393,7 +393,11 @@ const resolveSlot = (style: DeagzzzStyleJson, slot: string) => {
     glow_color: ov?.glow_color ?? style.palette.glow_color,
     glow_scale: ov?.glow_scale ?? style.palette.glow_scale ?? 1,
     bevel: {...(style.bevel ?? {}), ...(ov?.bevel ?? {})},
-    stroke: {...(style.stroke ?? {}), ...(ov?.stroke ?? {})},
+    stroke: DEAGZ_DEFAULT.refLook
+      ? (isWhiteish(fillMid(ov?.fill ?? style.palette.fill))
+          ? {enabled: false, width: 0}
+          : {enabled: true, width: DEAGZ_DEFAULT.outlineW / 2, color: '#ffffff'})
+      : {...(style.stroke ?? {}), ...(ov?.stroke ?? {})},
     shine_sweep: {...(style.texture?.shine_sweep ?? {}), ...(ov?.shine_sweep ?? {})},
     turbulence: {...(style.texture?.turbulence ?? {}), ...(ov?.turbulence ?? {})},
   };
@@ -446,6 +450,28 @@ export const DEAGZ_DEFAULT = {
   shadowDy: 6,
   shadowBlur: 4,
   shadowOpacity: 0.85,
+  // ref3 ("The ending is CRAZY"): wide soft bloom in the FILL colour, soft dark shadow, lighter top.
+  refLook: true,
+  bloomWide: 34, bloomWideOp: 0.42,
+  bloomMid: 15, bloomMidOp: 0.38,
+  halo: 4, haloOp: 0.55,
+  topLift: 0.28,
+  soften: 0.12,       // colour fills pulled slightly toward white (ref pink-red, not neon)
+  outlineW: 6.0,      // thin white outline on colour words (ref units)
+};
+
+const DEAG_SOFTEN = 0.12;
+const mixWhite = (hex: string, k: number) => {
+  const [r, g, b] = hexToRgb(hex);
+  const m = (c: number) => Math.round(c + (255 - c) * k).toString(16).padStart(2, '0');
+  return `#${m(r)}${m(g)}${m(b)}`;
+};
+const fillMid = (f: FillSpec) => (f.type === 'solid' ? f.color : f.stops[Math.floor(f.stops.length / 2)][1]);
+const isWhiteish = (hex: string) => hexToRgb(hex).every((v) => v > 215);
+const liftFill = (f: FillSpec, k: number): FillSpec => {
+  const c0 = fillMid(f);
+  const c = isWhiteish(c0) ? c0 : mixWhite(c0, DEAG_SOFTEN);
+  return {type: 'linear_gradient', angle_deg: 180, stops: [[0, mixWhite(c, k)], [0.55, c], [1, c]]};
 };
 
 export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
@@ -558,6 +584,16 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
           `${((sh.dx ?? 0) * sc).toFixed(1)}px ${((sh.dy ?? 0) * sc).toFixed(1)}px ${((sh.blur ?? 6) * 2 * sc).toFixed(1)}px ${rgba(sh.color ?? '#000000', sh.opacity ?? 0.9)}`,
         );
       }
+    }
+    if (DEAGZ_DEFAULT.refLook) {
+      const D = DEAGZ_DEFAULT;
+      const fc = fillMid(sl.fill);
+      parts.push(`0px 0px ${(D.halo * sc).toFixed(1)}px ${rgba(fc, D.haloOp * flickerMult)}`);
+      parts.push(`0px 0px ${(D.bloomMid * sc).toFixed(1)}px ${rgba(fc, D.bloomMidOp * flickerMult)}`);
+      parts.push(`0px 0px ${(D.bloomWide * sc).toFixed(1)}px ${rgba(fc, D.bloomWideOp * flickerMult)}`);
+      parts.push(`${(3 * sc).toFixed(1)}px ${(6 * sc).toFixed(1)}px ${(14 * sc).toFixed(1)}px rgba(0,0,0,0.6)`);
+      parts.push(`${(5 * sc).toFixed(1)}px ${(8 * sc).toFixed(1)}px ${(6 * sc).toFixed(1)}px rgba(0,0,0,0.45)`);
+      return parts.join(', ');
     }
     if (sl.glow_scale > 0.001) {
       const D = DEAGZ_DEFAULT;
@@ -674,7 +710,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
         <div style={overStyle}>
           {runs.map((r, ri) => {
             const sl = resolveSlot(spec, r.slot);
-            const bg = fillToCssBackground(sl.fill);
+            const bg = fillToCssBackground(DEAGZ_DEFAULT.refLook ? liftFill(sl.fill, DEAGZ_DEFAULT.topLift) : sl.fill);
             const bev = sl.bevel;
             const bevFilter = bev.enabled && (bev.shadow_strength ?? 0) > 0.35
               ? `drop-shadow(${(1 * sc).toFixed(1)}px ${(1.5 * sc).toFixed(1)}px 0px ${rgba(bev.shadow_color ?? '#000000', (bev.shadow_strength ?? 0.4) * 0.65)})`
@@ -807,7 +843,11 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     .join(' ');
 
   const neonCol = resolveSlot(spec, 'base').glow_color || '#ffffff';
-  const filterParts = [
+  const filterParts = DEAGZ_DEFAULT.refLook ? [
+    `drop-shadow(${(2 * sc).toFixed(1)}px ${(4 * sc).toFixed(1)}px ${(5 * sc).toFixed(1)}px rgba(0,0,0,0.6))`,
+    Math.abs(flickerMult - 1) > 0.01 ? `brightness(${flickerMult.toFixed(3)})` : '',
+    blurId ? `url(#${blurId})` : '',
+  ].filter(Boolean).join(' ') : [
     `drop-shadow(0px 0px ${(DEAGZ_DEFAULT.neonRadius * sc).toFixed(1)}px ${rgba(neonCol, DEAGZ_DEFAULT.neonOpacity)})`,
     `drop-shadow(0px ${(DEAGZ_DEFAULT.dropGlowDy * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.dropGlowBlur * sc).toFixed(1)}px ${rgba(neonCol, DEAGZ_DEFAULT.dropGlowOpacity)})`,
     `drop-shadow(${(DEAGZ_DEFAULT.shadowDx * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.shadowDy * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.shadowBlur * sc).toFixed(1)}px ${rgba('#000000', DEAGZ_DEFAULT.shadowOpacity)})`,
