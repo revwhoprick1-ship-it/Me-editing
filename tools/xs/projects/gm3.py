@@ -109,7 +109,7 @@ SEGS = [
     T(21.15, 21.90, fx=[PZ(0.10), SH(0.10)]),
     # 12 friend's POV: "I can't do it, I can't do it."
     MV(22.95, 24.15),
-    # 13 "Faster, harder? ... No, no, no, almost!" — plays live, "ahh almost" meme over it (no pause)
+    # 13 "Faster, harder? ... No, no, no, almost!" — plays live
     T(35.05, 38.40, fx=[PZ(0.95), PZ(2.59), SH(2.59)]),
     # 16 deagend on Caedrel's face (centred), chess drop on frame 0
     dict(aud=[], tail=2.80, v=[(38.40, 184, 618, Z_FULL_CAM, None, 184)], slowmo=60.0, nocaps=True,
@@ -117,7 +117,7 @@ SEGS = [
              dict(kind='deagend', at=0.0, dur=2.80),
              dict(kind='overlay', at=0.0, dur=2.80, src='xs/overlays/snow.mp4', opacity=0.22, mode='deagend'),
              dict(kind='deagend_text', at=0.0, dur=2.80, src=E + '1f62d.png',
-                  text='*NOT YET WORTHY*', preset='deagzzz_ending_gold_sweep', size=68, y=440, echo=True),
+                  text='*NOT YET WORTHY*', preset='deagzzz_ending_gold_sweep', size=68, y=960, echo=True),
          ]),
 ]
 END_SEG = len(SEGS) - 1
@@ -134,8 +134,8 @@ MUSIC['start'] = round(91.95 - END_T, 3)        # chess beat drop on the ending'
 MUSIC['boost']['seg'] = END_SEG
 
 # caption colours rotate per line (not all yellow)
-_P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_money_lime', 'deagzzz_split_green_red',
-      'deagzzz_aura_crimson_bevel']   # no italic styles (user)
+_P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_italic', 'deagzzz_pink_italic',
+      'deagzzz_money_lime']   # never split_green_red / flag_tricolor (user: looks like the Italy flag)
 CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False)
                  for i in range(END_SEG)]
 
@@ -150,7 +150,6 @@ SFX = [
     dict(src=VP + 'punch.mp3', seg=5, off=0.11, ss=2.02, len=0.55, vol=0.45),   # HUSS 2
     dict(src=VP + 'punch.mp3', seg=6, off=0.08, ss=2.02, len=0.55, vol=0.50),   # HUSS 3
     dict(src=MI + 'vine_boom.mp3', seg=6, off=0.10, ss=0.06, len=0.90, vol=0.30),
-    dict(src='public/xs/sfx/meme/ahh-almost-pt2.mp3', seg=13, off=0.40, len=2.95, vol=0.80),   # over the live lift, no pause
     dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False

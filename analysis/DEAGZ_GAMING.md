@@ -118,7 +118,7 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Effects on key words: punch zoom (`poori_zoom` elastic) and a light `poori_shake` on the big words.
 - Caption highlight colours rotate per line (not all yellow).
 - Ending: face centred, text above the head.
-- No italic text styles (`deagzzz_cyan_italic`, `deagzzz_pink_italic`).
-- Meme SFX (e.g. "ahh almost") play over the live clip. Never pause/freeze the video for them.
+- Never `deagzzz_split_green_red` or `deagzzz_flag_tricolor` (looks like the Italy flag). Italic styles are fine.
+- Meme SFX play over the live clip, never pause the video for them, and only if they fit (the "ahh almost" was cut from gm3).
 - Hits on shouted words (e.g. each "HUSS!"): `punch.mp3` + a vine boom on the last one.
 - Renders with two videos per panel can fail with "disk space is low": render with lower concurrency (50 %) and a smaller OffthreadVideo cache.

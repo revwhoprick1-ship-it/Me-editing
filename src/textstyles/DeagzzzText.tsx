@@ -436,12 +436,16 @@ export interface DeagzzzTextProps {
 
 // "DeagzDefault" text look (user): a bit more neon glow + deeper shadow. Not too much.
 export const DEAGZ_DEFAULT = {
-  glowMult: 1.6,       // existing glow layers x1.6
-  neonRadius: 11,      // extra neon halo in the glow colour
-  neonOpacity: 0.9,
-  shadowDy: 6,         // extra soft drop shadow under everything
-  shadowBlur: 20,
-  shadowOpacity: 0.9,
+  glowMult: 1.0,       // style glow layers as designed (toned down from 1.6)
+  neonRadius: 6,       // small even halo in the glow colour
+  neonOpacity: 0.40,
+  dropGlowDy: 6,       // AE-style "drop glow": glow colour, pushed down
+  dropGlowBlur: 14,
+  dropGlowOpacity: 0.55,
+  shadowDx: 4,         // AE-style drop shadow: 135 deg, distance ~7, softness ~4
+  shadowDy: 6,
+  shadowBlur: 4,
+  shadowOpacity: 0.85,
 };
 
 export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
@@ -557,15 +561,14 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     }
     if (sl.glow_scale > 0.001) {
       const D = DEAGZ_DEFAULT;
-      parts.push(`0px 0px ${(D.neonRadius * sc).toFixed(1)}px ${rgba(sl.glow_color, clamp01(D.neonOpacity * Math.max(0.65, sl.glow_scale) * flickerMult))}`);
+      parts.push(`0px 0px ${(D.neonRadius * sc).toFixed(1)}px ${rgba(sl.glow_color, clamp01(D.neonOpacity * sl.glow_scale * flickerMult))}`);
       for (const g of spec.glow ?? []) {
         const gCol = g.color && g.color !== 'inherit' ? g.color : sl.glow_color;
         const r = Math.max(1, (g.radius ?? 14) * 1.65 * sc);
-        const op = clamp01((g.opacity ?? 0.5) * D.glowMult * Math.max(0.45, sl.glow_scale) * flickerMult);
+        const op = clamp01((g.opacity ?? 0.5) * D.glowMult * sl.glow_scale * flickerMult);
         parts.push(`0px 0px ${r.toFixed(1)}px ${rgba(gCol, op)}`);
       }
     }
-    parts.push(`0px ${(DEAGZ_DEFAULT.shadowDy * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.shadowBlur * sc).toFixed(1)}px ${rgba('#000000', DEAGZ_DEFAULT.shadowOpacity)}`);
     for (const sh of spec.shadow ?? []) {
       if (sh.layer !== 'under_fill') {
         parts.push(
@@ -806,7 +809,8 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
   const neonCol = resolveSlot(spec, 'base').glow_color || '#ffffff';
   const filterParts = [
     `drop-shadow(0px 0px ${(DEAGZ_DEFAULT.neonRadius * sc).toFixed(1)}px ${rgba(neonCol, DEAGZ_DEFAULT.neonOpacity)})`,
-    `drop-shadow(0px ${(DEAGZ_DEFAULT.shadowDy * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.shadowBlur * sc).toFixed(1)}px ${rgba('#000000', DEAGZ_DEFAULT.shadowOpacity)})`,
+    `drop-shadow(0px ${(DEAGZ_DEFAULT.dropGlowDy * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.dropGlowBlur * sc).toFixed(1)}px ${rgba(neonCol, DEAGZ_DEFAULT.dropGlowOpacity)})`,
+    `drop-shadow(${(DEAGZ_DEFAULT.shadowDx * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.shadowDy * sc).toFixed(1)}px ${(DEAGZ_DEFAULT.shadowBlur * sc).toFixed(1)}px ${rgba('#000000', DEAGZ_DEFAULT.shadowOpacity)})`,
     Math.abs(flickerMult - 1) > 0.01 ? `brightness(${flickerMult.toFixed(3)})` : '',
     blurId ? `url(#${blurId})` : '',
   ]
