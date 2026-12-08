@@ -1,0 +1,202 @@
+{
+ "name": "deagzzz_r3b_S08",
+ "display_name": "Red White-Stroke + Moving Lime",
+ "base_preset": "se_text4",
+ "usage": "caption / accent word",
+ "description": "Two-line Upright Bold caption based on se_text4 + poori_text_shine: coral-red letters with thick crisp white outer stroke on top, in-place evolving lime-yellow cloud shine over neon green with green bloom on bottom. Moving texture: fractal cloud noise that evolves in place (no sweep).",
+ "ref": {
+  "video": "limes.mp4",
+  "frame": 60,
+  "full_frame": 60,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WAIT IS HE SELLING\nGREEN APPLES?",
+  "cx": 732.918,
+  "cy": 155.732,
+  "ref_rot_deg": 0.276
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 80.012,
+  "tracking_em": 0.1085,
+  "word_gap_em": -0.0133,
+  "line_height": 1.1817,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 0.9963,
+  "edge_blur_px": 0.16851302529343906,
+  "alpha_gamma": 0.892
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 2,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "solid",
+   "color": "#f43e46"
+  },
+  "glow_color": "#ffffff",
+  "glow_scale": 0.22
+ },
+ "slots": {
+  "red+white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#f9121c"
+     ],
+     [
+      1.0,
+      "#fe111d"
+     ]
+    ]
+   },
+   "glow_color": "#ff6868",
+   "glow_scale": 2.0007912147742175,
+   "bevel": {
+    "enabled": false
+   },
+   "stroke": {
+    "enabled": true,
+    "width": 4.077088721418701,
+    "color": "#ffffff",
+    "position": "center",
+    "softness": 1.8
+   }
+  }
+ },
+ "bevel": {
+  "enabled": false
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.65
+ },
+ "shadow": [
+  {
+   "dx": 11.459599050514955,
+   "dy": 5.048549475545336,
+   "blur": 52.177904433278734,
+   "spread": 1.77,
+   "color": "#001805",
+   "opacity": 1.007850976856477,
+   "layer": "back"
+  },
+  {
+   "dx": 15.51060381041037,
+   "dy": 15.24296986230917,
+   "blur": 7.921645452753524,
+   "spread": 3.06,
+   "color": "#232c20",
+   "opacity": 0.787519919145429,
+   "layer": "back"
+  },
+  {
+   "dx": 6.082589729572694,
+   "dy": 16.155358321745073,
+   "blur": 29.187640027811092,
+   "color": "#000000",
+   "opacity": 0.4013951942458696,
+   "layer": "under_fill",
+   "attenuate_glow": 0.0
+  }
+ ],
+ "glow": [
+  {
+   "radius": 1.8022686183979082,
+   "opacity": 0.0029988005877072603,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 5.584324800912383,
+   "opacity": 1.2714914491878784,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 4.350718567952213,
+   "opacity": 1.0795682115746137,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.12,
+  "word_fade_s": 0.1,
+  "exit_fade_s": 0.12,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.2,
+  "float_rot_deg": 0.1
+ },
+ "finish": {
+  "edge_soften_px": 0.45,
+  "chroma_bleed": 1.4
+ },
+ "_dskew": -1.0322113909612582,
+ "r3": {
+  "stroke_position": "center",
+  "id": "S08",
+  "text": "STEP BACK!",
+  "lines": [
+   {
+    "font": "bold",
+    "fonts": [
+     "bold",
+     "bold"
+    ],
+    "size": 59.04002661421189,
+    "track": 0.1920265804350779,
+    "cx": 543.993136624858,
+    "cy": 53.29908755555425,
+    "skew": 0.7128274215767092,
+    "wgap": 0.1370429290916044
+   }
+  ],
+  "word_slots": [
+   "red+white",
+   "red+white"
+  ],
+  "from_presets": {
+   "red+white": [
+    "red_stroke_lime",
+    "line0"
+   ]
+  },
+  "metrics": {
+   "text": 50.26,
+   "near12": 43.2,
+   "pad": 33.73,
+   "base": "red_stroke_lime"
+  }
+ }
+}

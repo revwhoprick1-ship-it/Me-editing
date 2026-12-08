@@ -1,0 +1,327 @@
+{
+ "name": "deagzzz_r3b_S04",
+ "display_name": "White + Yellow Accent Caption",
+ "base_preset": "vipfx_text",
+ "usage": "caption / accent word",
+ "description": "Classic deagzzz house caption based on vipfx_text: crisp upright white words with a vivid yellow highlight on the key accent word, luminous yellow bloom, and heavy dark drop shadow.",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 1020,
+  "full_frame": 1028,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WHY THEY FILMING?",
+  "cx": 711.387,
+  "cy": 168.037,
+  "ref_rot_deg": 0.803
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 79.838,
+  "tracking_em": 0.1141,
+  "word_gap_em": -0.0221,
+  "line_height": 1.18,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 0.9943,
+  "edge_blur_px": 1.7216469013115296
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "solid",
+   "color": "#ffffff"
+  },
+  "glow_color": "#ffffff",
+  "glow_scale": 0.36
+ },
+ "slots": {
+  "white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#f3f2f6"
+     ],
+     [
+      1.0,
+      "#f2f0f2"
+     ]
+    ]
+   },
+   "glow_color": "#ffffff",
+   "glow_scale": 0.5808606769378584,
+   "bevel": {
+    "enabled": true,
+    "radius": 1.2,
+    "angle_deg": 56.6,
+    "bevel_profile": "round",
+    "highlight_color": "#dcd8d4",
+    "highlight_strength": 0.3558576697412616,
+    "highlight_blend": "normal",
+    "shadow_color": "#3f3b66",
+    "shadow_strength": 0.513794500693844,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#dcd8d4",
+    "inner_rim_strength": 0.115
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  },
+  "yellow": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#fffe12"
+     ],
+     [
+      1.0,
+      "#fffe2a"
+     ]
+    ]
+   },
+   "glow_color": "#fdf208",
+   "glow_scale": 0.32365469531756996,
+   "bevel": {
+    "enabled": true,
+    "radius": 1.2,
+    "angle_deg": 56.6,
+    "bevel_profile": "round",
+    "highlight_color": "#dcd8d4",
+    "highlight_strength": 0.3558576697412616,
+    "highlight_blend": "normal",
+    "shadow_color": "#3f3b66",
+    "shadow_strength": 0.513794500693844,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#dcd8d4",
+    "inner_rim_strength": 0.115
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  },
+  "pink+white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#fe6f67"
+     ],
+     [
+      1.0,
+      "#fe6261"
+     ]
+    ]
+   },
+   "glow_color": "#ff6868",
+   "glow_scale": 0.7848559339209061,
+   "bevel": {
+    "enabled": false
+   },
+   "stroke": {
+    "enabled": true,
+    "width": 6.796075645264943,
+    "color": "#ffffff",
+    "position": "center",
+    "softness": 1.8
+   }
+  }
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 1.2,
+  "angle_deg": 56.6,
+  "bevel_profile": "round",
+  "highlight_color": "#dcd8d4",
+  "highlight_strength": 0.178,
+  "highlight_blend": "normal",
+  "shadow_color": "#3f3b66",
+  "shadow_strength": 0.257,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#dcd8d4",
+  "inner_rim_strength": 0.115
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.7
+ },
+ "shadow": [
+  {
+   "dx": 0.9112778527963792,
+   "dy": 7.80529291308203,
+   "blur": 43.25517716900392,
+   "spread": 2.75,
+   "color": "#090b00",
+   "opacity": 1.0835247516884463,
+   "layer": "back"
+  },
+  {
+   "dx": 13.15409770123469,
+   "dy": 13.15409770123469,
+   "blur": 4.793801061315982,
+   "spread": 1.89,
+   "color": "#2a2622",
+   "opacity": 0.5805917611436385,
+   "layer": "back"
+  },
+  {
+   "dx": 10.539126471471167,
+   "dy": 6.180841088531963,
+   "blur": 19.641268237336313,
+   "color": "#000000",
+   "opacity": 0.4245346126069407,
+   "layer": "under_fill",
+   "attenuate_glow": 0.011
+  }
+ ],
+ "glow": [
+  {
+   "radius": 2.6484924641138945,
+   "opacity": 2.039260810583382,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 35.679690931647556,
+   "opacity": 1.6740841907106558,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 52.07036127559769,
+   "opacity": 0.37806520645646974,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.13,
+  "word_fade_s": 0.11,
+  "exit_fade_s": 0.12,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.5,
+  "float_rot_deg": 0.12
+ },
+ "finish": {
+  "edge_soften_px": 0.14,
+  "chroma_bleed": 1.15
+ },
+ "_dskew": 1.0475480272267248,
+ "r3": {
+  "stroke_position": "center",
+  "id": "S04",
+  "text": "THAT YOU DIDN'T SHOW UP\nTO COURT FOR",
+  "lines": [
+   {
+    "font": "bold",
+    "fonts": [
+     "bold",
+     "bold",
+     "bold",
+     "bold",
+     "bold"
+    ],
+    "size": 60.78045296210075,
+    "track": 0.08945473268709504,
+    "cx": 533.8899878237916,
+    "cy": 46.75369003248568,
+    "skew": 1.0345055078093623,
+    "wgap": 0.06663375990774127
+   },
+   {
+    "font": "bold",
+    "fonts": [
+     "bold",
+     "bold",
+     "bold"
+    ],
+    "size": 56.33686976285948,
+    "track": 0.1500244496537895,
+    "cx": 533.5815079245007,
+    "cy": 110.83563336409611,
+    "skew": 0.5088413675145593,
+    "wgap": 0.11633494840044323
+   }
+  ],
+  "word_slots": [
+   "white",
+   "white",
+   "yellow",
+   "yellow",
+   "yellow",
+   "white",
+   "pink+white",
+   "white"
+  ],
+  "from_presets": {
+   "white": [
+    "white_yellow_accent",
+    "base"
+   ],
+   "yellow": [
+    "white_yellow_accent",
+    "accent"
+   ],
+   "pink+white": [
+    "red_stroke_lime",
+    "line0"
+   ]
+  },
+  "metrics": {
+   "text": 24.31,
+   "near12": 23.56,
+   "pad": 22.25,
+   "base": "white_yellow_accent"
+  }
+ }
+}

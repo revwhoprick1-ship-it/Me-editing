@@ -1,0 +1,250 @@
+{
+ "name": "deagzzz_r3b_S17",
+ "display_name": "Cyan Italic Caption",
+ "base_preset": "se_text3",
+ "usage": "caption",
+ "description": "BoldItalic + forward-skewed electric cyan caption based on se_text3 cyan: saturated cyan-to-sky gradient, cyan Deep Glow bloom, and crisp jet-black drop shadow.",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 980,
+  "full_frame": 988,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WHAT ARE THEY FILMING",
+  "cx": 705.212,
+  "cy": 169.004,
+  "ref_rot_deg": 0.841
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-BoldItalic.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": true,
+  "size": 83.73,
+  "tracking_em": 0.0954,
+  "word_gap_em": -0.028,
+  "line_height": 1.176,
+  "skew_deg": -0.066,
+  "uppercase": true,
+  "stretch_x": 0.9898,
+  "edge_blur_px": 1.3795713704639054,
+  "alpha_gamma": 1.338
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "linear_gradient",
+   "angle_deg": 180,
+   "stops": [
+    [
+     0.0,
+     "#43ffff"
+    ],
+    [
+     0.25,
+     "#12fcfd"
+    ],
+    [
+     0.5,
+     "#09f2fd"
+    ],
+    [
+     0.75,
+     "#08e1fd"
+    ],
+    [
+     1.0,
+     "#0ad5fc"
+    ]
+   ]
+  },
+  "glow_color": "#00a997",
+  "glow_scale": 1.0
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 3.54,
+  "angle_deg": 74.8,
+  "bevel_profile": "round",
+  "highlight_color": "#e0cfd0",
+  "highlight_strength": 0.523,
+  "highlight_blend": "normal",
+  "shadow_color": "#360100",
+  "shadow_strength": 0.35,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#e0cfd0",
+  "inner_rim_strength": 0.068
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.7
+ },
+ "shadow": [
+  {
+   "dx": 5.735012537230737,
+   "dy": 6.839707575139937,
+   "blur": 28.209303642192584,
+   "spread": 3.17,
+   "color": "#00000f",
+   "opacity": 1.25731785999635,
+   "layer": "back"
+  },
+  {
+   "dx": 3.27177764419065,
+   "dy": 0.05170912943404763,
+   "blur": 33.060292288079005,
+   "spread": 1.82,
+   "color": "#000000",
+   "opacity": 0.48338860207730505,
+   "layer": "back"
+  },
+  {
+   "dx": 4.108525375032512,
+   "dy": 3.8170739182224245,
+   "blur": 19.03610710328888,
+   "color": "#000000",
+   "opacity": 0.6559367644986003,
+   "layer": "under_fill",
+   "attenuate_glow": 0.432
+  }
+ ],
+ "glow": [
+  {
+   "radius": 7.305186041344098,
+   "opacity": 0.9902422237607292,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 27.423436488537767,
+   "opacity": 2.176336421536982,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 28.911529941404158,
+   "opacity": 0.5985382757296829,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.13,
+  "word_fade_s": 0.11,
+  "exit_fade_s": 0.14,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.5,
+  "float_rot_deg": 0.12
+ },
+ "finish": {
+  "edge_soften_px": 0.1,
+  "chroma_bleed": 1.68
+ },
+ "slots": {
+  "cyan": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#05fefe"
+     ],
+     [
+      1.0,
+      "#03fefe"
+     ]
+    ]
+   },
+   "glow_color": "#00a997",
+   "glow_scale": 1.0033418371055562,
+   "bevel": {
+    "enabled": true,
+    "radius": 3.54,
+    "angle_deg": 74.8,
+    "bevel_profile": "round",
+    "highlight_color": "#e0cfd0",
+    "highlight_strength": 0.0004181950860686742,
+    "highlight_blend": "normal",
+    "shadow_color": "#360100",
+    "shadow_strength": 0.0002798628683059961,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#e0cfd0",
+    "inner_rim_strength": 0.068
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  }
+ },
+ "_dskew": -0.12103225992376032,
+ "r3": {
+  "stroke_position": null,
+  "id": "S17",
+  "text": "HEY SPEED!",
+  "lines": [
+   {
+    "font": "bold",
+    "fonts": [
+     "bold",
+     "bold"
+    ],
+    "size": 54.4121695220876,
+    "track": 0.10739338250647466,
+    "cx": 551.0343464354603,
+    "cy": 48.75424748577416,
+    "skew": 0.42793995811852825,
+    "wgap": 0.10269646297412457
+   }
+  ],
+  "word_slots": [
+   "cyan",
+   "cyan"
+  ],
+  "from_presets": {
+   "cyan": [
+    "cyan_italic",
+    null
+   ]
+  },
+  "metrics": {
+   "text": 11.78,
+   "near12": 19.19,
+   "pad": 15.54,
+   "base": "cyan_italic"
+  }
+ }
+}

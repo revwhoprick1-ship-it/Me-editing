@@ -1,0 +1,289 @@
+{
+ "name": "deagzzz_r3b_S16",
+ "display_name": "White + Yellow Accent Caption",
+ "base_preset": "vipfx_text",
+ "usage": "caption / accent word",
+ "description": "Classic deagzzz house caption based on vipfx_text: crisp upright white words with a vivid yellow highlight on the key accent word, luminous yellow bloom, and heavy dark drop shadow.",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 1020,
+  "full_frame": 1028,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WHY THEY FILMING?",
+  "cx": 711.387,
+  "cy": 168.037,
+  "ref_rot_deg": 0.803
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 79.838,
+  "tracking_em": 0.1141,
+  "word_gap_em": -0.0221,
+  "line_height": 1.18,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 0.9943,
+  "edge_blur_px": 2.998800587730379
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "solid",
+   "color": "#ffffff"
+  },
+  "glow_color": "#ffffff",
+  "glow_scale": 0.36
+ },
+ "slots": {
+  "white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#f1f0f1"
+     ],
+     [
+      1.0,
+      "#f1f0f1"
+     ]
+    ]
+   },
+   "glow_color": "#ffffff",
+   "glow_scale": 0.5129502432709314,
+   "bevel": {
+    "enabled": true,
+    "radius": 1.2,
+    "angle_deg": 56.6,
+    "bevel_profile": "round",
+    "highlight_color": "#dcd8d4",
+    "highlight_strength": 0.008080781850504594,
+    "highlight_blend": "normal",
+    "shadow_color": "#3f3b66",
+    "shadow_strength": 0.01166719626730158,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#dcd8d4",
+    "inner_rim_strength": 0.115
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  },
+  "red": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#ec0311"
+     ],
+     [
+      1.0,
+      "#eb0e13"
+     ]
+    ]
+   },
+   "glow_color": "#ff0000",
+   "glow_scale": 0.7265854341548272,
+   "bevel": {
+    "enabled": true,
+    "radius": 5.18,
+    "angle_deg": 95.3,
+    "bevel_profile": "round",
+    "highlight_color": "#f5a720",
+    "highlight_strength": 0.03867879852039278,
+    "highlight_blend": "normal",
+    "shadow_color": "#752017",
+    "shadow_strength": 0.01765968617891173,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#f5a720",
+    "inner_rim_strength": 0.033
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#000000",
+    "position": "outside",
+    "softness": 0.7
+   }
+  }
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 1.2,
+  "angle_deg": 56.6,
+  "bevel_profile": "round",
+  "highlight_color": "#dcd8d4",
+  "highlight_strength": 0.178,
+  "highlight_blend": "normal",
+  "shadow_color": "#3f3b66",
+  "shadow_strength": 0.257,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#dcd8d4",
+  "inner_rim_strength": 0.115
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.7
+ },
+ "shadow": [
+  {
+   "dx": 0.9238582864896403,
+   "dy": 7.913047062541701,
+   "blur": 37.859274972879945,
+   "spread": 2.75,
+   "color": "#090b00",
+   "opacity": 1.3951943419407316,
+   "layer": "back"
+  },
+  {
+   "dx": 13.335693526720025,
+   "dy": 13.335693526720025,
+   "blur": 4.19579445569116,
+   "spread": 1.89,
+   "color": "#2a2622",
+   "opacity": 0.7475956030194364,
+   "layer": "back"
+  },
+  {
+   "dx": 10.684621922010622,
+   "dy": 6.266169247494952,
+   "blur": 17.19110228373461,
+   "color": "#000000",
+   "opacity": 0.546649523736505,
+   "layer": "under_fill",
+   "attenuate_glow": 0.011
+  }
+ ],
+ "glow": [
+  {
+   "radius": 2.476573514395841,
+   "opacity": 2.578405773650697,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 33.363650741106234,
+   "opacity": 2.1166828296331914,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 48.6903698490654,
+   "opacity": 0.4780190479240056,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.13,
+  "word_fade_s": 0.11,
+  "exit_fade_s": 0.12,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.5,
+  "float_rot_deg": 0.12
+ },
+ "finish": {
+  "edge_soften_px": 0.14,
+  "chroma_bleed": 1.15
+ },
+ "_dskew": -1.089450551286749,
+ "r3": {
+  "stroke_position": null,
+  "id": "S16",
+  "text": "IT'S THE ACTUAL JAIL\nDAWG",
+  "lines": [
+   {
+    "font": "bolditalic",
+    "fonts": [
+     "bolditalic",
+     "bolditalic",
+     "bolditalic",
+     "bolditalic"
+    ],
+    "size": 57.450302912309546,
+    "track": 0.1681550717267564,
+    "cx": 528.1215835965787,
+    "cy": 40.63369192478331,
+    "skew": -1.1387017840827096,
+    "wgap": 0.07572300299083368
+   },
+   {
+    "font": "bolditalic",
+    "fonts": [
+     "bolditalic"
+    ],
+    "size": 58.40727920180046,
+    "track": 0.07621235847500879,
+    "cx": 522.3640215858154,
+    "cy": 105.75531753180883,
+    "skew": -0.34247195410671694,
+    "wgap": 0.49962158856449224
+   }
+  ],
+  "word_slots": [
+   "white",
+   "white",
+   "red",
+   "red",
+   "white"
+  ],
+  "from_presets": {
+   "white": [
+    "white_yellow_accent",
+    "base"
+   ],
+   "red": [
+    "checking_orange_type",
+    null
+   ]
+  },
+  "metrics": {
+   "text": 25.48,
+   "near12": 29.15,
+   "pad": 22.56,
+   "base": "white_yellow_accent"
+  }
+ }
+}
