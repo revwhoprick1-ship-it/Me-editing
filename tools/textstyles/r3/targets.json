@@ -1,0 +1,603 @@
+[
+ {
+  "id": "S01",
+  "n": 13,
+  "text": "WHY WE GETTING\nPULLED OVER FOR?",
+  "roi": [
+   640,
+   800
+  ],
+  "cls": [
+   "white",
+   "white",
+   "pink",
+   "redor",
+   "redor",
+   "white"
+  ],
+  "stroke": [
+   null,
+   null,
+   "white",
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "bi",
+   "bi",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S02",
+  "n": 25,
+  "text": "WELL IT LOOKS LIKE\nTHAT YOU HAD A",
+  "roi": [
+   640,
+   800
+  ],
+  "skip": true
+ },
+ {
+  "id": "S03",
+  "n": 33,
+  "text": "UNPAID SPEEDING TICKET",
+  "roi": [
+   660,
+   780
+  ],
+  "cls": [
+   "redor",
+   "redor",
+   "redor"
+  ],
+  "stroke": [
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S04",
+  "n": 47,
+  "text": "THAT YOU DIDN'T SHOW UP\nTO COURT FOR",
+  "roi": [
+   640,
+   800
+  ],
+  "cls": [
+   "white",
+   "white",
+   "yellow",
+   "yellow",
+   "yellow",
+   "white",
+   "pink",
+   "white"
+  ],
+  "stroke": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   "white",
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "b",
+   "b",
+   "b",
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S05",
+  "n": 52,
+  "text": "WHAT?",
+  "roi": [
+   690,
+   780
+  ],
+  "cls": [
+   "yellow"
+  ],
+  "stroke": [
+   null
+  ],
+  "fonts": [
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S06",
+  "n": 62,
+  "text": "TURN AROUND\nFOR A SEC",
+  "roi": [
+   640,
+   790
+  ],
+  "cls": [
+   "pink",
+   "pink",
+   "white",
+   "white",
+   "white"
+  ],
+  "stroke": [
+   "white",
+   "white",
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false,
+  "xclip": [
+   250,
+   830
+  ]
+ },
+ {
+  "id": "S07",
+  "n": 82,
+  "text": "*GETTING ARRESTED*",
+  "roi": [
+   660,
+   770
+  ],
+  "cls": [
+   "redor",
+   "redor"
+  ],
+  "stroke": [
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S08",
+  "n": 103,
+  "text": "STEP BACK!",
+  "roi": [
+   670,
+   775
+  ],
+  "cls": [
+   "red",
+   "red"
+  ],
+  "stroke": [
+   "white",
+   "white"
+  ],
+  "fonts": [
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S09",
+  "n": 117,
+  "text": "OH HELL NAW!",
+  "roi": [
+   670,
+   775
+  ],
+  "cls": [
+   "red",
+   "red",
+   "red"
+  ],
+  "stroke": [
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S10",
+  "n": 134,
+  "text": "YOU HAVE A “WARRENT”",
+  "roi": [
+   670,
+   775
+  ],
+  "skip": true
+ },
+ {
+  "id": "S11",
+  "n": 151,
+  "text": "WHAT SPEEDING TICKET?",
+  "roi": [
+   670,
+   775
+  ],
+  "cls": [
+   "white",
+   "pink",
+   "pink"
+  ],
+  "stroke": [
+   null,
+   "white",
+   "white"
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S12",
+  "n": 166,
+  "text": "I NEVER SPEEDING\nIN MY DAY IN MY LIFE",
+  "roi": [
+   640,
+   800
+  ],
+  "cls": [
+   "red",
+   "red",
+   "red",
+   "white",
+   "white",
+   "white",
+   "white",
+   "white",
+   "white"
+  ],
+  "stroke": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S13",
+  "n": 211,
+  "text": "BRO CALL MY DAD!",
+  "roi": [
+   620,
+   820
+  ],
+  "cls": [
+   "red",
+   "red",
+   "red",
+   "red"
+  ],
+  "stroke": [
+   "white",
+   "white",
+   "white",
+   "white"
+  ],
+  "xclip": [
+   150,
+   940
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S14",
+  "n": 231,
+  "text": "BRO AIN'T NO\nF*CKING WAY BRUH",
+  "roi": [
+   640,
+   800
+  ],
+  "cls": [
+   "pink",
+   "pink",
+   "pink",
+   "red",
+   "white",
+   "white"
+  ],
+  "stroke": [
+   "white",
+   "white",
+   "white",
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "b",
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S15",
+  "n": 250,
+  "text": "(CAMERAMAN)\nBRO SPEED I DIDN'T\nSIGN UP FOR THIS DUDE",
+  "roi": [
+   590,
+   800
+  ],
+  "skip": true
+ },
+ {
+  "id": "S16",
+  "n": 279,
+  "text": "IT'S THE ACTUAL JAIL\nDAWG",
+  "roi": [
+   640,
+   790
+  ],
+  "cls": [
+   "white",
+   "white",
+   "red",
+   "red",
+   "white"
+  ],
+  "stroke": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S17",
+  "n": 309,
+  "text": "HEY SPEED!",
+  "roi": [
+   670,
+   775
+  ],
+  "cls": [
+   "cyan",
+   "cyan"
+  ],
+  "stroke": [
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S18",
+  "n": 333,
+  "text": "WELCOME TO MY PRISON",
+  "roi": [
+   670,
+   775
+  ],
+  "cls": [
+   "cyanw",
+   "cyanw",
+   "cyanw",
+   "cyanw"
+  ],
+  "stroke": [
+   null,
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S19",
+  "n": 392,
+  "text": "YOU ALWAYS FAIL\nMR.BEAST",
+  "roi": [
+   640,
+   800
+  ],
+  "cls": [
+   "pink",
+   "pink",
+   "pink",
+   "cyan"
+  ],
+  "stroke": [
+   "white",
+   "white",
+   "white",
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S20",
+  "n": 407,
+  "text": "MAKE SURE\nYOU CLOSE THE DOOR",
+  "roi": [
+   640,
+   800
+  ],
+  "cls": [
+   "yellow",
+   "yellow",
+   "white",
+   "red",
+   "white",
+   "white"
+  ],
+  "stroke": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "b",
+   "b",
+   "b"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S21",
+  "n": 465,
+  "text": "*TRYING TO ESCAPE*",
+  "roi": [
+   100,
+   195
+  ],
+  "cls": [
+   "greeny",
+   "greeny",
+   "greeny"
+  ],
+  "stroke": [
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S22",
+  "n": 505,
+  "text": "*WAIT FOR IT*",
+  "roi": [
+   100,
+   195
+  ],
+  "cls": [
+   "redor",
+   "redor",
+   "redor"
+  ],
+  "stroke": [
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi"
+  ],
+  "skip": false
+ },
+ {
+  "id": "S23",
+  "n": 585,
+  "text": "*RIP MR.BEAST*",
+  "roi": [
+   215,
+   310
+  ],
+  "cls": [
+   "red",
+   "red"
+  ],
+  "stroke": [
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b"
+  ],
+  "skip": false
+ }
+]
