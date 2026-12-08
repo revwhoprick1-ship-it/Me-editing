@@ -13,3 +13,6 @@ DeagzDefault = everything in `analysis/DEAGZZZ_STYLE.md` + `analysis/neon19/UNIQ
 ## Sub-genres
 - **DeagzGaming:** gaming clips. See `analysis/DEAGZ_GAMING.md`.
 - **Ending text:** in the middle of the frame.
+
+## Text styles — APPROVED ONLY (Dec 8)
+Only S01 S03 S06 S08 S13 S17 S18 S20 S21 S23 (r3). Captions rotate S01 S06 S20 S03 S08 S13 S17 S18; asterisk/ending S21 S23. Render with `tools/textstyles/r3/caption.py`.

@@ -10,6 +10,9 @@ This file loads into every session. It points to what the user has already train
 - **Remotion port:** `src/textstyles/DeagzzzText.tsx`. It is only an approximation of render_text.py.
   - Never "tweak the look" there without a side-by-side still vs the ref.
 - **Training log and pass bars:** `analysis/NEON_TASK_16.md`, `analysis/neon16/PROGRESS.txt`.
+- **APPROVED styles ONLY (user, Dec 8):** S01 S03 S06 S08 S13 S17 S18 S20 S21 S23 (r3 fitted, `tools/textstyles/r3/styles/`).
+  - Use only these for DeagzGaming + DeagzDefault. Captions: S01 S06 S20 S03 S08 S13 S17 S18. Asterisk/ending: S21 S23.
+  - Render: `tools/textstyles/r3/caption.py` (exact PNG via render_text.py).
 - **New styles from a new ref:** same method.
   1. Same words on the same frame.
   2. REF | REPLICA | diff.

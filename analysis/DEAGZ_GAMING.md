@@ -143,3 +143,6 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Captions ALWAYS near the middle (CAP_Y ~930-1060), never moved lower, even if they cover the face a bit.
 - Soft facecam sources: GRADE='unsharp=7:7:1.0:5:5:0' (sharpen only, no colour change).
 - Default BGM for DeagzGaming: chess (joyful-chess-slowed, drop 91.95 s on the ending).
+
+## Text styles — APPROVED ONLY (Dec 8)
+Only S01 S03 S06 S08 S13 S17 S18 S20 S21 S23 (r3). Captions rotate S01 S06 S20 S03 S08 S13 S17 S18; asterisk/ending S21 S23. Render with `tools/textstyles/r3/caption.py`.
