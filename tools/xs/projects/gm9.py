@@ -1,4 +1,4 @@
-"""DeagzGaming -> gm9 (Reach: Ohnepixel x Caedrel): Ohnepixel finds the INFINITE Last Gasp Pistol in the Infinity Tower and asks Caedrel for it.
+"""DeagzGaming -> gm9 (Reach: Ohnepixel x Caedrel): Caedrel finds the INFINITE Last Gasp Pistol in the Infinity Tower and asks Ohnepixel for it.
 """
 NAME = 'gm9'
 SRC = 'footage/gaming/pistol.mp4'
@@ -22,7 +22,7 @@ FIX = {}
 COLORS = {}
 LINE_CHARS = 18
 MAX_WORDS = 4
-BREAK_BEFORE = ['OH', 'WAIT', 'GOLD', "I'VE", 'INFINITY', 'POWERFUL', 'CAEDREL', 'USE']
+BREAK_BEFORE = ['OH', 'WAIT', 'GOLD', "I'VE", 'INFINITY', 'POWERFUL', 'OHNEPIXEL', 'USE']
 
 CAP_Y = 930
 CAP_STYLE = dict(preset='deagzzz_white_yellow_accent', size=66)
@@ -84,11 +84,11 @@ SEGS = [
         dict(kind='whiteflash', at=0.0, dur=0.15),
         dict(kind='circle', at=0.06, dur=1.24, okeys=[[0.0, 395, 860], [1.24, 395, 860]], rx=230, ry=140, color='#ff1f1f'),
     ]),
-    T(22.05, 24.80),                  # 5 "Powerful revolver, oh my god, Caedrel, can I have it?" -> riser
+    T(22.05, 24.80),                  # 5 "Powerful revolver, oh my god, Ohnepixel, can I have it?" -> riser
     T(26.10, 27.30, fx=[              # 6 "Yeah, yeah, yeah, yeah, use it." -> green flash + yessir
         dict(kind='wash', at=0.05, dur=0.45, color='#24ff18', intensity=0.75),
     ]),
-    END(27.30, 290, 620, '1f62d.png', '*CAEDREL IS THE GOAT*'),
+    END(27.30, 290, 620, '1f62d.png', '*OHNEPIXEL IS THE GOAT*'),
 ]
 END_SEG = len(SEGS) - 1
 FACE_SEG = -1
