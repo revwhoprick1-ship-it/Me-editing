@@ -127,3 +127,10 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 ## Key-word effects (user note)
 - Punch zoom / shake ONLY on 1-3 real key words per video (the scream, the payoff word, the verdict word).
 - Never on the last word of every sentence. No spam.
+
+## gm6 feedback (Dec 8)
+- Music lower: `rel_db=-9.0` for gaming clips (was -3.5; user said lessen BGM).
+- Punch zoom / shake looked bad. Use real deagzz unique moments instead (see `neon19/UNIQUE_MOMENTS.md`):
+  flash-forward cold open + rewind + `*X SECONDS EARLIER*`, red ring on the key player, `*INSTANT REPLAY*` slow-mo of the big play, name tags, WASTED gag.
+- Every gaming edit needs 2-3 of these, picked to fit the clip.
+- Render: always 30 fps, same quality, 4 cores (`--concurrency=4`).

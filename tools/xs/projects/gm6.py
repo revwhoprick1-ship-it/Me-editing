@@ -14,7 +14,7 @@ GRADE = 'null'                 # DeagzGaming: no colour grade
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 
-UNIQUE = 'silent action: *FIRES HIMSELF UP* asterisk as the cannon launches him onto the last team (the build-up peak right before the wipe)'
+UNIQUE = 'deagzz moments: flash-forward cold open (team wipe) + rewind, red ring on the last guy on top, *INSTANT REPLAY* of the wipe at half speed'
 
 STEMS = [('footage/gaming/granade_stem.wav', 0.0, 49.1)]
 WORDS = [('footage/gaming/granade_hand.words.json', 0.0)]   # hand-timed from loudness peaks
@@ -29,7 +29,7 @@ CAP_Y = 930
 CAP_STYLE = dict(preset='deagzzz_white_yellow_accent', size=66)
 CAP_TRACK = False
 
-MUSIC = dict(src='public/music/funk-do-balkan.mp3', start=0.0, rate=1.0, rel_db=-3.5, fade_out=0.40,
+MUSIC = dict(src='public/music/funk-do-balkan.mp3', start=0.0, rate=1.0, rel_db=-9.0, fade_out=0.40,
              boost=dict(seg=0, off=0.0, db=1.5, bass_db=1.0))
 DUCK = False
 SFX_NORM = True
@@ -68,22 +68,31 @@ def END(t, cx, cy, emo, text, dur=2.80):
              preset='deagzzz_ending_gold_sweep', size=68, y=960, echo=True)])
 
 SEGS = [
-    # 0 HOOK: "Caedrel, what do we do? You have a grenade? I'm gonna fire us up."
-    T(0.80, 4.55, fx=[
-        dict(kind='title', at=0.0, dur=3.20, text='THE LAST TEAM THOUGHT THEY WERE SAFE UP THERE',
+    # 0 FLASH-FORWARD cold open: the team wipe ("Nice Caedrel!"), then rewind
+    T(38.45, 39.35, fx=[
+        dict(kind='title', at=0.0, dur=3.60, text='THE LAST TEAM THOUGHT THEY WERE SAFE UP THERE',
              src=E + '1f440.png', preset='deagzzz_yellow_shine', size=42, y=264),
     ]),
-    T(6.30, 8.70),                    # 1 "We can't go up there." / "I have a bubble, calm down."
-    T(9.10, 10.40, fx=[PZ(0.88)]),    # 2 launch: "What the F*CK?"
-    T(10.40, 16.90),                  # 3 drop in, bubble, knock -> "Nice, he's dead. But his teammate is gonna come."
+    # 1 HOOK line: "Caedrel, what do we do? You have a grenade? I'm gonna fire us up."
+    T(0.80, 4.55, fx=[
+        dict(kind='rewind', at=0.0, dur=0.70),
+        dict(kind='action', at=0.0, dur=1.10, text='*30 SECONDS EARLIER*', color='#ffe14d', font='rubik', anim='pop', y=1260),
+    ]),
+    T(6.30, 8.70),                    # 2 "We can't go up there." / "I have a bubble, calm down."
+    T(9.10, 16.90),                   # 3 launch "What the F*CK?" -> bubble, knock -> "Nice, he's dead. But his teammate is gonna come."
     T(23.50, 24.35),                  # 4 "Where's the other guy?"
     T(25.55, 26.65),                  # 5 "We only killed one, right?"
     T(31.90, 32.85),                  # 6 "Let's find the other guy, bro."
-    T(34.10, 38.05, fx=[              # 7 "Maybe he's still on top." -> cannon -> "Here he is!"
-        dict(kind='action', at=0.40, dur=2.40, text='*FIRES HIMSELF UP*', color='#ffe14d', font='rubik', anim='pop', y=1260),
+    T(34.10, 38.05, fx=[              # 7 "Maybe he's still on top." -> cannon -> "Here he is!" (red ring on him)
+        dict(kind='action', at=0.0, dur=1.25, text='*FIRES HIMSELF UP*', color='#ffe14d', font='rubik', anim='pop', y=1260),
+        dict(kind='circle', at=1.33, dur=0.80, okeys=[[0.0, 470, 1430], [0.10, 478, 1435], [0.32, 380, 1395], [0.80, 375, 1395]],
+             rx=70, ry=90, color='#ff1f1f'),
     ]),
-    T(38.05, 39.90, fx=[PZ(1.42), SH(1.42, 0.45)]),   # 8 ENEMY TEAM WIPED: "130! Nice Caedrel! TEAMWORK!"
-    T(40.95, 44.45),                  # 9 "Heal, heal, heal! We need heals!" (standing in fire) "I can heal you."
+    T(38.05, 39.90),                  # 8 ENEMY TEAM WIPED: "130! Nice Caedrel! Teamwork!"
+    # 9 INSTANT REPLAY of the wipe, half speed, no game audio
+    dict(aud=[], tail=2.00, v=[(37.70, 1280, 720, Z_FULL_GAME, None)], slowmo=2.0, split=SPLIT_T, float=False, zoom=0.0,
+         nocaps=True, fx=[dict(kind='action', at=0.0, dur=2.00, text='*INSTANT REPLAY*', color='#ff3b3b', font='rubik', anim='pop', y=1260)]),
+    T(40.95, 44.45),                  # 10 "Heal, heal, heal! We need heals!" (standing in fire) "I can heal you."
     END(44.45, 252, 626, '1f480.png', '*CASUAL TEAMWORK*'),
 ]
 END_SEG = len(SEGS) - 1
@@ -112,7 +121,8 @@ GLOBAL_FX = [
 MI = 'public/xs/sfx/mi/'
 VP = 'public/xs/sfx/vipfx/'
 SFX = [
-    dict(src=MI + 'vine_boom.mp3', seg=8, off=1.42, ss=0.06, len=0.90, vol=0.30),   # TEAMWORK (payoff)
+    dict(src=VP + 'whoosh.mp3', seg=1, off=0.00, len=0.60, vol=0.30),            # rewind
+    dict(src=MI + 'vine_boom.mp3', seg=8, off=1.42, ss=0.06, len=0.90, vol=0.28),   # TEAMWORK (payoff)
     dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False
