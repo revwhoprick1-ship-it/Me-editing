@@ -104,10 +104,12 @@ class BaseFit:
             q += list(self.c0[k][0]) + list(self.c0[k][1]) + [sp['glow_scale'], sw] + list((self.c0[k][0] + self.c0[k][1]) / 2)
         # free shadow: tight drop [dx,dy,blur,op] + soft [dx,dy,blur,op] + colour rgb
         q += [3, 3, 3, 0.8, 4, 6, 16, 0.5, 0.02, 0.0, 0.0]
+        q += [1.0, 0.0]   # geometry: size multiplier, tracking delta (em)
+        q += [0.3]        # tight (first) glow multiplier
         return np.array(q, float)
 
     def bounds(self):
-        lo = [0.999, 0.999, 0.999, 0, 1.0, 0, 0, -10]; hi = [1.001, 1.001, 1.001, 1.2, 2.5, 0.45, 1.2, 10]
+        lo = [0.999, 0.999, 0.999, 0, 1.0, 0, 0, -10]; hi = [1.001, 1.001, 1.001, 0.8, 2.5, 0.45, 1.2, 10]
         for k in self.keys:
             st = '+' in k
             c = np.concatenate(self.c0[k])
@@ -117,17 +119,20 @@ class BaseFit:
             gc = (self.c0[k][0] + self.c0[k][1]) / 2   # glow colour = letter colour (locked)
             lo += list(gc - 1e-3); hi += list(gc + 1e-3)
         lo += [-6, -6, 1.5, 0, -12, -12, 4, 0, 0, 0, 0]; hi += [12, 12, 12, 1.2, 20, 20, 45, 1.2, 0.22, 0.22, 0.22]
+        lo += [0.9, -0.15]; hi += [1.2, 0.04]
+        lo += [0.0]; hi += [1.0]
         return np.array(lo), np.array(hi)
 
     def style(self, q):
         st = copy.deepcopy(self.st0)
         k_so, k_sb, k_sd, k_go, k_gr, eb, k_bv, dsk = q[:8]
         st['_dskew'] = float(dsk)
-        sh = q[-11:]; col = R.rgb2hex(sh[8:11])
+        sh = q[-14:-3]; col = R.rgb2hex(sh[8:11])
+        st['_gsize'] = float(q[-3]); st['_gtrack'] = float(q[-2])
         st['shadow'] = [dict(dx=float(sh[0]), dy=float(sh[1]), blur=float(sh[2]), spread=0.0, color=col, opacity=float(sh[3]), layer='back'),
                         dict(dx=float(sh[4]), dy=float(sh[5]), blur=float(sh[6]), spread=0.0, color=col, opacity=float(sh[7]), layer='back')]
-        for g in st.get('glow', []):
-            g['opacity'] = g['opacity'] * k_go; g['radius'] = g['radius'] * k_gr
+        for gi, g in enumerate(st.get('glow', [])):
+            g['opacity'] = g['opacity'] * k_go * (float(q[-1]) if gi == 0 else 1.0); g['radius'] = g['radius'] * k_gr
         st['font']['edge_blur_px'] = float(eb)
         st['finish'] = dict(st.get('finish', {}), edge_soften_px=min(0.15, st.get('finish', {}).get('edge_soften_px', 0.1)),
                             chroma_bleed=min(0.5, st.get('finish', {}).get('chroma_bleed', 0.0)))
@@ -160,15 +165,18 @@ class BaseFit:
             s['font']['file'] = FONTFILE.get(fams[0], FONTFILE['bolditalic'])
             s['word_fonts'] = [[FONTFILE.get(x, FONTFILE['bolditalic']) for x in fams]]
             sc = W / float(s.get('reference_width', 1440))
-            s['font']['size'] = g['size'] / sc
-            s['font']['tracking_em'] = g['track']
-            s['font']['word_gap_em'] = g['wgap'] - g['track']
+            s['font']['size'] = g['size'] * st.get('_gsize', 1.0) / sc
+            s['font']['tracking_em'] = g['track'] + st.get('_gtrack', 0.0)
+            s['font']['word_gap_em'] = g['wgap'] - g['track'] - st.get('_gtrack', 0.0)
             s['font']['skew_deg'] = -g['skew'] + st.get('_dskew', 0.0)
             s['font']['stretch_x'] = 1.0
             s['layout'] = dict(s.get('layout', {}), auto_split_lines=0, asterisk_wrap=False)
-            pm, a = RT.render_frame_rgba(s, ' '.join(words), W, H, cx=g['cx'], cy=g['cy'], no_entry=True,
+            pm, a = RT.render_frame_rgba(s, ' '.join(words).replace("'", '\u2019'), W, H, cx=g['cx'], cy=g['cy'], no_entry=True,
                                          ss=ss, auto_fit=False)
-            out = out * (1 - a[..., None]) + pm
+            # same maths as render_text.composite_over_bg (base over + screen-add bloom)
+            base = np.minimum(pm, a[..., None]); add = np.maximum(0.0, pm - base)
+            comp = np.clip(base + out * (1 - a[..., None]), 0, 1)
+            out = 1 - (1 - comp) * (1 - np.clip(add, 0, 1))
             k += len(words)
         return np.clip(out, 0, 1)
 
@@ -201,6 +209,16 @@ class BaseFit:
         w = float(np.median(vals) * 2) if vals else 4.0
         print('RING px', round(w, 2), flush=True)
         return max(2.0, w)
+
+    def extent_err(self, q):
+        st = self.style(q); st = copy.deepcopy(st); st['glow'] = []; st['shadow'] = []
+        for k in st['slots']: st['slots'][k]['glow_scale'] = 0
+        bg = self.f.bg; self.f.bg = np.zeros_like(bg)
+        a = self.render(st).max(2); self.f.bg = bg
+        ref = np.maximum.reduce(self.f.outs)
+        xa = np.where(a.max(0) > 0.4)[0]; xr = np.where(ref.max(0) > 0.4)[0]
+        if not len(xa): return 1e9
+        return max(abs(xa[0] - xr[0]), abs(xa[-1] - xr[-1]))
 
     def core_masks(self):
         if hasattr(self, '_cm'):
@@ -239,6 +257,16 @@ class BaseFit:
         q = self.q0(); lo, hi = self.bounds()
         q = np.clip(q, lo + 1e-6, hi - 1e-6)
         t = time.time()
+        bg_ = None
+        for gs in (0.95, 1.0, 1.05, 1.1, 1.15):
+            for gt in (-0.12, -0.09, -0.06, -0.03, 0.0, 0.03):
+                qq = q.copy(); qq[-3] = gs; qq[-2] = gt
+                if self.extent_err(qq) > 6:   # line width must stay matched to the ref (px)
+                    continue
+                l = float(np.mean(self.resid(qq) ** 2))
+                if bg_ is None or l < bg_[0]: bg_ = (l, gs, gt)
+        q[-3], q[-2] = bg_[1], bg_[2]
+        print('GEO size x%.2f track %+.2f' % (bg_[1], bg_[2]), flush=True)
         bs = None
         for dk in (-8, -6, -4, -2, 0, 2, 4, 6, 8):
             qq = q.copy(); qq[7] = dk
