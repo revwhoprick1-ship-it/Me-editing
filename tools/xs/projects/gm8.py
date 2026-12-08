@@ -69,18 +69,19 @@ def END(t, cx, cy, emo, text, dur=2.80):
 SEGS = [
     # 0 HOOK: "Come in my bubble, come in my bubble."
     T(7.28, 8.42, fx=[
-        dict(kind='action', at=0.0, dur=3.00, text="*HE DIDN'T HEAR HOW THIS SOUNDED*",
+        dict(kind='action', at=0.0, dur=2.95, text="*HE DIDN'T HEAR HOW THIS SOUNDED*",
              color='#ffffff', font='rubik', anim='pop', size=58, y=1535),
         dict(kind='wash', at=0.86, dur=0.45, color='#ff28c8', intensity=0.75),      # 2nd "bubble": pink flash + sus
     ]),
-    # 1 UNIQUE: freeze on the actual Shield Bubble, ring + *HE MEANT THIS*
-    dict(aud=[], tail=1.80, v=[(3.40, 1780, 720, Z_FULL_GAME, None, 1780)], slowmo=45.0, nocaps=True, float=False, zoom=0.03, fx=[
+    T(8.62, 10.48),                   # 1 "I'm getting shot. Come in my bubble."
+    # 2 UNIQUE: freeze on the frame where he HOLDS the Shield Bubble (first-person hand is fixed on screen -> ring sits exactly on it)
+    dict(aud=[], tail=1.30, v=[(2.60, 1730, 720, Z_FULL_GAME, None, 1730)], slowmo=45.0, nocaps=True, float=False, zoom=0.03, fx=[
         dict(kind='whiteflash', at=0.0, dur=0.15),
-        dict(kind='spotlight', at=0.04, dur=1.74, x=460, y=620, rx=385, ry=195, dim=0.56, feather=18),
-        dict(kind='circle', at=0.08, dur=1.70, okeys=[[0.0, 460, 620], [1.70, 460, 620]], rx=345, ry=175, color='#29FFFD'),
-        dict(kind='action', at=0.12, dur=1.66, text='*HE MEANT THIS*', color='#24ff18', font='rubik', anim='pop', size=68, y=1145),
+        dict(kind='circle', at=0.08, dur=1.22, okeys=[[0.0, 485, 1230], [1.22, 485, 1230]], rx=240, ry=255, color='#ff1f1f'),
+        dict(kind='action', at=0.10, dur=1.20, text='*HE MEANT THIS*', color='#24ff18', font='rubik', anim='pop', size=72, y=880),
     ]),
-    T(8.62, 10.48),                   # 2 "I'm getting shot. Come in my bubble."
+    # 3 the bubble dome actually pops up around him (real footage, full screen)
+    dict(aud=[], tail=0.70, v=[(3.15, 1780, 720, Z_FULL_GAME, 0.70)], nocaps=True, float=False, zoom=0.0, fx=[]),
     T(10.85, 11.70),                  # 3 "Nice, I have one more bubble."
     T(14.95, 17.30, fx=[              # 4 "Inside, inside. He's INSIDE, come here. Inside, inside."
         dict(kind='wash', at=0.67, dur=0.45, color='#ff1f1f', intensity=0.80),     # red flash + vine boom on "He's INSIDE"
@@ -96,6 +97,7 @@ SEGS = [
     END(31.12, 152, 615, '1f62d.png', '*HE MEANT THE GAME*'),
 ]
 END_SEG = len(SEGS) - 1
+FACE_SEG = 9
 
 
 def _dur(S):
@@ -111,7 +113,7 @@ MUSIC['boost']['seg'] = END_SEG
 # caption colours rotate per line (not all yellow)
 _P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_italic', 'deagzzz_pink_italic',
       'deagzzz_money_lime']   # never split_green_red / flag_tricolor (user: looks like the Italy flag)
-CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False)
+CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False, **({'y': 1500} if i == FACE_SEG else {}))
                  for i in range(END_SEG)]
 
 GLOBAL_FX = [
@@ -123,12 +125,12 @@ VP = 'public/xs/sfx/vipfx/'
 SFX = [
     dict(src=MI + 'awkward_moment.mp3', seg=0, off=0.00, len=1.49, vol=0.30),            # awkward SFX at the start (every video)
     dict(src=VP + 'among_us_sus.mp3', seg=0, off=0.86, ss=0.02, len=1.20, vol=0.28),    # 2nd "bubble"
-    dict(src=MI + 'camera_shutter.mp3', seg=1, off=0.00, len=0.46, vol=0.34),           # freeze
-    dict(src=MI + 'pop_bubble.mp3', seg=1, off=0.12, len=0.35, vol=0.30),               # ring pops on the bubble
-    dict(src=MI + 'vine_boom.mp3', seg=4, off=0.67, ss=0.06, len=0.90, vol=0.30),       # "He's INSIDE"
-    dict(src=VP + 'correct_ding.mp3', seg=5, off=0.24, len=0.60, vol=0.26),             # kill
-    dict(src=MI + 'vine_boom.mp3', seg=8, off=0.00, ss=0.06, len=0.90, vol=0.30),       # face cut "on top"
-    dict(src=MI + 'riser.mp3', seg=9, off=0.00, len=1.50, vol=0.22),                    # riser into the ending
+    dict(src=MI + 'camera_shutter.mp3', seg=2, off=0.00, len=0.46, vol=0.34),           # freeze on the item
+    dict(src=MI + 'pop_bubble.mp3', seg=3, off=0.05, len=0.35, vol=0.32),               # dome pops up
+    dict(src=MI + 'vine_boom.mp3', seg=5, off=0.67, ss=0.06, len=0.90, vol=0.30),       # "He's INSIDE"
+    dict(src=VP + 'correct_ding.mp3', seg=6, off=0.24, len=0.60, vol=0.26),             # kill
+    dict(src=MI + 'vine_boom.mp3', seg=9, off=0.00, ss=0.06, len=0.90, vol=0.30),       # face cut "on top"
+    dict(src=MI + 'riser.mp3', seg=10, off=0.00, len=1.50, vol=0.22),                    # riser into the ending
     dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False
