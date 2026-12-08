@@ -30,7 +30,7 @@
   "skew_deg": 0.0,
   "uppercase": true,
   "stretch_x": 0.9943,
-  "edge_blur_px": 2.1922127980977315
+  "edge_blur_px": 0.8996401763121782
  },
  "layout": {
   "align": "center",
@@ -55,26 +55,26 @@
     "stops": [
      [
       0.0,
-      "#fffe08"
+      "#fffe16"
      ],
      [
       1.0,
-      "#fffe20"
+      "#fffe2a"
      ]
     ]
    },
    "glow_color": "#fdf208",
-   "glow_scale": 0.633399955204263,
+   "glow_scale": 0.5997317726412037,
    "bevel": {
     "enabled": true,
     "radius": 1.2,
     "angle_deg": 56.6,
     "bevel_profile": "round",
     "highlight_color": "#dcd8d4",
-    "highlight_strength": 0.16280868340448473,
+    "highlight_strength": 0.1291935027419564,
     "highlight_blend": "normal",
     "shadow_color": "#3f3b66",
-    "shadow_strength": 0.23506646985928414,
+    "shadow_strength": 0.1865321921611393,
     "shadow_blend": "normal",
     "specular_power": 1.6,
     "inner_rim_width": 2.2,
@@ -96,26 +96,26 @@
     "stops": [
      [
       0.0,
-      "#f1f0f2"
+      "#f1f0f1"
      ],
      [
       1.0,
-      "#f2f1f3"
+      "#f1f0f7"
      ]
     ]
    },
    "glow_color": "#ffffff",
-   "glow_scale": 0.46359458717923846,
+   "glow_scale": 0.4994610637938097,
    "bevel": {
     "enabled": true,
     "radius": 1.2,
     "angle_deg": 56.6,
     "bevel_profile": "round",
     "highlight_color": "#dcd8d4",
-    "highlight_strength": 0.16280868340448473,
+    "highlight_strength": 0.1291935027419564,
     "highlight_blend": "normal",
     "shadow_color": "#3f3b66",
-    "shadow_strength": 0.23506646985928414,
+    "shadow_strength": 0.1865321921611393,
     "shadow_blend": "normal",
     "specular_power": 1.6,
     "inner_rim_width": 2.2,
@@ -137,26 +137,26 @@
     "stops": [
      [
       0.0,
-      "#ff2613"
+      "#fe2c16"
      ],
      [
       1.0,
-      "#f30f0f"
+      "#fc1615"
      ]
     ]
    },
    "glow_color": "#ff0000",
-   "glow_scale": 0.5633550379458496,
+   "glow_scale": 0.5734865574032117,
    "bevel": {
     "enabled": true,
     "radius": 5.18,
     "angle_deg": 95.3,
     "bevel_profile": "round",
     "highlight_color": "#f5a720",
-    "highlight_strength": 0.7792865070821404,
+    "highlight_strength": 0.6183868782929599,
     "highlight_blend": "normal",
     "shadow_color": "#752017",
-    "shadow_strength": 0.35580099912553126,
+    "shadow_strength": 0.28233860992483734,
     "shadow_blend": "normal",
     "specular_power": 1.6,
     "inner_rim_width": 2.2,
@@ -197,49 +197,49 @@
  },
  "shadow": [
   {
-   "dx": 0.6229878822356489,
-   "dy": 5.336026643496645,
-   "blur": 29.051668882770887,
+   "dx": 0.6731984990241365,
+   "dy": 5.766091491641516,
+   "blur": 32.75021460612133,
    "spread": 2.75,
    "color": "#090b00",
-   "opacity": 1.126324483236023,
+   "opacity": 0.8612190442446178,
    "layer": "back"
   },
   {
-   "dx": 8.992694647923278,
-   "dy": 8.992694647923278,
-   "blur": 3.219682133749878,
+   "dx": 9.717473985913621,
+   "dy": 9.717473985913621,
+   "blur": 3.6295774011914874,
    "spread": 1.89,
    "color": "#2a2622",
-   "opacity": 0.6035254056930226,
+   "opacity": 0.46147232063619453,
    "layer": "back"
   },
   {
-   "dx": 7.204990290203591,
-   "dy": 4.225483027337445,
-   "blur": 13.19175318689186,
+   "dx": 7.785686988713926,
+   "dy": 4.566041993381099,
+   "blur": 14.871185185437342,
    "color": "#000000",
-   "opacity": 0.44130392722012096,
+   "opacity": 0.3374332637518161,
    "layer": "under_fill",
    "attenuate_glow": 0.011
   }
  ],
  "glow": [
   {
-   "radius": 2.1216102153614167,
-   "opacity": 1.839698182907872,
+   "radius": 2.649067656844444,
+   "opacity": 1.975774712387772,
    "color": "inherit",
    "blend": "normal"
   },
   {
-   "radius": 28.581692335246252,
-   "opacity": 1.5102578481877125,
+   "radius": 35.68743975447043,
+   "opacity": 1.6219667407172091,
    "color": "inherit",
    "blend": "normal"
   },
   {
-   "radius": 41.71165744163389,
-   "opacity": 0.34106764065145945,
+   "radius": 52.081669781734156,
+   "opacity": 0.3662953118471713,
    "color": "inherit",
    "blend": "add"
   }
@@ -269,7 +269,7 @@
   "edge_soften_px": 0.14,
   "chroma_bleed": 1.15
  },
- "_dskew": 1.7903977018877733,
+ "_dskew": 2.819135288023107,
  "r3": {
   "stroke_position": null,
   "id": "S20",
@@ -327,9 +327,9 @@
    ]
   },
   "metrics": {
-   "text": 17.77,
-   "near12": 17.09,
-   "pad": 15.58,
+   "text": 18.07,
+   "near12": 19.7,
+   "pad": 17.71,
    "base": "white_yellow_accent"
   }
  }
