@@ -113,7 +113,7 @@ MUSIC['boost']['seg'] = END_SEG
 # caption colours rotate per line (not all yellow)
 _P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_italic', 'deagzzz_pink_italic',
       'deagzzz_money_lime']   # never split_green_red / flag_tricolor (user: looks like the Italy flag)
-CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False, **({'y': 1500} if i == FACE_SEG else {}))
+CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False)
                  for i in range(END_SEG)]
 
 GLOBAL_FX = [

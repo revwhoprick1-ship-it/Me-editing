@@ -140,3 +140,4 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Text hook: bottom of the frame, asterisk style (`kind='action'`, `*...*`).
 - No count pops, no instant replay (user: AI-looking, makes viewers skip). Use colour flashes (white/green/red `wash`) + fitting SFX on real beats, riser into the payoff.
 - Render at 1440x1920, 30 fps, 4 cores.
+- Captions ALWAYS near the middle (CAP_Y ~930-1060), never moved lower, even if they cover the face a bit.
