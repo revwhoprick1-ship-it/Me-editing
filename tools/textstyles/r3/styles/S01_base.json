@@ -30,7 +30,7 @@
   "skew_deg": 0.0,
   "uppercase": true,
   "stretch_x": 0.9943,
-  "edge_blur_px": 0.4497147931806823
+  "edge_blur_px": 0.44982008935039497
  },
  "layout": {
   "align": "center",
@@ -55,26 +55,26 @@
     "stops": [
      [
       0.0,
-      "#ffffff"
+      "#fff9ff"
      ],
      [
       1.0,
-      "#fffcff"
+      "#fffeff"
      ]
     ]
    },
-   "glow_color": "#fffdff",
-   "glow_scale": 1.1307590531635343,
+   "glow_color": "#fffbff",
+   "glow_scale": 0.9502759333993829,
    "bevel": {
     "enabled": true,
     "radius": 1.2,
     "angle_deg": 56.6,
     "bevel_profile": "round",
     "highlight_color": "#dcd8d4",
-    "highlight_strength": 0.1606134015339527,
+    "highlight_strength": 0.16743764366774588,
     "highlight_blend": "normal",
     "shadow_color": "#3f3b66",
-    "shadow_strength": 0.23189687749565083,
+    "shadow_strength": 0.24174985630680165,
     "shadow_blend": "normal",
     "specular_power": 1.6,
     "inner_rim_width": 2.2,
@@ -96,16 +96,16 @@
     "stops": [
      [
       0.0,
-      "#f84f55"
+      "#f42328"
      ],
      [
       1.0,
-      "#ff5a61"
+      "#f5353c"
      ]
     ]
    },
-   "glow_color": "#f5373a",
-   "glow_scale": 1.4994003060814625,
+   "glow_color": "#f11e22",
+   "glow_scale": 0.4214616704141172,
    "bevel": {
     "enabled": false
    },
@@ -124,26 +124,26 @@
     "stops": [
      [
       0.0,
-      "#f93123"
+      "#f4221b"
      ],
      [
       1.0,
-      "#f91a0a"
+      "#f41207"
      ]
     ]
    },
-   "glow_color": "#f92617",
-   "glow_scale": 1.2162556393396888,
+   "glow_color": "#f41910",
+   "glow_scale": 1.124134483230076,
    "bevel": {
     "enabled": true,
     "radius": 5.18,
     "angle_deg": 95.3,
     "bevel_profile": "round",
     "highlight_color": "#f5a720",
-    "highlight_strength": 0.7687787534097061,
+    "highlight_strength": 0.8014431033984242,
     "highlight_blend": "normal",
     "shadow_color": "#752017",
-    "shadow_strength": 0.3510034449253236,
+    "shadow_strength": 0.3659170976783885,
     "shadow_blend": "normal",
     "specular_power": 1.6,
     "inner_rim_width": 2.2,
@@ -184,40 +184,40 @@
  },
  "shadow": [
   {
-   "dx": 11.992803659450402,
-   "dy": 11.98966348651923,
-   "blur": 2.5576105123098762,
+   "dx": 11.436190903457778,
+   "dy": 11.459056219244491,
+   "blur": 6.342398710916736,
    "spread": 0.0,
-   "color": "#010801",
-   "opacity": 0.46743811818185893,
+   "color": "#011101",
+   "opacity": 0.588702098255587,
    "layer": "back"
   },
   {
-   "dx": -11.98266331512979,
-   "dy": 3.765134737704896,
-   "blur": 44.983608461490185,
+   "dx": 6.750417661054307,
+   "dy": -11.987206535354403,
+   "blur": 10.415217407524965,
    "spread": 0.0,
-   "color": "#010801",
-   "opacity": 0.6196124316749282,
+   "color": "#011101",
+   "opacity": 0.4568253892986415,
    "layer": "back"
   }
  ],
  "glow": [
   {
-   "radius": 2.45267035815952,
-   "opacity": 0.5890437329692874,
+   "radius": 1.325914978844634,
+   "opacity": 0.6923356861696481,
    "color": "inherit",
    "blend": "normal"
   },
   {
-   "radius": 33.04163463633768,
-   "opacity": 0.7618796849585328,
+   "radius": 17.86232631877488,
+   "opacity": 0.9348261032134718,
    "color": "inherit",
    "blend": "normal"
   },
   {
-   "radius": 48.220424777400375,
-   "opacity": 0.1720583719666832,
+   "radius": 26.067988829360537,
+   "opacity": 0.21111556137583967,
    "color": "inherit",
    "blend": "add"
   }
@@ -247,9 +247,19 @@
   "edge_soften_px": 0.14,
   "chroma_bleed": 0.5
  },
- "_dskew": -1.4164901815872994,
- "_gsize": 0.9995126572847937,
- "_gtrack": -0.0035676394349790364,
+ "_dskew": -1.3982289475460412,
+ "_gsize": 0.9999442295278486,
+ "_gtrack": -0.003889241795666354,
+ "glow_over": [
+  {
+   "radius": 2.9009684207430055,
+   "opacity": 0.35961398998479494
+  },
+  {
+   "radius": 39.98640704578678,
+   "opacity": 0.2043535869136677
+  }
+ ],
  "r3": {
   "stroke_position": "center",
   "id": "S01",
@@ -307,9 +317,9 @@
    ]
   },
   "metrics": {
-   "text": 16.52,
-   "near12": 22.56,
-   "pad": 18.26,
+   "text": 14.86,
+   "near12": 27.26,
+   "pad": 20.02,
    "base": "white_yellow_accent"
   }
  }
