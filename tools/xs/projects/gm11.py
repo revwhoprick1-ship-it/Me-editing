@@ -19,7 +19,9 @@ FPS = 30
 CROP_PAD = 240
 TRACK = 'shots'
 HEAD_FOLLOW = False
-GRADE = 'null'                 # DeagzGaming: NO colour grade (user rule); 'null' = pass-through filter
+GRADE = 'clearnn'   # user: ONLY this video -> clearnn
+CC_MIX = 1.0
+#GRADE_OLD = 'null'                 # DeagzGaming: NO colour grade (user rule); 'null' = pass-through filter
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 
@@ -37,10 +39,9 @@ BREAK_BEFORE = [
 ]
 
 CAP_Y = 1250
-CAP_R3 = ['S01', 'S20', 'S06', 'S08', 'S13', 'S17', 'S18', 'S03']   # approved only
-CAP_R3_SCALE = 1.10
+# user: ONLY this video -> vipfx text styles (not r3)
 #                   # centered right across the 50/50 white divider seam (y=960) & middle of 3:4 frame
-CAP_STYLE = dict(preset='deagzzz_white_yellow_accent', size=66)
+CAP_STYLE = dict(preset='vipfx_text', size=76, font='montserrat')
 CAP_TRACK = False
 
 # ONE song for the whole video: public/music/joyful-chess-slowed.mp3 (150.23s)
@@ -108,7 +109,7 @@ SEGS = [
              dict(kind='deagend', at=0.0, dur=2.80),
              dict(kind='overlay', at=0.0, dur=2.80, src='xs/overlays/snow.mp4', opacity=0.20, mode='deagend'),
              dict(kind='deagend_text', at=0.0, dur=2.80, src='xs/emoji/1f923.png',
-                  text='*CHAT HEARD EVERYTHING*', r3='S23', r3scale=1.05, preset='deagzzz_aura_crimson_bevel', size=72, y=950, echo=True),
+                  text='*CHAT HEARD EVERYTHING*', preset='vipfx_text_realization', color='#ff1f1f', size=72, y=950, echo=True),
          ]),
 ]
 END_SEG = len(SEGS) - 1
@@ -143,3 +144,6 @@ SFX = [
 ]
 AUTO_FX = False
 AUTO_SFX = False
+
+_VP = ['vipfx_text_popup', 'vipfx_text_stroke', 'vipfx_text_colorchange', 'vipfx_text_scale', 'vipfx_text']
+CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_VP[i % len(_VP)], track=False) for i in range(END_SEG)]
