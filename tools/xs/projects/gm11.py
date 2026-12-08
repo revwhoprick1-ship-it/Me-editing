@@ -124,7 +124,7 @@ END_T = _T0[END_SEG]
 MUSIC['start'] = round(91.95 - END_T, 3)
 MUSIC['boost']['seg'] = END_SEG
 
-HOOK = 'Ohnepixel is always saying some bs 😭🙏'
+HOOK = 'Ohnepixel is too {#e8170e:SUSSY} 😭🙏'
 GLOBAL_FX = [
     dict(kind='blackflash', f0=0, opacity=0.14, freq=4.37, mag=0.75),
     dict(kind='seamhook', f0=0, f1=int(round(END_T * FPS)), text=HOOK, y=816, size=56),   # off on the ending
