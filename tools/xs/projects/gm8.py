@@ -28,7 +28,7 @@ CAP_Y = 930
 CAP_STYLE = dict(preset='deagzzz_white_yellow_accent', size=66)
 CAP_TRACK = False
 
-MUSIC = dict(src='public/music/funk-sigilo.mp3', start=0.0, rate=1.0, rel_db=-9.0, fade_out=0.40,
+MUSIC = dict(src='public/music/joyful-chess-slowed.mp3', start=0.0, rate=1.0, rel_db=-9.0, fade_out=0.40,
              boost=dict(seg=0, off=0.0, db=1.5, bass_db=1.0))
 DUCK = False
 SFX_NORM = True
@@ -104,7 +104,7 @@ def _dur(S):
 _T0 = [0.0]
 for _S in SEGS: _T0.append(_T0[-1] + _dur(_S))
 END_T = _T0[END_SEG]
-MUSIC['start'] = round(36.88 - END_T, 3)        # song drop on the ending's first frame
+MUSIC['start'] = round(91.95 - END_T, 3)        # song drop on the ending's first frame
 MUSIC['boost']['seg'] = END_SEG
 
 # caption colours rotate per line (not all yellow)

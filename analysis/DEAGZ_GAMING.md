@@ -142,3 +142,4 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Render at 1440x1920, 30 fps, 4 cores.
 - Captions ALWAYS near the middle (CAP_Y ~930-1060), never moved lower, even if they cover the face a bit.
 - Soft facecam sources: GRADE='unsharp=7:7:1.0:5:5:0' (sharpen only, no colour change).
+- Default BGM for DeagzGaming: chess (joyful-chess-slowed, drop 91.95 s on the ending).
