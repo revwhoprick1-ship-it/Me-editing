@@ -110,3 +110,11 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 
 ## Approved base (user)
 - gm1_v2 / gm2_v2 are the closest to the user's style. v3 (meme pile) and v4 (stripped down) both looked "AI". Start new gaming edits from the v2 project files (`git show 6172416:tools/xs/projects/gm1.py`). Endings: a short funny verdict plus one emoji, e.g. 😭 `*NO CONTEXT*` or 🤣 `*CHAT HEARD EVERYTHING*`.
+
+## Feedback from gm3 (Thor hammer)
+- Faces perfectly in frame in every panel. If a facecam is too tall for 50/50, give its panel more height (e.g. 60/40) and move the captions to that seam (`CAP_OVERRIDES` `y`).
+- Subtitles must be timed to the real audio. Whisper timing on stream clips is loose: hand-time the words from the loudness peaks when needed.
+- Never cut mid-sentence on a POV switch: switch in the gap between lines.
+- Effects on key words: punch zoom (`poori_zoom` elastic) and a light `poori_shake` on the big words.
+- Caption highlight colours rotate per line (not all yellow).
+- Ending: face centred, text above the head.

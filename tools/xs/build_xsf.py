@@ -983,6 +983,8 @@ def main():
                     res = track_span(cap['f0'], cap['f1'], want='below', pick=pick, require_offcenter=False,
                                      max_chars=mc, font_px=cap_font_px)
                     if res: cap['xk'], cap['yk'], cap['sk'], _ = res
+                if o.get('y') is not None:   # fixed caption top for this span (e.g. a split with another ratio)
+                    cap['yk'] = [[cap['f0'], float(o['y'])]]
                 if o.get('y') is not None: cap.pop('yk', None); cap['yk'] = [[cap['f0'], float(o['y'])]]
                 if o.get('x') is not None: cap['xk'] = [[cap['f0'], float(o['x'])]]
                 if o.get('scale') is not None: cap['sk'] = [[cap['f0'], float(o['scale'])]]

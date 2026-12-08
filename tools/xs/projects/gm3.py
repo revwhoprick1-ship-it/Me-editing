@@ -21,13 +21,13 @@ UNIQUE = 'switch switch: the split screen flips between Caedrel\'s POV and his f
 M = 'footage/gaming/marvel.mp4'
 OFF = 4.94                      # marvel_t = thor_t + OFF
 STEMS = [('footage/gaming/thor_stem.wav', 0.0, 45.0)]
-WORDS = [('footage/gaming/thor_merged.words.json', 0.0)]
+WORDS = [('footage/gaming/thor_hand.words.json', 0.0)]   # hand-timed from thor's own audio
 CENSOR = {'FUCK': 'F*CK', 'FUCKING': 'F*CKING', 'SHIT': 'SH*T'}
-FIX = {'US': 'HUTS!'}
+FIX = {}
 COLORS = {}
 LINE_CHARS = 18
 MAX_WORDS = 4
-BREAK_BEFORE = ["YOU'RE NOT", 'IT HAS', 'HEY,', 'DO IT', 'COME ON', "I CAN'T", 'ALMOST']
+BREAK_BEFORE = ["YOU'RE NOT", 'IT HAS', 'WATCH', 'DO IT', 'COME ON', "I CAN'T", 'ALMOST', 'HARDER']
 
 CAP_Y = 930
 CAP_STYLE = dict(preset='deagzzz_white_yellow_accent', size=66)
@@ -57,9 +57,9 @@ SPLIT_T = dict(
 )
 # marvel.mp4: small facecam [0..350]x[0..390]; burned-in subtitles near y 1380, so crop stays above 1350
 SPLIT_M = dict(
-    top=dict(x0=2, y0=2, x1=346, y1=386, cy=160, zoom=1.0, push=0.03),
-    bot=dict(x0=420, y0=150, x1=2220, y1=1350, zoom=1.0, push=0.02),
-    ratio=0.50, bar=10, barColor='#ffffff',
+    top=dict(x0=2, y0=2, x1=346, y1=386, cy=150, zoom=1.0, push=0.0),   # face (200,165): hair..chin = 50..235 fits
+    bot=dict(x0=480, y0=150, x1=2160, y1=1270, zoom=1.0, push=0.02),
+    ratio=0.60, bar=10, barColor='#ffffff',
 )
 
 E = 'xs/emoji/'
@@ -75,42 +75,76 @@ def MV(a, b, fx=None, **kw):    # friend's POV split, same moment, same (thor) a
                 split=SPLIT_M, float=False, zoom=0.0, fx=fx or [], **kw)
 
 
+def PZ(at):   # punch zoom on a key word
+    return dict(kind='poori_zoom', at=at, dur=0.40, mode='elastic', fromScale=1.10, toScale=1.0, intensity=0.70)
+
+
+def SH(at, d=0.45):
+    return dict(kind='poori_shake', at=at, dur=d, intensity=0.50)
+
+
 SEGS = [
-    # 0 (0.00-4.30) HOOK: "Pick it up." / game: "You're not yet worthy!" / "It has called me a random!"
-    T(3.00, 7.30, fx=[
-        dict(kind='title', at=0.0, dur=4.30, text='HE REALLY THOUGHT HE WAS WORTHY',
+    # 0 HOOK "Pick it up."
+    T(3.20, 3.85, fx=[
+        dict(kind='title', at=0.0, dur=2.90, text='HE REALLY THOUGHT HE WAS WORTHY',
              src=E + '1f480.png', preset='deagzzz_yellow_shine', size=44, y=264),
+        PZ(0.32),
     ]),
-    # 1 (4.30-6.90) SWITCH -> friend's POV: "Hey, watch this, watch this. Do it."
-    MV(7.55, 10.15),
-    # 2-4 "Huts!" x3 — switch POV on every one
-    T(11.80, 12.45),
-    MV(13.05, 13.70),
-    T(15.20, 15.85),
-    # 5-8 "Come on, come on, come on..." — switch switch
-    MV(16.35, 16.80),
-    T(16.80, 17.25),
-    MV(17.25, 17.70),
-    T(17.70, 18.15),
-    # 9 "Ah! ... I can't do it, I can't do it"
-    T(21.20, 24.25),
-    # 10 lightning build-up ("faster...")
-    T(35.40, 36.20),
-    # 11 FREEZE on the near-lift + "ahhh almost almost"
-    dict(aud=[], tail=3.00, v=[(36.20, 1280, 720, Z_FULL_GAME, None, 1280)],
+    # 1 game: "You're not yet worthy!" / "It has called me a random!"
+    T(6.05, 8.30, fx=[PZ(0.55), PZ(1.70)]),
+    # 2 SWITCH after "random!" -> friend's POV: "Watch this, watch this."
+    MV(8.30, 9.45),
+    # 3 "Do it."
+    T(10.40, 10.85, fx=[PZ(0.08)]),
+    # 4-6 "Huss!" x3, POV switch on every one
+    T(11.95, 12.50, fx=[PZ(0.13)]),
+    MV(13.25, 13.80, fx=[PZ(0.13)]),
+    T(15.30, 15.92, fx=[PZ(0.10), SH(0.10)]),
+    # 7-10 "Come on, come on..." switch switch
+    MV(15.95, 16.55),
+    T(16.65, 17.27),
+    MV(17.27, 17.72),
+    T(17.72, 18.10, fx=[SH(0.02, 0.36)]),
+    # 11 "Ah!"
+    T(21.15, 21.90, fx=[PZ(0.10), SH(0.10)]),
+    # 12 friend's POV: "I can't do it, I can't do it."
+    MV(22.95, 24.15),
+    # 13 "Faster, harder?" (lightning build-up)
+    T(35.05, 36.20, fx=[PZ(0.95)]),
+    # 14 FREEZE on the near-lift + "ahh almost" (pt2)
+    dict(aud=[], tail=4.00, v=[(36.20, 1280, 720, Z_FULL_GAME, None, 1280)],
          split=SPLIT_T, slowmo=60.0, nocaps=True, float=False, zoom=0.0,
-         fx=[dict(kind='crashzoom', at=0.0, dur=3.00, fromScale=1.0, toScale=1.10, intensity=0.6)]),
-    # 12 "No, no, no... no."
-    T(37.10, 38.20),
-    # 13 (18.60-21.40) deagend on Caedrel's face, chess drop on frame 0
-    dict(aud=[], tail=2.80, v=[(38.40, 265, 615, Z_FULL_CAM, None, 265)], slowmo=60.0, nocaps=True,
+         fx=[dict(kind='crashzoom', at=0.0, dur=4.00, fromScale=1.0, toScale=1.10, intensity=0.6)]),
+    # 15 "No, no, no... almost!"
+    T(37.05, 38.10, fx=[PZ(0.59), SH(0.59)]),
+    # 16 deagend on Caedrel's face (centred), chess drop on frame 0
+    dict(aud=[], tail=2.80, v=[(38.40, 184, 618, Z_FULL_CAM, None, 184)], slowmo=60.0, nocaps=True,
          fx=[
              dict(kind='deagend', at=0.0, dur=2.80),
              dict(kind='overlay', at=0.0, dur=2.80, src='xs/overlays/snow.mp4', opacity=0.22, mode='deagend'),
              dict(kind='deagend_text', at=0.0, dur=2.80, src=E + '1f62d.png',
-                  text='*NOT YET WORTHY*', preset='deagzzz_ending_gold_sweep', size=68, y=1250, echo=True),
+                  text='*NOT YET WORTHY*', preset='deagzzz_ending_gold_sweep', size=68, y=440, echo=True),
          ]),
 ]
+END_SEG = len(SEGS) - 1
+
+
+def _dur(S):
+    return sum(b - a for a, b in S.get('aud', [])) + S.get('tail', 0.0)
+
+
+_T0 = [0.0]
+for _S in SEGS: _T0.append(_T0[-1] + _dur(_S))
+END_T = _T0[END_SEG]
+MUSIC['start'] = round(91.95 - END_T, 3)        # chess beat drop on the ending's first frame
+MUSIC['boost']['seg'] = END_SEG
+
+# caption colours rotate per line (not all yellow)
+_P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_italic', 'deagzzz_pink_italic',
+      'deagzzz_money_lime', 'deagzzz_split_green_red']
+CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False,
+                      **({'y': 1074} if SEGS[i].get('src') == M else {}))   # friend's split seam sits lower (60/40)
+                 for i in range(END_SEG)]
 
 GLOBAL_FX = [
     dict(kind='blackflash', f0=0, opacity=0.11, freq=4.37, mag=0.75),
@@ -118,8 +152,8 @@ GLOBAL_FX = [
 
 MI = 'public/xs/sfx/mi/'
 SFX = [
-    dict(src='public/xs/sfx/meme/ahhh-almost-almost.mp3', seg=11, off=0.00, len=3.00, vol=0.70),  # the near-lift
-    dict(src=MI + 'camera_flash.mp3', seg=13, off=0.00, len=0.45, vol=0.24),                       # deagend
+    dict(src='public/xs/sfx/meme/ahh-almost-pt2.mp3', seg=14, off=0.00, len=4.00, vol=0.75),   # the near-lift
+    dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),             # deagend
 ]
 AUTO_FX = False
 AUTO_SFX = False
