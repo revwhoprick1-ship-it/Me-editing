@@ -88,43 +88,21 @@ SPLIT_CRAWL = dict(
     barColor='#ffffff',
 )
 
+SPLIT_CRAWL_BW = dict(SPLIT_CRAWL, top=dict(SPLIT_CRAWL['top'], bw=True), bot=dict(SPLIT_CRAWL['bot'], bw=True))
 SEGS = [
-    # Seg 0 (0.00 - 1.55s): HOOK (SPLIT 50/50) — "F*ck me in the ass, please!" right as he slams face-first into the wall
-    dict(
-        aud=[(2.80, 4.35)], nosnap=True,
-        v=[('sync', 1280, 720, Z_FULL_GAME, None)],
-        split=SPLIT_SLAM, float=False, zoom=0.0,
-        fx=[],
-    ),
-    # Seg 1 (1.55 - 3.85s): UNIQUE MOMENT — Split-screen GTA-style freeze (B&W wall faceplant below, color zoom facecam above) + draining Minecraft hearts + *NO CONTEXT*
-    dict(
-        aud=[], tail=2.30,
-        v=[(4.10, 1280, 720, Z_FULL_GAME, None, 1280)],
-        split=SPLIT_FREEZE_WASTED, slowmo=50.0, nocaps=True,
-        float=False, zoom=0.0,
-        fx=[
-            dict(kind='whiteflash', at=0.0, dur=0.14),
-            dict(kind='hearts', at=0.08, dur=2.18, x=480, y=292, count=4, size=64, drain=True),
-            dict(kind='r3text', at=0.10, dur=2.16, text='*NO CONTEXT*', r3='S23', r3scale=1.15, y=1250),
-        ],
-    ),
-    # Seg 2 (3.85 - 6.15s): FULL-SCREEN FACECAM — silent deadpan head-down regret + crickets
-    dict(
-        aud=[(4.65, 6.95)], nosnap=True,
-        v=[('sync', 265, 615, Z_FULL_CAM, None)],
-        nocaps=True, float=False, zoom=0.08,
-        fx=[
-            dict(kind='r3text', at=0.08, dur=2.18, text='*BRO FORGOT|STREAM WAS LIVE*', r3='S21', r3scale=1.05, y=1380),
-        ],
-    ),
-    # Seg 3 (6.15 - 8.55s): SPLIT 50/50 — crawling on all fours "I'm down in the vault!" -> "Is that you?"
-    dict(
-        aud=[(7.20, 8.35), (8.95, 10.20)], nosnap=True,
-        v=[('sync', 1280, 720, Z_FULL_GAME, None)],
-        split=SPLIT_CRAWL, float=False, zoom=0.0,
-        fx=[],
-    ),
-    # Seg 4: deagend on his FACE (centred), text over the head; chess drop on frame 0 (no replay of the slam)
+    # 0 lead-in (~2.6 s) then "F*ck me in the ass, please!" + wall slam
+    dict(aud=[(0.60, 4.35)], nosnap=True, v=[('sync', 1280, 720, Z_FULL_GAME, None)], split=SPLIT_SLAM, float=False, zoom=0.0, fx=[]),
+    # 1 full-screen cam: silent regret (no text)
+    dict(aud=[(4.65, 6.10)], nosnap=True, v=[('sync', 265, 615, Z_FULL_CAM, None)], nocaps=True, float=False, zoom=0.08, fx=[]),
+    # 2 "I'm down in the vault!" -> dead teammate drops and FACEPLANTS on the ground (8.40)
+    dict(aud=[(7.20, 8.85)], nosnap=True, v=[('sync', 1280, 720, Z_FULL_GAME, None)], split=SPLIT_CRAWL, float=False, zoom=0.0, fx=[]),
+    # 3 REPLAY of the faceplant: greyscale, half speed, no text; fahh on impact (0.90 s in)
+    dict(aud=[], tail=1.90, v=[(7.95, 1280, 720, Z_FULL_GAME, None, 1280)], split=SPLIT_CRAWL_BW, slowmo=2.0, nocaps=True,
+         float=False, zoom=0.0, fx=[dict(kind='poori_zoom', at=0.90, dur=0.40, mode='elastic', fromScale=1.10, toScale=1.0, intensity=0.70),
+                                   dict(kind='poori_shake', at=0.90, dur=0.45, intensity=0.50)]),
+    # 4 "Is that you?"
+    dict(aud=[(8.95, 10.20)], nosnap=True, v=[('sync', 1280, 720, Z_FULL_GAME, None)], split=SPLIT_CRAWL, float=False, zoom=0.0, fx=[]),
+    # 5 deagend on his face, chess drop on frame 0
     dict(aud=[], tail=2.80, v=[(10.20, 265, 615, Z_FULL_CAM, None, 265)], slowmo=60.0, nocaps=True,
          fx=[
              dict(kind='deagend', at=0.0, dur=2.80),
@@ -133,9 +111,20 @@ SEGS = [
                   text='*CHAT HEARD EVERYTHING*', r3='S23', r3scale=1.05, preset='deagzzz_aura_crimson_bevel', size=72, y=950, echo=True),
          ]),
 ]
+END_SEG = len(SEGS) - 1
 
-HOOK = 'what did he just say {#e8170e:💀}'
-END_T = 8.55
+
+def _dur(S):
+    return sum(b - a for a, b in S.get('aud', [])) + S.get('tail', 0.0)
+
+
+_T0 = [0.0]
+for _S in SEGS: _T0.append(_T0[-1] + _dur(_S))
+END_T = _T0[END_SEG]
+MUSIC['start'] = round(91.95 - END_T, 3)
+MUSIC['boost']['seg'] = END_SEG
+
+HOOK = 'Ohnepixel is always saying some bs 😭🙏'
 GLOBAL_FX = [
     dict(kind='blackflash', f0=0, opacity=0.14, freq=4.37, mag=0.75),
     dict(kind='seamhook', f0=0, f1=int(round(END_T * FPS)), text=HOOK, y=816, size=56),   # off on the ending
@@ -145,17 +134,12 @@ GLOBAL_FX = [
 MI = 'public/xs/sfx/mi/'
 VP = 'public/xs/sfx/vipfx/'
 SFX = [
-    dict(src=MI + 'awkward_moment.mp3', seg=0, off=0.00, len=1.49, vol=0.30),   # every video
-    dict(src=VP + 'punch.mp3', seg=0, off=1.25, ss=2.02, len=0.55, vol=0.45),       # wall slam
-    dict(src=MI + 'vine_boom.mp3', seg=1, off=0.00, len=0.95, vol=0.40),
-    dict(src=VP + 'among_us_sus.mp3', seg=1, off=0.12, ss=0.02, len=1.80, vol=0.30),
-    dict(src=MI + 'typing_se.mp3', seg=1, off=0.10, len=0.95, vol=0.22),
-    dict(src=VP + 'minecraft_hit_sfx.mp3', seg=1, off=0.80, ss=0.12, len=0.45, vol=0.28),
-    dict(src=VP + 'minecraft_hit_sfx.mp3', seg=1, off=1.40, ss=0.12, len=0.45, vol=0.28),
-    dict(src=MI + 'awkward-cricket-sound-effect.mp3', seg=2, off=0.10, len=1.90, vol=0.26),
-    dict(src=MI + 'typing_se.mp3', seg=2, off=0.08, len=1.20, vol=0.20),
-    dict(src=MI + 'riser.mp3', seg=3, off=0.30, len=2.10, vol=0.20),               # build into the ending
-    dict(src=MI + 'camera_flash.mp3', seg=4, off=0.00, len=0.50, vol=0.32),
+    dict(src=MI + 'awkward_moment.mp3', seg=0, off=0.00, len=1.49, vol=0.30),       # every video
+    dict(src=VP + 'punch.mp3', seg=0, off=3.40, ss=2.02, len=0.55, vol=0.45),       # wall slam
+    dict(src=MI + 'awkward-cricket-sound-effect.mp3', seg=1, off=0.05, len=1.40, vol=0.26),
+    dict(src=MI + 'riser.mp3', seg=2, off=0.00, len=1.65, vol=0.20),               # build into the faceplant
+    dict(src=MI + 'fahh.mp3', seg=3, off=0.88, len=1.00, vol=0.40),                # FAHH on the replay faceplant
+    dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.50, vol=0.32),
 ]
 AUTO_FX = False
 AUTO_SFX = False
