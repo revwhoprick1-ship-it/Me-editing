@@ -81,7 +81,7 @@ SEGS = [
     # 4 INSTANT REPLAY of the slam, half speed, no game audio
     dict(aud=[], tail=2.00, v=[(17.30, 1280, 720, Z_FULL_GAME, None)], slowmo=2.0, split=SPLIT_T, float=False, zoom=0.0,
          nocaps=True, fx=[dict(kind='action', at=0.0, dur=2.00, text='*INSTANT REPLAY*', color='#ff3b3b', font='rubik', anim='pop', y=1260)]),
-    END(19.50, 268, 585, '1f480.png', '*HE CAN FLY NOW*'),
+    END(19.50, 268, 585, '1f480.png', 'THIS IS TOO OP!!'),
 ]
 END_SEG = len(SEGS) - 1
 
