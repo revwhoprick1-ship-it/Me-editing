@@ -14,7 +14,7 @@ GRADE = 'null'                 # DeagzGaming: no colour grade
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 
-UNIQUE = 'deagzz moments: flash-forward cold open (team wipe) + rewind, red ring on the last guy on top, *INSTANT REPLAY* of the wipe at half speed'
+UNIQUE = 'deagzz moments: *FIRES HIMSELF UP* on the cannon, tracked red ring on the last guy on top, *INSTANT REPLAY* of the team wipe at half speed'
 
 STEMS = [('footage/gaming/granade_stem.wav', 0.0, 49.1)]
 WORDS = [('footage/gaming/granade_hand.words.json', 0.0)]   # hand-timed from loudness peaks
@@ -68,15 +68,10 @@ def END(t, cx, cy, emo, text, dur=2.80):
              preset='deagzzz_ending_gold_sweep', size=68, y=960, echo=True)])
 
 SEGS = [
-    # 0 FLASH-FORWARD cold open: the team wipe ("Nice Caedrel!"), then rewind
-    T(38.45, 39.35, fx=[
-        dict(kind='title', at=0.0, dur=3.60, text='THE LAST TEAM THOUGHT THEY WERE SAFE UP THERE',
-             src=E + '1f440.png', preset='deagzzz_yellow_shine', size=42, y=264),
-    ]),
-    # 1 HOOK line: "Caedrel, what do we do? You have a grenade? I'm gonna fire us up."
+    # 0 HOOK: "Caedrel, what do we do? You have a grenade? I'm gonna fire us up."
     T(0.80, 4.55, fx=[
-        dict(kind='rewind', at=0.0, dur=0.70),
-        dict(kind='action', at=0.0, dur=1.10, text='*30 SECONDS EARLIER*', color='#ffe14d', font='rubik', anim='pop', y=1260),
+        dict(kind='title', at=0.0, dur=3.20, text='THE LAST TEAM THOUGHT THEY WERE SAFE UP THERE',
+             src=E + '1f440.png', preset='deagzzz_yellow_shine', size=42, y=264),
     ]),
     T(6.30, 8.70),                    # 2 "We can't go up there." / "I have a bubble, calm down."
     T(9.10, 16.90),                   # 3 launch "What the F*CK?" -> bubble, knock -> "Nice, he's dead. But his teammate is gonna come."
@@ -84,8 +79,8 @@ SEGS = [
     T(25.55, 26.65),                  # 5 "We only killed one, right?"
     T(31.90, 32.85),                  # 6 "Let's find the other guy, bro."
     T(34.10, 38.05, fx=[              # 7 "Maybe he's still on top." -> cannon -> "Here he is!" (red ring on him)
-        dict(kind='action', at=0.0, dur=1.25, text='*FIRES HIMSELF UP*', color='#ffe14d', font='rubik', anim='pop', y=1260),
-        dict(kind='circle', at=1.33, dur=0.80, okeys=[[0.0, 470, 1430], [0.10, 478, 1435], [0.32, 380, 1395], [0.80, 375, 1395]],
+        dict(kind='action', at=0.0, dur=1.00, text='*FIRES HIMSELF UP*', color='#ffe14d', font='rubik', anim='pop', y=1260),
+        dict(kind='circle', at=1.067, dur=0.61, okeys=[[0.0, 96.9, 1265.1], [0.017, 86.2, 1256.8], [0.033, 75.4, 1247.9], [0.05, 64.7, 1232.4], [0.067, 52.7, 1205.6], [0.083, 42.6, 1178.8], [0.1, 30.0, 1146.7], [0.117, 16.3, 1126.4], [0.133, 12.0, 1124.6], [0.15, 15.6, 1126.4], [0.167, 36.9, 1135.3], [0.183, 80.4, 1150.7], [0.2, 171.4, 1180.5], [0.217, 226.2, 1200.1], [0.233, 332.7, 1246.6], [0.25, 401.8, 1287.1], [0.267, 450.7, 1325.2], [0.283, 475.1, 1358.0], [0.3, 475.1, 1384.8], [0.317, 460.2, 1406.2], [0.333, 454.8, 1415.2], [0.35, 456.6, 1422.3], [0.367, 465.5, 1427.7], [0.383, 479.8, 1430.1], [0.4, 495.3, 1430.7], [0.417, 503.0, 1428.3], [0.433, 503.0, 1428.3], [0.45, 510.2, 1418.8], [0.467, 513.8, 1411.7], [0.483, 517.3, 1406.3], [0.5, 518.5, 1392.6], [0.517, 510.2, 1376.5], [0.533, 485.1, 1356.2], [0.55, 429.1, 1335.9]],  # template-tracked on source frames
              rx=70, ry=90, color='#ff1f1f'),
     ]),
     T(38.05, 39.90),                  # 8 ENEMY TEAM WIPED: "130! Nice Caedrel! Teamwork!"
@@ -121,8 +116,7 @@ GLOBAL_FX = [
 MI = 'public/xs/sfx/mi/'
 VP = 'public/xs/sfx/vipfx/'
 SFX = [
-    dict(src=VP + 'whoosh.mp3', seg=1, off=0.00, len=0.60, vol=0.30),            # rewind
-    dict(src=MI + 'vine_boom.mp3', seg=8, off=1.42, ss=0.06, len=0.90, vol=0.28),   # TEAMWORK (payoff)
+    dict(src=MI + 'vine_boom.mp3', seg=7, off=1.42, ss=0.06, len=0.90, vol=0.28),   # TEAMWORK (payoff)
     dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False

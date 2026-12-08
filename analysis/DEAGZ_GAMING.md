@@ -131,6 +131,8 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 ## gm6 feedback (Dec 8)
 - Music lower: `rel_db=-9.0` for gaming clips (was -3.5; user said lessen BGM).
 - Punch zoom / shake looked bad. Use real deagzz unique moments instead (see `neon19/UNIQUE_MOMENTS.md`):
-  flash-forward cold open + rewind + `*X SECONDS EARLIER*`, red ring on the key player, `*INSTANT REPLAY*` slow-mo of the big play, name tags, WASTED gag.
+  red ring on the key player, `*INSTANT REPLAY*` slow-mo of the big play, name tags, WASTED gag.
 - Every gaming edit needs 2-3 of these, picked to fit the clip.
 - Render: always 30 fps, same quality, 4 cores (`--concurrency=4`).
+- NO reverse / rewind / flash-forward intros (user: AI tendency).
+- Red ring must be TRACKED: template-match the target on source frames, map through the split panel (s/left/top + push), verify on stills.
