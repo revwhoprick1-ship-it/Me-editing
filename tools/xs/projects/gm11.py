@@ -19,9 +19,7 @@ FPS = 30
 CROP_PAD = 240
 TRACK = 'shots'
 HEAD_FOLLOW = False
-GRADE = 'clearnn'   # user: ONLY this video -> clearnn
-CC_MIX = 1.0
-#GRADE_OLD = 'null'                 # DeagzGaming: NO colour grade (user rule); 'null' = pass-through filter
+GRADE = 'null'                 # DeagzGaming: NO colour grade (user rule); 'null' = pass-through filter
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 
@@ -128,7 +126,9 @@ MUSIC['boost']['seg'] = END_SEG
 HOOK = 'Ohnepixel is too {#e8170e:SUSSY} 😭🙏'
 GLOBAL_FX = [
     dict(kind='blackflash', f0=0, opacity=0.14, freq=4.37, mag=0.75),
-    dict(kind='seamhook', f0=0, f1=int(round(END_T * FPS)), text=HOOK, y=816, size=56),   # off on the ending
+    # hook box: off on the full-frame face (seg 1) and the ending
+    dict(kind='seamhook', f0=0, f1=int(round(_T0[1] * FPS)), text=HOOK, y=816, size=56),
+    dict(kind='seamhook', f0=int(round(_T0[2] * FPS)), f1=int(round(END_T * FPS)), text=HOOK, y=816, size=56, from_=1),
 ]
 
 
