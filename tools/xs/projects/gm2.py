@@ -138,8 +138,8 @@ SEGS = [
             dict(kind='flash', at=0.34, dur=0.20, color=Y, intensity=0.32, noCamFx=True),
             dict(kind='emoji', at=0.34, dur=0.46, src=E + '1f480.png', size=185, x=880, y=725,
                  glowColor='rgba(255,235,90,0.85)', noCamFx=True),
-            dict(kind='action', at=0.34, dur=0.46, text='*INSTANT KARMA*',
-                 preset='deagzzz_red_stroke_lime', size=68, y=920),
+            dict(kind='action', at=0.34, dur=0.46, text='BONK!',
+                 preset='deagzzz_yellow_shine', size=78, y=920),
         ],
     ),
     # Seg 3 (4.22 - 5.22s): SPLIT 50/50 B&W WALL-SPLAT FREEZE — bottom wall splat frozen in B&W while facecam pushes in on top
@@ -153,16 +153,16 @@ SEGS = [
                  preset='deagzzz_red_stroke_lime', size=68, y=920),
         ],
     ),
-    # Seg 4 (5.22 - 6.12s): FULL-SCREEN FACECAM — silent head-down shame + uh_oh + 👀
+    # Seg 4 (5.22 - 6.52s): FULL-SCREEN FACECAM — silent head-down shame + uh_oh + 👀
     dict(
-        aud=[(5.10, 6.00)], nosnap=True,
+        aud=[(4.85, 6.15)], nosnap=True,
         v=[('sync', 265, 615, Z_FULL_CAM, None)],
         nocaps=True, float=False, zoom=0.08,
         fx=[
-            dict(kind='emoji', at=0.08, dur=0.80, src=E + '1f440.png', size=195, x=865, y=645,
+            dict(kind='emoji', at=0.08, dur=1.20, src=E + '1f440.png', size=195, x=865, y=645,
                  glowColor='rgba(255,235,90,0.75)', noCamFx=True),
-            dict(kind='action', at=0.06, dur=0.82, text='*ZERO EYE CONTACT*',
-                 preset='deagzzz_checking_orange_type', size=64, y=1285),
+            dict(kind='action', at=0.04, dur=1.24, text='*NO EYE CONTACT*',
+                 preset='deagzzz_checking_orange_type', size=66, y=1285),
         ],
     ),
     # Seg 5 (6.12 - 8.17s): SPLIT 50/50 — crawling on all fours "I'm down in the vault!" -> "Is that you?"
@@ -196,8 +196,8 @@ GLOBAL_FX = [
 CAP_OVERRIDES = [
     dict(t0=0.00, t1=0.82, preset='deagzzz_red_stroke_lime', track=False),        # "F*CK ME"
     dict(t0=0.82, t1=1.42, preset='deagzzz_yellow_shine', track=False),           # "IN THE ASS, PLEASE!"
-    dict(t0=6.12, t1=7.20, preset='deagzzz_cyan_italic', track=False),            # "I'M DOWN IN THE VAULT!"
-    dict(t0=7.20, t1=8.17, preset='deagzzz_pink_italic', track=False),            # "IS THAT YOU?"
+    dict(t0=6.50, t1=7.60, preset='deagzzz_cyan_italic', track=False),            # "I'M DOWN IN THE VAULT!"
+    dict(t0=7.60, t1=8.60, preset='deagzzz_pink_italic', track=False),            # "IS THAT YOU?"
 ]
 
 MI = 'public/xs/sfx/mi/'

@@ -202,9 +202,9 @@ SEGS = [
         fx=[
             dict(kind='deagend', at=0.0, dur=3.00, mode='meme'),
             dict(kind='deagend_text', at=0.0, dur=3.00, mode='meme',
-                 src=E + '1f62d.png', emojiSize=230,
+                 src=E + '1f62d.png', emojiSize=225,
                  text='*HE DID NOT THINK THAT THROUGH*',
-                 preset='deagzzz_yellow_shine', size=54, y=1145, echo=True),
+                 preset='deagzzz_yellow_shine', size=54, y=1265, echo=True),
         ],
     ),
 ]
