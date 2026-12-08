@@ -136,3 +136,7 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Render: always 30 fps, same quality, 4 cores (`--concurrency=4`).
 - NO reverse / rewind / flash-forward intros (user: AI tendency).
 - Red ring must be TRACKED: template-match the target on source frames, map through the split panel (s/left/top + push), verify on stills.
+- ALWAYS play `public/xs/sfx/mi/awkward_moment.mp3` (myinstants "awkward moment") at the very start of every video.
+- Text hook: bottom of the frame, asterisk style (`kind='action'`, `*...*`).
+- No count pops, no instant replay (user: AI-looking, makes viewers skip). Use colour flashes (white/green/red `wash`) + fitting SFX on real beats, riser into the payoff.
+- Render at 1440x1920, 30 fps, 4 cores.

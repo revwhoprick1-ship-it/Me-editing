@@ -69,19 +69,17 @@ def END(t, cx, cy, emo, text, dur=2.80):
 SEGS = [
     # 0 HOOK: lightning hits -> "Oh crap, well I can F*CKING FLY."
     T(8.05, 12.10, fx=[
-        dict(kind='title', at=0.0, dur=3.20, text='THE NEW ITEM IN FORTNITE CAN DO THIS?',
-             src=E + '1f633.png', preset='deagzzz_yellow_shine', size=44, y=264),
+        dict(kind='action', at=0.0, dur=3.20, text='*THE NEW ITEM IN FORTNITE CAN DO THIS?*',
+             color='#ffffff', font='rubik', anim='pop', size=46, y=1580),   # text hook at the bottom, asterisk style
         dict(kind='whiteflash', at=0.12, dur=0.30),                       # [A] lightning hit: white flash + shock
         dict(kind='wash', at=3.57, dur=0.50, color='#24ff18', intensity=0.80),   # [B] "FLY!" green flash + to infinity and beyond
     ]),
     T(12.10, 16.10),                  # 1 flying -> "What the?" -> "That's me, Caedrel! That's me!"
     T(16.10, 17.55),                  # 2 "Slam the ground" x3  [C] riser builds under it
-    T(17.55, 18.65, fx=[              # 3 "BANG!"  [D] red flash + explosion + one real shake on the impact
+    T(17.55, 19.50, fx=[              # 3 "BANG!"  [D] red flash + explosion + one real shake on the impact
         dict(kind='wash', at=0.06, dur=0.50, color='#ff1f1f', intensity=0.85),
         dict(kind='poori_shake', at=0.06, dur=0.45, intensity=0.55),
     ]),
-    # 4 [E] "Oh my god." -> cut to his face full screen, slow push-in, vine boom
-    dict(aud=[(18.65, 19.50)], nosnap=True, v=[(18.65, 268, 585, Z_FULL_CAM, None)], float=False, zoom=0.06, fx=[]),
     END(19.50, 268, 585, '1f480.png', 'THIS IS TOO OP!!'),
 ]
 END_SEG = len(SEGS) - 1
@@ -110,11 +108,11 @@ GLOBAL_FX = [
 MI = 'public/xs/sfx/mi/'
 VP = 'public/xs/sfx/vipfx/'
 SFX = [
+    dict(src=MI + 'awkward_moment.mp3', seg=0, off=0.00, len=1.49, vol=0.30),            # awkward SFX at the start (every video)
     dict(src=MI + 'shock.mp3', seg=0, off=0.12, len=1.00, vol=0.30),                    # [A] lightning hit
     dict(src=VP + 'to_infinity_and_beyond.mp3', seg=0, off=3.45, len=1.60, vol=0.32),   # [B] takes off
     dict(src=MI + 'riser.mp3', seg=2, off=0.00, len=1.45, vol=0.22),                    # [C] slam build-up
     dict(src=VP + 'explosion.mp3', seg=3, off=0.06, len=1.00, vol=0.35),                # [D] BANG
-    dict(src=MI + 'vine_boom.mp3', seg=4, off=0.05, ss=0.06, len=0.80, vol=0.28),       # [E] face cut
     dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False
