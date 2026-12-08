@@ -92,6 +92,7 @@ import gm6 from './gm6.json';
 import gm7 from './gm7.json';
 import gm8 from './gm8.json';
 import gm9 from './gm9.json';
+import gm10 from './gm10.json';
 import a19 from './a19.json';
 import a18 from './a18.json';
 import a17 from './a17.json';
@@ -116,7 +117,7 @@ type Clip = {
   split?: SplitSpec;
 };
 type Word = {t: string; f: number; c: string};
-type Cap = {f0: number; f1: number; lines: Word[][]; yk?: number[][]; xk?: number[][]; sk?: number[][]; font?: string; preset?: AnyTextPresetId};
+type Cap = {f0: number; f1: number; lines: Word[][]; png?: string; ph?: number; yk?: number[][]; xk?: number[][]; sk?: number[][]; font?: string; preset?: AnyTextPresetId};
 type Ev = {
   kind: string; f0: number; f1: number; color?: string; text?: string; pts?: number[][]; rx?: number; ry?: number;
   src?: string; size?: number; from_?: number; mode?: string; y?: number; x?: number;
@@ -132,6 +133,7 @@ type Ev = {
   hits?: (number | string)[][]; hold?: number; items?: (number | string)[][]; rings?: (number | string)[][]; presets?: string[];
   before?: string; after?: string; afterTail?: string; swapAt?: number;
   beforePreset?: AnyTextPresetId; afterPreset?: AnyTextPresetId; emojiSize?: number;
+  png?: string; ph?: number; pad?: number; bg?: string; fg?: string;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -142,7 +144,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, tjr8: tjr8 as unknown as FData, tjr9: tjr9 as unknown as FData, tjr10: tjr10 as unknown as FData, tjr11: tjr11 as unknown as FData, tjr13: tjr13 as unknown as FData, gm1: gm1 as unknown as FData, gm2: gm2 as unknown as FData, gm3: gm3 as unknown as FData, gm4: gm4 as unknown as FData, gm5: gm5 as unknown as FData, gm6: gm6 as unknown as FData, gm7: gm7 as unknown as FData, gm8: gm8 as unknown as FData, gm9: gm9 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, tjr8: tjr8 as unknown as FData, tjr9: tjr9 as unknown as FData, tjr10: tjr10 as unknown as FData, tjr11: tjr11 as unknown as FData, tjr13: tjr13 as unknown as FData, gm1: gm1 as unknown as FData, gm2: gm2 as unknown as FData, gm3: gm3 as unknown as FData, gm4: gm4 as unknown as FData, gm5: gm5 as unknown as FData, gm6: gm6 as unknown as FData, gm7: gm7 as unknown as FData, gm8: gm8 as unknown as FData, gm9: gm9 as unknown as FData, gm10: gm10 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -831,7 +833,15 @@ const presetEnter = (preset: TextPresetId, t: number, dur: number, maxPopPeak: n
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
-  if (!c || d.ev.some((e) => (e.kind === 'action' || e.kind === 'textswap') && (e.y === undefined || Math.abs(e.y - d.capY) < 110) && f >= e.f0 && f < e.f1)) return null;
+  if (!c || d.ev.some((e) => (e.kind === 'action' || e.kind === 'textswap' || e.kind === 'r3text') && (e.y === undefined || Math.abs(e.y - d.capY) < 110) && f >= e.f0 && f < e.f1)) return null;
+  if (c.png) {   // exact r3 style (render_text.py) pre-rendered PNG, centred on capY, quick pop-in
+    const t = (f - c.f0) / d.fps;
+    const sc = t < 0.12 ? 0.86 + 0.14 * smoothstep(t / 0.12) * 1.04 : 1.0;
+    const op = Math.min(1, t / 0.05);
+    const ph = c.ph ?? 400;
+    return <Img src={staticFile(c.png)} style={{position: 'absolute', left: 0, width: W, height: ph, top: capTop(c, f, d.capY) - ph / 2,
+      transform: `translateX(${capOffX(c, f).toFixed(1)}px) scale(${sc.toFixed(4)})`, transformOrigin: '50% 50%', opacity: op}} />;
+  }
   const rawPreset = c.preset ?? d.capStyle?.preset;
   if (isDeagzzzPreset(rawPreset)) {
     const dur = Math.max(0.05, (c.f1 - c.f0) / d.fps);
@@ -1996,6 +2006,36 @@ const BarHook: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   );
 };
 
+// Persistent boxed hook on the split seam (`kind='seamhook'`): white box, black heavy text, the WHOLE video.
+// y = seam centre; text lines split by '|', keywords as {color:WORDS}. Pops in on frame 0, then holds.
+const SeamHook: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps;
+  const pop = t < 0.3 ? 0.7 + 0.3 * smoothstep(t / 0.3) + 0.06 * Math.sin(Math.PI * Math.min(1, t / 0.3)) : 1;
+  const lines = (e.text ?? '').split('|'); const fs = e.size ?? 58; const pad = e.pad ?? 22;
+  return (
+    <AbsoluteFill style={{pointerEvents: 'none'}}>
+      <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 816, display: 'flex', justifyContent: 'center', transform: `translateY(-50%) scale(${pop.toFixed(4)})`}}>
+        <div style={{background: e.bg ?? '#ffffff', color: e.fg ?? '#000000', padding: `${pad * 0.55}px ${pad * 1.3}px`, borderRadius: 18,
+          maxWidth: e.width ?? 960, textAlign: 'center', fontFamily: "'SportsSans', 'Montserrat', sans-serif", fontWeight: 900,
+          fontSize: fs, lineHeight: 1.08, letterSpacing: 0.3, boxShadow: '0 6px 20px rgba(0,0,0,0.55)'}}>
+          {lines.map((ln, i) => <div key={i}>{parseHookLine(ln).map((s, j) => <span key={j} style={{color: s.c ?? (e.fg ?? '#000')}}>{s.t}</span>)}</div>)}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// r3 PNG text (`kind='r3text'`, asterisk callouts in S21/S23 etc.): pre-rendered by build_xsf, pops in, centred on y
+const R3Text: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame(); const t = f / d.fps; const n = (e.f1 - e.f0) / d.fps;
+  const sc = t < 0.14 ? 0.6 + 0.4 * smoothstep(t / 0.14) * 1.06 : 1.0;
+  const op = Math.min(1, t / 0.05) * (1 - smoothstep((t - (n - 0.1)) / 0.1));
+  const ph = e.ph ?? 400;
+  if (!e.png) return null;
+  return <Img src={staticFile(e.png)} style={{position: 'absolute', left: 0, width: W, height: ph, top: (e.y ?? 1248) - ph / 2,
+    transform: `scale(${sc.toFixed(4)})`, opacity: op}} />;
+};
+
 // Standalone Speed Edits Black Flashing effect (`kind='blackflash'`, cc.xml CC1 Rectangle 5 flicker2)
 const BlackFlash: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame();
@@ -2110,7 +2150,7 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
         transform: emojiPop !== 1 ? `scale(${emojiPop.toFixed(4)})` : undefined,
         filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(255,220,120,0.45))'}} />}
       <div style={{position: 'absolute', left: 0, width: W, top: textTop, transform: 'translateY(-50%)'}}>
-        {useDeagzzz ? (
+        {e.png ? <Img src={staticFile(e.png)} style={{display: 'block', width: W, height: e.ph ?? 400}} /> : useDeagzzz ? (
           <DeagzzzText
             style={rawPreset}
             text={e.text ?? ''}
@@ -2330,6 +2370,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'snapshot' ? <Snapshot e={e} d={d} />
         : k === 'letterbox' ? <Letterbox e={e} />
         : k === 'barhook' ? <BarHook e={e} d={d} />
+        : k === 'seamhook' ? <SeamHook e={e} d={d} />
+        : k === 'r3text' ? <R3Text e={e} d={d} />
         : k === 'poori_wipe' ? <PooriWipe e={e} d={d} />
         : k === 'poori_flicker' ? <PooriFlicker e={e} d={d} />
         : k === 'wash' ? <Wash e={e} d={d} />
@@ -2386,6 +2428,8 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('textswap')}
       {layer('deagend_text')}
       {layer('barhook')}
+      {layer('r3text')}
+      {layer('seamhook')}
       {layer('tag')}
       {layer('fire')}
       {layer('punch')}

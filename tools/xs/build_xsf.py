@@ -1069,6 +1069,27 @@ def main():
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
             list(ex.map(lambda kc: _grade(*kc), list(enumerate(clips))))
         print('graded', sum(1 for c in clips if c['file'] and c['file'].startswith(f'xs/{P.NAME}_g')), 'clips')
+    # r3 approved styles: pre-render captions / r3text / deagend_text as exact PNGs (render_text.py engine)
+    r3c = getattr(P, 'CAP_R3', None)
+    if r3c or any(e.get('r3') for e in ev):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'textstyles', 'r3'))
+        import caption as R3C
+        pub = getattr(P, 'PUB', '/tmp/claude-0/pub_slim')
+        cdir = os.path.join(pub, 'xs', 'caps'); os.makedirs(cdir, exist_ok=True)
+        def _r3png(sid, lines, acc, tag, scale=1.0):
+            rgba = R3C.render(sid, lines, accent=acc, scale=scale)
+            fn = f'{P.NAME}_{tag}.png'; cv2.imwrite(os.path.join(cdir, fn), cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA))
+            return f'xs/caps/{fn}', int(rgba.shape[0])
+        if r3c:
+            for i, cap in enumerate(caps):
+                sid = cap.get('r3') or r3c[i % len(r3c)]
+                lines = [' '.join(w['t'] for w in l) for l in cap['lines']]
+                acc = [[bool(w.get('c') and w['c'] != 'white') for w in l] for l in cap['lines']]
+                cap['png'], cap['ph'] = _r3png(sid, lines, acc, f'c{i:03d}', getattr(P, 'CAP_R3_SCALE', 1.0))
+        for j, e in enumerate(ev):
+            if e.get('r3') and e.get('text'):
+                cap_lines = e['text'].split('|')
+                e['png'], e['ph'] = _r3png(e['r3'], cap_lines, None, f'e{j:03d}', e.get('r3scale', 1.0))
     data = dict(name=P.NAME, fps=FPS, frames=total, src=P.SRC_STATIC, audio=f'xs/{P.NAME}.wav', clips=clips, caps=caps, ev=ev,
                 capY=getattr(P, 'CAP_Y', 1180))
     if getattr(P, 'CAP_STYLE', None): data['capStyle'] = P.CAP_STYLE
