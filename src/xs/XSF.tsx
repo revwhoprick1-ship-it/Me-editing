@@ -123,6 +123,8 @@ type Ev = {
   pack?: 'bluegreen' | 'purplegold'; n?: number;
   freq?: number; mag?: number; flicker?: number; objPos?: string;
   hits?: (number | string)[][]; hold?: number; items?: (number | string)[][]; rings?: (number | string)[][]; presets?: string[];
+  before?: string; after?: string; afterTail?: string; swapAt?: number;
+  beforePreset?: AnyTextPresetId; afterPreset?: AnyTextPresetId; emojiSize?: number;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -197,6 +199,7 @@ const hitsOf = (d: FData) =>
       || e.kind === 'poori_wave' || e.kind === 'poori_displace'
       || e.kind === 'vipfx_shake1' || e.kind === 'vipfx_shake2'
       || e.kind === 'se_shake' || e.kind === 'deagend'
+      || e.kind === 'crashzoom' || e.kind === 'meme_shake'
     ))
     .map((e) => ({
       f: e.f0,
@@ -268,7 +271,30 @@ const evalCamAt = (fExact: number, d: FData, hits: ReturnType<typeof hitsOf>): C
       z *= m.z;
       const fl = 1 + 0.055 * Math.sin(2 * Math.PI * 1.0 * t) + 0.045 * Math.sin(2 * Math.PI * 8.0 * t + 1.1) + 0.035 * Math.sin(2 * Math.PI * 17.0 * t + 2.4);
       bright *= Math.min(1.18, Math.max(0.82, fl));
-      vBlur = Math.max(vBlur, m.vBlur);
+      if (h.mode !== 'meme') vBlur = Math.max(vBlur, m.vBlur);
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'crashzoom') {
+      // Meme crash zoom: ultra-snappy cubic-out punch into face + slow creep, ZERO blur
+      if (k >= h.dur) continue;
+      const snapDur = Math.min(0.18, durS * 0.35);
+      const pSnap = clamp01(t / Math.max(0.04, snapDur));
+      const easeOut = 1 - Math.pow(1 - pSnap, 3);
+      const creep = clamp01((t - snapDur) / Math.max(0.1, durS - snapDur)) * 0.07 * h.intensity;
+      z *= lerp(h.fromScale, h.toScale, easeOut) + creep;
+      mirror = true;
+      continue;
+    }
+    if (h.kind === 'meme_shake') {
+      // Meme boom shake: crisp damped impact tremor, ZERO blur
+      if (k >= h.dur) continue;
+      const p = clamp01(t / Math.max(0.05, durS));
+      const env = Math.pow(1 - p, 1.8) * h.intensity;
+      dx += 28 * env * Math.sin(t * 2 * Math.PI * 19 + h.f);
+      dy += 22 * env * Math.cos(t * 2 * Math.PI * 23 + h.f * 1.3);
+      rot += 2.2 * env * Math.sin(t * 2 * Math.PI * 15 + h.f * 0.7);
+      z *= 1 + 0.08 * env;
       mirror = true;
       continue;
     }
@@ -775,7 +801,7 @@ const presetEnter = (preset: TextPresetId, t: number, dur: number, maxPopPeak: n
 const Captions: React.FC<{d: FData}> = ({d}) => {
   const f = useCurrentFrame();
   const c = d.caps.find((x) => f >= x.f0 && f < x.f1);
-  if (!c || d.ev.some((e) => e.kind === 'action' && (e.y === undefined || Math.abs(e.y - d.capY) < 90) && f >= e.f0 && f < e.f1)) return null;
+  if (!c || d.ev.some((e) => (e.kind === 'action' || e.kind === 'textswap') && (e.y === undefined || Math.abs(e.y - d.capY) < 110) && f >= e.f0 && f < e.f1)) return null;
   const rawPreset = c.preset ?? d.capStyle?.preset;
   if (isDeagzzzPreset(rawPreset)) {
     const dur = Math.max(0.05, (c.f1 - c.f0) / d.fps);
@@ -1256,6 +1282,27 @@ const Title: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
     const spec = DEAGZZZ_STYLES[rawPreset];
     const baseSc = e.size ? e.size / (spec.font.size || 80) : W / (spec.reference_width || 1440);
     const cleanText = (e.text ?? '').replace(/\|/g, '\n').replace(/[~^_]/g, '');
+    if (e.src) {
+      const iconSz = Math.round((e.size ?? 54) * 1.22);
+      return (
+        <div
+          style={{
+            position: 'absolute', left: 0, width: W, top: e.y ?? 200,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12,
+          }}>
+          <div style={{display: 'inline-block'}}>
+            <DeagzzzText style={rawPreset} text={cleanText} durationInSeconds={dur} width={W - iconSz - 60} scale={baseSc} maxWidthPx={W - iconSz - 120} noEntry={t < 1.0} />
+          </div>
+          <Img
+            src={staticFile(e.src)}
+            style={{
+              width: iconSz, height: iconSz, flexShrink: 0,
+              filter: 'drop-shadow(0 4px 10px rgba(0,0,0,0.85)) drop-shadow(0 0 10px rgba(255,255,255,0.35))',
+            }}
+          />
+        </div>
+      );
+    }
     return (
       <div style={{position: 'absolute', left: 0, width: W, top: e.y ?? 200}}>
         <DeagzzzText style={rawPreset} text={cleanText} durationInSeconds={dur} width={W} scale={baseSc} maxWidthPx={940} noEntry={t < 1.0} />
@@ -1967,6 +2014,17 @@ const SpeedLines: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 // deagzzz ending (neon10 SPEC 1.1): warm sepia-bronze high-contrast CC + highlight bloom + heavy vignette + 1-frame flash + fade to black
 const DeagEndCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
+  if (e.mode === 'meme') {
+    const fade = interpolate(t, [dur - 0.18, Math.max(0.1, dur - 0.02)], [0, 0.35], clamp);
+    return (
+      <>
+        <AbsoluteFill style={{backdropFilter: 'contrast(1.12) saturate(0.95) brightness(0.98)'}} />
+        <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 44%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.42) 78%, rgba(0,0,0,0.72) 100%)'}} />
+        {f === 0 && <AbsoluteFill style={{background: '#FFFFFF', opacity: 0.85}} />}
+        <AbsoluteFill style={{background: '#000', opacity: fade}} />
+      </>
+    );
+  }
   const fade = interpolate(t, [dur - 0.38, Math.max(0.1, dur - 0.04)], [0, 1], clamp);
   return (
     <>
@@ -1980,9 +2038,10 @@ const DeagEndCC: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
 // ending emoji + vipfx *PUNCHLINE* (neon10 SPEC 1.2 + Rule 6/8): resolves out of vertical blur at +0.15 s, rides exact CamFX shake/zoom, fades with frame
 const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const f = useCurrentFrame(); const n = Math.max(1, e.f1 - e.f0); const t = f / d.fps; const dur = n / d.fps;
-  if (t < 0.14) return null;
-  const k = interpolate(t, [0.14, 0.25], [0, 1], clamp);
-  const fade = 1 - interpolate(t, [dur - 0.38, Math.max(0.1, dur - 0.04)], [0, 1], clamp);
+  const isMeme = e.mode === 'meme';
+  if (!isMeme && t < 0.14) return null;
+  const k = isMeme ? interpolate(t, [0, 0.08], [0, 1], clamp) : interpolate(t, [0.14, 0.25], [0, 1], clamp);
+  const fade = isMeme ? 1 : 1 - interpolate(t, [dur - 0.38, Math.max(0.1, dur - 0.04)], [0, 1], clamp);
   const m = evalDeagEndMotion(t);
   const z = m.z / 1.05;
   const col = e.color ?? '#EE0006';
@@ -1991,13 +2050,17 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const preset: TextPresetId = (useDeagzzz ? 'vipfx_text_scale' : (rawPreset ?? 'vipfx_text_scale')) as TextPresetId;
   const st0: XSStyle = {...resolveFont(e.font, XS_DEFAULT), size: e.size ?? 68, shine: e.shine ?? 0.95};
   const words = (e.text ?? '').split(' ').map((w) => ({t: w, c: col, o: 1}));
-  const echoT = t - 0.14;
+  const echoT = isMeme ? t : t - 0.14;
   const echoDur = 0.48;
   const showEcho = Boolean(e.echo) && Boolean(e.src) && echoT >= 0 && echoT < echoDur;
   const echoP = clamp01(echoT / echoDur);
   const echoSc = 1.0 + 1.9 * (1 - Math.pow(1 - echoP, 2.2));
   const echoOp = 0.55 * Math.pow(1 - echoP, 1.6);
-  const vbId = k < 0.98 ? `deagend-tb-${f}` : undefined;
+  const vbId = !isMeme && k < 0.98 ? `deagend-tb-${f}` : undefined;
+  const eSz = e.emojiSize ?? 178;
+  const eHalf = eSz / 2;
+  const emojiPop = isMeme ? popScale(t, 1.32) : 1;
+  const textTop = e.emojiSize ? (e.y ?? 952) + eHalf + 74 : (e.y ?? 952) + 178;
   return (
     <AbsoluteFill style={{opacity: fade * k, filter: vbId ? `url(#${vbId})` : undefined,
       transform: `translate(${m.dx.toFixed(1)}px, ${m.dy.toFixed(1)}px) rotate(${m.rot.toFixed(3)}deg) scale(${z.toFixed(4)})`}}>
@@ -2010,11 +2073,12 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
           </defs>
         </svg>
       )}
-      {showEcho && <Img src={staticFile(e.src!)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
+      {showEcho && <Img src={staticFile(e.src!)} style={{position: 'absolute', left: W / 2 - eHalf, top: (e.y ?? 952) - eHalf, width: eSz, height: eSz,
         opacity: echoOp, transform: `scale(${echoSc.toFixed(4)})`, filter: 'drop-shadow(0 0 24px rgba(255,220,120,0.55))'}} />}
-      {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - 89, top: (e.y ?? 952) - 89, width: 178, height: 178,
-        filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.65)) drop-shadow(0 0 18px rgba(255,220,120,0.35))'}} />}
-      <div style={{position: 'absolute', left: 0, width: W, top: (e.y ?? 952) + 178, transform: 'translateY(-50%)'}}>
+      {e.src && <Img src={staticFile(e.src)} style={{position: 'absolute', left: W / 2 - eHalf, top: (e.y ?? 952) - eHalf, width: eSz, height: eSz,
+        transform: emojiPop !== 1 ? `scale(${emojiPop.toFixed(4)})` : undefined,
+        filter: 'drop-shadow(0 8px 22px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(255,220,120,0.45))'}} />}
+      <div style={{position: 'absolute', left: 0, width: W, top: textTop, transform: 'translateY(-50%)'}}>
         {useDeagzzz ? (
           <DeagzzzText
             style={rawPreset}
@@ -2023,12 +2087,78 @@ const DeagEndText: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
             width={W}
             scale={e.size ? e.size / (DEAGZZZ_STYLES[rawPreset].font.size || 80) : W / (DEAGZZZ_STYLES[rawPreset].reference_width || 1440)}
             maxWidthPx={940}
+            noEntry={isMeme}
           />
         ) : (
           <XSLine t={t} dur={dur} st={st0} gs={words} seed={e.f0 + 11} italic={Boolean(e.italic)} preset={preset} />
         )}
       </div>
     </AbsoluteFill>
+  );
+};
+
+// Meme text glitch swap (e.g. "COME IN MY BUBBLE" glitches into shaking crimson red "CUM" + "IN MY BUBBLE"): 100% DeagzzzText
+const TextSwap: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
+  const f = useCurrentFrame();
+  const n = Math.max(1, e.f1 - e.f0);
+  const t = f / d.fps;
+  const dur = n / d.fps;
+  const swapAt = e.swapAt ?? 0.28;
+  const swapped = t >= swapAt;
+  const st = t - swapAt;
+  const beforePr = (e.beforePreset ?? 'deagzzz_white_yellow_accent') as DeagzzzStyleId;
+  const afterPr = (e.afterPreset ?? 'deagzzz_aura_crimson_bevel') as DeagzzzStyleId;
+  const tailPr = (e.preset ?? 'deagzzz_yellow_shine') as DeagzzzStyleId;
+  const sz = e.size ?? 74;
+  const posY = e.y ?? d.capY;
+  // Glitch jitter right around swapAt + decaying violent shake after swap
+  const inGlitch = Math.abs(st) < 0.08;
+  const shakeEnv = swapped ? Math.pow(Math.max(0, 1 - st / 0.45), 1.6) * (typeof e.shake === 'number' ? e.shake : 1.0) : 0;
+  const jx = inGlitch ? (f % 2 === 0 ? 18 : -18) : shakeEnv * 16 * Math.sin(st * 2 * Math.PI * 26 + e.f0);
+  const jy = inGlitch ? (f % 3 === 0 ? -8 : 8) : shakeEnv * 11 * Math.cos(st * 2 * Math.PI * 31 + e.f0);
+  const rot = swapped ? shakeEnv * 3.2 * Math.sin(st * 2 * Math.PI * 21) : 0;
+  const slamSc = swapped ? (st < 0.14 ? lerp(1.36, 1.06, 1 - Math.pow(1 - st / 0.14, 3)) : lerp(1.06, 1.0, clamp01((st - 0.14) / 0.14))) : 1.0;
+  const rgbSplit = inGlitch ? 10 : (swapped && st < 0.16 ? 7 * (1 - st / 0.16) : 0);
+  const specB = DEAGZZZ_STYLES[beforePr];
+  const specA = DEAGZZZ_STYLES[afterPr];
+  const specT = DEAGZZZ_STYLES[tailPr];
+  const scB = sz / (specB.font.size || 80);
+  const scA = (sz * 1.32) / (specA.font.size || 80);
+  const scT = (sz * 0.92) / (specT.font.size || 80);
+  if (!swapped) {
+    return (
+      <div style={{position: 'absolute', left: 0, width: W, top: posY, transform: `translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px)`}}>
+        <DeagzzzText style={beforePr} text={e.before ?? ''} durationInSeconds={dur} width={W} scale={scB} maxWidthPx={940} noEntry />
+      </div>
+    );
+  }
+  return (
+    <div
+      style={{
+        position: 'absolute', left: 0, width: W, top: posY - (e.afterTail ? sz * 0.36 : 0),
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
+        transform: `translate(${jx.toFixed(1)}px, ${jy.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${slamSc.toFixed(4)})`,
+        transformOrigin: '50% 50%',
+      }}>
+      <div style={{position: 'relative', width: W}}>
+        {rgbSplit > 0.5 && (
+          <>
+            <div style={{position: 'absolute', left: -rgbSplit, top: 0, width: W, opacity: 0.55, filter: 'hue-rotate(170deg)'}}>
+              <DeagzzzText style={afterPr} text={e.after ?? ''} durationInSeconds={dur} width={W} scale={scA} maxWidthPx={940} noEntry />
+            </div>
+            <div style={{position: 'absolute', left: rgbSplit, top: 0, width: W, opacity: 0.55, filter: 'hue-rotate(-40deg)'}}>
+              <DeagzzzText style={afterPr} text={e.after ?? ''} durationInSeconds={dur} width={W} scale={scA} maxWidthPx={940} noEntry />
+            </div>
+          </>
+        )}
+        <DeagzzzText style={afterPr} text={e.after ?? ''} durationInSeconds={dur} width={W} scale={scA} maxWidthPx={940} noEntry />
+      </div>
+      {e.afterTail && (
+        <div style={{width: W}}>
+          <DeagzzzText style={tailPr} text={e.afterTail} durationInSeconds={dur} width={W} scale={scT} maxWidthPx={940} noEntry />
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -2176,6 +2306,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
         : k === 'outro' ? <Outro e={e} d={d} />
         : k === 'deagend' ? <DeagEndCC e={e} d={d} />
         : k === 'deagend_text' ? <DeagEndText e={e} d={d} />
+        : k === 'textswap' ? <TextSwap e={e} d={d} />
         : null}
     </Sequence>
   ));
@@ -2221,6 +2352,7 @@ export const XSF: React.FC<{project: string}> = ({project}) => {
       {layer('title')}
       {layer('count')}
       {layer('action')}
+      {layer('textswap')}
       {layer('deagend_text')}
       {layer('barhook')}
       {layer('tag')}

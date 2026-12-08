@@ -760,6 +760,42 @@ def main():
         tc = segs[M['cut']['seg']]['t0'] + M['cut'].get('off', 0.0) - 0.10
         fl[-1] = fl[-1][:-len('[m1]')] + '[m1c]'
         fl.append(f"[m1c]volume='if(gte(t,{tc:.3f}),0,1)':eval=frame[m1]")
+    # Optional brief record-scratch silence dips on BGM: M['mutes'] = [(seg, off, dur), ...]
+    if M.get('mutes'):
+        m_cond = '+'.join(
+            f"between(t,{segs[s]['t0'] + o:.3f},{segs[s]['t0'] + o + d:.3f})"
+            for s, o, d in M['mutes']
+        )
+        fl[-1] = fl[-1][:-len('[m1]')] + '[m1mu]'
+        fl.append(f"[m1mu]volume='if({m_cond},0,1)':eval=frame[m1]")
+    # Optional ending track drop (e.g. Curb_Credits.mp3 landing on ending segment frame 0)
+    nin = 2
+    if M.get('end'):
+        em = dict(M['end'])
+        te = segs[em['seg']]['t0'] + em.get('off', 0.0)
+        edur = max(0.1, dur - te)
+        estart = float(em.get('start', 0.0))
+        efade = float(em.get('fade_out', 0.35))
+        if 'rel_db' in em:
+            def _lufs(args):
+                out = subprocess.run(['ffmpeg', '-nostdin'] + args + ['-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+                mm = re.findall(r'I:\s+(-?[\d.]+) LUFS', out); return float(mm[-1]) if mm else -20.0
+            lv_e = _lufs(['-i', f'{TMP}/voice.wav'])
+            lm_e = _lufs(['-ss', f'{estart:.3f}', '-t', f'{edur:.3f}', '-i', em['src']])
+            evol = round(10 ** ((lv_e + em['rel_db'] - lm_e) / 20), 4)
+            print(f'end music auto level: voice {lv_e} LUFS, end song {lm_e} LUFS -> gain {evol}')
+        else:
+            evol = float(em.get('vol', 0.5))
+        inputs += ['-ss', f'{estart:.3f}', '-t', f'{edur:.3f}', '-i', em['src']]
+        fl[-1] = fl[-1][:-len('[m1]')] + '[m1body]'
+        fl.append(f"[m1body]volume='if(lt(t,{te:.3f}),1,0)':eval=frame[m1b]")
+        fl.append(
+            f"[{nin}]asetrate={int(44100 * em.get('rate', 1.0))},aresample=48000,atrim=0:{edur:.3f},"
+            f"afade=t=in:d=0.015,afade=t=out:st={max(0, edur - efade):.3f}:d={efade:.3f},"
+            f"volume={evol:.4f},adelay={int(te * 1000)}:all=1[m1e]"
+        )
+        fl.append("[m1b][m1e]amix=inputs=2:normalize=0[m1]")
+        nin += 1
     # Optional gentle voice-reactive music ducking so music breathes in gaps while staying strictly under speech
     if getattr(P, 'DUCK', False):
         fl.append("[v]asplit=2[vMix][vSc];[m1][vSc]sidechaincompress=threshold=0.03:ratio=3.2:attack=25:release=220:makeup=1[m]")
@@ -767,7 +803,6 @@ def main():
     else:
         fl.append('[m1]anull[m]')
         mix = ['[v]', '[m]']
-    nin = 2
     def tseg(x): return segs[x['seg']]['t0'] + x.get('off', 0.0) if 'seg' in x else (dur - x['fromEnd'] if 'fromEnd' in x else x['at'])
     def sfx_norm_gain(src_path, ss, ln):
         raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-ss', f'{ss:.3f}', '-t', f'{ln:.3f}', '-i', src_path,
