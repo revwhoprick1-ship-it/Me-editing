@@ -31,7 +31,11 @@
    "bi",
    "b"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   150,
+   1000
+  ]
  },
  {
   "id": "S02",
@@ -117,7 +121,7 @@
    780
   ],
   "cls": [
-   "yellow"
+   "yellow2"
   ],
   "stroke": [
    null
@@ -125,7 +129,11 @@
   "fonts": [
    "b"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   380,
+   700
+  ]
  },
  {
   "id": "S06",
@@ -204,7 +212,11 @@
    "b",
    "b"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   290,
+   790
+  ]
  },
  {
   "id": "S09",
@@ -234,7 +246,7 @@
  {
   "id": "S10",
   "n": 134,
-  "text": "YOU HAVE A “WARRENT”",
+  "text": "YOU HAVE A \u201cWARRENT\u201d",
   "roi": [
    670,
    775
@@ -355,7 +367,7 @@
    "pink",
    "red",
    "white",
-   "white"
+   "grey"
   ],
   "stroke": [
    "white",
@@ -373,7 +385,11 @@
    "b",
    "b"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   120,
+   960
+  ]
  },
  {
   "id": "S15",
@@ -414,7 +430,11 @@
    "bi",
    "bi"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   100,
+   960
+  ]
  },
  {
   "id": "S17",
@@ -464,7 +484,11 @@
    "bi",
    "bi"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   70,
+   1010
+  ]
  },
  {
   "id": "S19",
@@ -492,7 +516,11 @@
    "b",
    "b"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   180,
+   900
+  ]
  },
  {
   "id": "S20",
@@ -503,8 +531,8 @@
    800
   ],
   "cls": [
-   "yellow",
-   "yellow",
+   "yellow2",
+   "yellow2",
    "white",
    "red",
    "white",
@@ -526,7 +554,11 @@
    "b",
    "b"
   ],
-  "skip": false
+  "skip": false,
+  "xclip": [
+   100,
+   990
+  ]
  },
  {
   "id": "S21",

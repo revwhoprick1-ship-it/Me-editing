@@ -26,6 +26,8 @@ CLS = {
     'cyan': lambda r, g, b: (r < 0.6) & (g > 0.72) & (b > 0.68),
     'green': lambda r, g, b: (g > 0.75) & (r < 0.78) & (b < 0.5),
 }
+CLS['yellow2'] = lambda r, g, b: (r > 0.85) & (g > 0.62) & (b < 0.72) & (r - b > 0.28)
+CLS['grey'] = lambda r, g, b: (r > 0.68) & (g > 0.68) & (b > 0.68) & ((np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)) < 0.1)
 CLS['redor'] = lambda r, g, b: CLS['red'](r, g, b) | CLS['orange'](r, g, b)
 CLS['cyanw'] = lambda r, g, b: CLS['cyan'](r, g, b) | CLS['white'](r, g, b)
 CLS['greeny'] = lambda r, g, b: CLS['green'](r, g, b) | CLS['yellow'](r, g, b)
@@ -84,6 +86,7 @@ class Fit:
         if 'xclip' in t:
             clip[:, :t['xclip'][0]] = 0; clip[:, t['xclip'][1]:] = 0
         names = set(self.wcls) | set(x for x in self.wstroke if x)
+        self.clip = clip
         self.tx = (classmask(self.roi, names) & clip).astype(np.float32)
         self.fillm = (classmask(self.roi, set(self.wcls)) & clip).astype(np.float32)
         self.lw = []; k = 0
@@ -124,13 +127,40 @@ class Fit:
         o = np.maximum.reduce(o); f = np.maximum.reduce(f)
         return float(np.mean((o - self.tx) ** 2) + np.mean((f - self.fillm) ** 2))
 
+    def clean_tx(self):
+        """Init-only mask: drop small blobs and stray column groups far from the text body."""
+        m = (self.tx > 0).astype(np.uint8)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(m, 8)
+        keep = np.zeros(n, bool); keep[1:] = st[1:, cv2.CC_STAT_AREA] >= 25
+        return keep[lab].astype(np.float32)
+
+    @staticmethod
+    def main_span(band, gap):
+        cols = np.where(band.sum(0) > 1)[0]
+        if len(cols) == 0:
+            return 0, band.shape[1] - 1
+        groups = [[cols[0], cols[0], 0.0]]
+        for c in cols[1:]:
+            if c - groups[-1][1] > gap:
+                groups.append([c, c, 0.0])
+            groups[-1][1] = c
+        for g in groups:
+            g[2] = band[:, g[0]:g[1] + 1].sum()
+        tot = sum(g[2] for g in groups)
+        gs = [g for g in groups if g[2] > 0.04 * tot]
+        return gs[0][0], gs[-1][1]
+
     def fit_geo(self):
-        bands = split_rows(self.tx, self.nL)
+        txc = self.clean_tx()
+        bands = split_rows(txc, self.nL)
         p = [4.0 if self.hs else 0, -1.0 if self.hs else 0, 0.0, 0.0]
         for li, (a, b) in enumerate(bands):
-            band = self.tx[a:b + 1]
-            xs = np.where(band.sum(0) > 0)[0]
-            capH = (b - a)
+            ln = set(self.wcls[i] for i in self.lw[li]) | set(self.wstroke[i] for i in self.lw[li] if self.wstroke[i])
+            band = (classmask(self.roi[a:b + 1], ln) & self.clip[a:b + 1]).astype(np.float32) * txc[a:b + 1]
+            rp = band.sum(1); rr = np.where(rp > 0.25 * rp.max())[0]
+            capH = (rr[-1] - rr[0]) if len(rr) > 2 else (b - a)
+            x0, x1 = self.main_span(band, 0.9 * capH)
+            xs = np.array([x0, x1])
             if any(self.wstroke[i] for i in self.lw[li]):
                 capH -= 2 * p[0]
             size = capH / CAPR
@@ -145,14 +175,24 @@ class Fit:
             track = (wref - w0) / max(1, (nch - 1) * size)
             p += [size, float(np.clip(track, -0.02, 0.3)), cx, cy, 0.0, 0.0]
         self.bands = bands
+        # coarse grid per line on size/track/skew (avoids Powell local minima)
+        for li in range(self.nL):
+            j = 4 + 6 * li; s0 = p[j]; best = (self.gloss(p), p[j], p[j + 1], p[j + 4])
+            for sf in np.linspace(0.75, 1.15, 9):
+                for tr in np.linspace(-0.02, 0.3, 9):
+                    for sk in (0.0, -6.0, 6.0):
+                        pp = list(p); pp[j] = s0 * sf; pp[j + 1] = tr; pp[j + 4] = sk
+                        l = self.gloss(pp)
+                        if l < best[0]: best = (l, pp[j], tr, sk)
+            p[j], p[j + 1], p[j + 4] = best[1], best[2], best[3]
         print('GEO0', [round(x, 2) for x in p], round(self.gloss(p), 5), flush=True)
         lo, hi = [], []
         lo += [0, -5, -4, -4] if self.hs else [0, 0, 0, 0]
         hi += [10, 6, 4, 4] if self.hs else [0, 0, 0, 0]
         for li in range(self.nL):
             s0, cx, cy = p[4 + 6 * li], p[6 + 6 * li], p[7 + 6 * li]
-            lo += [s0 * 0.8, -0.05, cx - 25, cy - 12, -12, -0.1]
-            hi += [s0 * 1.2, 0.35, cx + 25, cy + 12, 12, 0.5]
+            lo += [s0 * 0.85, -0.05, cx - 25, cy - 12, -12, -0.1]
+            hi += [s0 * 1.15, 0.35, cx + 25, cy + 12, 12, 0.5]
         free = [i for i in range(len(p)) if hi[i] > lo[i]]
         p = [float(np.clip(v, lo[i], hi[i])) for i, v in enumerate(p)]
 
