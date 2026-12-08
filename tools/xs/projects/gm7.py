@@ -70,7 +70,7 @@ SEGS = [
     # 0 HOOK: lightning hits -> "Oh crap, well I can F*CKING FLY."
     T(8.05, 12.10, fx=[
         dict(kind='action', at=0.0, dur=3.20, text='*THE NEW ITEM IN FORTNITE CAN DO THIS?*',
-             color='#ffffff', font='rubik', anim='pop', size=46, y=1580),   # text hook at the bottom, asterisk style
+             color='#ffffff', font='rubik', anim='pop', size=58, y=1535),   # text hook at the bottom, asterisk style
         dict(kind='whiteflash', at=0.12, dur=0.30),                       # [A] lightning hit: white flash + shock
         dict(kind='wash', at=3.57, dur=0.50, color='#24ff18', intensity=0.80),   # [B] "FLY!" green flash + to infinity and beyond
     ]),
