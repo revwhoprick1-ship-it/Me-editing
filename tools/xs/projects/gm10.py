@@ -138,7 +138,7 @@ _P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_it
 CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False)
                  for i in range(END_SEG)]
 
-HOOK = 'bro really thought|he was {#e8170e:WORTHY} 💀'
+HOOK = 'Ahh.. almost almost 🥀'
 GLOBAL_FX = [
     dict(kind='blackflash', f0=0, opacity=0.11, freq=4.37, mag=0.75),
     dict(kind='seamhook', f0=0, f1=int(round(END_T * FPS)), text=HOOK, y=816, size=56),   # gone on the ending     # boxed hook on the seam, whole video
