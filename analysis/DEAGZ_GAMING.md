@@ -122,3 +122,8 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Meme SFX play over the live clip, never pause the video for them, and only if they fit (the "ahh almost" was cut from gm3).
 - Hits on shouted words (e.g. each "HUSS!"): `punch.mp3` + a vine boom on the last one.
 - Renders with two videos per panel can fail with "disk space is low": render with lower concurrency (50 %) and a smaller OffthreadVideo cache.
+
+
+## Key-word effects (user note)
+- Punch zoom / shake ONLY on 1-3 real key words per video (the scream, the payoff word, the verdict word).
+- Never on the last word of every sentence. No spam.

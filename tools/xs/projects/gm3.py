@@ -75,7 +75,7 @@ def MV(a, b, fx=None, **kw):    # friend's POV split, same moment, same (thor) a
                 split=SPLIT_M, float=False, zoom=0.0, fx=fx or [], **kw)
 
 
-def PZ(at):   # punch zoom on a key word
+def PZ(at):   # punch zoom: ONLY real key words (WORTHY, HUSS #3, ALMOST)
     return dict(kind='poori_zoom', at=at, dur=0.40, mode='elastic', fromScale=1.10, toScale=1.0, intensity=0.70)
 
 
@@ -88,29 +88,28 @@ SEGS = [
     T(3.20, 3.85, fx=[
         dict(kind='title', at=0.0, dur=2.90, text='HE REALLY THOUGHT HE WAS WORTHY',
              src=E + '1f480.png', preset='deagzzz_yellow_shine', size=44, y=264),
-        PZ(0.32),
     ]),
     # 1 game: "You're not yet worthy!" / "It has called me a random!"
-    T(6.05, 8.30, fx=[PZ(0.55), PZ(1.70)]),
+    T(6.05, 8.30, fx=[PZ(0.55)]),
     # 2 SWITCH after "random!" -> friend's POV: "Watch this, watch this."
     MV(8.30, 9.45),
     # 3 "Do it."
-    T(10.40, 10.85, fx=[PZ(0.08)]),
+    T(10.40, 10.85),
     # 4-6 "Huss!" x3, POV switch on every one
-    T(11.95, 12.50, fx=[PZ(0.13)]),
-    MV(13.25, 13.80, fx=[PZ(0.13)]),
+    T(11.95, 12.50),
+    MV(13.25, 13.80),
     T(15.30, 15.92, fx=[PZ(0.10), SH(0.10)]),
     # 7-10 "Come on, come on..." switch switch
     MV(15.95, 16.55),
     T(16.65, 17.27),
     MV(17.27, 17.72),
-    T(17.72, 18.10, fx=[SH(0.02, 0.36)]),
+    T(17.72, 18.10),
     # 11 "Ah!"
-    T(21.15, 21.90, fx=[PZ(0.10), SH(0.10)]),
+    T(21.15, 21.90),
     # 12 friend's POV: "I can't do it, I can't do it."
     MV(22.95, 24.15),
     # 13 "Faster, harder? ... No, no, no, almost!" — plays live
-    T(35.05, 38.40, fx=[PZ(0.95), PZ(2.59), SH(2.59)]),
+    T(35.05, 38.40, fx=[PZ(2.59), SH(2.59)]),
     # 16 deagend on Caedrel's face (centred), chess drop on frame 0
     dict(aud=[], tail=2.80, v=[(38.40, 184, 618, Z_FULL_CAM, None, 184)], slowmo=60.0, nocaps=True,
          fx=[
