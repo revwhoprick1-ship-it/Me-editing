@@ -107,3 +107,6 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 
 ## Grade
 - **No colour grade for DeagzGaming** (user rule). Use `GRADE = 'null'` (a pass-through filter, so the clips still get cut). Do not use `None`: then the pre-cut clips are not made and the render fails.
+
+## Tone (user rule)
+- SUSSY / meme clips get a MEME edit: meme music (Sneaky Snitch, Monkeys Spinning Monkeys) with Curb Credits as the ending drop, vine boom / sus SFX, crash zooms, emoji pops, a hook text like `WHAT DID BRO SAY 💀`, and a 🤣/😭 ending. Never wholesome (no love songs, hearts or gold "friend" texts).
