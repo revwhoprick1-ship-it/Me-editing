@@ -190,6 +190,22 @@ def assign_char_slots(lines: List[str], style: Dict[str, Any]) -> List[List[str]
                 out.append(slots)
         return out
 
+    if mode == "word_list":
+        # Explicit slot per word: style["word_slots"] = [[slot,...] per line]; spaces take the next word's slot
+        wl = style.get("word_slots") or []
+        for li, ln in enumerate(lines):
+            names = wl[li] if li < len(wl) else []
+            slots: List[str] = []
+            wi = 0
+            for ch in ln:
+                if ch == " ":
+                    slots.append(names[min(wi + 1, len(names) - 1)] if names else "default")
+                    wi += 1
+                else:
+                    slots.append(names[min(wi, len(names) - 1)] if names else "default")
+            out.append(slots)
+        return out
+
     for ln in lines:
         out.append(["default"] * len(ln))
     return out
