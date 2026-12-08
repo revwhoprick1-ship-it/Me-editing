@@ -102,7 +102,7 @@ const useFonts = () => {
   return ok;
 };
 
-type SplitPanel = {s: number; left: number; top: number; push?: number; bw?: boolean};
+type SplitPanel = {s: number; left: number; top: number; push?: number; bw?: boolean; clip?: number[]; bg?: {s: number; left: number; top: number}};
 type SplitSpec = {pad: number; topH: number; botH: number; bar: number; barColor: string; top: SplitPanel; bot: SplitPanel};
 type Clip = {
   f0: number; n: number; src: number; file: string | null; s: number; top: number; cx: number[]; tops?: number[];
@@ -668,19 +668,42 @@ const SplitClipView: React.FC<{c: Clip; d: FData}> = ({c, d}) => {
             transform: pPush !== 1 ? `scale(${pPush.toFixed(4)})` : undefined,
             transformOrigin: '50% 50%',
           }}>
-          <OffthreadVideo
-            src={vidSrc}
-            startFrom={startFrom}
-            muted
-            style={{
-              position: 'absolute',
-              left: panel.left,
-              top: panel.top,
-              width: sw * panel.s,
-              height: sh * panel.s,
-              maxWidth: 'none',
-            }}
-          />
+          {panel.clip && panel.bg ? (
+            <>
+              <OffthreadVideo
+                src={vidSrc}
+                startFrom={startFrom}
+                muted
+                style={{
+                  position: 'absolute', left: panel.bg.left, top: panel.bg.top,
+                  width: sw * panel.bg.s, height: sh * panel.bg.s, maxWidth: 'none',
+                  filter: 'blur(26px) brightness(0.6)',
+                }}
+              />
+              <div style={{position: 'absolute', left: panel.clip[0], top: panel.clip[1], width: panel.clip[2], height: panel.clip[3], overflow: 'hidden'}}>
+                <OffthreadVideo
+                  src={vidSrc}
+                  startFrom={startFrom}
+                  muted
+                  style={{position: 'absolute', left: panel.left, top: panel.top, width: sw * panel.s, height: sh * panel.s, maxWidth: 'none'}}
+                />
+              </div>
+            </>
+          ) : (
+            <OffthreadVideo
+              src={vidSrc}
+              startFrom={startFrom}
+              muted
+              style={{
+                position: 'absolute',
+                left: panel.left,
+                top: panel.top,
+                width: sw * panel.s,
+                height: sh * panel.s,
+                maxWidth: 'none',
+              }}
+            />
+          )}
         </div>
       </div>
     );

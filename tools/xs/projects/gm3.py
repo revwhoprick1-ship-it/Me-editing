@@ -56,10 +56,10 @@ SPLIT_T = dict(
     ratio=0.50, bar=10, barColor='#ffffff',
 )
 # marvel.mp4: small facecam [0..350]x[0..390]; burned-in subtitles near y 1380, so crop stays above 1350
-SPLIT_M = dict(
-    top=dict(x0=2, y0=2, x1=346, y1=386, cy=150, zoom=1.0, push=0.0),   # face (200,165): hair..chin = 50..235 fits
+SPLIT_M = dict(   # friend's cam is too tall for 3:2: show ALL of it, centred over a blurred copy (fit='contain')
+    top=dict(x0=2, y0=2, x1=346, y1=386, fit='contain', zoom=1.0, push=0.0),
     bot=dict(x0=480, y0=150, x1=2160, y1=1270, zoom=1.0, push=0.02),
-    ratio=0.60, bar=10, barColor='#ffffff',
+    ratio=0.50, bar=10, barColor='#ffffff',
 )
 
 E = 'xs/emoji/'
@@ -109,14 +109,8 @@ SEGS = [
     T(21.15, 21.90, fx=[PZ(0.10), SH(0.10)]),
     # 12 friend's POV: "I can't do it, I can't do it."
     MV(22.95, 24.15),
-    # 13 "Faster, harder?" (lightning build-up)
-    T(35.05, 36.20, fx=[PZ(0.95)]),
-    # 14 FREEZE on the near-lift + "ahh almost" (pt2)
-    dict(aud=[], tail=4.00, v=[(36.20, 1280, 720, Z_FULL_GAME, None, 1280)],
-         split=SPLIT_T, slowmo=60.0, nocaps=True, float=False, zoom=0.0,
-         fx=[dict(kind='crashzoom', at=0.0, dur=4.00, fromScale=1.0, toScale=1.10, intensity=0.6)]),
-    # 15 "No, no, no... almost!"
-    T(37.05, 38.10, fx=[PZ(0.59), SH(0.59)]),
+    # 13 "Faster, harder? ... No, no, no, almost!" — plays live, "ahh almost" meme over it (no pause)
+    T(35.05, 38.40, fx=[PZ(0.95), PZ(2.59), SH(2.59)]),
     # 16 deagend on Caedrel's face (centred), chess drop on frame 0
     dict(aud=[], tail=2.80, v=[(38.40, 184, 618, Z_FULL_CAM, None, 184)], slowmo=60.0, nocaps=True,
          fx=[
@@ -140,10 +134,9 @@ MUSIC['start'] = round(91.95 - END_T, 3)        # chess beat drop on the ending'
 MUSIC['boost']['seg'] = END_SEG
 
 # caption colours rotate per line (not all yellow)
-_P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_italic', 'deagzzz_pink_italic',
-      'deagzzz_money_lime', 'deagzzz_split_green_red']
-CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False,
-                      **({'y': 1074} if SEGS[i].get('src') == M else {}))   # friend's split seam sits lower (60/40)
+_P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_money_lime', 'deagzzz_split_green_red',
+      'deagzzz_aura_crimson_bevel']   # no italic styles (user)
+CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False)
                  for i in range(END_SEG)]
 
 GLOBAL_FX = [
@@ -151,9 +144,14 @@ GLOBAL_FX = [
 ]
 
 MI = 'public/xs/sfx/mi/'
+VP = 'public/xs/sfx/vipfx/'
 SFX = [
-    dict(src='public/xs/sfx/meme/ahh-almost-pt2.mp3', seg=14, off=0.00, len=4.00, vol=0.75),   # the near-lift
-    dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),             # deagend
+    dict(src=VP + 'punch.mp3', seg=4, off=0.11, ss=2.02, len=0.55, vol=0.40),   # HUSS 1
+    dict(src=VP + 'punch.mp3', seg=5, off=0.11, ss=2.02, len=0.55, vol=0.45),   # HUSS 2
+    dict(src=VP + 'punch.mp3', seg=6, off=0.08, ss=2.02, len=0.55, vol=0.50),   # HUSS 3
+    dict(src=MI + 'vine_boom.mp3', seg=6, off=0.10, ss=0.06, len=0.90, vol=0.30),
+    dict(src='public/xs/sfx/meme/ahh-almost-pt2.mp3', seg=13, off=0.40, len=2.95, vol=0.80),   # over the live lift, no pause
+    dict(src=MI + 'camera_flash.mp3', seg=END_SEG, off=0.00, len=0.45, vol=0.24),
 ]
 AUTO_FX = False
 AUTO_SFX = False

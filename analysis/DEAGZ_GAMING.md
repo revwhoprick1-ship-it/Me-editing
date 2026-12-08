@@ -112,9 +112,13 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - gm1_v2 / gm2_v2 are the closest to the user's style. v3 (meme pile) and v4 (stripped down) both looked "AI". Start new gaming edits from the v2 project files (`git show 6172416:tools/xs/projects/gm1.py`). Endings: a short funny verdict plus one emoji, e.g. 😭 `*NO CONTEXT*` or 🤣 `*CHAT HEARD EVERYTHING*`.
 
 ## Feedback from gm3 (Thor hammer)
-- Faces perfectly in frame in every panel. If a facecam is too tall for 50/50, give its panel more height (e.g. 60/40) and move the captions to that seam (`CAP_OVERRIDES` `y`).
+- Faces perfectly in frame in every panel. Always 50/50 (60/40 looks weird). If a facecam is too tall for the 3:2 panel, use `fit='contain'` on that panel: the whole cam centred over a blurred copy.
 - Subtitles must be timed to the real audio. Whisper timing on stream clips is loose: hand-time the words from the loudness peaks when needed.
 - Never cut mid-sentence on a POV switch: switch in the gap between lines.
 - Effects on key words: punch zoom (`poori_zoom` elastic) and a light `poori_shake` on the big words.
 - Caption highlight colours rotate per line (not all yellow).
 - Ending: face centred, text above the head.
+- No italic text styles (`deagzzz_cyan_italic`, `deagzzz_pink_italic`).
+- Meme SFX (e.g. "ahh almost") play over the live clip. Never pause/freeze the video for them.
+- Hits on shouted words (e.g. each "HUSS!"): `punch.mp3` + a vine boom on the last one.
+- Renders with two videos per panel can fail with "disk space is low": render with lower concurrency (50 %) and a smaller OffthreadVideo cache.

@@ -304,13 +304,20 @@ def main():
                         hw, hh = W / (2.0 * sc), ph / (2.0 * sc)
                         if x0 + hw <= x1 - hw: bcx = min(x1 - hw, max(x0 + hw, bcx))
                         if y0 + hh <= y1 - hh: bcy = min(y1 - hh, max(y0 + hh, bcy))
-                        return dict(
+                        out = dict(
                             s=round(sc, 5),
                             left=round(W / 2.0 - bcx * sc, 1),
                             top=round(ph / 2.0 - bcy * sc, 1),
                             push=float(cfg.get('push', 0.0)),
                             bw=bool(cfg.get('bw', False)),
                         )
+                        if cfg.get('fit') == 'contain':   # whole box visible, centred, over a blurred cover copy
+                            sc2 = min(W / bw_, ph / bh_) * zm
+                            cw, chh = bw_ * sc2, bh_ * sc2
+                            out['bg'] = dict(out)
+                            out.update(s=round(sc2, 5), left=round(-x0 * sc2, 1), top=round(-y0 * sc2, 1),
+                                       clip=[round((W - cw) / 2.0, 1), round((ph - chh) / 2.0, 1), round(cw, 1), round(chh, 1)])
+                        return out
                     clip_d['split'] = dict(
                         pad=CROP_PAD,
                         topH=top_h,
