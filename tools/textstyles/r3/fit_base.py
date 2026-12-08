@@ -89,7 +89,7 @@ class BaseFit:
                    for k in self.keys}
         o = np.maximum.reduce(self.f.outs)
         dt = cv2.distanceTransform((o < 0.5).astype(np.uint8), cv2.DIST_L2, 5)
-        self.wmap = np.exp(-dt / 14.0)[..., None]
+        self.wmap = np.exp(-dt / 7.0)[..., None]
         self.wmap[~(self.f.pad | (o > 0.02))] = 0
         self.wmap = self.wmap[::2, ::2]
 
@@ -101,28 +101,36 @@ class BaseFit:
         for k in self.keys:
             sp = self.st0['slots'][k]
             sw = sp['stroke'].get('width', 0.0) if sp['stroke'].get('enabled') else 0.0
-            q += list(self.c0[k][0]) + list(self.c0[k][1]) + [sp['glow_scale'], sw]
+            q += list(self.c0[k][0]) + list(self.c0[k][1]) + [sp['glow_scale'], sw] + list((self.c0[k][0] + self.c0[k][1]) / 2)
+        # free shadow: tight drop [dx,dy,blur,op] + soft [dx,dy,blur,op] + colour rgb
+        q += [3, 3, 3, 0.8, 4, 6, 16, 0.5, 0.02, 0.0, 0.0]
         return np.array(q, float)
 
     def bounds(self):
-        lo = [0, 0.3, 0, 0, 0.3, 0, 0, -10]; hi = [2.5, 2.5, 2.5, 3, 2.5, 0.9, 2, 10]
+        lo = [0.999, 0.999, 0.999, 0, 1.0, 0, 0, -10]; hi = [1.001, 1.001, 1.001, 1.2, 2.5, 0.45, 1.2, 10]
         for k in self.keys:
             st = '+' in k
             c = np.concatenate(self.c0[k])
-            lo += list(np.clip(c - 0.06, 0, 1)) + [0, 0 if not st else 1.0]
-            hi += list(np.clip(c + 0.06, 0, 1) + 1e-3) + [3, 0.01 if not st else 16]
+            sw = getattr(self, 'sw_lock', 6.0)
+            lo += list(c - 1e-3) + [0, 0 if not st else sw * 0.85]   # fill colours locked (colour_lock), stroke ~locked
+            hi += list(c + 1e-3) + [1.5, 0.01 if not st else sw * 1.15]
+            gc = (self.c0[k][0] + self.c0[k][1]) / 2   # glow colour = letter colour (locked)
+            lo += list(gc - 1e-3); hi += list(gc + 1e-3)
+        lo += [-6, -6, 1.5, 0, -12, -12, 4, 0, 0, 0, 0]; hi += [12, 12, 12, 1.2, 20, 20, 45, 1.2, 0.22, 0.22, 0.22]
         return np.array(lo), np.array(hi)
 
     def style(self, q):
         st = copy.deepcopy(self.st0)
         k_so, k_sb, k_sd, k_go, k_gr, eb, k_bv, dsk = q[:8]
         st['_dskew'] = float(dsk)
-        for s in st.get('shadow', []):
-            s['opacity'] = s['opacity'] * k_so; s['blur'] = s['blur'] * k_sb
-            s['dx'] = s['dx'] * k_sd; s['dy'] = s['dy'] * k_sd
+        sh = q[-11:]; col = R.rgb2hex(sh[8:11])
+        st['shadow'] = [dict(dx=float(sh[0]), dy=float(sh[1]), blur=float(sh[2]), spread=0.0, color=col, opacity=float(sh[3]), layer='back'),
+                        dict(dx=float(sh[4]), dy=float(sh[5]), blur=float(sh[6]), spread=0.0, color=col, opacity=float(sh[7]), layer='back')]
         for g in st.get('glow', []):
             g['opacity'] = g['opacity'] * k_go; g['radius'] = g['radius'] * k_gr
         st['font']['edge_blur_px'] = float(eb)
+        st['finish'] = dict(st.get('finish', {}), edge_soften_px=min(0.15, st.get('finish', {}).get('edge_soften_px', 0.1)),
+                            chroma_bleed=min(0.5, st.get('finish', {}).get('chroma_bleed', 0.0)))
         j = 8
         for k in self.keys:
             sp = st['slots'][k]
@@ -130,13 +138,14 @@ class BaseFit:
             sp['fill'] = {'type': 'linear_gradient', 'angle_deg': 180,
                           'stops': [[0.0, R.rgb2hex(top)], [1.0, R.rgb2hex(bot)]]}
             sp['glow_scale'] = float(q[j + 6])
+            sp['glow_color'] = R.rgb2hex(q[j + 8:j + 11])
             if '+' in k:
                 sp['stroke'] = dict(sp['stroke'], enabled=True, width=float(q[j + 7]), color='#ffffff',
                                     position=getattr(self, 'spos', 'center'))
             for b in ('highlight_strength', 'shadow_strength'):
                 if b in sp['bevel']:
                     sp['bevel'][b] = sp['bevel'][b] * k_bv
-            j += 8
+            j += 11
         return st
 
     def render(self, st, ss=1):
@@ -173,8 +182,58 @@ class BaseFit:
         if not hasattr(self, 'gref'):
             self.gref = self.grad(self.f.roi)
         r1 = ((out - self.f.roi)[::2, ::2] * self.wmap).ravel()
-        r2 = ((self.grad(out) - self.gref)[::2, ::2] * self.wmap[..., 0]).ravel() * 0.8
+        r2 = ((self.grad(out) - self.gref)[::2, ::2] * self.wmap[..., 0]).ravel() * 1.5
         return np.concatenate([r1, r2])
+
+    def ring_width(self):
+        """Median white-outline thickness (px) measured on the ref: skeleton of white pixels hugging stroke words."""
+        from skimage.morphology import skeletonize
+        r = self.f.roi; wm = (r.min(2) > 0.62) & ((r.max(2) - r.min(2)) < 0.25)
+        vals = []
+        for i in range(self.f.nw):
+            if not self.f.wstroke[i]:
+                continue
+            near = cv2.dilate((self.f.outs[i] > 0.3).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+            ring = (wm & near).astype(np.uint8)
+            dt = cv2.distanceTransform(ring, cv2.DIST_L2, 3)
+            sk = skeletonize(ring > 0)
+            vals += list(dt[sk])
+        w = float(np.median(vals) * 2) if vals else 4.0
+        print('RING px', round(w, 2), flush=True)
+        return max(2.0, w)
+
+    def core_masks(self):
+        if hasattr(self, '_cm'):
+            return self._cm
+        self._cm = {}
+        for k in self.keys:
+            idx = [i for i in range(self.f.nw) if self.f.slot_of[i] == k]
+            f = np.maximum.reduce([self.f.fills[i] for i in idx])
+            core = (R.shrink(f, 1.2) > 0.9) & (self.f.fillm > 0)
+            if core.sum() < 20:
+                core = R.shrink(f, 1.2) > 0.9
+            ys = np.where(core.any(1))[0]; yA, yB = ys[0], ys[-1]
+            yy = np.arange(self.f.H)[:, None]
+            top = core & (yy < yA + (yB - yA) * 0.35); bot = core & (yy > yA + (yB - yA) * 0.65)
+            self._cm[k] = (top if top.sum() > 10 else core, bot if bot.sum() > 10 else core)
+        return self._cm
+
+    def colour_lock(self, q, iters=4, ss=2):
+        """Shift each slot's fill stops until the RENDERED letter colour equals the ref (median, top & bottom)."""
+        q = q.copy()
+        for it in range(iters):
+            out = self.render(self.style(q), ss=ss)
+            j = 8; err = 0
+            for k in self.keys:
+                mt, mb = self.core_masks()[k]
+                for off, m in ((0, mt), (3, mb)):
+                    d = np.median(self.f.roi[m], 0) - np.median(out[m], 0)
+                    q[j + off:j + off + 3] = np.clip(q[j + off:j + off + 3] + d, 0, 1)
+                    err = max(err, float(np.abs(d).max()))
+                j += 11
+            if err < 2 / 255:
+                break
+        return q
 
     def fit(self, nfev=250):
         q = self.q0(); lo, hi = self.bounds()
@@ -187,17 +246,20 @@ class BaseFit:
             if bs is None or l < bs[0]: bs = (l, dk)
         q[7] = bs[1]
         if any('+' in k for k in self.keys):
-            best = None
-            for pos in ('inner', 'center'):
-                self.spos = pos
-                for sw in (3.0, 5.0, 7.0, 9.0):
-                    qq = q.copy(); j = 8
-                    for k in self.keys:
-                        if '+' in k: qq[j + 7] = sw
-                        j += 8
-                    l = float(np.mean(self.resid(qq) ** 2))
-                    if best is None or l < best[0]: best = (l, pos, qq)
-            self.spos, q = best[1], best[2]
+            # outline locked to the ref ring measured by the r3 geo fit: ring spans [-shrink, +grow] px around glyph edge
+            wpx = self.ring_width(); self.spos = 'center'
+            sc = self.f.W / float(self.st0.get('reference_width', 1440))
+            self.sw_lock = 1.6 * wpx / sc   # skeleton under-reads antialiased rings
+            j = 8
+            for k in self.keys:
+                if '+' in k: q[j + 7] = self.sw_lock
+                j += 11
+        q = self.colour_lock(q, iters=3, ss=1)
+        self.c0 = {}; j = 8
+        for k in self.keys:
+            self.c0[k] = (q[j:j + 3].copy(), q[j + 3:j + 6].copy())
+            q[j + 8:j + 11] = (q[j:j + 3] + q[j + 3:j + 6]) / 2; j += 11
+        lo, hi = self.bounds(); q = np.clip(q, lo, hi)
         print('INIT dskew', bs[1], 'stroke', getattr(self, 'spos', None), flush=True)
         # Powell in normalised [0,1] space (render has integer font sizes -> not differentiable)
         sp = hi - lo
@@ -206,6 +268,7 @@ class BaseFit:
         r = minimize(fz, z, method='Powell', bounds=[(0, 1)] * len(z),
                      options=dict(maxfev=nfev, xtol=1e-3, ftol=1e-6))
         r.x = lo + np.clip(r.x, 0, 1) * sp
+        r.x = self.colour_lock(r.x, iters=5, ss=2)
         self.q = r.x; self.st = self.style(r.x)
         out = self.render(self.st, ss=2)
         o = np.maximum.reduce(self.f.outs)
