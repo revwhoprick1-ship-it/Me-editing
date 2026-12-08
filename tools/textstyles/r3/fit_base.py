@@ -105,7 +105,7 @@ class BaseFit:
         return np.array(q, float)
 
     def bounds(self):
-        lo = [0, 0.3, 0, 0, 0.3, 0, 0, -10]; hi = [2.5, 2.5, 2.5, 3, 2.5, 3, 2, 10]
+        lo = [0, 0.3, 0, 0, 0.3, 0, 0, -10]; hi = [2.5, 2.5, 2.5, 3, 2.5, 0.9, 2, 10]
         for k in self.keys:
             st = '+' in k
             c = np.concatenate(self.c0[k])
@@ -172,7 +172,7 @@ class BaseFit:
         if not hasattr(self, 'gref'):
             self.gref = self.grad(self.f.roi)
         r1 = ((out - self.f.roi)[::2, ::2] * self.wmap).ravel()
-        r2 = ((self.grad(out) - self.gref)[::2, ::2] * self.wmap[..., 0]).ravel() * 0.35
+        r2 = ((self.grad(out) - self.gref)[::2, ::2] * self.wmap[..., 0]).ravel() * 0.8
         return np.concatenate([r1, r2])
 
     def fit(self, nfev=250):
