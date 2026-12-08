@@ -18,7 +18,7 @@ FPS = 30
 CROP_PAD = 240
 TRACK = 'shots'
 HEAD_FOLLOW = False
-GRADE = 'clearnn'
+GRADE = 'null'                 # DeagzGaming: NO colour grade (user rule); 'null' = pass-through filter
 GRADE_AUTO = False
 ALLOW_EARLY_FX = True
 

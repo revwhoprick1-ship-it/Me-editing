@@ -104,3 +104,6 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 - Pick a track that fits the comedic/sus tone (e.g., romantic/sus slowed track like `blue-yung-kai.mp3` for ironic heart-eyes sus comedy, or comedic/dramatic phonk/chess drop like `joyful-chess-slowed.mp3`, `amor-na-praia.mp3`, `lose-you-adturnup.mp3`, `versatile.mp3`, `Sneaky_Snitch.mp3`).
 - **Beat drop / chorus word 1 lands on the ending's first frame** (`deagend`), with `+1.5 dB` ending boost (`bass_db=1.0`), `deagend` CC + shake + `snow.mp4` (optional) + `deagend_text` (`deagzzz_ending_gold_sweep` or `deagzzz_aura_crimson_bevel`) + emoji above.
 - **No fade-to-black end card** so Shorts loop seamlessly.
+
+## Grade
+- **No colour grade for DeagzGaming** (user rule). Use `GRADE = 'null'` (a pass-through filter, so the clips still get cut). Do not use `None`: then the pre-cut clips are not made and the render fails.
