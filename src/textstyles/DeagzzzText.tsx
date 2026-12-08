@@ -13,6 +13,11 @@ import auraCrimsonBevel from '../../tools/textstyles/deagzzz_aura_crimson_bevel.
 import moneyLime from '../../tools/textstyles/deagzzz_money_lime.json';
 import checkingOrangeType from '../../tools/textstyles/deagzzz_checking_orange_type.json';
 import endingGoldSweep from '../../tools/textstyles/deagzzz_ending_gold_sweep.json';
+import r3WhitePink from '../../tools/textstyles/deagzzz_r3_white_pink.json';
+import r3RedOutline from '../../tools/textstyles/deagzzz_r3_red_outline.json';
+import r3WhiteCyan from '../../tools/textstyles/deagzzz_r3_white_cyan.json';
+import r3RedOrange from '../../tools/textstyles/deagzzz_r3_red_orange.json';
+import r3PinkCyan from '../../tools/textstyles/deagzzz_r3_pink_cyan.json';
 
 export type FillSpec =
   | {type: 'solid'; color: string}
@@ -128,7 +133,7 @@ export type DeagzzzStyleJson = {
     asterisk_wrap?: boolean;
     default_y_ratio?: number;
   };
-  color_mode?: 'uniform' | 'split_two' | 'accent_last_word' | 'flag_tricolor_two_line' | 'two_line_dual';
+  color_mode?: 'accent_words' | 'uniform' | 'split_two' | 'accent_last_word' | 'flag_tricolor_two_line' | 'two_line_dual';
   split_ratio?: number;
   palette: {
     fill: FillSpec;
@@ -183,6 +188,12 @@ export const DEAGZZZ_STYLES = {
   deagzzz_money_lime: moneyLime as unknown as DeagzzzStyleJson,
   deagzzz_checking_orange_type: checkingOrangeType as unknown as DeagzzzStyleJson,
   deagzzz_ending_gold_sweep: endingGoldSweep as unknown as DeagzzzStyleJson,
+  // ref3 ("The ending is CRAZY") caption family
+  deagzzz_r3_white_pink: r3WhitePink as unknown as DeagzzzStyleJson,
+  deagzzz_r3_red_outline: r3RedOutline as unknown as DeagzzzStyleJson,
+  deagzzz_r3_white_cyan: r3WhiteCyan as unknown as DeagzzzStyleJson,
+  deagzzz_r3_red_orange: r3RedOrange as unknown as DeagzzzStyleJson,
+  deagzzz_r3_pink_cyan: r3PinkCyan as unknown as DeagzzzStyleJson,
 } as const;
 
 export type DeagzzzStyleName = keyof typeof DEAGZZZ_STYLES;
@@ -253,8 +264,24 @@ const splitLines = (text: string, style: DeagzzzStyleJson): string[] => {
   return [up];
 };
 
-const assignCharSlots = (lines: string[], style: DeagzzzStyleJson): string[][] => {
-  const mode = style.color_mode ?? 'uniform';
+const assignCharSlots = (lines: string[], style: DeagzzzStyleJson, accentMask?: boolean[]): string[][] => {
+  let mode = style.color_mode ?? 'uniform';
+  if (mode === 'accent_words') {
+    if (!accentMask || !accentMask.some(Boolean)) {
+      mode = 'accent_last_word';
+    } else {
+      let wi = 0;
+      return lines.map((ln) => {
+        const res = Array.from(ln, () => 'base');
+        for (const m of ln.matchAll(/\S+/g)) {
+          const acc = Boolean(accentMask[wi++]);
+          const st = m.index ?? 0;
+          if (acc) for (let i = st; i < st + m[0].length; i++) res[i] = 'accent';
+        }
+        return res;
+      });
+    }
+  }
   if (mode === 'uniform') {
     return lines.map((ln) => Array.from(ln, () => 'default'));
   }
@@ -393,11 +420,7 @@ const resolveSlot = (style: DeagzzzStyleJson, slot: string) => {
     glow_color: ov?.glow_color ?? style.palette.glow_color,
     glow_scale: ov?.glow_scale ?? style.palette.glow_scale ?? 1,
     bevel: {...(style.bevel ?? {}), ...(ov?.bevel ?? {})},
-    stroke: DEAGZ_DEFAULT.refLook
-      ? (isWhiteish(fillMid(ov?.fill ?? style.palette.fill))
-          ? {enabled: false, width: 0}
-          : {enabled: true, width: DEAGZ_DEFAULT.outlineW / 2, color: '#ffffff'})
-      : {...(style.stroke ?? {}), ...(ov?.stroke ?? {})},
+    stroke: {...(style.stroke ?? {}), ...(ov?.stroke ?? {})},
     shine_sweep: {...(style.texture?.shine_sweep ?? {}), ...(ov?.shine_sweep ?? {})},
     turbulence: {...(style.texture?.turbulence ?? {}), ...(ov?.turbulence ?? {})},
   };
@@ -436,6 +459,7 @@ export interface DeagzzzTextProps {
   className?: string;
   wordStartTimes?: number[];
   maxWidthPx?: number;
+  accentMask?: boolean[];
 }
 
 // "DeagzDefault" text look (user): a bit more neon glow + deeper shadow. Not too much.
@@ -451,9 +475,9 @@ export const DEAGZ_DEFAULT = {
   shadowBlur: 4,
   shadowOpacity: 0.85,
   // ref3 ("The ending is CRAZY"): wide soft bloom in the FILL colour, soft dark shadow, lighter top.
-  refLook: true,
-  bloomWide: 34, bloomWideOp: 0.42,
-  bloomMid: 15, bloomMidOp: 0.38,
+  refLook: false,     // per-style now: only deagzzz_r3_* presets use the ref3 look
+  bloomWide: 40, bloomWideOp: 0.62,
+  bloomMid: 18, bloomMidOp: 0.5,
   halo: 4, haloOp: 0.55,
   topLift: 0.28,
   soften: 0.12,       // colour fills pulled slightly toward white (ref pink-red, not neon)
@@ -485,6 +509,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
   className,
   wordStartTimes,
   maxWidthPx,
+  accentMask,
 }) => {
   useDeagzzzFonts();
   const frame = useCurrentFrame();
@@ -493,6 +518,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
   const spec: DeagzzzStyleJson =
     typeof styleProp === 'string' ? DEAGZZZ_STYLES[styleProp] : styleProp;
 
+  const isR3 = spec.name.startsWith('deagzzz_r3');
   const targetW = widthProp ?? videoW;
   const rawSc = scaleOverride ?? targetW / (spec.reference_width || 1440);
   const lines = splitLines(text, spec);
@@ -555,7 +581,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     flickerMult = Math.max(0.55, 1 - fd * (0.5 - 0.5 * wave));
   }
 
-  const charSlots = assignCharSlots(lines, spec);
+  const charSlots = assignCharSlots(lines, spec, accentMask);
   const charOps = computeCharOpacities(lines, t, dur, spec, noEntry, wordStartTimes);
 
   const fontSizePx = spec.font.size * sc;
@@ -585,7 +611,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
         );
       }
     }
-    if (DEAGZ_DEFAULT.refLook) {
+    if (isR3) {
       const D = DEAGZ_DEFAULT;
       const fc = fillMid(sl.fill);
       parts.push(`0px 0px ${(D.halo * sc).toFixed(1)}px ${rgba(fc, D.haloOp * flickerMult)}`);
@@ -710,7 +736,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
         <div style={overStyle}>
           {runs.map((r, ri) => {
             const sl = resolveSlot(spec, r.slot);
-            const bg = fillToCssBackground(DEAGZ_DEFAULT.refLook ? liftFill(sl.fill, DEAGZ_DEFAULT.topLift) : sl.fill);
+            const bg = fillToCssBackground(sl.fill);
             const bev = sl.bevel;
             const bevFilter = bev.enabled && (bev.shadow_strength ?? 0) > 0.35
               ? `drop-shadow(${(1 * sc).toFixed(1)}px ${(1.5 * sc).toFixed(1)}px 0px ${rgba(bev.shadow_color ?? '#000000', (bev.shadow_strength ?? 0.4) * 0.65)})`
@@ -843,7 +869,7 @@ export const DeagzzzText: React.FC<DeagzzzTextProps> = ({
     .join(' ');
 
   const neonCol = resolveSlot(spec, 'base').glow_color || '#ffffff';
-  const filterParts = DEAGZ_DEFAULT.refLook ? [
+  const filterParts = isR3 ? [
     `drop-shadow(${(2 * sc).toFixed(1)}px ${(4 * sc).toFixed(1)}px ${(5 * sc).toFixed(1)}px rgba(0,0,0,0.6))`,
     Math.abs(flickerMult - 1) > 0.01 ? `brightness(${flickerMult.toFixed(3)})` : '',
     blurId ? `url(#${blurId})` : '',

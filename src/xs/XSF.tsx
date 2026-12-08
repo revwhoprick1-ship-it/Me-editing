@@ -857,6 +857,7 @@ const Captions: React.FC<{d: FData}> = ({d}) => {
             scale={baseSc}
             wordStartTimes={wordStarts}
             maxWidthPx={maxW}
+            accentMask={c.lines.flatMap((l) => l.map((w) => Boolean(w.c && w.c !== 'white')))}
           />
         </div>
       </Sequence>

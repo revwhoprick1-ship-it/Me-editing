@@ -19,7 +19,8 @@ STEMS = [('footage/gaming/pistol_stem.wav', 0.0, 33.0)]
 WORDS = [('footage/gaming/pistol_hand.words.json', 0.0)]   # hand-timed from loudness peaks
 CENSOR = {'FUCK': 'F*CK', 'FUCK?': 'F*CK?', 'FUCKING': 'F*CKING', 'SHIT': 'SH*T'}
 FIX = {}
-COLORS = {}
+COLORS = {'INFINITY TOWER': 'pink', 'GOLD': 'pink', 'PURPLE': 'pink', 'NEVER': 'pink', 'INFINITY': 'pink',
+          'REVOLVER': 'pink', 'OHNEPIXEL': 'pink', 'USE': 'pink', 'IT': 'pink'}   # accent words (r3 presets colour them)
 LINE_CHARS = 18
 MAX_WORDS = 4
 BREAK_BEFORE = ['OH', 'WAIT', 'GOLD', "I'VE", 'INFINITY', 'POWERFUL', 'OHNEPIXEL', 'USE']
@@ -105,8 +106,8 @@ MUSIC['start'] = round(91.95 - END_T, 3)        # song drop on the ending's firs
 MUSIC['boost']['seg'] = END_SEG
 
 # caption colours rotate per line (not all yellow)
-_P = ['deagzzz_white_yellow_accent', 'deagzzz_red_stroke_lime', 'deagzzz_cyan_italic', 'deagzzz_pink_italic',
-      'deagzzz_money_lime']   # never split_green_red / flag_tricolor (user: looks like the Italy flag)
+_P = ['deagzzz_r3_white_pink', 'deagzzz_r3_red_orange', 'deagzzz_r3_white_cyan', 'deagzzz_r3_red_outline',
+      'deagzzz_r3_red_outline', 'deagzzz_r3_white_pink', 'deagzzz_r3_pink_cyan']   # ref3 caption family   # never split_green_red / flag_tricolor (user: looks like the Italy flag)
 CAP_OVERRIDES = [dict(t0=round(_T0[i], 3), t1=round(_T0[i + 1], 3), preset=_P[i % len(_P)], track=False)
                  for i in range(END_SEG)]
 
