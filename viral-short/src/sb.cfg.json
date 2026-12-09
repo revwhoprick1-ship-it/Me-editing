@@ -14,14 +14,24 @@
    "calm",
    0
   ],
-  "musicVol": 0.07,
+  "musicVol": 0.16,
   "tints": [],
   "rizz": [],
   "punch": [],
   "blowouts": [],
   "blackFlash": [],
   "streaks": [],
-  "extras": [],
+  "extras": [
+   {
+    "at": [
+     "s0"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.55,
+    "off": 0
+   }
+  ],
   "intro": true,
   "hardcut": false,
   "capCycle": false,
@@ -51,14 +61,24 @@
    "calm",
    0
   ],
-  "musicVol": 0.07,
+  "musicVol": 0.16,
   "tints": [],
   "rizz": [],
   "punch": [],
   "blowouts": [],
   "blackFlash": [],
   "streaks": [],
-  "extras": [],
+  "extras": [
+   {
+    "at": [
+     "s0"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.55,
+    "off": 0
+   }
+  ],
   "intro": true,
   "hardcut": false,
   "capCycle": false,
@@ -88,14 +108,24 @@
    "calm",
    0
   ],
-  "musicVol": 0.07,
+  "musicVol": 0.16,
   "tints": [],
   "rizz": [],
   "punch": [],
   "blowouts": [],
   "blackFlash": [],
   "streaks": [],
-  "extras": [],
+  "extras": [
+   {
+    "at": [
+     "s0"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.55,
+    "off": 0
+   }
+  ],
   "intro": true,
   "hardcut": false,
   "capCycle": false,
@@ -125,14 +155,24 @@
    "calm",
    0
   ],
-  "musicVol": 0.07,
+  "musicVol": 0.16,
   "tints": [],
   "rizz": [],
   "punch": [],
   "blowouts": [],
   "blackFlash": [],
   "streaks": [],
-  "extras": [],
+  "extras": [
+   {
+    "at": [
+     "s0"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.55,
+    "off": 0
+   }
+  ],
   "intro": true,
   "hardcut": false,
   "capCycle": false,
@@ -162,14 +202,24 @@
    "calm",
    0
   ],
-  "musicVol": 0.07,
+  "musicVol": 0.16,
   "tints": [],
   "rizz": [],
   "punch": [],
   "blowouts": [],
   "blackFlash": [],
   "streaks": [],
-  "extras": [],
+  "extras": [
+   {
+    "at": [
+     "s0"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.55,
+    "off": 0
+   }
+  ],
   "intro": true,
   "hardcut": false,
   "capCycle": false,

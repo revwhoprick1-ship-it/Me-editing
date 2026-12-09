@@ -14,15 +14,15 @@ G67 = ("split[ga][gb];[gb]gblur=sigma=14[gg];[ga][gg]blend=all_mode=softlight:al
 FIX = {('g1', 696.64): '', ('g1', 696.84): 'physical,', ('g1', 1795.04): '', ('g2', 1597.19): ''}
 # pieces = (start, end) in source seconds, played in order; cx = horizontal centre of the square crop (source px)
 CL = {
- 'gdsalt': dict(src='g3', host='#michaelgervais', cx=960, top='Stress should be like a pinch of salt', hl={'salt': '#58EE28'},
+ 'gdsalt': dict(broll=[('nervous', 0, 'brain_3.jpg', 2.5), ('taken', 0, 'city_3.jpg', 2.5)], src='g3', host='#michaelgervais', cx=960, top='Stress should be like a pinch of salt', hl={'salt': '#58EE28'},
    pieces=[(1105.20, 1111.00), (1112.15, 1153.15), (1155.15, 1160.40)]),
- 'gdfail': dict(src='g3', host='#michaelgervais', cx=960, top='Why you should be proud of your failures', hl={'proud': '#58EE28'},
+ 'gdfail': dict(broll=[('stretched', 0, 'climb_3.jpg', 2.5), ('beyond', 1, 'runner_1.jpg', 2.5)], src='g3', host='#michaelgervais', cx=960, top='Why you should be proud of your failures', hl={'proud': '#58EE28'},
    pieces=[(499.35, 534.45), (543.95, 556.30)]),
- 'gdintuition': dict(src='g1', host='#mayimbialik', cx=960, top='Everyone has intuition. Most never train it', hl={'intuition.': '#58EE28'},
+ 'gdintuition': dict(broll=[('cluttered', 0, 'city_1.jpg', 2.5), ('calm', 0, 'water_2.jpg', 2.5)], src='g1', host='#mayimbialik', cx=960, top='Everyone has intuition. Most never train it', hl={'intuition.': '#58EE28'},
    pieces=[(1766.20, 1785.70), (1797.80, 1834.00)]),
- 'gdreality': dict(src='g1', host='#mayimbialik', cx=960, top='Only 10% of reality is physical', hl={'10%': '#58EE28'},
+ 'gdreality': dict(broll=[('physical', 0, 'galaxy_1.jpg', 2.5), ('Vedas', 0, 'vedas_1.jpg', 2.5), ('subtlest', 0, 'water_3.jpg', 2.5)], src='g1', host='#mayimbialik', cx=960, top='Only 10% of reality is physical', hl={'10%': '#58EE28'},
    pieces=[(686.90, 723.05), (723.75, 732.40)]),
- 'gdcurious': dict(src='g2', host='#daveasprey', cx=960, top='The antidote to fearing the unknown', hl={'antidote': '#58EE28'},
+ 'gdcurious': dict(broll=[('school', 0, 'school_2.jpg', 2.5), ('dark', 0, 'dark_3.jpg', 2.5)], src='g2', host='#daveasprey', cx=960, top='The antidote to fearing the unknown', hl={'antidote': '#58EE28'},
    pieces=[(1542.20, 1546.10), (1549.80, 1587.10), (1592.55, 1596.40)]),
 }
 
@@ -88,6 +88,7 @@ for eid, d in CL.items():
         for j, (wd, occ, img, dur) in enumerate(d.get('broll', [])):
             hits = [sc['videoStartSec'] + w['startFrame'] / 30 for sc in scenes for w in sc['words'] if w['word'].lower().startswith(wd.lower())]
             t0 = hits[occ]; n = round(dur * 30)
+            assert not j or t0 - prev >= 7, (eid, img, 'b-roll closer than 7 s'); prev = t0
             cmd += ['-loop', '1', '-t', f'{dur:.2f}', '-i', os.path.join(BR, img)]
             fc.append(f'[{k + j}:v]scale=1188:1188:force_original_aspect_ratio=increase,crop=1188:1188,zoompan=z=\'1+0.06*on/{n}\':x=\'iw/2-(iw/zoom/2)\':y=\'ih/2-(ih/zoom/2)\':d=1:s=1080x1080:fps=30,'
                       f'{G67},format=yuva420p,fade=t=in:st=0:d=0.2:alpha=1,fade=t=out:st={dur - 0.2:.2f}:d=0.2:alpha=1,setpts=PTS-STARTPTS+{t0:.3f}/TB[b{j}]')
