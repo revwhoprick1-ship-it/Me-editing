@@ -6,6 +6,7 @@
 import json, os, re, subprocess, sys
 import numpy as np
 SRC, TX = sys.argv[1], sys.argv[2]
+BR = os.path.join(os.path.dirname(TX.rstrip('/')), 'gd', 'broll') if not os.path.isdir(os.path.join(TX, 'broll')) else os.path.join(TX, 'broll')
 ONLY = [x for a in sys.argv if a.startswith('--only=') for x in a[7:].split(',')]
 G67 = ("split[ga][gb];[gb]gblur=sigma=14[gg];[ga][gg]blend=all_mode=softlight:all_opacity=0.245,unsharp=5:5:1.74:5:5:0,"
        "eq=contrast=1.113:saturation=1.26:gamma=0.98,curves=all='0/0 0.25/0.21 0.75/0.81 1/1',unsharp=3:3:0.79,"
@@ -48,6 +49,18 @@ for eid, d in CL.items():
         e = [a] + [c for c in cuts(srcf, a, b) if a + 0.3 < c < b - 0.3] + [b]
         for x0, x1 in zip(e, e[1:]):
             cx = gx(srcf, x0, x1); shots.append((x0, x1, cx))
+    tight = []
+    for x0, x1, cx in shots:
+        ws = [w for w in W if x0 - 0.02 <= w[0] < x1]; segs, cur = [], x0
+        for w1, w2 in zip(ws, ws[1:]):
+            if w2[0] - w1[1] > 0.5: segs.append([cur, min(x1, w1[1] + 0.12)]); cur = max(x0, w2[0] - 0.10)
+        segs.append([cur, x1]); i = 0
+        while i < len(segs) - 1:   # no sub-0.4 s slivers
+            if segs[i][1] - segs[i][0] < 0.4 or segs[i + 1][1] - segs[i + 1][0] < 0.4: segs[i][1] = segs[i + 1][1]; del segs[i + 1]
+            else: i += 1
+        tight += [(a, b, cx) for a, b in segs]
+    before = sum(x1 - x0 for x0, x1, _ in shots); shots = tight
+    print(f'  {eid}: dead air cut {before:.1f}s -> {sum(x1 - x0 for x0, x1, _ in shots):.1f}s')
     gshare = sum(x1 - x0 for x0, x1, cx in shots if cx is not None) / sum(x1 - x0 for x0, x1, _ in shots)
     print(f'  {eid}: {len(shots)} shots, Gurudev on screen {gshare:.0%}', [(round(x0, 1), cx) for x0, x1, cx in shots])
     scenes, t = [], 0.0
@@ -71,9 +84,20 @@ for eid, d in CL.items():
             fc.append(f'[{i}:v]fps=30,setpts=PTS-STARTPTS,crop=1080:1080:{x}:0,{G67},pad=1920:1080:420:0:color=black,setsar=1,format=yuv420p,trim=duration={dd:.4f}[v{i}]')
             fc.append(f'[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{dd:.4f},afade=t=in:d=0.04,afade=t=out:st={max(0, dd - 0.06):.3f}:d=0.06[a{i}]')
         k = len(shots); fc.append(''.join(f'[v{i}][a{i}]' for i in range(k)) + f'concat=n={k}:v=1:a=1[cv][ca]')
-        subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[cv]', '-map', '[ca]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-g', '15',
+        last = 'cv'
+        for j, (wd, occ, img, dur) in enumerate(d.get('broll', [])):
+            hits = [sc['videoStartSec'] + w['startFrame'] / 30 for sc in scenes for w in sc['words'] if w['word'].lower().startswith(wd.lower())]
+            t0 = hits[occ]; n = round(dur * 30)
+            cmd += ['-loop', '1', '-t', f'{dur:.2f}', '-i', os.path.join(BR, img)]
+            fc.append(f'[{k + j}:v]scale=1188:1188:force_original_aspect_ratio=increase,crop=1188:1188,zoompan=z=\'1+0.06*on/{n}\':x=\'iw/2-(iw/zoom/2)\':y=\'ih/2-(ih/zoom/2)\':d=1:s=1080x1080:fps=30,'
+                      f'{G67},format=yuva420p,fade=t=in:st=0:d=0.2:alpha=1,fade=t=out:st={dur - 0.2:.2f}:d=0.2:alpha=1,setpts=PTS-STARTPTS+{t0:.3f}/TB[b{j}]')
+            fc.append(f'[{last}][b{j}]overlay=420:0:enable=\'between(t,{t0:.3f},{t0 + dur:.3f})\':eof_action=pass[o{j}]'); last = f'o{j}'
+            print(f'  b-roll {img} at {t0:.1f}s for {dur}s')
+        if last != 'cv': fc.append(f'[{last}]null[vout]')
+        else: fc.append('[cv]null[vout]')
+        subprocess.run(cmd + ['-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '[ca]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-g', '15',
                               '-c:a', 'aac', '-b:a', '192k', '-map_metadata', '-1', f'public/gd_{eid}.mp4'], check=True)
-    CFG[eid] = dict(top=d['top'], hl=d['hl'], src=f'gd_{eid}.mp4', cta='', ask=[], track='none', calls=[], trackData={}, music=['calm', 0], musicVol=0.07,
-                    tints=[], rizz=[], punch=[], blowouts=[], blackFlash=[], streaks=[], extras=[], intro=True, hardcut=False, capCycle=False, sat=1.0,
+    CFG[eid] = dict(top=d['top'], hl=d['hl'], src=f'gd_{eid}.mp4', cta='', ask=[], track='none', calls=[], trackData={}, music=['calm', 0], musicVol=0.16,
+                    tints=[], rizz=[], punch=[], blowouts=[], blackFlash=[], streaks=[], extras=[dict(at=['s0'], kind='sfx', file='awkward.mp3', v=0.55, off=0)], intro=True, hardcut=False, capCycle=False, sat=1.0,
                     noFocus=True, noSkull=True, loop=True, progress=False, srcVol=1, origAudio=False, vo=None, steady=True, whip=False)
 json.dump(gen, open('src/edits.gen.json', 'w')); json.dump(CFG, open('src/sb.cfg.json', 'w'), indent=1); print('cfg ok')
