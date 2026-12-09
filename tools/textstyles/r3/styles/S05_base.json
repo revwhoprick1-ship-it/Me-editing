@@ -1,0 +1,228 @@
+{
+ "name": "deagzzz_r3b_S05",
+ "display_name": "White + Yellow Accent Caption",
+ "base_preset": "vipfx_text",
+ "usage": "caption / accent word",
+ "description": "Classic deagzzz house caption based on vipfx_text: crisp upright white words with a vivid yellow highlight on the key accent word, luminous yellow bloom, and heavy dark drop shadow.",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 1020,
+  "full_frame": 1028,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WHY THEY FILMING?",
+  "cx": 711.387,
+  "cy": 168.037,
+  "ref_rot_deg": 0.803
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 79.838,
+  "tracking_em": 0.1141,
+  "word_gap_em": -0.0221,
+  "line_height": 1.18,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 0.9943,
+  "edge_blur_px": 0.44982008815608904
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "solid",
+   "color": "#ffffff"
+  },
+  "glow_color": "#ffffff",
+  "glow_scale": 0.36
+ },
+ "slots": {
+  "yellow2": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#ffda7e"
+     ],
+     [
+      1.0,
+      "#ffc920"
+     ]
+    ]
+   },
+   "glow_color": "#ffee6e",
+   "glow_scale": 1.0607732575827318,
+   "bevel": {
+    "enabled": true,
+    "radius": 1.2,
+    "angle_deg": 56.6,
+    "bevel_profile": "round",
+    "highlight_color": "#dcd8d4",
+    "highlight_strength": 0.21351460184475693,
+    "highlight_blend": "normal",
+    "shadow_color": "#3f3b66",
+    "shadow_strength": 0.3082767004163064,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#dcd8d4",
+    "inner_rim_strength": 0.115
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  }
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 1.2,
+  "angle_deg": 56.6,
+  "bevel_profile": "round",
+  "highlight_color": "#dcd8d4",
+  "highlight_strength": 0.178,
+  "highlight_blend": "normal",
+  "shadow_color": "#3f3b66",
+  "shadow_strength": 0.257,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#dcd8d4",
+  "inner_rim_strength": 0.115
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.7
+ },
+ "shadow": [
+  {
+   "dx": 1.113275158854389,
+   "dy": 7.564191668654763,
+   "blur": 7.148406624297284,
+   "spread": 0.0,
+   "color": "#120102",
+   "opacity": 1.199520238016839,
+   "layer": "back"
+  },
+  {
+   "dx": -11.987206268877445,
+   "dy": -1.669247896878563,
+   "blur": 13.433697717533695,
+   "spread": 0.0,
+   "color": "#120102",
+   "opacity": 0.5094203337195495,
+   "layer": "back"
+  }
+ ],
+ "glow": [
+  {
+   "radius": 2.649364335033779,
+   "opacity": 1.1380365504851242,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 35.69143651347393,
+   "opacity": 0.9346185475552465,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 52.08750258689053,
+   "opacity": 0.2110686882417323,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.13,
+  "word_fade_s": 0.11,
+  "exit_fade_s": 0.12,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.5,
+  "float_rot_deg": 0.12
+ },
+ "finish": {
+  "edge_soften_px": 0.14,
+  "chroma_bleed": 0.5
+ },
+ "_dskew": 1.9189469276214375,
+ "_gsize": 1.029884164417517,
+ "_gtrack": -0.03244805034311629,
+ "glow_over": [
+  {
+   "radius": 4.297909587667528,
+   "opacity": 1.1995202484130794
+  },
+  {
+   "radius": 39.98640704578678,
+   "opacity": 0.0003998004052990223
+  }
+ ],
+ "r3": {
+  "stroke_position": null,
+  "id": "S05",
+  "text": "WHAT?",
+  "lines": [
+   {
+    "font": "bold",
+    "fonts": [
+     "bold"
+    ],
+    "size": 48.31307441571278,
+    "track": 0.2977278037416008,
+    "cx": 531.1153329042181,
+    "cy": 43.753366848682845,
+    "skew": -0.5297031115376419,
+    "wgap": 0.4996215885644921
+   }
+  ],
+  "word_slots": [
+   "yellow2"
+  ],
+  "from_presets": {
+   "yellow2": [
+    "white_yellow_accent",
+    "accent"
+   ]
+  },
+  "metrics": {
+   "text": 25.06,
+   "near12": 58.2,
+   "pad": 38.51,
+   "base": "white_yellow_accent"
+  }
+ }
+}

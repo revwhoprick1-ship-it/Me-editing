@@ -1,0 +1,256 @@
+{
+ "name": "deagzzz_r3b_S22",
+ "display_name": "Crimson 3D Bevel Ending",
+ "base_preset": "vipfx_text_fade",
+ "usage": "ending / *asterisk* realization",
+ "description": "Upright Bold fiery crimson ending callout based on vipfx_text_fade: darker crimson outer bevel/outline, deep 3D sculpted smooth bevel, heavy black drop shadow, and blazing fiery red Deep Glow. Moving texture: fractal cloud noise that evolves in place (no sweep).",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 2260,
+  "full_frame": 2260,
+  "band": [
+   1140,
+   1460
+  ],
+  "ref_text": "*GRANDPA GOT AURA*",
+  "cx": 711.929,
+  "cy": 220.504,
+  "ref_rot_deg": -0.303
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 83.033,
+  "tracking_em": 0.0746,
+  "word_gap_em": 0.0086,
+  "line_height": 1.18,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 1.0052,
+  "edge_blur_px": 0.10649749416507485,
+  "alpha_gamma": 0.727
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": true,
+  "default_y_ratio": 0.68
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "linear_gradient",
+   "angle_deg": 180,
+   "stops": [
+    [
+     0.0,
+     "#d42c0c"
+    ],
+    [
+     0.25,
+     "#dd2206"
+    ],
+    [
+     0.5,
+     "#df2105"
+    ],
+    [
+     0.75,
+     "#e11500"
+    ],
+    [
+     1.0,
+     "#d51200"
+    ]
+   ]
+  },
+  "glow_color": "#ff0000",
+  "glow_scale": 1.0
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 4.74,
+  "angle_deg": 136.7,
+  "bevel_profile": "round",
+  "highlight_color": "#fc9a72",
+  "highlight_strength": 0.9,
+  "highlight_blend": "normal",
+  "shadow_color": "#370101",
+  "shadow_strength": 0.548,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#fc9a72",
+  "inner_rim_strength": 0.0
+ },
+ "stroke": {
+  "enabled": true,
+  "width": 0.52,
+  "color": "#570201",
+  "position": "outside",
+  "softness": 0.75
+ },
+ "shadow": [
+  {
+   "dx": -0.797554250164068,
+   "dy": 4.3520972037151555,
+   "blur": 9.374852809416682,
+   "spread": 0.0,
+   "color": "#0f1c01",
+   "opacity": 1.160030887829304,
+   "layer": "back"
+  },
+  {
+   "dx": -6.061161393951808,
+   "dy": -2.8750027501836914,
+   "blur": 23.39329914411017,
+   "spread": 0.0,
+   "color": "#0f1c01",
+   "opacity": 1.018077271990098,
+   "layer": "back"
+  }
+ ],
+ "glow": [
+  {
+   "radius": 1.8411034593093205,
+   "opacity": 0.12834051113544614,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 24.16448290343483,
+   "opacity": 0.39104359663702676,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 17.120260972164388,
+   "opacity": 0.363854471308481,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "ending_slam",
+  "fade_in_s": 0.08,
+  "exit_fade_s": 0.45,
+  "scale_start": 0.98,
+  "scale_end": 1.05,
+  "float_amp_px": 7.5,
+  "float_rot_deg": 0.4,
+  "entry_blur_y": 22.0,
+  "entry_blur_dur_s": 0.22
+ },
+ "finish": {
+  "edge_soften_px": 0.15,
+  "chroma_bleed": 0.5
+ },
+ "slots": {
+  "redor": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#ed1b00"
+     ],
+     [
+      1.0,
+      "#f50d00"
+     ]
+    ]
+   },
+   "glow_color": "#f41300",
+   "glow_scale": 1.4994002938536302,
+   "bevel": {
+    "enabled": true,
+    "radius": 4.74,
+    "angle_deg": 136.7,
+    "bevel_profile": "round",
+    "highlight_color": "#fc9a72",
+    "highlight_strength": 0.5594404207006074,
+    "highlight_blend": "normal",
+    "shadow_color": "#370101",
+    "shadow_strength": 0.3406370561599254,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#fc9a72",
+    "inner_rim_strength": 0.0
+   },
+   "stroke": {
+    "enabled": true,
+    "width": 0.52,
+    "color": "#570201",
+    "position": "outside",
+    "softness": 0.75
+   }
+  }
+ },
+ "_dskew": 1.7105271403520597,
+ "_gsize": 1.1460759699437617,
+ "_gtrack": -0.11445441577760579,
+ "glow_over": [
+  {
+   "radius": 3.254089822757862,
+   "opacity": 0.35157397099297416
+  },
+  {
+   "radius": 6.0135932211963645,
+   "opacity": 0.1579438430102285
+  }
+ ],
+ "r3": {
+  "stroke_position": null,
+  "id": "S22",
+  "text": "*WAIT FOR IT*",
+  "lines": [
+   {
+    "font": "bolditalic",
+    "fonts": [
+     "bolditalic",
+     "bolditalic",
+     "bolditalic"
+    ],
+    "size": 54.824638666498196,
+    "track": 0.16535324390951264,
+    "cx": 526.6966328399747,
+    "cy": 50.119411228678246,
+    "skew": 1.1232723685275159,
+    "wgap": 0.09967147392395066
+   }
+  ],
+  "word_slots": [
+   "redor",
+   "redor",
+   "redor"
+  ],
+  "from_presets": {
+   "redor": [
+    "aura_crimson_bevel",
+    null
+   ]
+  },
+  "metrics": {
+   "text": 12.55,
+   "near12": 45.53,
+   "pad": 38.57,
+   "base": "aura_crimson_bevel"
+  }
+ }
+}

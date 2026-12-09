@@ -1,0 +1,326 @@
+{
+ "name": "deagzzz_r3b_S01",
+ "display_name": "White + Yellow Accent Caption",
+ "base_preset": "vipfx_text",
+ "usage": "caption / accent word",
+ "description": "Classic deagzzz house caption based on vipfx_text: crisp upright white words with a vivid yellow highlight on the key accent word, luminous yellow bloom, and heavy dark drop shadow.",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 1020,
+  "full_frame": 1028,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WHY THEY FILMING?",
+  "cx": 711.387,
+  "cy": 168.037,
+  "ref_rot_deg": 0.803
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 79.838,
+  "tracking_em": 0.1141,
+  "word_gap_em": -0.0221,
+  "line_height": 1.18,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 0.9943,
+  "edge_blur_px": 0.44982008935039497
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "solid",
+   "color": "#ffffff"
+  },
+  "glow_color": "#ffffff",
+  "glow_scale": 0.36
+ },
+ "slots": {
+  "white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#fff9ff"
+     ],
+     [
+      1.0,
+      "#fffeff"
+     ]
+    ]
+   },
+   "glow_color": "#fffbff",
+   "glow_scale": 0.9502759333993829,
+   "bevel": {
+    "enabled": true,
+    "radius": 1.2,
+    "angle_deg": 56.6,
+    "bevel_profile": "round",
+    "highlight_color": "#dcd8d4",
+    "highlight_strength": 0.16743764366774588,
+    "highlight_blend": "normal",
+    "shadow_color": "#3f3b66",
+    "shadow_strength": 0.24174985630680165,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#dcd8d4",
+    "inner_rim_strength": 0.115
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  },
+  "pink+white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#f42328"
+     ],
+     [
+      1.0,
+      "#f5353c"
+     ]
+    ]
+   },
+   "glow_color": "#f11e22",
+   "glow_scale": 0.4214616704141172,
+   "bevel": {
+    "enabled": false
+   },
+   "stroke": {
+    "enabled": true,
+    "width": 6.927910635228507,
+    "color": "#ffffff",
+    "position": "center",
+    "softness": 1.8
+   }
+  },
+  "redor": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#f4221b"
+     ],
+     [
+      1.0,
+      "#f41207"
+     ]
+    ]
+   },
+   "glow_color": "#f41910",
+   "glow_scale": 1.124134483230076,
+   "bevel": {
+    "enabled": true,
+    "radius": 5.18,
+    "angle_deg": 95.3,
+    "bevel_profile": "round",
+    "highlight_color": "#f5a720",
+    "highlight_strength": 0.8014431033984242,
+    "highlight_blend": "normal",
+    "shadow_color": "#752017",
+    "shadow_strength": 0.3659170976783885,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#f5a720",
+    "inner_rim_strength": 0.033
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#000000",
+    "position": "outside",
+    "softness": 0.7
+   }
+  }
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 1.2,
+  "angle_deg": 56.6,
+  "bevel_profile": "round",
+  "highlight_color": "#dcd8d4",
+  "highlight_strength": 0.178,
+  "highlight_blend": "normal",
+  "shadow_color": "#3f3b66",
+  "shadow_strength": 0.257,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#dcd8d4",
+  "inner_rim_strength": 0.115
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.7
+ },
+ "shadow": [
+  {
+   "dx": 11.436190903457778,
+   "dy": 11.459056219244491,
+   "blur": 6.342398710916736,
+   "spread": 0.0,
+   "color": "#011101",
+   "opacity": 0.588702098255587,
+   "layer": "back"
+  },
+  {
+   "dx": 6.750417661054307,
+   "dy": -11.987206535354403,
+   "blur": 10.415217407524965,
+   "spread": 0.0,
+   "color": "#011101",
+   "opacity": 0.4568253892986415,
+   "layer": "back"
+  }
+ ],
+ "glow": [
+  {
+   "radius": 1.325914978844634,
+   "opacity": 0.6923356861696481,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 17.86232631877488,
+   "opacity": 0.9348261032134718,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 26.067988829360537,
+   "opacity": 0.21111556137583967,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.13,
+  "word_fade_s": 0.11,
+  "exit_fade_s": 0.12,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.5,
+  "float_rot_deg": 0.12
+ },
+ "finish": {
+  "edge_soften_px": 0.14,
+  "chroma_bleed": 0.5
+ },
+ "_dskew": -1.3982289475460412,
+ "_gsize": 0.9999442295278486,
+ "_gtrack": -0.003889241795666354,
+ "glow_over": [
+  {
+   "radius": 2.9009684207430055,
+   "opacity": 0.35961398998479494
+  },
+  {
+   "radius": 39.98640704578678,
+   "opacity": 0.2043535869136677
+  }
+ ],
+ "r3": {
+  "stroke_position": "center",
+  "id": "S01",
+  "text": "WHY WE GETTING\nPULLED OVER FOR?",
+  "lines": [
+   {
+    "font": "bold",
+    "fonts": [
+     "bold",
+     "bold",
+     "bold"
+    ],
+    "size": 59.57175131924433,
+    "track": 0.11700565129614751,
+    "cx": 540.8283595207436,
+    "cy": 45.24198068400415,
+    "skew": -0.23289290193795598,
+    "wgap": 0.1295582864732842
+   },
+   {
+    "font": "bolditalic",
+    "fonts": [
+     "bolditalic",
+     "bolditalic",
+     "bold"
+    ],
+    "size": 54.80908254471874,
+    "track": 0.18865286465164546,
+    "cx": 550.5988797323723,
+    "cy": 110.00380218007422,
+    "skew": 0.508384825482574,
+    "wgap": 0.15294120272483028
+   }
+  ],
+  "word_slots": [
+   "white",
+   "white",
+   "pink+white",
+   "redor",
+   "redor",
+   "white"
+  ],
+  "from_presets": {
+   "white": [
+    "white_yellow_accent",
+    "base"
+   ],
+   "pink+white": [
+    "red_stroke_lime",
+    "line0"
+   ],
+   "redor": [
+    "checking_orange_type",
+    null
+   ]
+  },
+  "metrics": {
+   "text": 14.86,
+   "near12": 27.26,
+   "pad": 20.02,
+   "base": "white_yellow_accent"
+  }
+ }
+}

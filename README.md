@@ -14,6 +14,8 @@ Clean video-editing setup: **Remotion** (React) for building edits, **ffmpeg + P
   - `peaks.py`: loudest moments, for finding reactions.
   - `export.sh`: final 1080x1920 H.264 / AAC encode at -14 LUFS.
   - `get_resources.sh`: re-download the resources folder.
+  - `sheet.py`, `timeline.py`, `vismetrics.py`, `audonsets.py`, `shotcheck.py`: reference-video analysis (contact sheets, frame+spectrogram timelines, zoom/flash metrics, audio onsets, punch-in detection).
+- `analysis/`: editing-style breakdown of the reference Shorts and the master style guide.
 - `footage/` and `out/` are local only (gitignored).
 
 ## Commands
@@ -26,6 +28,7 @@ python3 tools/cuts.py footage/clip.mp4 > footage/clip.cuts.txt
 python3 tools/lag.py footage/clip.mp4 [start end]
 python3 tools/peaks.py footage/clip.mp4 5
 tools/export.sh out/main.mp4 out/final.mp4
+tools/render.sh <CompositionId> out/final.mp4    # fastest render + export in one step
 ```
 
 Chromium for rendering is pre-installed at `/opt/pw-browsers` (pass `--browser-executable` if Remotion can't find one).

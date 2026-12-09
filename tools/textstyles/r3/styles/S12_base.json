@@ -1,0 +1,300 @@
+{
+ "name": "deagzzz_r3b_S12",
+ "display_name": "White + Yellow Accent Caption",
+ "base_preset": "vipfx_text",
+ "usage": "caption / accent word",
+ "description": "Classic deagzzz house caption based on vipfx_text: crisp upright white words with a vivid yellow highlight on the key accent word, luminous yellow bloom, and heavy dark drop shadow.",
+ "ref": {
+  "video": "npc.mp4",
+  "frame": 1020,
+  "full_frame": 1028,
+  "band": [
+   800,
+   1140
+  ],
+  "ref_text": "WHY THEY FILMING?",
+  "cx": 711.387,
+  "cy": 168.037,
+  "ref_rot_deg": 0.803
+ },
+ "reference_width": 1440,
+ "font": {
+  "file": "public/fonts/lemonmilk/LEMONMILK-Bold.otf",
+  "family": "LemonMilkBold",
+  "weight": 700,
+  "italic": false,
+  "size": 79.838,
+  "tracking_em": 0.1141,
+  "word_gap_em": -0.0221,
+  "line_height": 1.18,
+  "skew_deg": 0.0,
+  "uppercase": true,
+  "stretch_x": 0.9943,
+  "edge_blur_px": 0.44982008845273974
+ },
+ "layout": {
+  "align": "center",
+  "auto_split_lines": 1,
+  "asterisk_wrap": false,
+  "default_y_ratio": 0.5
+ },
+ "color_mode": "word_list",
+ "palette": {
+  "fill": {
+   "type": "solid",
+   "color": "#ffffff"
+  },
+  "glow_color": "#ffffff",
+  "glow_scale": 0.36
+ },
+ "slots": {
+  "red": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#eb1005"
+     ],
+     [
+      1.0,
+      "#ff0b0b"
+     ]
+    ]
+   },
+   "glow_color": "#f31a12",
+   "glow_scale": 0.9856920453161422,
+   "bevel": {
+    "enabled": true,
+    "radius": 5.18,
+    "angle_deg": 95.3,
+    "bevel_profile": "round",
+    "highlight_color": "#f5a720",
+    "highlight_strength": 0.7861721801898935,
+    "highlight_blend": "normal",
+    "shadow_color": "#752017",
+    "shadow_strength": 0.35894480996932937,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#f5a720",
+    "inner_rim_strength": 0.033
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#000000",
+    "position": "outside",
+    "softness": 0.7
+   }
+  },
+  "white": {
+   "fill": {
+    "type": "linear_gradient",
+    "angle_deg": 180,
+    "stops": [
+     [
+      0.0,
+      "#fff3f2"
+     ],
+     [
+      1.0,
+      "#fff3ff"
+     ]
+    ]
+   },
+   "glow_color": "#fffbfd",
+   "glow_scale": 1.1474854511768968,
+   "bevel": {
+    "enabled": true,
+    "radius": 1.2,
+    "angle_deg": 56.6,
+    "bevel_profile": "round",
+    "highlight_color": "#dcd8d4",
+    "highlight_strength": 0.16424723952324066,
+    "highlight_blend": "normal",
+    "shadow_color": "#3f3b66",
+    "shadow_strength": 0.23714348627793738,
+    "shadow_blend": "normal",
+    "specular_power": 1.6,
+    "inner_rim_width": 2.2,
+    "inner_rim_color": "#dcd8d4",
+    "inner_rim_strength": 0.115
+   },
+   "stroke": {
+    "enabled": false,
+    "width": 0.0,
+    "color": "#ffffff",
+    "position": "outside",
+    "softness": 0.7
+   }
+  }
+ },
+ "bevel": {
+  "enabled": true,
+  "radius": 1.2,
+  "angle_deg": 56.6,
+  "bevel_profile": "round",
+  "highlight_color": "#dcd8d4",
+  "highlight_strength": 0.178,
+  "highlight_blend": "normal",
+  "shadow_color": "#3f3b66",
+  "shadow_strength": 0.257,
+  "shadow_blend": "normal",
+  "specular_power": 1.6,
+  "inner_rim_width": 2.2,
+  "inner_rim_color": "#dcd8d4",
+  "inner_rim_strength": 0.115
+ },
+ "stroke": {
+  "enabled": false,
+  "width": 0.0,
+  "color": "#ffffff",
+  "position": "outside",
+  "softness": 0.7
+ },
+ "shadow": [
+  {
+   "dx": 0.599938995511442,
+   "dy": 1.5367760213806703,
+   "blur": 9.736258890483963,
+   "spread": 0.0,
+   "color": "#09250c",
+   "opacity": 0.41579202271536525,
+   "layer": "back"
+  },
+  {
+   "dx": 6.419818670093232,
+   "dy": -6.838419595316199,
+   "blur": 37.70357751835904,
+   "spread": 0.0,
+   "color": "#09250c",
+   "opacity": 0.8138962300320859,
+   "layer": "back"
+  }
+ ],
+ "glow": [
+  {
+   "radius": 2.0295016947320716,
+   "opacity": 0.2651925216206113,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 27.34083415167357,
+   "opacity": 0.8384415658527085,
+   "color": "inherit",
+   "blend": "normal"
+  },
+  {
+   "radius": 39.900769168128654,
+   "opacity": 0.1893486513131865,
+   "color": "inherit",
+   "blend": "add"
+  }
+ ],
+ "texture": {
+  "shine_sweep": {
+   "enabled": false
+  },
+  "turbulence": {
+   "enabled": false
+  },
+  "flicker": {
+   "enabled": false
+  }
+ },
+ "animation": {
+  "entry": "word_fade",
+  "word_stagger_s": 0.13,
+  "word_fade_s": 0.11,
+  "exit_fade_s": 0.12,
+  "scale_start": 0.99,
+  "scale_end": 1.02,
+  "float_amp_px": 1.5,
+  "float_rot_deg": 0.12
+ },
+ "finish": {
+  "edge_soften_px": 0.14,
+  "chroma_bleed": 0.5
+ },
+ "_dskew": 2.553839734154524,
+ "_gsize": 0.9956976421712935,
+ "_gtrack": 0.0015158269022780557,
+ "glow_over": [
+  {
+   "radius": 3.2014240498907705,
+   "opacity": 0.8747401649383048
+  },
+  {
+   "radius": 33.45920572627233,
+   "opacity": 0.06309375995403724
+  }
+ ],
+ "r3": {
+  "stroke_position": null,
+  "id": "S12",
+  "text": "I NEVER SPEEDING\nIN MY DAY IN MY LIFE",
+  "lines": [
+   {
+    "font": "bolditalic",
+    "fonts": [
+     "bolditalic",
+     "bolditalic",
+     "bolditalic"
+    ],
+    "size": 59.03053684258834,
+    "track": 0.13303515045324243,
+    "cx": 528.5360227138615,
+    "cy": 57.003812064307,
+    "skew": 1.0412853618454636,
+    "wgap": 0.13833071016661777
+   },
+   {
+    "font": "bolditalic",
+    "fonts": [
+     "bolditalic",
+     "bolditalic",
+     "bolditalic",
+     "bolditalic",
+     "bolditalic",
+     "bolditalic"
+    ],
+    "size": 64.3797059988234,
+    "track": 0.10278640450004203,
+    "cx": 530.0372753885069,
+    "cy": 119.25232654459455,
+    "skew": 0.8986971222304572,
+    "wgap": 0.00631053569956537
+   }
+  ],
+  "word_slots": [
+   "red",
+   "red",
+   "red",
+   "white",
+   "white",
+   "white",
+   "white",
+   "white",
+   "white"
+  ],
+  "from_presets": {
+   "red": [
+    "checking_orange_type",
+    null
+   ],
+   "white": [
+    "white_yellow_accent",
+    "base"
+   ]
+  },
+  "metrics": {
+   "text": 26.48,
+   "near12": 32.09,
+   "pad": 25.32,
+   "base": "white_yellow_accent"
+  }
+ }
+}
