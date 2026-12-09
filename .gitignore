@@ -6,3 +6,6 @@ models/
 whisper.cpp
 *.log
 .DS_Store
+viral-short/public/res/
+viral-short/public/*.mp4
+viral-short/out/
