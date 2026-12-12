@@ -834,24 +834,7 @@
    ]
   ],
   "rizz": [],
-  "punch": [
-   [
-    "hook",
-    "best"
-   ],
-   [
-    "s1",
-    "way"
-   ],
-   [
-    "s1",
-    "sick"
-   ],
-   [
-    "s2",
-    "Ronaldo"
-   ]
-  ],
+  "punch": [],
   "blowouts": [],
   "blackFlash": [
    [
@@ -967,6 +950,7 @@
   "boxBottom": 1900,
   "capY": 1020,
   "whip": false,
+  "steady": true,
   "sfxSwap": {
    "rizz.mp3": "r_rizz.mp3",
    "riser.mp3": "",
@@ -1001,20 +985,7 @@
    ]
   ],
   "rizz": [],
-  "punch": [
-   [
-    "hook",
-    "reevaluating"
-   ],
-   [
-    "s1",
-    "star"
-   ],
-   [
-    "s4",
-    "deep"
-   ]
-  ],
+  "punch": [],
   "blowouts": [],
   "blackFlash": [
    [
@@ -1108,6 +1079,7 @@
   "boxBottom": 1900,
   "capY": 1020,
   "whip": false,
+  "steady": true,
   "sfxSwap": {
    "rizz.mp3": "r_rizz.mp3",
    "riser.mp3": "",
@@ -1292,20 +1264,7 @@
   "musicVol": 0.22,
   "tints": [],
   "rizz": [],
-  "punch": [
-   [
-    "hook",
-    "cool"
-   ],
-   [
-    "s1",
-    "chat"
-   ],
-   [
-    "s2",
-    "hi"
-   ]
-  ],
+  "punch": [],
   "blowouts": [],
   "blackFlash": [
    [
@@ -1411,6 +1370,7 @@
   "boxBottom": 1900,
   "capY": 1020,
   "whip": false,
+  "steady": true,
   "sfxSwap": {
    "rizz.mp3": "r_rizz.mp3",
    "riser.mp3": "",

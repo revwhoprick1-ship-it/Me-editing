@@ -116,8 +116,9 @@ for eid, d in CL.items():
         elif kind == 'riser': ex.append(sfx(r, 'r_riser.mp3', 0.45, off))
         else: ex.append(sfx(r, {'wow': 'r_wow.mp3', 'ding': 'r_ding.mp3', 'awk': 'r_awk.mp3'}[kind], 0.5, off))
     CFG[eid] = dict(top=d['top'], hl=d['hl'], src=f'gm_{eid}.mp4', cta='', ask=[], track='none', calls=[], trackData={}, music=['goodbye', 0], musicVol=0.22,
-                    tints=tints, rizz=[], punch=[ref(r) for r in d['punch']], blowouts=[], blackFlash=[ref(r) for r in d['blackFlash']], streaks=[],
+                    tints=tints, rizz=[], punch=[],   # user 2026-12-12: no zooming in/out, no shake (steady)
+                     blowouts=[], blackFlash=[ref(r) for r in d['blackFlash']], streaks=[],
                     intro=True, hardcut=True, cutSfx='r_flash.mp3', capCycle=False, sat=1.0, noFocus=True, noSkull=True, topStroke=True, loop=True, progress=False, srcVol=1,
-                    origAudio=False, extras=ex, vo=None, boxTop=BOXT, boxBottom=BOXB, capY=1020, whip=False,
+                    origAudio=False, extras=ex, vo=None, boxTop=BOXT, boxBottom=BOXB, capY=1020, whip=False, steady=True,
                     sfxSwap={'rizz.mp3': 'r_rizz.mp3', 'riser.mp3': '', 'shock.mp3': 'r_shock.mp3', 'flash.mp3': 'r_flash.mp3', 'pop.mp3': 'r_pop.mp3'})
 json.dump(gen, open('src/edits.gen.json', 'w')); json.dump(CFG, open('src/sb.cfg.json', 'w'), indent=1); print('cfg ok')
