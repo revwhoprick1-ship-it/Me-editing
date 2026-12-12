@@ -11,7 +11,7 @@ VP = 'public/xs/sfx/vipfx/'
 
 
 def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashes=(), gap=0.45,
-         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None):
+         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None):
     src = f'footage/jynx/{clip}.mp4'
     g.update(NAME=name, SRC=src, SRC_STATIC=f'xs/{name}_g/00.mp4', SRC_W=1920, SRC_H=1080, VH=1080, FPS=30,
              CROP_PAD=240, TRACK='shots', HEAD_FOLLOW=False, GRADE='null', GRADE_AUTO=False, ALLOW_EARLY_FX=True,
@@ -29,21 +29,22 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
                  ratio=0.40, bar=10, barColor='#ffffff')
     words = [w for s in json.load(open(src.replace('.mp4', '.words.json'))) for w in s['w']]
     # ranges: (a, b) = jump-cut on pauses; (a, b, 'keep') = play straight (gameplay)
-    chunks = []
+    chunks = []; kinds = []
     for r in ranges:
         a, b = r[0], r[1]
         if len(r) > 2:
-            chunks.append((a, b)); continue
+            chunks.append((a, b)); kinds.append(r[2]); continue
         ws = [[w[0], min(w[1], w[0] + 0.6)] for w in words if w[0] >= a - 0.05 and w[0] <= b]
         cur = None
         for w in ws:
             if cur and w[0] - cur[1] <= gap: cur[1] = w[1]
             else:
-                if cur: chunks.append((max(a, cur[0] - pad[0]), min(b, cur[1] + pad[1])))
+                if cur: chunks.append((max(a, cur[0] - pad[0]), min(b, cur[1] + pad[1]))); kinds.append('cut')
                 cur = [w[0], w[1]]
-        if cur: chunks.append((max(a, cur[0] - pad[0]), min(b, cur[1] + pad[1])))
-    segs = [dict(aud=[c], nosnap=True, v=[('sync', 960, 540, 0.75, None)], split=split, float=False, zoom=0.0, fx=[])
-            for c in chunks]
+        if cur: chunks.append((max(a, cur[0] - pad[0]), min(b, cur[1] + pad[1]))); kinds.append('cut')
+    segs = [dict(aud=[c], nosnap=True, v=[('sync', face[0], face[1], cam_zoom, None)], float=False, zoom=0.06, fx=[]) if k == 'cam'
+            else dict(aud=[c], nosnap=True, v=[('sync', 960, 540, 0.75, None)], split=split, float=False, zoom=0.0, fx=[])
+            for c, k in zip(chunks, kinds)]
 
     def at(t):   # source time -> (seg index, offset)
         for i, (a, b) in enumerate(chunks):
@@ -56,7 +57,7 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
                           dict(kind='poori_zoom', at=o, dur=0.40, mode='elastic', fromScale=1.10, toScale=1.0, intensity=0.70)]
     end_seg = len(segs)
     fx, fy = face
-    segs.append(dict(aud=[], tail=2.80, v=[(end_t, fx, fy, 1.35, None, fx)], slowmo=60.0, nocaps=True, fx=[
+    segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=2.80, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
         dict(kind='deagend', at=0.0, dur=2.80),
         dict(kind='overlay', at=0.0, dur=2.80, src='xs/overlays/snow.mp4', opacity=0.22, mode='deagend'),
         dict(kind='deagend_text', at=0.0, dur=2.80, src=E + end_emoji, text=end_text, r3=end_r3, r3scale=1.05,
@@ -73,7 +74,12 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
         if ss: d['ss'] = ss
         sf.append(d)
     sf.append(dict(src=MI + 'camera_flash.mp3', seg=end_seg, off=0.0, len=0.45, vol=0.24))
+    hook_T = end_T
+    t = 0.0
+    for c, k in zip(chunks, kinds):
+        if k == 'cam': hook_T = min(hook_T, t); break
+        t += c[1] - c[0]
     g.update(SEGS=segs, END_SEG=end_seg, END_T=end_T, MUSIC=music, SFX=sf, HOOK=hook,
              GLOBAL_FX=[dict(kind='blackflash', f0=0, opacity=0.11, freq=4.37, mag=0.75),
-                        dict(kind='seamhook', f0=0, f1=int(round(end_T * 30)), text=hook, y=816, size=54)])
+                        dict(kind='seamhook', f0=0, f1=int(round(hook_T * 30)), text=hook, y=816, size=54)])
     return at
