@@ -253,13 +253,6 @@
   "tints": [
    [
     [
-     "s4",
-     "Drake"
-    ],
-    "R"
-   ],
-   [
-    [
      "s5",
      "$400"
     ],
@@ -288,7 +281,7 @@
   "blowouts": [],
   "blackFlash": [
    [
-    "s2"
+    "s4"
    ]
   ],
   "streaks": [],
@@ -311,24 +304,6 @@
     "kind": "sfx",
     "file": "awkward.mp3",
     "v": 0.6,
-    "off": 0
-   },
-   {
-    "at": [
-     "s2"
-    ],
-    "kind": "sfx",
-    "file": "r_swoosh.mp3",
-    "v": 0.45,
-    "off": 0
-   },
-   {
-    "at": [
-     "s3"
-    ],
-    "kind": "sfx",
-    "file": "r_swoosh.mp3",
-    "v": 0.45,
     "off": 0
    },
    {
@@ -371,23 +346,13 @@
    },
    {
     "at": [
-     "s1",
-     "one-of-one"
-    ],
-    "kind": "sfx",
-    "file": "r_ding.mp3",
-    "v": 0.5,
-    "off": 0
-   },
-   {
-    "at": [
      "s3",
      "Lamborghini"
     ],
     "kind": "sfx",
     "file": "r_riser.mp3",
     "v": 0.45,
-    "off": -45
+    "off": -40
    },
    {
     "at": [
@@ -511,16 +476,12 @@
    [
     "s4",
     "Lambo"
-   ],
-   [
-    "s5",
-    "$150"
    ]
   ],
   "blowouts": [],
   "blackFlash": [
    [
-    "s3"
+    "s1"
    ]
   ],
   "streaks": [],
@@ -547,34 +508,7 @@
    },
    {
     "at": [
-     "s2"
-    ],
-    "kind": "sfx",
-    "file": "r_swoosh.mp3",
-    "v": 0.45,
-    "off": 0
-   },
-   {
-    "at": [
-     "s3"
-    ],
-    "kind": "sfx",
-    "file": "r_swoosh.mp3",
-    "v": 0.45,
-    "off": 0
-   },
-   {
-    "at": [
      "s4"
-    ],
-    "kind": "sfx",
-    "file": "r_swoosh.mp3",
-    "v": 0.45,
-    "off": 0
-   },
-   {
-    "at": [
-     "s5"
     ],
     "kind": "sfx",
     "file": "r_swoosh.mp3",
@@ -655,8 +589,8 @@
    },
    {
     "at": [
-     "s3",
-     "Pop"
+     "s4",
+     "lamb"
     ],
     "kind": "sfx",
     "file": "r_wow.mp3",
@@ -667,16 +601,6 @@
     "at": [
      "s4",
      "Lambo"
-    ],
-    "kind": "sfx",
-    "file": "r_ding.mp3",
-    "v": 0.5,
-    "off": 0
-   },
-   {
-    "at": [
-     "s5",
-     "$150"
     ],
     "kind": "sfx",
     "file": "r_ding.mp3",
@@ -736,10 +660,6 @@
     "can't"
    ],
    [
-    "s1",
-    "insane"
-   ],
-   [
     "s3",
     "$2"
    ],
@@ -778,15 +698,6 @@
    },
    {
     "at": [
-     "s2"
-    ],
-    "kind": "sfx",
-    "file": "r_swoosh.mp3",
-    "v": 0.45,
-    "off": 0
-   },
-   {
-    "at": [
      "s3"
     ],
     "kind": "sfx",
@@ -801,16 +712,6 @@
     "kind": "sfx",
     "file": "r_swoosh.mp3",
     "v": 0.45,
-    "off": 0
-   },
-   {
-    "at": [
-     "s1",
-     "insane"
-    ],
-    "kind": "sfx",
-    "file": "r_wow.mp3",
-    "v": 0.5,
     "off": 0
    },
    {
