@@ -233,5 +233,680 @@
   "vo": null,
   "steady": true,
   "whip": false
+ },
+ "ckchain": {
+  "top": "Why Chief Keef's chain cost more than a Lambo",
+  "hl": {
+   "Lambo": "#58EE28"
+  },
+  "src": "ck_ckchain.mp4",
+  "cta": "",
+  "ask": [],
+  "track": "none",
+  "calls": [],
+  "trackData": {},
+  "music": [
+   "goodbye",
+   0
+  ],
+  "musicVol": 0.22,
+  "tints": [
+   [
+    [
+     "s4",
+     "Drake"
+    ],
+    "R"
+   ],
+   [
+    [
+     "s5",
+     "$400"
+    ],
+    "G"
+   ]
+  ],
+  "rizz": [],
+  "punch": [
+   [
+    "hook",
+    "spin"
+   ],
+   [
+    "s3",
+    "Lamborghini"
+   ],
+   [
+    "s4",
+    "million"
+   ],
+   [
+    "s5",
+    "$400"
+   ]
+  ],
+  "blowouts": [],
+  "blackFlash": [
+   [
+    "s2"
+   ]
+  ],
+  "streaks": [],
+  "intro": true,
+  "hardcut": true,
+  "cutSfx": "r_flash.mp3",
+  "capCycle": false,
+  "sat": 1.0,
+  "noFocus": true,
+  "noSkull": false,
+  "loop": true,
+  "progress": false,
+  "srcVol": 1,
+  "origAudio": false,
+  "extras": [
+   {
+    "at": [
+     "hook"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.6,
+    "off": 0
+   },
+   {
+    "at": [
+     "s2"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s4"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s5"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "spin"
+    ],
+    "kind": "sfx",
+    "file": "r_wow.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "incredible"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s1",
+     "one-of-one"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "Lamborghini"
+    ],
+    "kind": "sfx",
+    "file": "r_riser.mp3",
+    "v": 0.45,
+    "off": -45
+   },
+   {
+    "at": [
+     "s3",
+     "Lamborghini"
+    ],
+    "kind": "ov",
+    "file": "r_gflash.mp4",
+    "dur": 34,
+    "op": 0.55,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "Lamborghini"
+    ],
+    "kind": "sfx",
+    "file": "r_money.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "Lamborghini"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s4",
+     "million"
+    ],
+    "kind": "ov",
+    "file": "r_cash.mp4",
+    "dur": 54,
+    "op": 0.85,
+    "off": 0
+   },
+   {
+    "at": [
+     "s4",
+     "million"
+    ],
+    "kind": "sfx",
+    "file": "r_money.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s5",
+     "result"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   }
+  ],
+  "vo": null,
+  "boxTop": 250,
+  "boxBottom": 1900,
+  "capY": 1020,
+  "whip": false,
+  "sfxSwap": {
+   "rizz.mp3": "r_rizz.mp3",
+   "riser.mp3": "",
+   "shock.mp3": "r_shock.mp3",
+   "flash.mp3": "r_flash.mp3",
+   "pop.mp3": "r_pop.mp3"
+  }
+ },
+ "ckjuice": {
+  "top": "Estimated at $1,000. Sold for $102,000. Why?",
+  "hl": {
+   "$102,000.": "#58EE28",
+   "$1,000.": "#FF2A2A"
+  },
+  "src": "ck_ckjuice.mp4",
+  "cta": "",
+  "ask": [],
+  "track": "none",
+  "calls": [],
+  "trackData": {},
+  "music": [
+   "goodbye",
+   0
+  ],
+  "musicVol": 0.22,
+  "tints": [
+   [
+    [
+     "hook",
+     "$1"
+    ],
+    "R"
+   ],
+   [
+    [
+     "s4",
+     "Lambo"
+    ],
+    "G"
+   ]
+  ],
+  "rizz": [],
+  "punch": [
+   [
+    "hook",
+    "$102"
+   ],
+   [
+    "s1",
+    "pay"
+   ],
+   [
+    "s4",
+    "Lambo"
+   ],
+   [
+    "s5",
+    "$150"
+   ]
+  ],
+  "blowouts": [],
+  "blackFlash": [
+   [
+    "s3"
+   ]
+  ],
+  "streaks": [],
+  "intro": true,
+  "hardcut": true,
+  "cutSfx": "r_flash.mp3",
+  "capCycle": false,
+  "sat": 1.0,
+  "noFocus": true,
+  "noSkull": false,
+  "loop": true,
+  "progress": false,
+  "srcVol": 1,
+  "origAudio": false,
+  "extras": [
+   {
+    "at": [
+     "hook"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.6,
+    "off": 0
+   },
+   {
+    "at": [
+     "s2"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s4"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s5"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "sold"
+    ],
+    "kind": "sfx",
+    "file": "r_riser.mp3",
+    "v": 0.45,
+    "off": -40
+   },
+   {
+    "at": [
+     "hook",
+     "$102"
+    ],
+    "kind": "ov",
+    "file": "r_gflash.mp4",
+    "dur": 34,
+    "op": 0.55,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "$102"
+    ],
+    "kind": "sfx",
+    "file": "r_money.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "$102"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "$102"
+    ],
+    "kind": "ov",
+    "file": "r_cash.mp4",
+    "dur": 54,
+    "op": 0.85,
+    "off": 0
+   },
+   {
+    "at": [
+     "hook",
+     "$102"
+    ],
+    "kind": "sfx",
+    "file": "r_money.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s1",
+     "attention"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "Pop"
+    ],
+    "kind": "sfx",
+    "file": "r_wow.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s4",
+     "Lambo"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s5",
+     "$150"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   }
+  ],
+  "vo": null,
+  "boxTop": 250,
+  "boxBottom": 1900,
+  "capY": 1020,
+  "whip": false,
+  "sfxSwap": {
+   "rizz.mp3": "r_rizz.mp3",
+   "riser.mp3": "",
+   "shock.mp3": "r_shock.mp3",
+   "flash.mp3": "r_flash.mp3",
+   "pop.mp3": "r_pop.mp3"
+  }
+ },
+ "ckurus": {
+  "top": "Anyone can buy a Lambo. Can you buy THIS one?",
+  "hl": {
+   "THIS": "#FF2A2A"
+  },
+  "src": "ck_ckurus.mp4",
+  "cta": "",
+  "ask": [],
+  "track": "none",
+  "calls": [],
+  "trackData": {},
+  "music": [
+   "goodbye",
+   0
+  ],
+  "musicVol": 0.22,
+  "tints": [
+   [
+    [
+     "hook",
+     "can't"
+    ],
+    "R"
+   ],
+   [
+    [
+     "s5",
+     "$150"
+    ],
+    "G"
+   ]
+  ],
+  "rizz": [],
+  "punch": [
+   [
+    "hook",
+    "can't"
+   ],
+   [
+    "s1",
+    "insane"
+   ],
+   [
+    "s3",
+    "$2"
+   ],
+   [
+    "s5",
+    "$150"
+   ]
+  ],
+  "blowouts": [],
+  "blackFlash": [
+   [
+    "s2"
+   ]
+  ],
+  "streaks": [],
+  "intro": true,
+  "hardcut": true,
+  "cutSfx": "r_flash.mp3",
+  "capCycle": false,
+  "sat": 1.0,
+  "noFocus": true,
+  "noSkull": false,
+  "loop": true,
+  "progress": false,
+  "srcVol": 1,
+  "origAudio": false,
+  "extras": [
+   {
+    "at": [
+     "hook"
+    ],
+    "kind": "sfx",
+    "file": "awkward.mp3",
+    "v": 0.6,
+    "off": 0
+   },
+   {
+    "at": [
+     "s2"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s5"
+    ],
+    "kind": "sfx",
+    "file": "r_swoosh.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s1",
+     "insane"
+    ],
+    "kind": "sfx",
+    "file": "r_wow.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s2",
+     "only"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "$700"
+    ],
+    "kind": "sfx",
+    "file": "r_riser.mp3",
+    "v": 0.45,
+    "off": -10
+   },
+   {
+    "at": [
+     "s3",
+     "$2"
+    ],
+    "kind": "ov",
+    "file": "r_gflash.mp4",
+    "dur": 34,
+    "op": 0.55,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "$2"
+    ],
+    "kind": "sfx",
+    "file": "r_money.mp3",
+    "v": 0.5,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "$2"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "$2"
+    ],
+    "kind": "ov",
+    "file": "r_cash.mp4",
+    "dur": 54,
+    "op": 0.85,
+    "off": 0
+   },
+   {
+    "at": [
+     "s3",
+     "$2"
+    ],
+    "kind": "sfx",
+    "file": "r_money.mp3",
+    "v": 0.45,
+    "off": 0
+   },
+   {
+    "at": [
+     "s5",
+     "December"
+    ],
+    "kind": "sfx",
+    "file": "r_ding.mp3",
+    "v": 0.5,
+    "off": 0
+   }
+  ],
+  "vo": null,
+  "boxTop": 250,
+  "boxBottom": 1900,
+  "capY": 1020,
+  "whip": false,
+  "sfxSwap": {
+   "rizz.mp3": "r_rizz.mp3",
+   "riser.mp3": "",
+   "shock.mp3": "r_shock.mp3",
+   "flash.mp3": "r_flash.mp3",
+   "pop.mp3": "r_pop.mp3"
+  }
  }
 }
