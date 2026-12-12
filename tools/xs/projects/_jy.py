@@ -11,7 +11,7 @@ VP = 'public/xs/sfx/vipfx/'
 
 
 def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashes=(), gap=0.45,
-         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None):
+         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=()):
     src = f'footage/jynx/{clip}.mp4'
     g.update(NAME=name, SRC=src, SRC_STATIC=f'xs/{name}_g/00.mp4', SRC_W=1920, SRC_H=1080, VH=1080, FPS=30,
              CROP_PAD=240, TRACK='shots', HEAD_FOLLOW=False, GRADE='null', GRADE_AUTO=False, ALLOW_EARLY_FX=True,
@@ -55,6 +55,9 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
         i, o = at(t)
         segs[i]['fx'] += [dict(kind='wash', at=o, dur=0.45, color=color, intensity=0.55),
                           dict(kind='poori_zoom', at=o, dur=0.40, mode='elastic', fromScale=1.10, toScale=1.0, intensity=0.70)]
+    for t, ev in fx:
+        i, o = at(t)
+        segs[i]['fx'].append(dict(ev, at=round(o, 3)))
     end_seg = len(segs)
     fx, fy = face
     segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=2.80, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
