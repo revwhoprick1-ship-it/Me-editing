@@ -19,6 +19,20 @@ This file loads into every session. It points to what the user has already train
   3. Iterate until it is pixel perfect.
   4. Send the stills.
 
+## ABSOLUTE: clip choice + hook + structure (user, Dec 13). Do this on EVERY short, no exceptions.
+- **Clip pick test (before any editing):**
+  - It must be FUNNY with a real exchange: someone/something reacts back, a twist, a roast, a clash, a fail. Never the streamer just talking to himself or narrating.
+  - Can I say the payoff in one line? Would viewers COMMENT on it? If no, pick another clip.
+  - Campaign clips must also follow the campaign rules (Jynxzi: Post Malone skin or first-person ON SCREEN as the main focus).
+- **Hook (first ~5 s):**
+  1. Open on the strongest FIRST SENTENCE. It must be direct, with no warm-up and no dead air.
+  2. Write a title hook (keywords coloured `{#hex:WORD}`) that plants a question or need the viewer only satisfies by watching to the end.
+  3. The text hook and the first sentence work together.
+- **Build-up:** this is where viewers skip. Every beat must raise the stakes toward the payoff. Cut every line that is irrelevant or uninteresting.
+- **Payoff:** a clear punchline, then the ending freeze with the asterisk verdict.
+- **Fundamentals first:** strong first sentence + title hook + clean captions. Pops, asterisks and SFX only sit on top.
+- Full detail: `analysis/DEAGZ_GAMING.md` (HOOK RULE), `analysis/REF_SPEED_2026.md`.
+
 ## Edit styles
 - House style: `analysis/DEAGZ_DEFAULT.md`, `analysis/DEAGZZZ_STYLE.md`.
 - Gaming clips: `analysis/DEAGZ_GAMING.md`. It holds all the rules: split, hook, SFX, BGM, no AI tendencies, 1440x1920 30 fps.

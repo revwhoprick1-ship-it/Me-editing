@@ -157,3 +157,5 @@ Only S01 S03 S06 S08 S13 S17 S18 S20 S21 S23 (r3). Captions rotate S01 S06 S20 S
 4. Fundamentals: strong first sentence + strong title hook + clean captions. Small tweaks (pops, asterisks, SFX) sit on top of these.
 - CAMPAIGN CLIPS (user, Dec 13): ONLY pick clips that follow the campaign rules. For Reach Jynxzi that means the Post Malone skin
   or first-person mode is ON SCREEN as the main focus. Never pick dead/spectating/lobby-chat moments where the skin isn't shown.
+- REJECTED (user, Dec 13): gm26 "Brian dance-off". It was not funny, just Jynxzi talking to himself while emoting, and Brian never
+  talked back. The hook "Okay Brian, watch this" planted no question. Lesson: run the clip pick test in CLAUDE.md first.
