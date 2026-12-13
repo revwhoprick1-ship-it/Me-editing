@@ -21,9 +21,15 @@ This file loads into every session. It points to what the user has already train
 
 ## ABSOLUTE: clip choice + hook + structure (user, Dec 13). Do this on EVERY short, no exceptions.
 - **Clip pick test (before any editing):**
-  - It must be FUNNY with a real exchange: someone/something reacts back, a twist, a roast, a clash, a fail. Never the streamer just talking to himself or narrating.
-  - Can I say the payoff in one line? Would viewers COMMENT on it? If no, pick another clip.
+  - Score the clip with `analysis/FUNNY_RUBRIC.md` (research-backed). It must score ≥ 22/30. Pick the top score.
+  - It must be funny and NOT boring, something that makes viewers engage and comment. Nobody has to talk back to the streamer.
+  - Can I say the payoff in one line? If no, pick another clip.
   - Campaign clips must also follow the campaign rules (Jynxzi: Post Malone skin or first-person ON SCREEN as the main focus).
+- **The user's hook thinking:**
+  - A strong first sentence makes viewers give the video a chance.
+  - If the rest stays relevant to that sentence, watch time is high.
+  - Uninteresting parts give viewers a chance to scroll, so cut them.
+  - If no title hook is obvious, write one that makes viewers stay to see what it talks about. Weak: "bro was too busy scoping to check behind him". Strong: "Jynxzi gets BEAMED and loses his MIND".
 - **Hook (first ~5 s):**
   1. Open on the strongest FIRST SENTENCE. It must be direct, with no warm-up and no dead air.
   2. Write a title hook (keywords coloured `{#hex:WORD}`) that plants a question or need the viewer only satisfies by watching to the end.

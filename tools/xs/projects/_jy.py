@@ -15,7 +15,7 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
     src = f'footage/jynx/{clip}.mp4'
     g.update(NAME=name, SRC=src, SRC_STATIC=f'xs/{name}_g/00.mp4', SRC_W=1920, SRC_H=1080, VH=1080, FPS=30,
              CROP_PAD=240, TRACK='shots', HEAD_FOLLOW=False, GRADE='null', GRADE_AUTO=False, ALLOW_EARLY_FX=True,
-             STEMS=[(f'footage/jynx/{clip}_stem.wav', 0.0, 200.0)], WORDS=[(f'footage/jynx/{clip}.words.json', 0.0)],
+             STEMS=[(f'footage/jynx/{clip}_stem.wav', 0.0, 600.0)], WORDS=[(f'footage/jynx/{clip}.words.json', 0.0)],
              CENSOR={'FUCK': 'F*CK', 'FUCKING': 'F*CKING', 'SHIT': 'SH*T'}, FIX={}, COLORS={},
              LINE_CHARS=18, MAX_WORDS=4, BREAK_BEFORE=[],
              CAP_Y=1250, CAP_R3=['S01', 'S06', 'S20', 'S03', 'S08', 'S13', 'S17', 'S18'], CAP_R3_SCALE=1.10,
