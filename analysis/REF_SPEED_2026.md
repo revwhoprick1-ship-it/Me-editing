@@ -44,3 +44,10 @@ A fixed top hook reads "*ISHOWSPEED IN 2026*" in green italic with asterisks.
 | "I'm good, DAWG" | Corgi-with-glasses photo pop + pop SFX |
 | Ducks out of frame laughing | **\*LAUGHING\*** over the face area, so the caption stays + sitcom laugh + shake |
 | "I HEARD him, bro" | Green wash + vine, then the deagend ending **\*HE HEARD EVERYTHING\*** 😭 |
+
+## User rules added (Dec 13)
+- Asterisk action text = **typewriter** reveal (hard per-char, ~0.045 s/char) + **keyboard typing SFX** for exactly the typing time.
+  Only on asterisk text. Set `type=True` on an r3text event; build_xsf measures exact per-char edges from prefix renders.
+  `_jy` auto-adds `vipfx/keyboard_typing_sound_effect.mp3` (ss 0.25).
+- Text hook: colour the keywords with `{#hex:WORD}` markup (e.g. `{#22b8ff:SCOPING}`, `{#ff1f1f:BEHIND}`).
+- Clip choice: in-game funny moments that the screen actually shows (death, getting beamed), not just talk.

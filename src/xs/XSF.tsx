@@ -104,6 +104,7 @@ import gm18 from './gm18.json';
 import gm19 from './gm19.json';
 import gm20 from './gm20.json';
 import gm21 from './gm21.json';
+import gm22 from './gm22.json';
 import a19 from './a19.json';
 import a18 from './a18.json';
 import a17 from './a17.json';
@@ -144,7 +145,7 @@ type Ev = {
   hits?: (number | string)[][]; hold?: number; items?: (number | string)[][]; rings?: (number | string)[][]; presets?: string[];
   before?: string; after?: string; afterTail?: string; swapAt?: number;
   beforePreset?: AnyTextPresetId; afterPreset?: AnyTextPresetId; emojiSize?: number;
-  png?: string; ph?: number; pad?: number; bg?: string; fg?: string;
+  png?: string; ph?: number; tw?: number[]; tcps?: number; pad?: number; bg?: string; fg?: string;
 };
 export type FData = {
   name: string; fps: number; frames: number; src: string; audio: string;
@@ -155,7 +156,7 @@ export const FPROJECTS: Record<string, FData> = {
   m1: m1 as unknown as FData, m2: m2 as unknown as FData, m3: m3 as unknown as FData, m4: m4 as unknown as FData,
   r1: r1 as unknown as FData, b1: b1 as unknown as FData, b2: b2 as unknown as FData, e1: e1 as unknown as FData,
   c1: c1 as unknown as FData, c2: c2 as unknown as FData, b3: b3 as unknown as FData, b4: b4 as unknown as FData, b5: b5 as unknown as FData,
-  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, tjr8: tjr8 as unknown as FData, tjr9: tjr9 as unknown as FData, tjr10: tjr10 as unknown as FData, tjr11: tjr11 as unknown as FData, tjr13: tjr13 as unknown as FData, gm1: gm1 as unknown as FData, gm2: gm2 as unknown as FData, gm3: gm3 as unknown as FData, gm4: gm4 as unknown as FData, gm5: gm5 as unknown as FData, gm6: gm6 as unknown as FData, gm7: gm7 as unknown as FData, gm8: gm8 as unknown as FData, gm9: gm9 as unknown as FData, gm10: gm10 as unknown as FData, gm11: gm11 as unknown as FData, gm12: gm12 as unknown as FData, gm13: gm13 as unknown as FData, gm14: gm14 as unknown as FData, gm15: gm15 as unknown as FData, gm16: gm16 as unknown as FData, gm17: gm17 as unknown as FData, gm18: gm18 as unknown as FData, gm19: gm19 as unknown as FData, gm20: gm20 as unknown as FData, gm21: gm21 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
+  m5: m5 as unknown as FData, m2b: m2b as unknown as FData, m6: m6 as unknown as FData, a1: a1 as unknown as FData, a2: a2 as unknown as FData, a3: a3 as unknown as FData, a4: a4 as unknown as FData, a5: a5 as unknown as FData, a6: a6 as unknown as FData, mb1: mb1 as unknown as FData, a7: a7 as unknown as FData, a8: a8 as unknown as FData, a9: a9 as unknown as FData, a10: a10 as unknown as FData, a11: a11 as unknown as FData, a12: a12 as unknown as FData, a13: a13 as unknown as FData, a14: a14 as unknown as FData, a20: a20 as unknown as FData, a21: a21 as unknown as FData, a22: a22 as unknown as FData, a23: a23 as unknown as FData, a24: a24 as unknown as FData, a25: a25 as unknown as FData, a26: a26 as unknown as FData, tjr1: tjr1 as unknown as FData, tjr2: tjr2 as unknown as FData, tjr3: tjr3 as unknown as FData, tjr4: tjr4 as unknown as FData, tjr5: tjr5 as unknown as FData, tjr6: tjr6 as unknown as FData, tjr7: tjr7 as unknown as FData, tjr8: tjr8 as unknown as FData, tjr9: tjr9 as unknown as FData, tjr10: tjr10 as unknown as FData, tjr11: tjr11 as unknown as FData, tjr13: tjr13 as unknown as FData, gm1: gm1 as unknown as FData, gm2: gm2 as unknown as FData, gm3: gm3 as unknown as FData, gm4: gm4 as unknown as FData, gm5: gm5 as unknown as FData, gm6: gm6 as unknown as FData, gm7: gm7 as unknown as FData, gm8: gm8 as unknown as FData, gm9: gm9 as unknown as FData, gm10: gm10 as unknown as FData, gm11: gm11 as unknown as FData, gm12: gm12 as unknown as FData, gm13: gm13 as unknown as FData, gm14: gm14 as unknown as FData, gm15: gm15 as unknown as FData, gm16: gm16 as unknown as FData, gm17: gm17 as unknown as FData, gm18: gm18 as unknown as FData, gm19: gm19 as unknown as FData, gm20: gm20 as unknown as FData, gm21: gm21 as unknown as FData, gm22: gm22 as unknown as FData, a19: a19 as unknown as FData, a18: a18 as unknown as FData, a17: a17 as unknown as FData, a16: a16 as unknown as FData, a15: a15 as unknown as FData, prowler: prowler as unknown as FData,
 };
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -2043,6 +2044,13 @@ const R3Text: React.FC<{e: Ev; d: FData}> = ({e, d}) => {
   const op = Math.min(1, t / 0.05) * (1 - smoothstep((t - (n - 0.1)) / 0.1));
   const ph = e.ph ?? 400;
   if (!e.png) return null;
+  if (e.tw && e.tw.length) {   // typewriter: hard per-character reveal, no pop scale
+    const k = Math.min(e.tw.length - 1, Math.floor(t / (e.tcps ?? 0.045)));
+    const cut = (1 - e.tw[k]) * 100;
+    const op2 = 1 - smoothstep((t - (n - 0.1)) / 0.1);
+    return <Img src={staticFile(e.png)} style={{position: 'absolute', left: 0, width: W, height: ph, top: (e.y ?? 1248) - ph / 2,
+      clipPath: `inset(0 ${cut.toFixed(2)}% 0 0)`, opacity: op2}} />;
+  }
   return <Img src={staticFile(e.png)} style={{position: 'absolute', left: 0, width: W, height: ph, top: (e.y ?? 1248) - ph / 2,
     transform: `scale(${sc.toFixed(4)})`, opacity: op}} />;
 };

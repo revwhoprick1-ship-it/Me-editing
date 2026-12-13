@@ -1090,6 +1090,17 @@ def main():
             if e.get('r3') and e.get('text'):
                 cap_lines = e['text'].split('|')
                 e['png'], e['ph'] = _r3png(e['r3'], cap_lines, None, f'e{j:03d}', e.get('r3scale', 1.0))
+                if e.get('type') and len(cap_lines) == 1:   # typewriter: exact reveal edge per char from prefix renders
+                    full = R3C.render(e['r3'], cap_lines, accent=None, scale=e.get('r3scale', 1.0))
+                    iw = full.shape[1]; xs = np.where(full[:, :, 3].max(0) > 8)[0]; x0 = int(xs.min())
+                    txt = cap_lines[0]; tw = []
+                    for k in range(1, len(txt) + 1):
+                        if txt[k - 1] == ' ' and k < len(txt): continue
+                        pr = R3C.render(e['r3'], [txt[:k]], accent=None, scale=e.get('r3scale', 1.0))
+                        px = np.where(pr[:, :, 3].max(0) > 8)[0]
+                        tw.append(round(min(1.0, (x0 + int(px.max() - px.min()) + 6) / iw), 4))
+                    tw[-1] = 1.0
+                    e['tw'] = tw; e['tcps'] = e.get('tcps', 0.045)
     data = dict(name=P.NAME, fps=FPS, frames=total, src=P.SRC_STATIC, audio=f'xs/{P.NAME}.wav', clips=clips, caps=caps, ev=ev,
                 capY=getattr(P, 'CAP_Y', 1180))
     if getattr(P, 'CAP_STYLE', None): data['capStyle'] = P.CAP_STYLE

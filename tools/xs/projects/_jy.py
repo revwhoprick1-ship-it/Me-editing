@@ -55,9 +55,12 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
         i, o = at(t)
         segs[i]['fx'] += [dict(kind='wash', at=o, dur=0.45, color=color, intensity=0.55),
                           dict(kind='poori_zoom', at=o, dur=0.40, mode='elastic', fromScale=1.10, toScale=1.0, intensity=0.70)]
+    sfx = list(sfx)
     for t, ev in fx:
         i, o = at(t)
         segs[i]['fx'].append(dict(ev, at=round(o, 3)))
+        if ev.get('type'):   # typewriter asterisk -> keyboard clicks for exactly the typing time
+            sfx.append((t, VP + 'keyboard_typing_sound_effect.mp3', 0.42, round(len(ev['text']) * ev.get('tcps', 0.045) + 0.06, 2), 0.25))
     end_seg = len(segs)
     fx, fy = face
     segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=2.80, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
