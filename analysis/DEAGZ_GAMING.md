@@ -146,3 +146,12 @@ Never stay stuck in one layout for the whole clip when a breakout punches harder
 
 ## Text styles — APPROVED ONLY (Dec 8)
 Only S01 S03 S06 S08 S13 S17 S18 S20 S21 S23 (r3). Captions rotate S01 S06 S20 S03 S08 S13 S17 S18; asterisk/ending S21 S23. Render with `tools/textstyles/r3/caption.py`.
+
+## HOOK RULE (user, Dec 13) — first sentence drives everything
+1. Find the strongest FIRST SENTENCE in the clip. Open the video on it, with no warm-up lines.
+2. Build the title hook around that sentence and the payoff. If nothing obvious comes to mind, write a hook that makes the viewer
+   need to see the thing it names. Examples: "Jynxzi gets BEAMED and loses his MIND", "imagine pulling up to the club in Chief Keef's URUS".
+   Colour the keywords.
+3. After the first sentence, keep ONLY what serves that hook and payoff. Cut every line that is irrelevant or uninteresting.
+   Viewers stayed for the hook, and anything else gives them a reason to scroll.
+4. Fundamentals: strong first sentence + strong title hook + clean captions. Small tweaks (pops, asterisks, SFX) sit on top of these.
