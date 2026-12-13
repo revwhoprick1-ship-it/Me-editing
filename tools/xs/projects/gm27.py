@@ -11,7 +11,7 @@ def pop(img, dur=1.4, x=820, y=1490, size=330): return dict(kind='emoji', mode='
 _jy.make(globals(), 'gm27', 'j17',
          [(46.5, 50.5, 'keep'), (51.0, 53.55, 'keep'), (62.4, 65.5, 'keep'), (80.7, 87.5, 'keep'), (88.5, 89.75, 'keep'),
           (184.95, 186.85, 'keep'), (190.75, 194.55, 'keep'), (201.05, 204.35, 'keep'), (208.3, 209.6, 'keep')],
-         'Jynxzi convinced a hater he\'s {#ff1f1f:NOT JYNXZI} 😭', '*IT WAS HIM THE WHOLE TIME*', '1f62d.png', 209.45,
+         'Jynxzi convinced a hater he\'s {#ff1f1f:NOT JYNXZI} 😭', '*GRANDMA STILL BETTER THO*', '1f480.png', 209.45,
          sfx=[(47.6, VP + 'pop.mp3', 0.45, 0.5, None),
               (64.8, MI + 'ding.mp3', 0.30, 0.8, None),
               (88.65, MI + 'vine_boom.mp3', 0.32, 0.9, 0.06),

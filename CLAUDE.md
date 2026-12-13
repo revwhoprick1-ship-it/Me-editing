@@ -36,6 +36,14 @@ This file loads into every session. It points to what the user has already train
   3. The text hook and the first sentence work together.
 - **Build-up:** this is where viewers skip. Every beat must raise the stakes toward the payoff. Cut every line that is irrelevant or uninteresting.
 - **Payoff:** a clear punchline, then the ending freeze with the asterisk verdict.
+- **Ending asterisk (user, Dec 13):**
+  - NEVER state the obvious. Weak: *IT WAS HIM THE WHOLE TIME*.
+  - It must be the strongest line, the reason viewers watched: a callback to the hook, an ironic twist or a comment-bait verdict.
+  - Example: hook "grandma is better than you" → end *GRANDMA STILL BETTER THO*.
+  - Write 3 options and pick the best.
+- **Every delivery = TITLE + DESCRIPTION (user, Dec 13):**
+  - **Title:** it is a hook too (same rules as the text hook), with no hashtags. Exception: if the campaign requires hashtags in the title/caption, put them in the title.
+  - **Description:** long, well-formed sentences explaining the video, then SEO keywords and every hashtag it needs. Campaign hashtags go here only if the campaign rules allow it.
 - **Fundamentals first:** strong first sentence + title hook + clean captions. Pops, asterisks and SFX only sit on top.
 - Full detail: `analysis/DEAGZ_GAMING.md` (HOOK RULE), `analysis/REF_SPEED_2026.md`.
 
