@@ -155,3 +155,5 @@ Only S01 S03 S06 S08 S13 S17 S18 S20 S21 S23 (r3). Captions rotate S01 S06 S20 S
 3. After the first sentence, keep ONLY what serves that hook and payoff. Cut every line that is irrelevant or uninteresting.
    Viewers stayed for the hook, and anything else gives them a reason to scroll.
 4. Fundamentals: strong first sentence + strong title hook + clean captions. Small tweaks (pops, asterisks, SFX) sit on top of these.
+- CAMPAIGN CLIPS (user, Dec 13): ONLY pick clips that follow the campaign rules. For Reach Jynxzi that means the Post Malone skin
+  or first-person mode is ON SCREEN as the main focus. Never pick dead/spectating/lobby-chat moments where the skin isn't shown.

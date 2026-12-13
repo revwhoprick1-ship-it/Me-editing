@@ -11,7 +11,7 @@ VP = 'public/xs/sfx/vipfx/'
 
 
 def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashes=(), gap=0.45,
-         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=(), full_zoom=0.5):
+         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=(), full_zoom=0.5, music=True):
     src = f'footage/jynx/{clip}.mp4'
     g.update(NAME=name, SRC=src, SRC_STATIC=f'xs/{name}_g/00.mp4', SRC_W=1920, SRC_H=1080, VH=1080, FPS=30,
              CROP_PAD=240, TRACK='shots', HEAD_FOLLOW=False, GRADE='null', GRADE_AUTO=False, ALLOW_EARLY_FX=True,
@@ -81,12 +81,13 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
         if ss: d['ss'] = ss
         sf.append(d)
     sf.append(dict(src=MI + 'camera_flash.mp3', seg=end_seg, off=0.0, len=0.45, vol=0.24))
+    music_on = music
     hook_T = end_T
     t = 0.0
     for c, k in zip(chunks, kinds):
         if k in ('cam', 'full'): hook_T = min(hook_T, t); break
         t += c[1] - c[0]
-    g.update(SEGS=segs, END_SEG=end_seg, END_T=end_T, MUSIC=music, SFX=sf, HOOK=hook,
+    g.update(SEGS=segs, END_SEG=end_seg, END_T=end_T, MUSIC=music if music_on else None, SFX=sf, HOOK=hook,
              GLOBAL_FX=[dict(kind='blackflash', f0=0, opacity=0.11, freq=4.37, mag=0.75),
                         dict(kind='seamhook', f0=0, f1=int(round(hook_T * 30)), text=hook, y=816, size=54)])
     return at
