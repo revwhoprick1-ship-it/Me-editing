@@ -9,7 +9,7 @@ import _jy
 MI, VP = _jy.MI, _jy.VP
 def C(d): return {k2: v for k, v in d.items() for k2 in (k, k + '.', k + ',', k + '?', k + '!', k + '...')}
 def act(text, dur=1.4, y=1250): return dict(kind='r3text', dur=dur, text=text, r3='S21', y=y, type=True)
-CHEST = [[0.0, 540, 1075], [1.0, 555, 1095], [2.0, 560, 1100]]
+CHEST = [[0.1, 535, 1060], [0.5, 515, 1260], [0.9, 515, 1450], [1.3, 555, 1390], [1.7, 575, 1390]]
 _jy.make(globals(), 'gm32', 'j22',
          [(4.3, 6.35, 'keep'),      # 0 "Pirate token, come..."
           (7.7, 10.55, 'keep'),     # 1 "...inside of my chest. Sorry"
