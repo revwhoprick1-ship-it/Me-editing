@@ -47,7 +47,8 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
             else dict(aud=[c], nosnap=True, v=[('sync', 960, 540, 0.75, None)], split=split, float=False, zoom=0.0, fx=[])
             for c, k in zip(chunks, kinds)]
 
-    def at(t):   # source time -> (seg index, offset)
+    def at(t):   # source time -> (seg index, offset); ('S', seg, off) targets a segment directly (replays)
+        if isinstance(t, tuple): return t[1], t[2]
         for i, (a, b) in enumerate(chunks):
             if a - 0.02 <= t <= b + 0.02: return i, max(0.0, t - a)
         i = min(range(len(chunks)), key=lambda k: min(abs(t - chunks[k][0]), abs(t - chunks[k][1])))
@@ -64,7 +65,7 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
             sfx.append((t, VP + 'keyboard_typing_sound_effect.mp3', 0.42, round(len(ev['text']) * ev.get('tcps', 0.045) + 0.06, 2), 0.25))
     end_seg = len(segs)
     fx, fy = face
-    segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=2.80, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
+    if end_text is not None: segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=2.80, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
         dict(kind='deagend', at=0.0, dur=2.80),
         dict(kind='overlay', at=0.0, dur=2.80, src='xs/overlays/snow.mp4', opacity=0.22, mode='deagend'),
         dict(kind='deagend_text', at=0.0, dur=2.80, src=E + end_emoji, text=end_text, r3=end_r3, r3scale=1.05,
@@ -74,13 +75,14 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
     end_T = T0[end_seg]
     music = dict(src='public/music/joyful-chess-slowed.mp3', start=round(91.95 - end_T, 3), rate=1.0, rel_db=-9.0,
                  fade_out=0.40, boost=dict(seg=end_seg, off=0.0, db=1.5, bass_db=1.0))
+    if end_text is None: music.pop('boost'); music['fade_out'] = 0.0   # abrupt end: no swell, hard stop
     sf = [dict(src=MI + 'awkward_moment.mp3', seg=0, off=0.0, len=1.49, vol=0.30)]
     for t, f, vol, ln, ss in sfx:
         i, o = at(t)
         d = dict(src=f, seg=i, off=round(o, 3), len=ln, vol=vol)
         if ss: d['ss'] = ss
         sf.append(d)
-    sf.append(dict(src=MI + 'camera_flash.mp3', seg=end_seg, off=0.0, len=0.45, vol=0.24))
+    if end_text is not None: sf.append(dict(src=MI + 'camera_flash.mp3', seg=end_seg, off=0.0, len=0.45, vol=0.24))
     music_on = music
     hook_T = end_T
     t = 0.0

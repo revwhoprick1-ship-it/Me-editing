@@ -37,8 +37,13 @@ This file loads into every session. It points to what the user has already train
   2. Write a title hook (keywords coloured `{#hex:WORD}`) that plants a question or need the viewer only satisfies by watching to the end.
   3. The text hook and the first sentence work together.
 - **Build-up:** this is where viewers skip. Every beat must raise the stakes toward the payoff. Cut every line that is irrelevant or uninteresting.
-- **Payoff:** a clear punchline, then the ending freeze with the asterisk verdict.
-- **Ending asterisk (user, Dec 13):**
+- **Payoff:** a clear punchline, then an ABRUPT cut (see below). An ending freeze + asterisk only if asked.
+- **ABRUPT END (user, Dec 14), now the default:** no end card or freeze tail, because people skip it and loops die.
+  - Cut hard right on the punch and design the last beat to loop back into the first frame.
+  - Ending an open question also drives comments.
+  - Main goal = VIEWS (watch time + rewatches).
+  - Research + slang: `analysis/MODERN_HOOKS_2026.md`. Use `_jy.make(..., end_text=None)`.
+- **Ending asterisk (user, Dec 13), only when an end card is wanted:**
   - NEVER state the obvious. Weak: *IT WAS HIM THE WHOLE TIME*.
   - It must be the strongest line, the reason viewers watched: a callback to the hook, an ironic twist or a comment-bait verdict.
   - Example: hook "grandma is better than you" → end *GRANDMA STILL BETTER THO*.
