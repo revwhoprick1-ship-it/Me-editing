@@ -21,7 +21,9 @@ This file loads into every session. It points to what the user has already train
 
 ## ABSOLUTE: clip choice + hook + structure (user, Dec 13). Do this on EVERY short, no exceptions.
 - **Clip pick test (before any editing):**
-  - Score the clip with `analysis/FUNNY_RUBRIC.md` (research-backed). It must score ≥ 22/30. Pick the top score.
+  - Score the clip with `analysis/FUNNY_RUBRIC.md` (research-backed). It must score ≥ 22/30.
+  - ALSO score what the clip SHOWS with `analysis/VISUAL_RUBRIC.md`. Check frames across the WHOLE clip, not the transcript only. It must score ≥ 20/30. Pick the top FUNNY + VISUAL (/60).
+  - Candidate lists always include: stills for each, a description, both scores, the planned title hook and the ending asterisk.
   - It must be funny and NOT boring, something that makes viewers engage and comment. Nobody has to talk back to the streamer.
   - Can I say the payoff in one line? If no, pick another clip.
   - Campaign clips must also follow the campaign rules (Jynxzi: Post Malone skin or first-person ON SCREEN as the main focus).
