@@ -37,13 +37,15 @@ This file loads into every session. It points to what the user has already train
   2. Write a title hook (keywords coloured `{#hex:WORD}`) that plants a question or need the viewer only satisfies by watching to the end.
   3. The text hook and the first sentence work together.
 - **Build-up:** this is where viewers skip. Every beat must raise the stakes toward the payoff. Cut every line that is irrelevant or uninteresting.
-- **Payoff:** a clear punchline, then an ABRUPT cut (see below). An ending freeze + asterisk only if asked.
-- **ABRUPT END (user, Dec 14), now the default:** no end card or freeze tail, because people skip it and loops die.
-  - Cut hard right on the punch and design the last beat to loop back into the first frame.
-  - Ending an open question also drives comments.
+- **Payoff:** a clear punchline, then the SHORT end card (freeze + asterisk + shake), cut ABRUPTLY.
+- **ABRUPT END (user, Dec 14):** keep the special end card but cut it hard after ~1.25 s, with no fade or full 2.8 s tail. People skip long endings, and that kills loops.
+  - Use `_jy.make(..., end_tail=1.25)`. Design the last beat to loop back into the first frame.
+  - Ending on an open question also drives comments.
   - Main goal = VIEWS (watch time + rewatches).
-  - Research + slang: `analysis/MODERN_HOOKS_2026.md`. Use `_jy.make(..., end_text=None)`.
-- **Ending asterisk (user, Dec 13), only when an end card is wanted:**
+  - Research + slang: `analysis/MODERN_HOOKS_2026.md`.
+- **NO CUT-OFFS (user, Dec 14):** never cut a word mid-way. Whisper ends words early.
+  - Check every cut against the audio waveform (RMS per 50 ms) and end ≥ 0.1 s after the energy drops.
+- **Ending asterisk (user, Dec 13):**
   - NEVER state the obvious. Weak: *IT WAS HIM THE WHOLE TIME*.
   - It must be the strongest line, the reason viewers watched: a callback to the hook, an ironic twist or a comment-bait verdict.
   - Example: hook "grandma is better than you" → end *GRANDMA STILL BETTER THO*.
