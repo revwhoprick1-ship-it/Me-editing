@@ -11,7 +11,7 @@ VP = 'public/xs/sfx/vipfx/'
 
 
 def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashes=(), gap=0.45,
-         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=(), full_zoom=0.5, music=True):
+         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=(), full_zoom=0.5, music=True, end_tail=2.80):
     src = f'footage/jynx/{clip}.mp4'
     g.update(NAME=name, SRC=src, SRC_STATIC=f'xs/{name}_g/00.mp4', SRC_W=1920, SRC_H=1080, VH=1080, FPS=30,
              CROP_PAD=240, TRACK='shots', HEAD_FOLLOW=False, GRADE='null', GRADE_AUTO=False, ALLOW_EARLY_FX=True,
@@ -65,7 +65,7 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
             sfx.append((t, VP + 'keyboard_typing_sound_effect.mp3', 0.42, round(len(ev['text']) * ev.get('tcps', 0.045) + 0.06, 2), 0.25))
     end_seg = len(segs)
     fx, fy = face
-    if end_text is not None: segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=2.80, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
+    if end_text is not None: segs.append(dict(aud=[end_aud] if end_aud else [], nosnap=True, tail=end_tail, v=[(end_t, fx, fy, end_zoom, None, fx)], slowmo=60.0, nocaps=True, fx=[
         dict(kind='deagend', at=0.0, dur=2.80),
         dict(kind='overlay', at=0.0, dur=2.80, src='xs/overlays/snow.mp4', opacity=0.22, mode='deagend'),
         dict(kind='deagend_text', at=0.0, dur=2.80, src=E + end_emoji, text=end_text, r3=end_r3, r3scale=1.05,
@@ -75,7 +75,8 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
     end_T = T0[end_seg]
     music = dict(src='public/music/joyful-chess-slowed.mp3', start=round(91.95 - end_T, 3), rate=1.0, rel_db=-9.0,
                  fade_out=0.40, boost=dict(seg=end_seg, off=0.0, db=1.5, bass_db=1.0))
-    if end_text is None: music.pop('boost'); music['fade_out'] = 0.0   # abrupt end: no swell, hard stop
+    if end_text is None: music.pop('boost'); music['fade_out'] = 0.0
+    if end_tail < 2.8: music['fade_out'] = 0.0   # abrupt end card: cut mid-card, no fade
     sf = [dict(src=MI + 'awkward_moment.mp3', seg=0, off=0.0, len=1.49, vol=0.30)]
     for t, f, vol, ln, ss in sfx:
         i, o = at(t)
