@@ -56,6 +56,28 @@ This file loads into every session. It points to what the user has already train
 - **Fundamentals first:** strong first sentence + title hook + clean captions. Pops, asterisks and SFX only sit on top.
 - Full detail: `analysis/DEAGZ_GAMING.md` (HOOK RULE), `analysis/REF_SPEED_2026.md`.
 
+## VIEWS PLAYBOOK (user, Dec 14). ALWAYS apply. Full research: `analysis/MODERN_HOOKS_2026.md`
+- **Goal = VIEWS (CPM).** Views come from a 3-second hold, then a full watch, then a rewatch/loop. Likes come from the payoff. Comments push distribution.
+- **Text hook formula:**
+  - ≤ ~7 words, specific, one coloured keyword. The first frame already shows the stakes (visual-first).
+  - Plant an open question or verdict ("should be ILLEGAL", "nobody warned him", "Fortnite let him do WHAT").
+  - Beat the generic competitor titles ("BRO was NOT expecting this 😂"). Be more specific and more absurd.
+  - Never use "watch till the end" or "in today's video".
+- **Modern humor (late 2026):** aura / aura farming, crash out, cooked, chopped, lock in, -maxxing, 67, rage bait, "should be illegal", NPC, W/L, cracked, "chat".
+  - Brainrot: Tung Tung Tung Sahur, Italian brainrot. Jynxzi meme: "Ahh almost almost" (Nov 2026).
+  - Use slang only where it fits naturally. Forced slang reads as AI or boomer.
+- **Loops:** one-joke clips of 7–15 s. The last beat flows back into the first frame. The end card is cut abruptly (~1.25 s).
+- **Comments, without forced controversy:**
+  - End on an open question, or leave a yes/no, W/L or "who's right" debate in the clip.
+  - Add a pinned comment with ONE specific question (e.g. "be honest… twerk or dance? 🤔").
+  - Use a controversial take only when the clip has one, never a negative portrayal on campaigns.
+- **Edit density:** every beat gets a matching effect and SFX:
+  - punch/crash zoom, shake, flash and whoosh on cuts
+  - a red circle on the key thing (skin, face, object)
+  - asterisks on silent reactions (*BITES LIP*, *CANNOT BREATHE*)
+  - an instant replay with glitch + shutter when the visual IS the joke
+- **Every delivery:** title hook (no hashtags unless the campaign needs them) + a long description (sentences + SEO keywords + hashtags) + a pinned comment question.
+
 ## Edit styles
 - House style: `analysis/DEAGZ_DEFAULT.md`, `analysis/DEAGZZZ_STYLE.md`.
 - Gaming clips: `analysis/DEAGZ_GAMING.md`. It holds all the rules: split, hook, SFX, BGM, no AI tendencies, 1440x1920 30 fps.
