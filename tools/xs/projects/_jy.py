@@ -11,7 +11,7 @@ VP = 'public/xs/sfx/vipfx/'
 
 
 def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashes=(), gap=0.45,
-         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=(), full_zoom=0.5, music=True, end_tail=2.80):
+         face=(250, 850), end_r3='S23', style='r3', colors=None, pad=(0.12, 0.18), bot=None, end_zoom=1.35, cam_zoom=2.0, end_aud=None, fx=(), full_zoom=0.5, music=True, end_tail=2.80, top=None):
     src = f'footage/jynx/{clip}.mp4'
     g.update(NAME=name, SRC=src, SRC_STATIC=f'xs/{name}_g/00.mp4', SRC_W=1920, SRC_H=1080, VH=1080, FPS=30,
              CROP_PAD=240, TRACK='shots', HEAD_FOLLOW=False, GRADE='null', GRADE_AUTO=False, ALLOW_EARLY_FX=True,
@@ -24,7 +24,7 @@ def make(g, name, clip, ranges, hook, end_text, end_emoji, end_t, sfx=(), flashe
     if style == 'vver':   # VVER2 'paldo' captions: XSF default text (white, keywords coloured via COLORS)
         g.pop('CAP_R3', None); g.pop('CAP_STYLE', None); g.pop('CAP_R3_SCALE', None)
         g.update(COLORS=colors or {}, LINE_CHARS=20)
-    split = dict(top=dict(x0=20, y0=650, x1=620, y1=970, zoom=1.0, push=0.03),      # 1.875:1 facecam
+    split = dict(top=top or dict(x0=20, y0=650, x1=620, y1=970, zoom=1.0, push=0.03),      # 1.875:1 facecam
                  bot=bot or dict(x0=520, y0=20, x1=1645, y1=920, zoom=1.0, push=0.02),     # 1.25:1 game, no cam
                  ratio=0.40, bar=10, barColor='#ffffff')
     words = [w for s in json.load(open(src.replace('.mp4', '.words.json'))) for w in s['w']]
