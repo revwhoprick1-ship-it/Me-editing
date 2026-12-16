@@ -1,5 +1,6 @@
 """SigmaOhio test 1: Aspire ep, Speed x Emma 'when does the YouTube CEO call you' (src 2062-2082.5 s).
-Hook = first sentence ('Do they like call you and say like here's a gold medal babe') + typed header.
+Hook = first sentence ('Do they like call you and say like here's a gold medal babe') + typed header *THE YOUTUBE CALL*
+(short like his *FIRST ATTEMPT*; plants 'what call? who gets it?').
 Payoff = 'You had the call then?' 'Yeah.' 'You need a little bit more subs.' -> freeze + *NO GOLD MEDAL FOR EMMA*.
 Ending options: *NO MEDAL FOR EMMA* (callback to 'gold medal', picked; short like his 18-char verdicts) | *10 MILLION IS BROKE NOW* | *EMMA NEEDS 30M MORE*.
 """
@@ -45,7 +46,7 @@ P = dict(
         dict(text='YOU NEED A LITTLE', color='white', font='bi'),
         dict(text='BIT MORE SUBS', colors=['white', 'red', 'red'], font='b'),
     ],
-    headers=[dict(t0=2062.05, t1=2065.40, text='*WHEN YOUTUBE CALLS YOU*', color='red', y=210.0, size=76.0)],
+    headers=[dict(t0=2062.05, t1=2065.40, text='*THE YOUTUBE CALL*', color='red', y=210.0, size=76.0)],
     zooms=[(2079.744, 2080.06, 1.0, 1.32, 720, 576, 'out')],
     flashes=[(2065.99, '#c80808', 30, 0.8), (2074.614, '#00fb00', 30, 1.0), (2079.744, '#ffffff', 14, 0.9)],
     shakes=[(2066.05, 10, 10), (2079.78, 12, 9)],

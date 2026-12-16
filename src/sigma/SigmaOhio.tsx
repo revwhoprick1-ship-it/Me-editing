@@ -8,7 +8,7 @@ export type SCap = {f0: number; f1: number; cx: number; cy: number; words: SWord
 export type SZoom = {f0: number; f1: number; s0: number; s1: number; ox: number; oy: number; ease?: 'out' | 'inout' | 'linear'; blur?: number};
 export type SFlash = {f: number; n: number; color: string; op: number; kind?: 'tint' | 'white' | 'black'};
 export type SShake = {f: number; n: number; amp: number; freq?: number};
-export type SLayer = {f0: number; f1: number; src: string; x: number; y: number; w: number; h: number; blend?: string; fin?: number; fout?: number; pop?: boolean; scaleFrom?: number};
+export type SLayer = {end?: boolean; f0: number; f1: number; src: string; x: number; y: number; w: number; h: number; blend?: string; fin?: number; fout?: number; pop?: boolean; scaleFrom?: number};
 export type SEnding = {f0: number; f1: number; still: string; s0: number; s1: number; ox: number; oy: number; bloom: {x: number; y: number; r: number; color: string; op: number; fade: number}; dust: number; darkenFrom: number; flashN: number; streak?: boolean};
 export type SData = {
   name: string; fps: number; frames: number; width: number; height: number;
@@ -54,7 +54,13 @@ function shakeAt(f: number, ss: SShake[]) {
 
 // NOTE: no transformed/opacity wrapper around the words: a wrapper is an isolated group and would stop the glow's
 // SCREEN blend from reaching the video (black glow bg shows as a dark box). Scale + shake go on every image instead.
-const Caption: React.FC<{c: SCap; f: number; dir: string; sx: number; sy: number}> = ({c, f, dir, sx, sy}) => {
+// Ending transition, measured on npc f2168-2183: 1 near-white frame with an orange vertical streak, then ~14 frames of
+// heavy VERTICAL directional blur on a washed, zoomed freeze (verdict + emoji arrive ~10 f in, blurred too), sharp at ~15 f.
+// (ref +2: fully smeared, +6 heavy, +10 still ~30 px, +14 sharp; frame mean 248 -> ~200 -> ~160 = warm white wash)
+export const endVB = (t: number) => (t < 1 || t >= 14 ? 0 : 80 * Math.pow(1 - (t - 1) / 13, 0.9));
+const endWash = (t: number) => (t < 1 ? 0.97 : t >= 14 ? 0 : 0.7 * (1 - (t - 1) / 13));
+
+const Caption: React.FC<{c: SCap; f: number; dir: string; sx: number; sy: number; vb?: number}> = ({c, f, dir, sx, sy, vb = 0}) => {
   if (f < c.f0 || f > c.f1) return null;
   const t = f - c.f0;
   // group scale 0.85 -> 1.0 ease-out over 45 f, then slow creep (+1.5% / s)
@@ -72,7 +78,7 @@ const Caption: React.FC<{c: SCap; f: number; dir: string; sx: number; sy: number
         const bl = interpolate(wt, [0, 4], [5, 0], {extrapolateRight: 'clamp'}) + exBlur;
         const st: React.CSSProperties = {position: 'absolute', left: w.x, top: w.y, width: w.w, height: w.h,
           transform: `translate(${sx}px, ${sy}px) scale(${s})`, transformOrigin: `${c.cx - w.x}px ${c.cy - w.y}px`,
-          filter: bl > 0.05 ? `blur(${bl}px)` : undefined};
+          filter: [bl > 0.05 ? `blur(${bl}px)` : '', c.still && vb > 0.3 ? 'url(#sigvb)' : ''].join(' ').trim() || undefined};
         return (
           <React.Fragment key={i}>
             <Img src={staticFile(`${dir}/${w.sh}`)} style={{...st, opacity: op * glowOp}} />
@@ -85,7 +91,7 @@ const Caption: React.FC<{c: SCap; f: number; dir: string; sx: number; sy: number
   );
 };
 
-const Layer: React.FC<{l: SLayer; f: number; dir: string; sx: number; sy: number}> = ({l, f, dir, sx, sy}) => {
+const Layer: React.FC<{l: SLayer; f: number; dir: string; sx: number; sy: number; vb?: number}> = ({l, f, dir, sx, sy, vb = 0}) => {
   if (f < l.f0 || f > l.f1) return null;
   const fin = l.fin ?? 4, fout = l.fout ?? 6;
   const op = Math.min(fin > 0 ? interpolate(f, [l.f0, l.f0 + fin], [0, 1], {extrapolateRight: 'clamp'}) : 1,
@@ -97,7 +103,7 @@ const Layer: React.FC<{l: SLayer; f: number; dir: string; sx: number; sy: number
   } else if (l.scaleFrom) {
     sc = l.scaleFrom + (1 - l.scaleFrom) * easeOut(Math.min(1, (f - l.f0) / 30));
   }
-  return <Img src={staticFile(`${dir}/${l.src}`)} style={{position: 'absolute', left: l.x, top: l.y, width: l.w, height: l.h, opacity: op, mixBlendMode: (l.blend as any) ?? 'normal', transform: `translate(${sx}px, ${sy}px) scale(${sc})`}} />;
+  return <Img src={staticFile(`${dir}/${l.src}`)} style={{position: 'absolute', left: l.x, top: l.y, width: l.w, height: l.h, opacity: op, mixBlendMode: (l.blend as any) ?? 'normal', transform: `translate(${sx}px, ${sy}px) scale(${sc})`, filter: l.end && vb > 0.3 ? 'url(#sigvb)' : undefined}} />;
 };
 
 const Ending: React.FC<{e: SEnding; f: number; dir: string}> = ({e, f, dir}) => {
@@ -105,14 +111,13 @@ const Ending: React.FC<{e: SEnding; f: number; dir: string}> = ({e, f, dir}) => 
   const t = f - e.f0, n = e.f1 - e.f0;
   // punch zoom (fast ease-out over 18 f) then slow push
   const s = t < 18 ? e.s0 + (e.s1 - e.s0) * easeOut(t / 18) : e.s1 * (1 + (t - 18) * 0.0009);
-  const zb = t < 10 ? interpolate(t, [0, 10], [14, 0]) : 0;
   const bl = e.bloom;
   const bloomOp = bl.op * interpolate(t, [0, 6, bl.fade], [1, 1, 0], {extrapolateRight: 'clamp'});
   const dark = e.darkenFrom > 0 ? interpolate(f, [e.darkenFrom, e.f1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 0;
-  const white = interpolate(t, [0, e.flashN], [1, 0], {extrapolateRight: 'clamp'});
+  const vb = endVB(t);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{transform: `scale(${s})`, transformOrigin: `${e.ox}px ${e.oy}px`, filter: zb > 0.1 ? `blur(${zb}px)` : undefined}}>
+      <AbsoluteFill style={{transform: `scale(${s})`, transformOrigin: `${e.ox}px ${e.oy}px`, filter: vb > 0.3 ? 'url(#sigvb)' : undefined}}>
         <Img src={staticFile(`${dir}/${e.still}`)} style={{width: 1440, height: 1920}} />
       </AbsoluteFill>
       <AbsoluteFill style={{mixBlendMode: 'screen', opacity: bloomOp,
@@ -123,10 +128,10 @@ const Ending: React.FC<{e: SEnding; f: number; dir: string}> = ({e, f, dir}) => 
         const x = x0 + Math.sin(t / 40 + i) * 18, y = y0 - t * sp;
         return <div key={i} style={{position: 'absolute', left: x, top: ((y % 1920) + 1920) % 1920, width: r * 2, height: r * 2, borderRadius: r, background: 'white', opacity: 0.55 * (0.5 + 0.5 * Math.sin(t / 9 + i * 1.7)), filter: 'blur(1px)'}} />;
       })}
-      {e.streak && t < e.flashN + 6 ? (
-        <AbsoluteFill style={{opacity: interpolate(t, [0, e.flashN + 6], [1, 0]), background: 'linear-gradient(90deg, transparent 38%, rgba(255,140,40,0.85) 48%, rgba(255,200,120,0.9) 50%, rgba(255,140,40,0.85) 52%, transparent 62%)', mixBlendMode: 'screen'}} />
+      <AbsoluteFill style={{background: '#fff4e8', opacity: endWash(t)}} />
+      {e.streak && t < 3 ? (
+        <AbsoluteFill style={{opacity: t < 1 ? 1 : 0.5 * (1 - (t - 1) / 2), background: 'radial-gradient(ellipse 75px 560px at 50% 52%, rgba(214,104,52,0.95) 0%, rgba(236,150,96,0.6) 45%, rgba(255,230,210,0) 100%)'}} />
       ) : null}
-      <AbsoluteFill style={{background: 'white', opacity: white}} />
       <AbsoluteFill style={{background: 'black', opacity: dark}} />
     </AbsoluteFill>
   );
@@ -138,8 +143,14 @@ export const SigmaOhio: React.FC<{data: SData}> = ({data: d}) => {
   const z = zoomAt(f, d.zooms);
   const sh = shakeAt(f, d.shakes);
   const inEnd = d.ending && f >= d.ending.f0;
+  const vb = d.ending ? (f >= d.ending.f0 ? endVB(f - d.ending.f0) : 0) : 0;
   return (
     <AbsoluteFill style={{background: 'black'}}>
+      <svg width={0} height={0} style={{position: 'absolute'}}>
+        <filter id="sigvb" x="-10%" y="-60%" width="120%" height="220%">
+          <feGaussianBlur stdDeviation={`0 ${Math.max(0.01, vb)}`} />
+        </filter>
+      </svg>
       {!inEnd ? (
         <AbsoluteFill style={{transform: `translate(${sh.x}px, ${sh.y}px) rotate(${sh.r}deg) scale(${z.s})`, transformOrigin: `${z.ox}px ${z.oy}px`, filter: z.blur > 0.15 ? `blur(${z.blur}px)` : undefined}}>
           <OffthreadVideo src={staticFile(`${dir}/${d.base}`)} muted style={{width: 1440, height: 1920}} />
@@ -147,8 +158,8 @@ export const SigmaOhio: React.FC<{data: SData}> = ({data: d}) => {
       ) : (
         <Ending e={d.ending!} f={f} dir={dir} />
       )}
-      {d.caps.map((c, i) => <Caption key={'c' + i} c={c} f={f} dir={dir} sx={sh.x * 0.6} sy={sh.y * 0.6} />)}
-      {d.layers.map((l, i) => <Layer key={'l' + i} l={l} f={f} dir={dir} sx={sh.x * 0.6} sy={sh.y * 0.6} />)}
+      {d.caps.map((c, i) => <Caption key={'c' + i} c={c} f={f} dir={dir} sx={sh.x * 0.6} sy={sh.y * 0.6} vb={vb} />)}
+      {d.layers.map((l, i) => <Layer key={'l' + i} l={l} f={f} dir={dir} sx={sh.x * 0.6} sy={sh.y * 0.6} vb={vb} />)}
       {d.watermark ? <Img src={staticFile(`${dir}/${d.watermark.src}`)} style={{position: 'absolute', left: d.watermark.x, top: d.watermark.y, width: d.watermark.w, height: d.watermark.h}} /> : null}
       {d.flashes.map((fl, i) => {
         // measured on deagzzz 100m: solid colour frame at the peak (covers captions + watermark), then a LINEAR fade over ~30 f;

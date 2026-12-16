@@ -121,9 +121,16 @@ def word_layers(masks, bands_per_word, st, H, W):
     outer = grow(m, sw) if sw > 0.01 else m
     sh = st['shadow']
     sha = np.clip(gblur(shift(outer, sh['dx'], sh['dy']), sh['blur']) * sh['op'], 0, 1)
+    if st.get('shadow2'):   # 2-tier shadow (his AE tutorial): wide soft ambient black cushion under the tight shadow
+        s2 = st['shadow2']
+        sha = 1 - (1 - sha) * (1 - np.clip(gblur(outer, s2['blur']) * s2['op'], 0, 1))
     glow = np.zeros((H, W, 3), np.float32)
     for g in st['glow']:
-        glow += gblur(outer, g['r'])[..., None] * hex2rgb(g['color']) * g['op']
+        if g.get('oct'):    # Deep Glow (Speed Edits text preset: 6 stacked deepglow2): octave stack r*1.88^k, weight 0.62^k
+            for k in range(int(g['oct'])):
+                glow += gblur(outer, g['r'] * 1.88 ** k)[..., None] * hex2rgb(g['color']) * (g['op'] * 0.62 ** k)
+        else:
+            glow += gblur(outer, g['r'])[..., None] * hex2rgb(g['color']) * g['op']
     glow = np.clip(glow, 0, 1)
     # fill gradient per word line band
     yy = np.arange(H, dtype=np.float32)[:, None]

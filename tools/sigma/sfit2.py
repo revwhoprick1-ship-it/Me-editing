@@ -25,6 +25,10 @@ CLS = {
 }
 
 
+DEEP = os.environ.get('SIGMA_DEEP') == '1'      # preset model: Deep Glow octave stack + 2-tier shadow
+TAG = 'D' if DEEP else ''
+
+
 def load(src, k):
     cap = cv2.VideoCapture(os.path.join(S.ROOT, src)); cap.set(1, k); ok, im = cap.read()
     return im[:, :, ::-1].astype(np.float32) / 255.0
@@ -188,6 +192,8 @@ class Fit:
             q += list(ct) + list(cb) + [0.3, 0.9, 2.0, 0.4, 0.3, 4.0, 0.6, 22.0, 0.5] + list(cb) + [st, 1, 1, 1] + [1.5, 0.5]
             lo += [0] * 6 + [-0.5, 0.2, 0.3, 0, 0, 0.5, 0, 6, 0] + [0] * 3 + [0, 0, 0, 0] + [0.2, 0]
             hi += [1] * 6 + [0.8, 1.5, 6, 1.5, 1.5, 10, 2, 60, 2] + [1] * 3 + ([8, 1, 1, 1] if st else [0.001, 1, 1, 1]) + [5, 1]
+        if DEEP:   # ambient shadow (blur, op) appended at the end
+            q += [40.0, 0.35]; lo += [10.0, 0.0]; hi += [120.0, 1.0]
         q = np.clip(q, np.array(lo) + 1e-6, np.array(hi) - 1e-6)
         return q, lo, hi
 
@@ -200,8 +206,10 @@ class Fit:
             out[sn] = dict(soft=float(q[0]), shadow=sh, fill_top=S.rgb2hex(v[0:3]), fill_bot=S.rgb2hex(v[3:6]),
                            g0=float(v[6]), g1=float(v[7]), bev_r=float(v[8]), bev_hi=float(v[9]), bev_lo=float(v[10]), bev_ang=0.0,
                            glow=[dict(r=float(v[11]), op=float(v[12]), color=S.rgb2hex(v[15:18])),
-                                 dict(r=float(v[13]), op=float(v[14]), color=S.rgb2hex(v[15:18]))],
+                                 dict(r=float(v[13]), op=float(v[14]), color=S.rgb2hex(v[15:18]), **({'oct': 5} if DEEP else {}))],
                            stroke_w=float(v[18]), stroke_color=S.rgb2hex(v[19:22]), edge_w=float(v[22]), edge_op=float(v[23]))
+            if DEEP:
+                out[sn]['shadow2'] = dict(blur=float(q[-2]), op=float(q[-1]), color='#000000')
         return out
 
     def render(self, q):
@@ -251,7 +259,7 @@ class Fit:
         d = dict(id=self.t['id'], src=self.t['src'], frame=self.t['frame'], text=self.t['text'], fonts=self.fonts,
                  slot_of=self.slot, geo=self.geo(self.p) | dict(cy=self.p[3]), styles=self.styles(self.q), metrics=self.m)
         os.makedirs(os.path.join(HERE, 'styles'), exist_ok=True)
-        json.dump(d, open(os.path.join(HERE, 'styles', self.t['id'] + '.json'), 'w'), indent=1)
+        json.dump(d, open(os.path.join(HERE, 'styles', self.t['id'] + TAG + '.json'), 'w'), indent=1)
 
     def stills(self):
         out = self.render(self.q); x0, x1 = self.xr
@@ -260,7 +268,7 @@ class Fit:
             im = (im[:, x0:x1, ::-1] * 255).astype(np.uint8).copy()
             cv2.putText(im, s, (8, 26), 0, 0.8, (0, 255, 255), 2); return im
         v = np.vstack([lab(self.roi, self.t['id'] + ' REF'), lab(out, 'REPLICA'), lab(diff, 'DIFF x4')])
-        cv2.imwrite(os.path.join(OUT, self.t['id'] + '_cmp.png'), v)
+        cv2.imwrite(os.path.join(OUT, self.t['id'] + TAG + '_cmp.png'), v)
 
 
 def refine_geo(F, ss=3):

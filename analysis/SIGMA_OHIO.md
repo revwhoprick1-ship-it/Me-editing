@@ -75,9 +75,19 @@ It starts from scratch with a new renderer, new fitter and new Remotion comp. It
   - Typed letter by letter, ~3 frames per character, centred on the final text (the left edge stays put).
 - **Timer:** yellow digits at the top (y ≈ 8%), e.g. "00:01:22", counting up.
 - **Big 3D number:** white extruded digits, e.g. "10.352", with a typed green sub-caption "10.35 SECONDS".
-- **Name label:** yellow text with a small red ▼ over the person.
+- **Name label:** yellow text with a small red ▼ over the person (100m "USAIN BOLT", mj "ISHOWSPEED"), Lemon Milk Bold Italic, white-top gradient like the captions.
+- **Reaction asterisk header** at the top (y ≈ 11–14%): *CHECKING* (limes 10.5 s, red), *TWEAKING* (not_expecting 3.8 s, orange), *FIRST ATTEMPT* (100m). It names a silent reaction; it is NOT a title bar. deagzzz has no title hook: his hook is the first sentence + first caption.
+- **"???"** small orange text above a confused head (twice_weight 1.5 s).
+- **Red circle** (thick red ring with red glow) around a face + an emoji on the person (🤡, fastest_woman 12 s).
+- **Red tint hold:** whole shot tinted red for 0.5–1 s (twice_weight, 100m 18.95 / 25.95 / 41.75 s) on a "danger" beat.
+- **Split screen** top/bottom (not_expecting: streamer cam top, other person bottom), white divider.
+- **Caption crossfade:** the next caption's first word can start while the previous caption is still fading (leaked 0.8 s).
 
-## 6. Ending (npc 35.9–38.6 s)
+## 6. Ending (npc 35.9–38.6 s; transition measured frame by frame f2166–2189)
+- f2168 (+0): near-white frame (mean 248) with a soft orange vertical streak in the centre.
+- +1..+13: heavy VERTICAL directional blur (fully smeared at +2, ~30 px at +10) on a zoomed freeze, with a warm white wash (frame mean ~200 → 160).
+- +10: verdict + emoji arrive while still blurred; +14: sharp, bright orange bloom behind the face.
+- Implemented: `endVB` / `endWash` in `src/sigma/SigmaOhio.tsx` (SVG vertical-only gaussian `#sigvb`).
 1. A 2–4 frame white flash with an orange vertical light streak.
 2. Zoom-blur into a FREEZE of the face (punch to ~160%).
 3. A warm orange bloom/light leak behind the face that fades out over ~1.5 s, with tiny white dust specks floating.
@@ -85,7 +95,13 @@ It starts from scratch with a new renderer, new fitter and new Remotion comp. It
 5. A slow push-in, then the image darkens to black over ~0.6 s.
 - SigmaOhio uses the user's ABRUPT END rule for shorts (`end_tail` ≈ 1.25 s, no fade-out). The full deagzzz tail is kept as an option.
 
-## 7. Pipeline
+## 7. Presets found online (Dec 16 search)
+- Nothing official from deagzzz is public. His own tutorial (`rKJALimK9mo`, in `footage/deagzzz/tutorial.mp4`) is the primary preset source.
+- Clax Fx "Advanced ISHOWSPEED Editing pack Inspired by @deagzzzshorts" (YouTube TvxwgGfYVkU, Alight Motion, link in pinned comment): YouTube blocks the read from the cloud box. Needs the user to download.
+- Generic packs with the same recipe (Lemon Milk + gradient + Bevel Alpha + Deep Glow + drop shadow): riseandinspire Ultimate Text Presets ($15), payhip ULTIMATE EDITING PACK (EUR 9.99, AE 2023), free glows (Creation Effects AfterGlow, Filmbro Perfect Glow). All need checkout/email.
+- Model change from the presets: glow B is now an optional Deep Glow octave stack (r·1.88^k, weight 0.62^k, 5 octaves) + 2-tier shadow (ambient wide black cushion). Fit with `SIGMA_DEEP=1` (styles saved as TxxD.json); make_looks keeps whichever model fits better.
+
+## 8. Pipeline
 - `tools/sigma/sfit2.py <ids>`: fits geometry + look per target (REF | REPLICA | DIFF stills in `/tmp/claude-0/sig/fit`).
 - `tools/sigma/make_looks.py`: best fit per colour + `looks_manual.json` overrides → `looks.json`.
 - `tools/sigma/check_look.py`: checks a looks.json style on a target frame.

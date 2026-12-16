@@ -279,7 +279,7 @@ def main(path):
         cap = cv2.VideoCapture(os.path.join(pub, 'base.mp4')); cap.set(1, max(0, fe0 - 2)); ok, im = cap.read()
         cv2.imwrite(os.path.join(pub, 'still.png'), im)
         ending = dict(f0=fe0, f1=frames, still='still.png', s0=E.get('s0', 1.15), s1=E.get('s1', 1.45), ox=E.get('ox', 720), oy=E.get('oy', 700),
-                      bloom=dict(x=E.get('ox', 720), y=E.get('oy', 700) + 120, r=E.get('bloom_r', 520), color=E.get('bloom', '#ff9a2e'), op=0.85, fade=int(1.5 * FPS)),
+                      bloom=dict(x=E.get('ox', 720), y=E.get('oy', 700) + 120, r=E.get('bloom_r', 520), color=E.get('bloom', '#ffa53a'), op=1.0, fade=int(1.5 * FPS)),
                       dust=E.get('dust', 26), darkenFrom=(frames - int(0.6 * FPS)) if E.get('darken') else 0, flashN=4, streak=True)
         st = look_for(E.get('color', 'red'))
         # measured on npc end card: verdict cy 1366 (71%), size ~79, width <= ~1180 px -> shrink long verdicts to fit
@@ -290,14 +290,15 @@ def main(path):
         geo = dict(size=sz, track=0.13, cx=720.0, cy=E.get('y', 1366.0))
         lines = [E['text'].split(' ')]
         assets = render_text_block(pub, 'end', lines, [fnt] * len(lines[0]), geo, [st] * len(lines[0]))
+        # verdict + emoji arrive ~10 f into the end transition (npc f2178), still under the vertical blur
         for a_ in assets:
-            a_['f'] = fe0 + 2
-        caps_out.append(dict(f0=fe0 + 2, f1=frames + 10, cx=720, cy=geo['cy'], words=assets, still=True))
+            a_['f'] = fe0 + 10
+        caps_out.append(dict(f0=fe0 + 10, f1=frames + 10, cx=720, cy=geo['cy'], words=assets, still=True))
         if E.get('emoji'):
             em = Image.open(os.path.join(ROOT, E['emoji'])).convert('RGBA')
             sz = E.get('emoji_size', 150)
             em = em.resize((sz, sz), Image.LANCZOS); em.save(os.path.join(pub, 'emoji.png'))
-            layers.append(dict(f0=fe0 + 2, f1=frames + 10, src='emoji.png', x=720 - sz // 2, y=int(geo['cy'] - 142 - sz), w=sz, h=sz, pop=True, fin=2, fout=0))
+            layers.append(dict(end=True, f0=fe0 + 10, f1=frames + 10, src='emoji.png', x=720 - sz // 2, y=int(geo['cy'] - 142 - sz), w=sz, h=sz, pop=True, fin=2, fout=0))
     # ---------- zooms / flashes / shakes ----------
     zooms = []
     if P.get('opening_zoom', True):
