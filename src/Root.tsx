@@ -4,6 +4,8 @@ import {TestEdit, TEST_EDIT_FRAMES} from './testedit/TestEdit';
 import {LJClip, CLIPS, outFrames} from './lj/LJClip';
 import {VVER1, PROJECTS} from './vver1/VVER1';
 import {XSF, FPROJECTS, FData} from './xs/XSF';
+import {SigmaOhio} from './sigma/SigmaOhio';
+import {SIGMA} from './sigma/projects';
 import tjr12 from './xs/tjr12.json';
 if (!FPROJECTS.tjr12) FPROJECTS.tjr12 = tjr12 as unknown as FData;
 import {TextLab} from './xs/TextLab';
@@ -44,6 +46,9 @@ export const Root: React.FC = () => (
     <Composition id="WD-l5" component={VVER1} defaultProps={{project: 'l5', wide: true, hook: ["Her turn to prove she's human 🔫", "is she lying? watch till the end"]}} durationInFrames={PROJECTS.l5.frames} fps={PROJECTS.l5.fps} width={1080} height={1920} />
     {Object.values(FPROJECTS).map((p) => (
       <Composition key={p.name} id={`XS-${p.name}`} component={XSF} defaultProps={{project: p.name}} durationInFrames={p.frames} fps={p.fps} width={1080} height={1920} />
+    ))}
+    {Object.values(SIGMA).map((d) => (
+      <Composition key={'sigma-' + d.name} id={`SIGMA-${d.name}`} component={SigmaOhio} defaultProps={{data: d}} durationInFrames={d.frames} fps={d.fps} width={d.width} height={d.height} />
     ))}
     <Composition id="TL" component={TextLab} durationInFrames={1} fps={30} width={1080} height={1440}
       defaultProps={{bg: 'xs/lab/a.png', y: 760, lines: [[['GETTING', 'yellow'], ['JASON', 'yellow'], ['OUT', 'yellow'], ['OF', 'yellow'], ['THE', 'yellow']]]}} />

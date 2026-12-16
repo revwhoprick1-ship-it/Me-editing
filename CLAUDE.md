@@ -78,9 +78,15 @@ This file loads into every session. It points to what the user has already train
   - an instant replay with glitch + shutter when the visual IS the joke
 - **Every delivery:** title hook (no hashtags unless the campaign needs them) + a long description (sentences + SEO keywords + hashtags) + a pinned comment question.
 
-## Edit styles
-- House style: `analysis/DEAGZ_DEFAULT.md`, `analysis/DEAGZZZ_STYLE.md`.
-- Gaming clips: `analysis/DEAGZ_GAMING.md`. It holds all the rules: split, hook, SFX, BGM, no AI tendencies, 1440x1920 30 fps.
+## Edit styles (named by the user)
+- **DeagzGaming** (user, Dec 16: "this current style"): the gm33–gm47 style.
+  - Split cam top + game bottom, title hook bar, captions, dense SFX/FX, short end card.
+  - Built with `tools/xs/projects/_jy.py` `make()` → `tools/xs/build_xsf.py` → `src/xs/XSF.tsx`. Rules: `analysis/DEAGZ_GAMING.md`.
+- **SigmaOhio** (user, Dec 16, no spaces): the full frame-by-frame replica of @deagzzzshorts (text, hooks, grade, transitions, endings, SFX).
+  - Spec + progress: `analysis/SIGMA_OHIO.md`. Code: `tools/sigma/`, `src/sigma/`.
+  - Text fit (same words on same frame, REF | REPLICA | DIFF): `tools/sigma/sfit2.py` + `tools/sigma/targets.json` → `make_looks.py` → `looks.json`. Build: `tools/sigma/build.py tools/sigma/projects/<name>.py`.
+- **DeagzDefault** (older house style): `analysis/DEAGZ_DEFAULT.md`, `analysis/DEAGZZZ_STYLE.md`.
+- **Research to reuse on EVERY short (saved, keep using):** `analysis/FUNNY_RUBRIC.md`, `analysis/VISUAL_RUBRIC.md`, `analysis/MODERN_HOOKS_2026.md`, `analysis/REF_SPEED_2026.md`, `analysis/DEAGZ_GAMING.md` (HOOK RULE). Campaign rules: `analysis/CORE_GAMING.md`, `analysis/JYNX_TOP7.md`.
 - Pipeline: `tools/xs/build_xsf.py`, `tools/render_q.sh`, `src/xs/XSF.tsx`.
 
 ## Standing rules

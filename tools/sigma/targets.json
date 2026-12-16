@@ -1,0 +1,225 @@
+[
+ {
+  "id": "T01",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 45,
+  "text": "WHO ARE YOU?",
+  "roi": [
+   870,
+   1040
+  ],
+  "cls": [
+   "yellow",
+   "yellow",
+   "yellow"
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b"
+  ]
+ },
+ {
+  "id": "T02",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 105,
+  "text": "I\u2019M SPEED",
+  "roi": [
+   870,
+   1040
+  ],
+  "cls": [
+   "red",
+   "red"
+  ],
+  "fonts": [
+   "bi",
+   "bi"
+  ]
+ },
+ {
+  "id": "T03",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 390,
+  "text": "YOU HAVE LAST",
+  "roi": [
+   850,
+   1010
+  ],
+  "cls": [
+   "magenta",
+   "magenta",
+   "magenta"
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi"
+  ]
+ },
+ {
+  "id": "T05",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 990,
+  "text": "WHAT ARE THEY FILMING",
+  "roi": [
+   900,
+   1070
+  ],
+  "cls": [
+   "cyan",
+   "cyan",
+   "cyan",
+   "cyan"
+  ],
+  "fonts": [
+   "bi",
+   "bi",
+   "bi",
+   "bi"
+  ]
+ },
+ {
+  "id": "T06",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 1050,
+  "text": "BECAUSE",
+  "roi": [
+   870,
+   1040
+  ],
+  "cls": [
+   "white"
+  ],
+  "fonts": [
+   "bi"
+  ],
+  "box": [
+   120,
+   537,
+   927,
+   994
+  ]
+ },
+ {
+  "id": "T07",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 1230,
+  "text": "I\u2019M JUST LIVE",
+  "roi": [
+   840,
+   1010
+  ],
+  "cls": [
+   "green",
+   "green",
+   "green"
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b"
+  ]
+ },
+ {
+  "id": "T08",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 1290,
+  "text": "I KNOW",
+  "roi": [
+   880,
+   1050
+  ],
+  "cls": [
+   "white",
+   "white"
+  ],
+  "fonts": [
+   "b",
+   "b"
+  ],
+  "box": [
+   247,
+   604,
+   924,
+   992
+  ]
+ },
+ {
+  "id": "T09",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 1470,
+  "text": "WHY WOULD ANYONE\nCARE TO SEE",
+  "roi": [
+   850,
+   1080
+  ],
+  "cls": [
+   "red",
+   "red",
+   "red",
+   "red",
+   "red",
+   "red"
+  ],
+  "stroke": [
+   "white",
+   "white",
+   "white",
+   null,
+   null,
+   null
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "b",
+   "b",
+   "b"
+  ],
+  "init_cls_only": true
+ },
+ {
+  "id": "T10",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 1530,
+  "text": "YOU AND ME?",
+  "roi": [
+   880,
+   1050
+  ],
+  "cls": [
+   "yellow",
+   "yellow",
+   "yellow"
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b"
+  ]
+ },
+ {
+  "id": "T11",
+  "src": "footage/deag3/npc.mp4",
+  "frame": 1770,
+  "text": "WHY WOULD ANYBODY\nCARE?",
+  "roi": [
+   850,
+   1080
+  ],
+  "cls": [
+   "red",
+   "red",
+   "red",
+   "white"
+  ],
+  "fonts": [
+   "b",
+   "b",
+   "b",
+   "b"
+  ]
+ }
+]
