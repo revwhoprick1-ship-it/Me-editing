@@ -128,9 +128,9 @@ const Ending: React.FC<{e: SEnding; f: number; dir: string}> = ({e, f, dir}) => 
         const x = x0 + Math.sin(t / 40 + i) * 18, y = y0 - t * sp;
         return <div key={i} style={{position: 'absolute', left: x, top: ((y % 1920) + 1920) % 1920, width: r * 2, height: r * 2, borderRadius: r, background: 'white', opacity: 0.55 * (0.5 + 0.5 * Math.sin(t / 9 + i * 1.7)), filter: 'blur(1px)'}} />;
       })}
-      <AbsoluteFill style={{background: '#fff4e8', opacity: endWash(t)}} />
+      <AbsoluteFill style={{background: '#ffe6c8', opacity: endWash(t)}} />
       {e.streak && t < 3 ? (
-        <AbsoluteFill style={{opacity: t < 1 ? 1 : 0.5 * (1 - (t - 1) / 2), background: 'radial-gradient(ellipse 75px 560px at 50% 52%, rgba(214,104,52,0.95) 0%, rgba(236,150,96,0.6) 45%, rgba(255,230,210,0) 100%)'}} />
+        <AbsoluteFill style={{opacity: t < 1 ? 1 : 0.5 * (1 - (t - 1) / 2), background: 'radial-gradient(ellipse 150px 640px at 50% 50%, rgba(205,98,45,0.95) 0%, rgba(232,140,80,0.65) 40%, rgba(255,225,200,0) 100%)'}} />
       ) : null}
       <AbsoluteFill style={{background: 'black', opacity: dark}} />
     </AbsoluteFill>

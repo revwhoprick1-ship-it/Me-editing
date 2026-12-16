@@ -1,8 +1,10 @@
 """SigmaOhio test 1: Aspire ep, Speed x Emma 'when does the YouTube CEO call you' (src 2062-2082.5 s).
 Hook = first sentence ('Do they like call you and say like here's a gold medal babe') + typed header *THE YOUTUBE CALL*
 (short like his *FIRST ATTEMPT*; plants 'what call? who gets it?').
-Payoff = 'You had the call then?' 'Yeah.' 'You need a little bit more subs.' -> freeze + *NO GOLD MEDAL FOR EMMA*.
-Ending options: *NO MEDAL FOR EMMA* (callback to 'gold medal', picked; short like his 18-char verdicts) | *10 MILLION IS BROKE NOW* | *EMMA NEEDS 30M MORE*.
+Payoff = 'You had the call then?' 'Yeah.' 'You need a little bit more subs.' -> freeze + verdict.
+Host = Emma GREDE (mic: 'ASPIRE with EMMA GREDE'), not a 10M YouTuber: the verdict must not claim she has 10M subs.
+Ending options: *10 MILLION IS BROKE NOW* (ironic callback to 'not at 10 million', picked) | *40M SUBS FOR ONE CALL* | *SPEED GOT THE CALL* (obvious).
+Scores: FUNNY 22/30 (benign 3, tight 3, no-context 3, arousal 1) | VISUAL 22/30 (change rate 3, variety 3, readability 3).
 """
 A = (430, 0, 1240, 1080)      # Emma CU
 B = (485, 0, 1295, 1080)      # Speed CU
@@ -50,7 +52,7 @@ P = dict(
     zooms=[(2079.744, 2080.06, 1.0, 1.32, 720, 576, 'out')],
     flashes=[(2065.99, '#c80808', 30, 0.8), (2074.614, '#00fb00', 30, 1.0), (2079.744, '#ffffff', 14, 0.9)],
     shakes=[(2066.05, 10, 10), (2079.78, 12, 9)],
-    ending=dict(text='*NO MEDAL FOR EMMA*', color='red', font='b', size=79.0, y=1366.0, emoji='public/xs/emoji/1f923.png',
+    ending=dict(text='*10 MILLION IS BROKE NOW*', color='red', font='b', size=79.0, y=1366.0, emoji='public/xs/emoji/1f923.png',
                 emoji_size=220, ox=720, oy=700, s0=1.12, s1=1.42, tail=1.25),
     music=('public/resources/EDITING RESOURCES/BGSONGS/yung kai - blue (Lyrics).mp3', 35.0, -14, 0.84),
     sfx=[(2062.05, MI + 'whoosh_fast.mp3', 0.45), (2063.71, MI + 'ding.mp3', 0.30), (2064.25, MI + 'pop_bubble.mp3', 0.45),
